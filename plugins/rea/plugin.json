@@ -1,7 +1,7 @@
 {
   "name": "rea",
   "displayName": "REA — Reverse Engineer Anything",
-  "version": "2.0.0",
+  "version": "6.10.1",
   "description": "Autonomous binary decompilation, full-stack JavaScript & Electron runtime reconstruction, mobile APK/IPA dissection, firmware extraction, and deep packet/protocol inspection.",
   "logo": "assets/logo.svg",
   "suggestedPrompts": [
