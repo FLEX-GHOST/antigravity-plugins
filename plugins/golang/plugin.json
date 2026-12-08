@@ -1,0 +1,17 @@
+{
+  "name": "golang",
+  "displayName": "Go Production Suite",
+  "version": "4.0.0",
+  "description": "Hyperscaler Go Production Systems Engineering Suite (Go 1.24–1.27+): 8 isolated progressive-disclosure skills, 32 Exa-verified reference manuals, always-on idiomatic & architecture directive, and built-in offline CLI tools (55-rule go_audit.py static reviewer + go_config_gen.py scaffolder). Covers Go 1.24–1.27 (generic methods, encoding/json/v2 & jsontext, goroutineleak profile GA, Green Tea GC, new(expr), errors.AsType, container-aware GOMAXPROCS, testing/synctest + httptest bubbles, FlightRecorder, os.Root, CrossOriginProtection, Swiss Tables, unique/weak caches, default post-quantum X25519MLKEM768 + FIPS 140-3, go fix 1.27 modernizers), hyperscaler networking (net.KeepAliveConfig + Linux TCP_USER_TIMEOUT, http.HTTP2Config & Protocols h2c, quic-go HTTP/3, gRPC MaxConnectionAge & ConnectRPC, coder/websocket & 1M-conn gobwas/ws epoll, SRE 10% retry budgets & Transactional Outbox), enterprise Modular Monolith layout (internal/ barriers, Functional Core / Imperative Shell, depguard + go list boundary CI), in-process go-landlock + hardened systemd Type=notify/Watchdog + cgroup v2 GOMEMLIMIT, Kafka (franz-go) + NATS JetStream + zero-downtime Postgres Expand-Contract DDL, false-sharing elimination (cpu.CacheLinePad), lock-free runtime/metrics, symptom-triggered watchdog profiling & Go 1.27 pprof traceback labels, singleflight + pgx.Batch + SKIP LOCKED + go-redis/v9, testcontainers-go chaos testing, golangci-lint v2, SQLite WAL, and slog observability.",
+  "logo": "assets/logo.svg",
+  "suggestedPrompts": [
+    "Audit this Go module with go_audit.py --strict (55 rules) and generate golangci-lint v2 + depguard hexagonal boundary rules",
+    "Architect an enterprise Go 1.26/1.27 Modular Monolith with gRPC/ConnectRPC, franz-go/JetStream, zero-downtime Expand-Contract Postgres DDL, and go-landlock/systemd hardening",
+    "Design a resilient Go service with KeepAliveConfig, TCP_USER_TIMEOUT, runtime/metrics symptom watchdog profiling, FlightRecorder, and synctest chaos tests"
+  ],
+  "author": {
+    "name": "FLEX-GHOST",
+    "url": "https://github.com/FLEX-GHOST"
+  },
+  "repository": "https://github.com/FLEX-GHOST/antigravity-plugins"
+}
