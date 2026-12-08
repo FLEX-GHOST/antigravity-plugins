@@ -1,18 +1,18 @@
 ---
 name: telegram-bot-api
-version: 10.4.0
+version: 10.5.0
 description: >-
-  Authoritative master standard for the Telegram Bot API (7.x through 10.4) and
+  Authoritative master standard for the Telegram Bot API (7.x through 10.5) and
   MTProto Layer 233. Use when building, refactoring, or debugging Telegram bots,
-  webhooks, rich messages, streaming AI drafts, carousels, keyboards, Stars
-  payments, Business mode, guest mode, stories, inline search, Mini Apps, or
-  mini-HTML widgets.
+  setMySettings, BotFullInfo, webhooks, rich messages, streaming AI drafts,
+  carousels, keyboards, Stars payments, TON wallet types, Business mode, guest
+  mode, stories, inline search, Mini Apps, or mini-HTML widgets.
 license: MIT
 ---
 
 # Telegram Bot API Universal Master Standard & Architecture Manual
 
-This skill is the single source of truth for Telegram Bot API engineering, covering all architectural domains from low-RAM multi-tenant foundations to cutting-edge Bot API 10.4 capabilities and MTProto Layer 233 widgets (verified directly against official Telegram documentation via Context 7 MCP).
+This skill is the single source of truth for Telegram Bot API engineering, covering all architectural domains from low-RAM multi-tenant foundations to cutting-edge **Bot API 10.5** (released November 22, 2026) and MTProto Layer 233 widgets (verified directly against official `core.telegram.org/bots/api` specifications).
 
 ---
 
@@ -28,7 +28,7 @@ Exhaustive, production-grade documentation is organized across 23 specialized ma
 | **4. Visual Core Features** | `expandable_blockquote`, localized `<tg-time>` (`r|w?[dD]?[tT]?`), custom emoji `<tg-emoji>`, `message_effect_id`, `show_caption_above_media`, and `has_spoiler`. | [`modern_telegram_features.md`](references/modern_telegram_features.md) |
 | **5. Custom Emojis & Buttons** | Inline custom emojis, `<tg-button-row>`, `<tg-button>`, monochrome repainting (`needs_repainting`), and buttons with embedded dates/emojis. | [`custom_emojis_and_in_message_buttons.md`](references/custom_emojis_and_in_message_buttons.md) |
 | **6. Stars, Media & Gifts** | Telegram Stars (`XTR`), Paid Media (`sendPaidMedia`), Star Gifts (`sendGift`, `getOwnedGifts`, `convertGiftToStars`), and 1,000 msg/s Paid Broadcasts. | [`telegram_stars_and_gifts.md`](references/telegram_stars_and_gifts.md) |
-| **7. Bot API 10.x Innovations** | Guest Mode (`answerGuestQuery`, `guest_message`), Inter-Bot Communication (`BotAccessSettings`), Live Photos (`sendLivePhoto`), Modern Polls, and Community Chat Joins. | [`bot_api_10_features.md`](references/bot_api_10_features.md) |
+| **7. Bot API 10.x Innovations** | `setMySettings`, `BotFullInfo` split, `t.me/botinvite/`, TON wallet cards/transfers, Chat Share Themes, Guest Mode, Inter-Bot Communication, Live Photos, Modern Polls, and Communities. | [`bot_api_10_features.md`](references/bot_api_10_features.md) |
 | **8. Keyboards & Interactions** | Inline Keyboards (`copy_text`, `switch_inline_query`), Reply Keyboards (`request_users`, `request_chat`), removal, force replies, and UX rules. | [`keyboards_and_interactions.md`](references/keyboards_and_interactions.md) |
 | **9. Business & Secretary Mode** | Secretary Mode, `business_connection_id`, 48-hour editing rule for account-owner messages, Star transfers, and deep links (`/start bizChat...`). | [`telegram_business_and_secretary.md`](references/telegram_business_and_secretary.md) |
 | **10. Stories & Admin Rights** | Telegram Stories API (`postStory`, `editStory`, `StoryArea`), Chat Administrator Rights, and Forum Topic permissions. | [`stories_and_admin_rights.md`](references/stories_and_admin_rights.md) |
@@ -44,7 +44,7 @@ Exhaustive, production-grade documentation is organized across 23 specialized ma
 | **20. Chat Admin & Forum Topics** | Forum topics (`createForumTopic`, 6 icon colors), General topic lifecycle, `banChatMember` rules, and invite links with join requests. | [`chat_admin_and_forum_topics.md`](references/chat_admin_and_forum_topics.md) |
 | **21. Games & High Scores** | HTML5 Games API (`sendGame`, `callback_game`), leaderboards (`setGameScore`, `getGameHighScores`), and in-app canvas delivery. | [`games_and_high_scores.md`](references/games_and_high_scores.md) |
 | **22. Carousel & Slideshow** | Exhaustive architecture of Carousels (`<tg-slideshow>`, `InputRichBlockSlideshow`), Collages (`<tg-collage>`), 50-media limit, per-slide spoilers, `<figcaption>`, `<cite>`, swipe physics, mixed media, multipart uploads, and production SDK patterns. | [`carousel_and_slideshow.md`](references/carousel_and_slideshow.md) |
-| **23. Widgets & Mini-HTML Media** | `messageMediaWidget` (Layer 233), Bot API 10.4 (`sendWidget`, `sendSharedWidget`, `widget_query`, `shared_widget_query`), mini-HTML 4KB/32KB specs, zlib RFC 1950, dual state (`chat_data` vs `public_data`), and query privacy. | [`widgets_and_message_media.md`](references/widgets_and_message_media.md) |
+| **23. Widgets & Mini-HTML Media** | `messageMediaWidget` (Layer 233), Bot API 10.4 (`sendWidget`, `sendSharedWidget`, `widget_query`, `shared_widget_query`, `WidgetQueryType` TON queries), mini-HTML 4KB/32KB specs, zlib RFC 1950, and dual state. | [`widgets_and_message_media.md`](references/widgets_and_message_media.md) |
 
 ---
 
@@ -83,15 +83,23 @@ Exhaustive, production-grade documentation is organized across 23 specialized ma
 
 ### Pillar 7: Native Broadcast Architecture (`copyMessage` Exclusivity)
 - **Zero-Forwarding for Real Broadcasts**: Broadcast features (`broadcast_all`, `broadcast_groups`, `broadcast_private`) must use `copyMessage` exclusively.
-- **Never Switch to `forwardMessage` for Custom Emojis or Stickers**: `copyMessage` fully preserves all message types, custom emojis, formatting entities, stickers, and media without creating a "Forwarded from" attribution header.
+- **Never Switch to `forwardMessage` for Custom Emojis or Stickers**: `copyMessage` fully preserves all message types, custom emojis, formatting entities, stickers, and media without creating a "Forwarded from" attribution header. *(Bot API 10.4 exception: HTML widget messages cannot be copied using `copyMessage` or `copyMessages`.)*
 - **Forwarding Reservation**: `forwardMessage` is reserved exclusively for explicitly requested forward broadcast commands (`forward_broadcast_*` / "توجيه").
 
 ### Pillar 8: Widgets & Mini-HTML Media Architecture (Bot API 10.4 / Layer 233)
 - **Strict Size Thresholds**: Mini-HTML must not exceed **32 KB (32,768 bytes)** raw UTF-8 and **4 KB (4,096 bytes)** when compressed via RFC 1950 zlib-9 (`gzcompress($html, 9)`). Exceeding either boundary causes immediate `INPUT_MEDIA_WIDGET_TOO_LARGE`.
 - **Zero-Network Sandbox Boundary**: Embedded mini-HTML cannot access external resources, CDNs, or network APIs (`fetch`, WebSockets, `XMLHttpRequest`). Images must be inline `data:` URIs only.
 - **Immutable Code, Mutable State**: Widget HTML source is immutable once dispatched. State updates are bot-controlled via `chat_data` (chat-scoped, never forwarded) and `public_data` (globally synchronized across all instances and forwards).
-- **Query Privacy & Anonymous Forward Voting**: Interactions on forwarded copies dispatch `shared_widget_query` containing strictly `(id, from, data, widget_id)`—with zero chat or message context leaked. Voter uniqueness is strictly counted by the `(widget_id, from.id)` tuple.
+- **Production Delivery Constraints (Bot API 10.4 Final)**: In the production environment, `sendWidget` / `sendSharedWidget` currently operate in **private chats only**, auto-enable protected content (non-forwardable), inline widget results are disabled in production, and widget messages cannot be copied via `copyMessage`/`copyMessages`.
+- **Query Types & Privacy**: Both `WidgetQuery` and `SharedWidgetQuery` carry `widget_id: String` and `type: WidgetQueryType` (`data` with optional `wallet_card`, `sign_data` signed for `bot<bot_id>`, or `sent_transaction` with `msg_hash`). Forwarded shared-widget interactions dispatch `shared_widget_query` containing strictly `(id, from, type, data, widget_id)`—with zero chat or message context leaked. Voter uniqueness is counted by `(widget_id, from.id)`.
 - **Decompression Traps**: Payload uses RFC 1950 (zlib with 2-byte header and 4-byte Adler-32 trailer). Never decompress with raw deflate (RFC 1951) or gzip (RFC 1952). Consult [`widgets_and_message_media.md`](references/widgets_and_message_media.md).
+
+### Pillar 9: Bot API 10.5 Breaking Invariants & Programmatic Settings
+- **`BotFullInfo` Split (`getMe`)**: `getMe` returns **`BotFullInfo`**, NOT `User`. Bot-only flags (`can_join_groups`, `can_read_all_group_messages`, `supports_inline_queries`, `supports_guest_queries`, `can_manage_bots`, etc.) were **removed from `User`**. `BotFullInfo` also adds `active_usernames`, `inline_query_placeholder`, `needs_inline_query_location`, and `has_topic_sidebar`.
+- **Programmatic Settings (`setMySettings`)**: Use exact parameter names (`supports_inline_queries`, `can_read_all_group_messages` where `true` **disables** privacy mode, `has_topics_enabled`, `has_topic_sidebar`, `callback_query_mode`: `"default" | "auto" | "inline"`, `inline_feedback_share_denominator`: `0 | 1 | 10 | 100 | 1000`). Unspecified parameters stay unchanged.
+- **Callback Query Mode**: When `callback_query_mode` is `"auto"` or `"inline"`, `CallbackQuery` from bot-sent messages may deliver `inline_message_id` instead of `message`. Handle both shapes defensively.
+- **Expandable Rich Blockquote AST**: `RichBlockExpandableBlockQuotation` and `InputRichBlockExpandableBlockQuotation` replaced `text` with `blocks` (`Array<RichBlock>` / `Array<InputRichBlock>`).
+- **AreaPosition Rename (10.4)**: `StoryAreaPosition` was renamed to `AreaPosition` (shared with `TonWalletCardSticker`). Consult [`bot_api_10_features.md`](references/bot_api_10_features.md).
 
 
 

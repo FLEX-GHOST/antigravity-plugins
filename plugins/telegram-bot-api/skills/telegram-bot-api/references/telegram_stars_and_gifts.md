@@ -79,6 +79,7 @@ Introduced in Bot API 8.0+ and expanded in 9.x/10.x, Telegram enables bots to vi
 
 ### 4.1 Gift Retrieval & Sending
 - `getAvailableGifts`: Retrieves all catalog gifts currently available for purchase and gifting on Telegram.
+- `getUniqueGift(name)` *(Bot API 10.4+)*: Retrieves a `UniqueGift` object by its unique `name`.
 - `sendGift(user_id, gift_id, text, text_parse_mode, text_entities, is_private)`: Sends a gift directly to a user in exchange for Stars from the bot balance.
 
 ### 4.2 Business Account Gift & Star Management
@@ -88,6 +89,7 @@ For bots connected to business accounts (`business_connection_id`):
   - `exclude_unique` (Boolean): Exclude unique collectible gifts.
   - `sort_by_price` (Boolean): Sort by gift value.
 - `convertGiftToStars(business_connection_id, owned_gift_id)`: Converts an eligible regular gift into Telegram Stars directly credited to the business account balance. Requires the `can_convert_gifts_to_stars` business bot right.
+- `deleteBusinessAccountGift(business_connection_id, owned_gift_id)` *(Bot API 10.4+)*: Deletes an unlimited (omitted `total_count`), non-refunded regular gift owned by a managed business account **without** receiving Stars. Requires `can_convert_gifts_to_stars`.
 - `upgradeGift(business_connection_id, owned_gift_id, keep_original_details, star_count)`: Upgrades a regular gift to a unique collectible/NFT gift. Requires `can_transfer_and_upgrade_gifts` (and `can_transfer_stars` if paid upgrade).
 - `transferBusinessAccountStars(business_connection_id, star_count)`: Transfers 1-10,000 Telegram Stars from the connected business account balance directly into the bot's Star balance. Requires the `can_transfer_stars` right.
 
@@ -109,4 +111,5 @@ Channels accepting sponsored suggested posts can receive price proposals in Star
 | **TON Cryptocurrency** | `"TON"` | Nanograms | 10,000,000 (0.01 TON) | 10,000,000,000,000 (10,000 TON) |
 
 - **Execution Invariant**: Paid posts published to channels via this handshake receive the flag `Message.is_paid_post: true`. The channel must keep the post published for at least 24 hours without deletion in order to receive payout credit.
+- **Paid Messages Waived (`Bot API 10.4+`)**: When a sender messages a user using a link that waives Telegram Stars fees, Telegram emits a service message carrying `Message.paid_messages_waived` (`PaidMessagesWaived`).
 

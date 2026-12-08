@@ -16,7 +16,7 @@ Inline keyboards are attached directly underneath specific messages and travel w
 
 | Button Type | Target Field | Type | Description |
 | :--- | :--- | :--- | :--- |
-| **Callback Data** | `callback_data` | `String` (1-64 bytes) | Emits an incoming `CallbackQuery` update to the bot with the specified payload. |
+| **Callback Data** | `callback_data` | `String` (1-64 bytes) | Emits an incoming `CallbackQuery` update. Under **Bot API 10.5+**, `setMySettings.callback_query_mode` (`"default"` \| `"auto"` \| `"inline"`) controls whether bot-sent messages return `message` or `inline_message_id`. |
 | **URL Navigation** | `url` | `String` | Opens HTTP(S) URL or Telegram deep link (`tg://user?id=...`, `https://t.me/...`). |
 | **One-Tap Copy Text** | `copy_text` | `CopyTextButton` | **Bot API 7.11+**: Copies specified text (1-256 characters) directly to the user's clipboard upon clicking! |
 | **Mini App (TWA)** | `web_app` | `WebAppInfo` | Launches a Telegram Mini App modal (`url: "https://..."`). |
@@ -96,6 +96,7 @@ Reply keyboards replace the standard software keyboard at the bottom of the user
 3. `request_contact` (Boolean): Requests the user's verified phone number.
 4. `request_location` (Boolean): Requests the user's current GPS coordinates.
 5. `request_poll` (`KeyboardButtonPollType`): Prompts the user to create and send a poll (`regular` or `quiz`).
+6. `request_managed_bot` (`KeyboardButtonRequestManagedBot`): Prompts the user to create a managed child bot. Since **Bot API 10.4**, `suggested_username` may also suggest Premium secondary bot username suffixes ending with `agent`, `ai`, `app`, `game`, or `gay` (up to 2 owned bots).
 
 ---
 

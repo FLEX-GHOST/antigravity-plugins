@@ -1,6 +1,6 @@
 # Telegram Bot API 10.x Cutting-Edge Features
 
-This reference documents the breakthrough capabilities introduced in Telegram Bot API 10.0 and subsequent 10.x releases.
+This reference documents the breakthrough capabilities introduced in Telegram Bot API 10.0 through **Bot API 10.5** (released November 22, 2026).
 
 ---
 
@@ -10,7 +10,7 @@ Bot API 10.0 introduced **Guest Mode**, a transformative architecture enabling b
 
 ### How Guest Mode Operates:
 1. When a user in a group, supergroup, or direct chat invokes a bot that supports guest mode, Telegram dispatches a guest query.
-2. In the `User` object, `supports_guest_queries` indicates whether a user/bot can receive guest queries.
+2. In `BotFullInfo` (returned by `getMe` — split from `User` in Bot API 10.5), `supports_guest_queries` indicates whether the bot can receive guest queries.
 3. Telegram delivers an incoming `Update` containing:
    - `guest_message`: An incoming message originating from a guest interaction.
    - `Message.guest_bot_caller_user`: User who invoked the guest query.
@@ -130,7 +130,7 @@ Introduced in Bot API 10.0 for managed and business bots:
 Telegram Bot API provides native multi-bot management capabilities, allowing a parent "Manager Bot" to spawn, inspect, rotate tokens, and supervise child bots:
 
 ### 9.1 Manager Bot Configuration:
-- `User.can_manage_bots: true`: Indicates in `getMe` that the bot is registered to create and manage other bots.
+- `BotFullInfo.can_manage_bots: true` *(moved from `User` in Bot API 10.5)*: Indicates in `getMe` that the bot is registered to create and manage other bots.
 - Update `managed_bot`: Emitted whenever a child bot is created, its token rotated, or its owner updated.
 - Object `ManagedBotUpdated`:
   - `user`: `User` who created/owns the child bot.
@@ -174,22 +174,95 @@ Users or bots can propose posts to be published to the channel:
 
 Telegram Bot API 10.4 and MTProto Layer 233 introduce **Widgets** (`messageMediaWidget`), enabling bots to deliver self-contained interactive mini-HTML directly inside message bubbles:
 
-### 11.1 Key API Methods & Objects:
+### 11.1 Key API Methods & Objects (Official Nov 9, 2026 Spec):
+- **Core Type**: `Widget` (`id?: String`, `width?: Integer`, `height?: Integer`, `html: String`, `public_data?: String`, `chat_data?: String`), attached as `Message.widget` and `ExternalReplyInfo.widget`.
 - **Sending Methods**:
-  - `sendWidget`: Sends a new widget carrying raw UTF-8 HTML (max 32 KB raw, compressed by Telegram server to max 4 KB via zlib-9).
-  - `sendSharedWidget`: Reuses an existing shared widget via `widget_id`.
+  - `sendWidget`: Sends a new widget carrying raw UTF-8 HTML (`1–32,768` bytes; max `4,096` bytes zlib-9 compressed). `width` is clamped `200..bubble_width`; `height` is clamped `50–600`.
+  - `sendSharedWidget`: Reuses an existing shared widget via `widget_id: String`.
+- **Production Restrictions**: Currently in production, widgets can be sent **only to private chats**, sent widgets automatically have **protected content** (non-forwardable), inline widgets cannot be sent in production, and widget messages **cannot be copied** using `copyMessage` or `copyMessages`. `can_send_other_messages` governs widget sending permissions.
 - **Inline Query Support**:
   - `InputWidgetMessageContent`: For inline widget creation.
   - `InputSharedWidgetMessageContent`: For inline widget referencing.
-- **Update Handling**:
-  - `widget_query`: Emitted when interacting with original messages (carries `id`, `from`, `chat`, `message_id` or `inline_message_id`, `chat_instance`, `chat_type`, `data`, optional `widget_id`).
-  - `shared_widget_query`: Emitted when interacting with forwarded copies of a shared widget (strictly carries `id`, `from`, `data`, `widget_id` with zero chat context leaks).
-  - `answerWidgetQuery`: Responds to queries with optional text `data` (up to 1,024 bytes).
-- **State Mutation Methods**:
-  - `editMessageWidgetData`: Updates `chat_data` and/or `public_data` on an original message.
-  - `editSharedWidgetData`: Updates `public_data` and `cache_time` across all global instances of a shared widget by `widget_id`.
+- **Update Handling** *(rate limit: 5 queries / 5 s per user across all bot widgets)*:
+  - `widget_query` (`WidgetQuery`): Emitted for original/inline messages (`id`, `from`, `chat?`, `message_id?`, `inline_message_id?`, `chat_instance`, `chat_type?`, `type: WidgetQueryType`, `data` 1–64 bytes, `widget_id?: String`).
+  - `shared_widget_query` (`SharedWidgetQuery`): Emitted for forwarded copies of a shared widget (`id`, `from`, `type: WidgetQueryType`, `data`, `widget_id: String` — zero chat context leaked).
+  - `WidgetQueryType` variants: `WidgetQueryTypeData` (`type: "data"`, optional `wallet_card: TonWalletCard`), `WidgetQueryTypeSignData` (`type: "sign_data"`, `wallet: WidgetQueryWallet`, `sign_data` signed for domain `bot<bot_id>`), `WidgetQueryTypeSentTransaction` (`type: "sent_transaction"`, `wallet: WidgetQueryWallet`, `msg_hash`).
+  - `answerWidgetQuery`: Must be called within **15 seconds** with optional `data` (`0–1,024` bytes).
+- **State Mutation Methods** *(shared `public_data` editable at most once per second)*:
+  - `editMessageWidgetData`: Updates `chat_data` and/or `public_data` on an original or inline message.
+  - `editSharedWidgetData`: Updates `public_data` and `cache_time` (`5–3,600` s, default `30`) across all global instances by `widget_id: String`.
 
 For the exhaustive specification, TL schema, binary RFC 1950 packing rules, decompression traps, and production Rust code, consult [`widgets_and_message_media.md`](widgets_and_message_media.md).
+
+---
+
+## 12. Bot API 10.4 Platform Additions (November 9, 2026)
+
+### 12.1 Ephemeral Replies to Callback Queries:
+- Bots can send ephemeral replies to callback queries in any chat **except channel direct messages chats** by specifying `callback_query_id` **without** `receiver_user_id` inside `ephemeral_message_parameters`.
+- Both `EphemeralMessageParameters.receiver_user_id` and `chat_id` on `sendMessage`, `sendRichMessage`, `sendAnimation`, `sendAudio`, `sendContact`, `sendDocument`, `sendLivePhoto`, `sendLocation`, `sendPhoto`, `sendSticker`, `sendVenue`, `sendVideo`, `sendVideoNote`, and `sendVoice` are now **optional**. When `receiver_user_id` is omitted, `chat_id` is ignored. The bot must still call `answerCallbackQuery`.
+
+### 12.2 Quotes from Rich Messages:
+- `TextQuote.rich_texts` (`Array<RichText>`): Populated when a quote is taken from a `RichMessage` (`TextQuote.text` may be empty).
+- `ReplyParameters.quote_rich_texts` (`Array<RichText>`): Up to 32 quoted texts, max 1,024 total characters; when non-empty, `quote`, `quote_parse_mode`, and `quote_entities` are ignored.
+
+### 12.3 Native TON Wallet Types & `AreaPosition` Rename:
+- `TonWalletCard` (`address`, `amount`, `stickers: Array<TonWalletCardSticker>`, `background_nft_address?`), `TonNft`, `TonNftAttribute` — exposed via `ChatFullInfo.ton_wallet_card`.
+- `TonWalletTransfer` (`transaction_id`, `peer_address`, `amount` negative for outgoing, `comment?`) — exposed via `Message.ton_wallet_transfer`.
+- **Breaking Rename**: `StoryAreaPosition` was renamed to **`AreaPosition`** (shared across story areas and TON wallet card stickers).
+- Added `RichTextTonAddress` and `MessageEntity` types `"ton_address"` and `"bank_card_number"`.
+
+### 12.4 Chat Share Themes:
+- `ChatShareTheme` (`ChatShareThemeEmoji` | `ChatShareThemeUniqueGift`), exposed via `ChatFullInfo.share_theme`.
+- Supporting types: `EmojiType` (`EmojiTypeEmoji` | `EmojiTypeCustomEmoji`), `ChatShareThemeBackdrop`, `ChatShareThemeBackdrops`.
+- Method: `POST /getChatShareThemeBackdrops` (no parameters) returns `ChatShareThemeBackdrops`.
+
+### 12.5 Gifts, Verification, Paid Messages & Secondary Usernames:
+- `getUniqueGift(name)`: Fetches `UniqueGift` by unique name.
+- `deleteBusinessAccountGift(business_connection_id, owned_gift_id)`: Deletes an unlimited, non-refunded regular gift owned by a managed business account without receiving Stars (requires `can_convert_gifts_to_stars`).
+- `verifyUser` / `verifyChat`: Added `custom_description_parse_mode` and `custom_description_entities`.
+- `PaidMessagesWaived` (`Message.paid_messages_waived`): Empty service message when sender used a Stars-waiving link.
+- **Secondary Bot Usernames**: Telegram Premium users can assign secondary usernames ending with `agent`, `ai`, `app`, `game`, or `gay` to up to 2 owned bots (suggestible in `KeyboardButtonRequestManagedBot.suggested_username`).
+- **Private Bot Topic Deep Links**: `https://t.me/<bot_username>/<message_thread_id>` opens that topic strictly for the user who owns it.
+
+---
+
+## 13. Bot API 10.5 Release (November 22, 2026)
+
+### 13.1 Programmatic Bot Settings (`setMySettings`):
+- **Method**: `POST /setMySettings` — updates bot settings programmatically; omitted parameters remain unchanged. Returns `True` on success.
+
+| Parameter | Type | Required | Description |
+| :--- | :--- | :--- | :--- |
+| `supports_inline_queries` | `Boolean` | Optional | Enable (`true`) or disable (`false`) inline mode. |
+| `inline_query_placeholder` | `String` | Optional | Placeholder shown after the bot's username (`""` resets to default). |
+| `needs_inline_query_location` | `Boolean` | Optional | Request user location on every inline query. |
+| `inline_feedback_share_denominator` | `Integer` | Optional | Chosen inline result sampling denominator: `1`, `10`, `100`, `1000`, or `0` to stop feedback. |
+| `can_join_groups` | `Boolean` | Optional | Allow adding the bot to groups. |
+| `can_read_all_group_messages` | `Boolean` | Optional | **`true` disables privacy mode**; `false` enables privacy mode. |
+| `can_connect_to_business` | `Boolean` | Optional | Allow connecting the bot to Telegram Business user accounts. |
+| `can_manage_bots` | `Boolean` | Optional | Allow creating and controlling managed child bots. |
+| `supports_guest_queries` | `Boolean` | Optional | Allow guest queries from chats the bot is not a member of. |
+| `supports_join_request_queries` | `Boolean` | Optional | Allow processing chat join request queries. |
+| `has_topics_enabled` | `Boolean` | Optional | Enable forum topic mode in private chats with the bot. |
+| `allows_users_to_create_topics` | `Boolean` | Optional | Allow users to create/delete topics in private chats with the bot. |
+| `has_topic_sidebar` | `Boolean` | Optional | Show private-chat topics in a sidebar. |
+| `can_communicate_with_bots` | `Boolean` | Optional | Allow inter-bot communication in groups, private chats, and business accounts. |
+| `callback_query_mode` | `String` | Optional | `"default"` (always `message`, using `InaccessibleMessage` when inaccessible), `"auto"` (`inline_message_id` when inaccessible), or `"inline"` (always `inline_message_id`). |
+
+### 13.2 Breaking Split: `BotFullInfo` vs `User` (`getMe`):
+- `getMe` now returns **`BotFullInfo`** instead of `User`.
+- **`User` now retains ONLY**: `id`, `is_bot`, `first_name`, `last_name?`, `username?`, `language_code?`, `is_premium?`, `added_to_attachment_menu?`.
+- **`BotFullInfo` fields**:
+  - Core: `id`, `is_bot` (`True`), `first_name`, `username?`, **`active_usernames?`** (`Array<String>`, new in 10.5).
+  - Settings: `can_join_groups`, `can_read_all_group_messages`, `supports_guest_queries`, `supports_inline_queries`, **`inline_query_placeholder?`** (new), **`needs_inline_query_location`** (new), `can_connect_to_business`, `has_main_web_app`, `has_topics_enabled`, `allows_users_to_create_topics`, **`has_topic_sidebar`** (new), `can_manage_bots`, `supports_join_request_queries`.
+
+### 13.3 Bot Owner Bulk Invites (`t.me/botinvite/`):
+- Bot owners can invite up to **10 users at once** to private chats with the bot via `https://t.me/botinvite/<bot_username>`; the bot gains permission to message invited users.
+- Service message field `WriteAccessAllowed.inviter` (`User`, optional) identifies the bot owner who granted access via invite.
+
+### 13.4 Breaking Rich Block AST Update:
+- In both `RichBlockExpandableBlockQuotation` and `InputRichBlockExpandableBlockQuotation`, the field **`text`** was replaced with **`blocks`** (`Array<RichBlock>` / `Array<InputRichBlock>`), allowing arbitrary nested blocks inside `<blockquote expandable>`.
 
 
 

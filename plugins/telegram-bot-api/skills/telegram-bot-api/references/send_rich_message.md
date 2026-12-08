@@ -31,7 +31,7 @@ Telegram Bot API introduces a dedicated rich messaging pipeline designed for ric
 | `business_connection_id` | `String` | Optional | Unique identifier of the business connection on behalf of which the message will be sent. Bot can send rich messages on behalf of a business account only if the corresponding user can send rich messages. |
 | `message_thread_id` | `Integer` | Optional | Identifier of the forum topic thread (for forum supergroups and bots with topic mode enabled). |
 | `direct_messages_topic_id` | `Integer` | Optional | Identifier of the direct messages topic to which the message will be sent; required if sent to a direct messages chat. |
-| `ephemeral_message_parameters` | `EphemeralMessageParameters` | Optional | JSON-serialized object containing ephemeral message lifetime parameters. |
+| `ephemeral_message_parameters` | `EphemeralMessageParameters` | Optional | User-targeted ephemeral delivery parameters (`receiver_user_id?`, `callback_query_id?`, `replace_callback_query_message?`). When `callback_query_id` is passed without `receiver_user_id` (Bot API 10.4+), `chat_id` is optional and ignored. |
 | `disable_notification` | `Boolean` | Optional | Sends the message silently. Users receive notification without sound. |
 
 ### Success Response

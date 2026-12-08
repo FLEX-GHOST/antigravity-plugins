@@ -118,6 +118,7 @@ Telegram Bot API allows batch execution across multiple messages in a single HTT
   - Returns `MessageId` of the newly created native message on success.
   - **Broadcast Exclusivity**: Standard broadcast commands (`broadcast_all`, `broadcast_groups`, `broadcast_private` / "إذاعة") must exclusively use `copyMessage`.
   - **Custom Emojis & Stickers Invariant**: `copyMessage` natively copies messages with custom emojis (`custom_emoji` entities) and stickers (static, animated, video, premium). Never switch to `forwardMessage` when a message contains custom emojis or stickers!
+  - **Widget Exclusion (`Bot API 10.4+`)**: Messages containing HTML widgets **cannot** be copied with `copyMessage` or `copyMessages`.
 - **`forwardMessage` (POST /forwardMessage)**:
   - Re-routes the original message with an explicit "Forwarded from [Sender]" link and header.
   - Strictly reserved for dedicated forward commands (`forward_broadcast_*` / "توجيه").

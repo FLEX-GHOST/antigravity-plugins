@@ -35,6 +35,8 @@ Bots representing recognized institutions, governments, or enterprises can progr
 - **Parameters**:
   - `chat_id` (Integer or String, Required): Target group, supergroup, or channel. *(Channel direct messages chats cannot be verified).*
   - `custom_description` (String, Optional): Custom verification badge tooltip (0-70 characters).
+  - `custom_description_parse_mode` (String, Optional): **Bot API 10.4+**: Formatting mode (`HTML` or `MarkdownV2`) for `custom_description`.
+  - `custom_description_entities` (Array of `MessageEntity`, Optional): **Bot API 10.4+**: Explicit entities inside `custom_description`.
 - **Revocation**: `POST /removeChatVerification` with `chat_id`.
 
 ### 2.2 Verifying Affiliated Users (`verifyUser`):
@@ -42,6 +44,8 @@ Bots representing recognized institutions, governments, or enterprises can progr
 - **Parameters**:
   - `user_id` (Integer, Required): Target user identifier.
   - `custom_description` (String, Optional): Custom role description (e.g. "Senior Staff Engineer", 0-70 characters).
+  - `custom_description_parse_mode` (String, Optional): **Bot API 10.4+**: Formatting mode for `custom_description`.
+  - `custom_description_entities` (Array of `MessageEntity`, Optional): **Bot API 10.4+**: Explicit entities inside `custom_description`.
 - **Revocation**: `POST /removeUserVerification` with `user_id`.
 
 ---

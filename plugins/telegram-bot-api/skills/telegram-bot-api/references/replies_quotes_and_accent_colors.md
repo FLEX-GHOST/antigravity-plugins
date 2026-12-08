@@ -33,9 +33,11 @@ Telegram allows bots to reply to specific text segments within messages, reply a
 | `quote` | `String` | Optional | Quoted part of the message to be cited in the reply header (0-1024 characters). |
 | `quote_parse_mode` | `String` | Optional | Parse mode for entities inside the quote (`HTML` or `MarkdownV2`). |
 | `quote_entities` | `Array of MessageEntity`| Optional | Explicit entities in quote instead of parse mode. |
+| `quote_rich_texts` | `Array of RichText` | Optional | **Bot API 10.4+**: Up to 32 quoted parts of a `RichMessage` (max 1,024 total chars). If non-empty, `quote`, `quote_parse_mode`, and `quote_entities` are ignored. Incoming quotes expose `TextQuote.rich_texts` (and `TextQuote.text` may be empty). |
 | `quote_position` | `Integer` | Optional | Character offset (UTF-16 code units) of the quote in the original message. |
 | `checklist_task_id` | `Integer` | Optional | **Bot API 9.2+**: Replies specifically to a task inside a checklist message. |
-| `ephemeral_message_id` | `Integer` | Optional | **Bot API 10.2+**: Replies to an ephemeral message visible only to a specific user. |
+| `poll_option_id` | `String` | Optional | Persistent identifier of a specific poll option to reply to. |
+| `ephemeral_message_id` | `Integer` | Optional | **Bot API 10.2+**: Replies to an ephemeral message visible only to a specific user (must be sent within 15 seconds as an ephemeral message). |
 
 ---
 
@@ -78,18 +80,21 @@ Introduced for boosted channels, supergroups, and Telegram Premium accounts:
 - **`ChatFullInfo.birthdate`** (`Birthdate`): In private chats, the user's date of birth (`day`, `month`, `year`).
 - **`ChatFullInfo.is_direct_messages`** (Boolean): Indicates whether the chat is the direct messages forum directory of a parent channel.
 - **`ChatFullInfo.parent_chat`** (`Chat`): For direct messages chats, contains descriptor information of the parent channel.
+- **`ChatFullInfo.ton_wallet_card`** (`TonWalletCard`): **Bot API 10.4+**: Public TON wallet card displayed on the user's profile (`address`, `amount`, `stickers`, `background_nft_address?`).
+- **`ChatFullInfo.share_theme`** (`ChatShareTheme`): **Bot API 10.4+**: Theme of the link-sharing screen (`ChatShareThemeEmoji` or `ChatShareThemeUniqueGift`). Retrieve available backdrops via `getChatShareThemeBackdrops`.
 
 
 ---
 
-## 4. Ephemeral Messages Architecture (Bot API 10.2+)
+## 4. Ephemeral Messages Architecture (Bot API 10.2–10.4)
 
-Bot API 10.2 introduced true user-targeted ephemeral messages, enabling bots in group chats to send messages **visible only to a single specific user**:
+Bot API 10.2 introduced user-targeted ephemeral messages (replaced in 10.3 by `ephemeral_message_parameters: EphemeralMessageParameters` and relaxed in 10.4 for callback query replies):
 
-### 4.1 Sending Ephemeral Messages:
-- Parameters added to `sendMessage`, `sendPhoto`, `sendVideo`, `sendDocument`, `sendAnimation`, `sendLivePhoto`, etc.:
-  - **`receiver_user_id`** (Integer, Required): The target user ID who is the only member able to see the message.
-  - **`callback_query_id`** (String, Optional): ID of the callback query that triggered the ephemeral message.
+### 4.1 Sending Ephemeral Messages (`ephemeral_message_parameters`):
+Supported on `sendMessage`, `sendRichMessage`, `sendAnimation`, `sendAudio`, `sendContact`, `sendDocument`, `sendLivePhoto`, `sendLocation`, `sendPhoto`, `sendSticker`, `sendVenue`, `sendVideo`, `sendVideoNote`, and `sendVoice`:
+- **`receiver_user_id`** (`Integer`, Optional in 10.4+): Target user who sees the message. Required unless replying ephemerally to a callback query; if omitted, `chat_id` is also optional and ignored.
+- **`callback_query_id`** (`String`, Optional): Callback query ID. Passing `callback_query_id` **without** `receiver_user_id` sends an ephemeral reply directly to the user who pressed the button in any chat **except channel direct messages chats**. The bot must still call `answerCallbackQuery`.
+- **`replace_callback_query_message`** (`Boolean`, Optional): Shows the ephemeral message in place of the original message (must be `false` for callback queries from existing ephemeral messages).
 
 ### 4.2 Editing & Deleting Ephemeral Messages:
 - `editEphemeralMessageText`

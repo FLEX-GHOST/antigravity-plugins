@@ -219,7 +219,7 @@ For bots building structured AST blocks directly in `rich_message.blocks`:
      - `value`: `Integer` (optional, numeric index value for ordered lists).
      - `type`: `String` (optional label type: `"1"` decimal, `"a"` lowercase alpha, `"A"` uppercase alpha, `"i"` lowercase roman, `"I"` uppercase roman).
 9. **`InputRichBlockBlockQuotation`**: Standard blockquote (`type: "blockquote"`, `blocks: Array<InputRichBlock>`, `credit: Option<RichText>`). Corresponding HTML tag: `<blockquote>` with `<cite>`.
-10. **`InputRichBlockExpandableBlockQuotation`**: Collapsible blockquote (`type: "expandable_blockquote"`, `text: RichText`, `credit: Option<RichText>`). Corresponding HTML tag: `<blockquote expandable>` with `<cite>`.
+10. **`InputRichBlockExpandableBlockQuotation`**: Collapsible blockquote (`type: "expandable_blockquote"`, **`blocks: Array<InputRichBlock>`** *(replaced `text` in Bot API 10.5; `RichBlockExpandableBlockQuotation` uses `blocks: Array<RichBlock>`)*, `credit: Option<RichText>`). Corresponding HTML tag: `<blockquote expandable>` with `<cite>`.
 11. **`InputRichBlockPullQuotation`**: Editorial centered pull quote (`type: "pullquote"`, `text: RichText`, `credit: Option<RichText>`). Loosely corresponding HTML tag: `<aside>` with `<cite>`.
 12. **`InputRichBlockCollage`**: Grid collage layout for photos (`type: "collage"`, `blocks: Array<InputRichBlock>`, `caption: Option<RichBlockCaption>`). Corresponding HTML tag: `<tg-collage>`.
 13. **`InputRichBlockSlideshow`**: Horizontal swipeable carousel (`type: "slideshow"`, `blocks: Array<InputRichBlock>`, `caption: Option<RichBlockCaption>`). Corresponding HTML tag: `<tg-slideshow>`.
@@ -256,9 +256,9 @@ For bots building structured AST blocks directly in `rich_message.blocks`:
 
 ---
 
-## 3.1 All 26 `RichText` Entities (Inline Level)
+## 3.1 All 27 `RichText` Entities (Inline Level)
 
-In Rich Messages, formatted text is represented as `RichText`, which can be a plain `String`, an `Array<RichText>`, or any of the following 26 specialized entity types:
+In Rich Messages, formatted text is represented as `RichText`, which can be a plain `String`, an `Array<RichText>`, or any of the following 27 specialized entity types:
 
 | RichText Entity | Underlying HTML / Representation | Key Properties |
 | :--- | :--- | :--- |
@@ -279,6 +279,7 @@ In Rich Messages, formatted text is represented as `RichText`, which can be a pl
 | `RichTextEmailAddress`| `<a href="mailto:...">` | Inline mailto link |
 | `RichTextPhoneNumber` | `<a href="tel:...">` | Inline tap-to-call phone number |
 | `RichTextBankCardNumber`| Automatic entity detection | Bank card number tap-to-copy formatting |
+| `RichTextTonAddress` | Automatic entity detection | **Bot API 10.4+**: TON blockchain wallet/contract address |
 | `RichTextMention` | `@username` | Username reference |
 | `RichTextHashtag` | `#tag` | Clickable searchable hashtag |
 | `RichTextCashtag` | `$USD` | Financial instrument cashtag |

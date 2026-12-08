@@ -183,12 +183,12 @@ Bots can sell digital goods, exclusive photos, and premium content directly usin
 
 ## 8. Ephemeral Message Parameters (`ephemeral_message_parameters`)
 
-Allows bots to send messages that automatically delete themselves after a designated timeframe.
+Allows bots to send user-targeted ephemeral messages visible only to a specific user (updated in Bot API 10.3–10.4):
 
-### Field Specification:
-- Parameter: `ephemeral_message_parameters`
-- Type: `EphemeralMessageParameters`
-  - `lifetime_seconds` (Integer): Duration after which the message will be permanently deleted.
+### Field Specification (`EphemeralMessageParameters`):
+- `receiver_user_id` (`Integer`, Optional): Target user ID. Required unless sending an ephemeral reply to a callback query; when omitted, `chat_id` is also optional and ignored.
+- `callback_query_id` (`String`, Optional): Triggering callback query ID (not supported in channel direct messages chats). The bot must still invoke `answerCallbackQuery`.
+- `replace_callback_query_message` (`Boolean`, Optional): Pass `true` to replace the original message with the ephemeral message (must be `false` for queries originating from ephemeral messages).
 
 ---
 

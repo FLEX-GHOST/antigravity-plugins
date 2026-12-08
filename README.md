@@ -30,12 +30,12 @@
 | الملحق | الإصدار | محرك التشغيل | عدد المهارات | عدد الأدوات | نموذج المصادقة | الغرض الأساسي |
 |---|---|---|---|---|---|---|
 | **Frontend Taste** | `v2.10.0` | Native Directive | 54 | — | بدون مفاتيح | هندسة الواجهات، الذوق البصري، ومنع AI Slop |
-| **REA** | `v2.0.0` | Node.js / REA Core | 5 | 229 | بيئة محلية | الهندسة العكسية الشاملة وتفكيك التطبيقات |
+| **REA** | `v6.10.1` | Node.js / REA Core | 5 | 229 | بيئة محلية | الهندسة العكسية الشاملة وتفكيك التطبيقات |
 | **Exa Search** | `v2.0.0` | NPX / Exa Server | 5 | 3 | API Key | البحث الدلالي الذكي واستخراج المحتوى |
 | **Snyk Security** | `v2.0.0` | Node.js / Snyk CLI | 1 | 15 | Token | فحص الثغرات الأمنية والتبعيات والحاويات |
 | **Serena** | `v2.0.0` | UVX / LSP Server | 1 | 25 | بيئة محلية | التنقل الدلالي في الكود وإعادة الهيكلة |
 | **Context7** | `v2.0.0` | Node.js / Context7 | 1 | 2 | API Key / حر | جلب التوثيقات البرمجية المحدثة للمكتبات |
-| **Telegram Bot API** | `v10.4.0` | Skill Bundle (23 Specs) | 1 | — | بدون مفاتيح | المرجع الشامل لبوتات تيليجرام (7.x–10.4) و Layer 233 Widgets |
+| **Telegram Bot API** | `v10.5.0` | Skill Bundle (23 Specs) | 1 | — | بدون مفاتيح | المرجع الشامل لبوتات تيليجرام (7.x–10.5) و Layer 233 Widgets |
 
 ---
 
@@ -63,7 +63,7 @@
 * **معمارية الأكواد والتصميم الموديلار (3 مهارات):**  
   `guarding-architecture`, `architecture-patterns`, `api-and-interface-design`.
 
-### 2. REA — Reverse Engineer Anything (`v2.0.0`)
+### 2. REA — Reverse Engineer Anything (`v6.10.1`)
 منظومة الهندسة العكسية الاحترافية. تدعم تفكيك وتحليل ملفات الـ Native الثنائية (PE, ELF, Mach-O)، تطبيقات الويب و Electron، تطبيقات Android عبر ADB و APKTool، حزم الشبكات (PCAP)، ودعم Frida و Rizin و GDB.
 
 ### 3. Exa Search (`v2.0.0`)
@@ -78,8 +78,8 @@
 ### 6. Context7 (`v2.0.0`)
 أداة استدعاء التوثيقات الرسمية المحدثة للمكتبات والأطر البرمجية (React, Next.js, Supabase, Tailwind) لمنع الاعتماد على توثيقات قديمة أو واجهات ملغاة.
 
-### 7. Telegram Bot API (`v10.4.0`)
-المرجع الهندسي الشامل لتطوير بوتات تيليجرام (**Bot API 7.x – 10.4** و **MTProto Layer 233**). يضم مهارة معزولة بنمط Progressive Disclosure مدعومة بـ **23 دليلاً مرجعياً متخصصاً** تغطي الرسائل الغنية (`sendRichMessage`)، مسودات البث للذكاء الاصطناعي، القوالب والـ Carousels (حتى 50 وسائط عبر `<tg-slideshow>`)، لوحات المفاتيح، نجوم تيليجرام (`XTR`) والمدفوعات، وضع الأعمال، القصص، الـ Mini Apps، وودجات `messageMediaWidget` (mini-HTML بحد 4KB zlib-9 / 32KB UTF-8)، إضافةً لوصفات Rust وPython وTypeScript.
+### 7. Telegram Bot API (`v10.5.0`)
+المرجع الهندسي الشامل لتطوير بوتات تيليجرام (**Bot API 7.x – 10.5** و **MTProto Layer 233**). يضم مهارة معزولة بنمط Progressive Disclosure مدعومة بـ **23 دليلاً مرجعياً متخصصاً** تغطي `setMySettings` وتقسيم `BotFullInfo`، روابط الدعوة الجماعية `t.me/botinvite/`، الرسائل الغنية (`sendRichMessage`)، مسودات البث للذكاء الاصطناعي، القوالب والـ Carousels (حتى 50 وسائط عبر `<tg-slideshow>`)، لوحات المفاتيح، نجوم تيليجرام (`XTR`) وأنواع محفظة TON، سمات مشاركة الدردشة، وضع الأعمال، القصص، الـ Mini Apps، وودجات `messageMediaWidget` (mini-HTML بحد 4KB zlib-9 / 32KB UTF-8)، إضافةً لوصفات Rust وPython وTypeScript.
 
 ---
 

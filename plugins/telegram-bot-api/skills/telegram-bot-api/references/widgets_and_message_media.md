@@ -116,26 +116,29 @@ messages.getWidgetPublicData peer:InputPeer msg_id:int hash:long = messages.Widg
 ## 4. Sending & Delivery Lifecycle
 
 ### 4.1 Permitted Destinations & Scope
+
+> **Production Environment Restrictions (Official Bot API 10.4 — Nov 9, 2026):** In production, `sendWidget` and `sendSharedWidget` currently work **only in private chats**, sent widget messages automatically have **protected content** enabled (non-forwardable), inline widget results cannot be sent in production, and widget messages **cannot be copied** via `copyMessage` or `copyMessages`. `width` is clamped to `200..bubble_width` and `height` to `50–600` logical pixels.
+
 - **Direct Bot Sending**:
-  - **Private Chat**: Directly between bot and user.
-  - **Groups & Supergroups**: Where the bot is a member with media sending privileges (`can_send_media_messages`). The server checks widgets like photos (`CHAT_SEND_PHOTOS_FORBIDDEN` returned if disallowed).
-  - **Channels**: **Not permitted** for direct sending yet (`INPUT_MEDIA_WIDGET_NOT_ALLOWED`).
-- **Inline Mode**:
-  - Bots can deliver widgets via inline mode using `InputWidgetMessageContent` or `InputSharedWidgetMessageContent`.
+  - **Private Chat**: Directly between bot and user *(permitted in production)*.
+  - **Groups & Supergroups** *(protocol-level / gated in production)*: Controlled by **`can_send_other_messages`** in `ChatPermissions` and `ChatMemberRestricted` (in MTProto Layer 233 tests, servers may also enforce media sending rights).
+  - **Channels**: **Not permitted** for direct sending (`INPUT_MEDIA_WIDGET_NOT_ALLOWED`).
+- **Inline Mode** *(disabled in production rollout)*:
+  - Bots can define inline widget content using `InputWidgetMessageContent` or `InputSharedWidgetMessageContent`.
   - In the inline search result list, clients render `botInlineMessageWidget` as a **static preview** (`context.preview = true`): zero inputs, no interactive requests, and zero user state.
   - Upon selection (`messages.sendInlineBotResult`), Telegram instantiates an ordinary message carrying `via_bot_id` and its own isolated `chat_data`.
   - Older clients below Layer 233 do not receive widget inline results (`INLINE_RESULT_EXPIRED` if sent by stale ID).
-- **Forwarding Rules (Global Reach)**:
-  - Widgets can be forwarded to **any chat**, including groups and channels!
-  - A forwarded widget is always marked `is_copy: true`.
-  - **Author Attribution Invariant**: Telegram servers strictly preserve the bot author forward attribution header even if the forwarding user has enabled privacy settings to hide their identity.
+- **Forwarding Rules (Protocol Architecture)**:
+  - Where forwarding is permitted (non-protected / test environments), shared widgets can be forwarded across chats and carry `is_copy: true`.
+  - **Author Attribution Invariant**: Telegram servers preserve the bot author forward attribution header even if the forwarding user hides their identity.
+  - **Copy Restriction**: `copyMessage` and `copyMessages` cannot copy widget messages.
 
 ### 4.2 Two Types of Widgets: Static vs Shared
 
 | Attribute | Static Widget | Shared Widget (`is_shared: true` / `shared_widget`) |
 | :--- | :--- | :--- |
 | **Object Lifetime** | Bound strictly to message carrier | Server object outliving all carrier messages (like a poll) |
-| **Identifier** | No `widget_id` | Possesses global `widget_id` (`i64`) |
+| **Identifier** | No `widget_id` | Possesses global `widget_id` (`String` in Bot API 10.4; `long` in MTProto TL) |
 | **Forward Behavior** | HTML & `public_data` copied **frozen** | All forwards reference the same live server object |
 | **Forward Queries** | Forwards **cannot** query the bot | Forwards **can** query the bot (if `allow_queries: true`) |
 | **Global State Edits** | Can only edit original message | `editSharedWidgetData` updates all instances instantly |
@@ -210,11 +213,19 @@ Emitted when a user taps an original widget in PM or in a group where the bot is
     "message_id": 4567,
     "chat_instance": "7891234567890123456",
     "chat_type": "supergroup",
+    "type": { "type": "data" },
     "data": "action:vote_option_1",
-    "widget_id": 987654321
+    "widget_id": "987654321"
   }
 }
 ```
+
+#### `WidgetQueryType` Variants (Official Bot API 10.4):
+Both `WidgetQuery` and `SharedWidgetQuery` include a required `type` discriminator (`WidgetQueryType`):
+- **`WidgetQueryTypeData`** (`type: "data"`): Standard query data with optional `wallet_card: TonWalletCard`.
+- **`WidgetQueryTypeSignData`** (`type: "sign_data"`): TON wallet signed payload (`wallet: WidgetQueryWallet`, `sign_data: String` JSON-serialized, signed for domain `bot<bot_id>`).
+- **`WidgetQueryTypeSentTransaction`** (`type: "sent_transaction"`): TON transaction notification (`wallet: WidgetQueryWallet`, `msg_hash: String`).
+- **`WidgetQueryWallet`**: `address: String`, `amount: String` (smallest units decimal), optional `public_key: String` (hex), optional `state_init: String` (base64, omitted iff `public_key` is omitted).
 
 #### 2. `widget_query` (From Inline Messages)
 Emitted when an interaction occurs on an inline-sent widget message:
@@ -224,15 +235,16 @@ Emitted when an interaction occurs on an inline-sent widget message:
 #### 3. `shared_widget_query` (From Forwarded Copies)
 **Privacy Protection Invariant**: When a user taps a widget in a forwarded chat (where the bot may not be a member), Telegram dispatches `shared_widget_query`.
 - **Zero Chat Leaks**: The bot receives **NO chat information**, **NO message_id**, and **NO chat_instance**.
-- The bot receives strictly: `id`, `from`, `data`, and `widget_id`.
+- The bot receives strictly: `id`, `from`, `type`, `data`, and `widget_id` (`String`).
 ```json
 {
   "update_id": 901234568,
   "shared_widget_query": {
     "id": "query_nonce_789012",
     "from": { "id": 87654321, "first_name": "Bob" },
+    "type": { "type": "data" },
     "data": "action:vote_option_1",
-    "widget_id": 987654321
+    "widget_id": "987654321"
   }
 }
 ```
@@ -306,20 +318,40 @@ pub struct SendWidget {
     pub chat_data: Option<String>,
 }
 
-/// Representation of received Widget media
 #[derive(Debug, Clone, Deserialize)]
-pub struct WidgetMedia {
-    pub is_copy: Option<bool>,
-    pub can_send_queries: Option<bool>,
-    pub can_send_background_queries: Option<bool>,
-    pub width: i32,
-    pub height: i32,
+pub struct Widget {
+    pub id: Option<String>,
+    pub width: Option<i32>,
+    pub height: Option<i32>,
+    pub html: String,
     pub public_data: Option<String>,
     pub chat_data: Option<String>,
-    pub widget_id: Option<i64>,
 }
 
-/// Incoming widget query from original message
+#[derive(Debug, Clone, Deserialize)]
+pub struct WidgetQueryWallet {
+    pub address: String,
+    pub amount: String,
+    pub public_key: Option<String>,
+    pub state_init: Option<String>,
+}
+
+#[derive(Debug, Clone, Deserialize)]
+#[serde(tag = "type", rename_all = "snake_case")]
+pub enum WidgetQueryType {
+    Data {
+        wallet_card: Option<serde_json::Value>,
+    },
+    SignData {
+        wallet: WidgetQueryWallet,
+        sign_data: String,
+    },
+    SentTransaction {
+        wallet: WidgetQueryWallet,
+        msg_hash: String,
+    },
+}
+
 #[derive(Debug, Clone, Deserialize)]
 pub struct WidgetQuery {
     pub id: String,
@@ -327,19 +359,22 @@ pub struct WidgetQuery {
     pub chat: Option<serde_json::Value>,
     pub message_id: Option<i64>,
     pub inline_message_id: Option<String>,
-    pub chat_instance: Option<String>,
+    pub chat_instance: String,
     pub chat_type: Option<String>,
+    #[serde(rename = "type")]
+    pub query_type: WidgetQueryType,
     pub data: String,
-    pub widget_id: Option<i64>,
+    pub widget_id: Option<String>,
 }
 
-/// Incoming query from forwarded copy of shared widget
 #[derive(Debug, Clone, Deserialize)]
 pub struct SharedWidgetQuery {
     pub id: String,
     pub from: serde_json::Value,
+    #[serde(rename = "type")]
+    pub query_type: WidgetQueryType,
     pub data: String,
-    pub widget_id: i64,
+    pub widget_id: String,
 }
 
 /// Payload for answerWidgetQuery
@@ -365,10 +400,9 @@ pub struct EditMessageWidgetData {
     pub chat_data: Option<String>,
 }
 
-/// Payload for editSharedWidgetData
 #[derive(Debug, Clone, Serialize)]
 pub struct EditSharedWidgetData {
-    pub widget_id: i64,
+    pub widget_id: String,
     pub public_data: String,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub cache_time: Option<u32>,

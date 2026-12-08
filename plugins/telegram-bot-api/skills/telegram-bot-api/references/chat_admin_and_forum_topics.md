@@ -1,6 +1,6 @@
 # Chat Administration, Forum Topics & Member Moderation Master Reference
 
-This manual provides exhaustive, production-grade specifications for managing groups, channels, forum topics, administrator permissions, member bans, and invite links in the Telegram Bot API (covering Bot API 7.x through 10.3).
+This manual provides exhaustive, production-grade specifications for managing groups, channels, forum topics, administrator permissions, member bans, and invite links in the Telegram Bot API (covering Bot API 7.x through 10.5).
 
 ---
 
@@ -28,6 +28,8 @@ Creates a new topic in a forum supergroup or a private chat with a user.
 - `deleteForumTopic`: Permanently deletes the forum topic thread and all messages within it. Requires `can_delete_messages` admin right.
 - `unpinAllForumTopicMessages`: Unpins all pinned messages inside a specific topic (`message_thread_id`). Requires `can_pin_messages`.
 - `getForumTopicIconStickers`: Retrieves an array of custom emoji `Sticker` objects approved by Telegram for use as forum topic icons.
+- **Private Bot Topic Deep Links (`Bot API 10.4+`)**: `https://t.me/<bot_username>/<message_thread_id>` links directly to a private-chat bot topic (opens strictly for the user who owns that topic).
+- **Private Chat Topic Sidebar (`Bot API 10.5+`)**: Toggle sidebar presentation via `setMySettings(has_topic_sidebar=true)`; inspect status on `BotFullInfo.has_topic_sidebar`.
 
 ---
 
@@ -86,7 +88,7 @@ Methods for modifying group metadata, avatars, and pinned messages:
 ### 4.2 Restricting Permissions (`restrictChatMember`)
 
 Applies granular permissions via `ChatPermissions`:
-- `can_send_messages`, `can_send_audios`, `can_send_documents`, `can_send_photos`, `can_send_videos`, `can_send_video_notes`, `can_send_voice_notes`, `can_send_polls`, `can_send_other_messages`, `can_add_web_page_previews`, `can_change_info`, `can_invite_users`, `can_pin_messages`, `can_manage_topics`.
+- `can_send_messages`, `can_send_audios`, `can_send_documents`, `can_send_photos`, `can_send_videos`, `can_send_video_notes`, `can_send_voice_notes`, `can_send_polls`, `can_send_other_messages` *(includes HTML widgets since Bot API 10.4)*, `can_add_web_page_previews`, `can_change_info`, `can_invite_users`, `can_pin_messages`, `can_manage_topics`.
 - **`use_independent_chat_permissions: true`**: Evaluates individual granular media permissions (`can_send_photos`, `can_send_videos`) independently rather than falling back to the broad `can_send_messages` gatekeeper.
 
 ### 4.3 Administrator Promotion (`promoteChatMember`)

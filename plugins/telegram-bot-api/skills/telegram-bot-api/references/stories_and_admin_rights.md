@@ -70,7 +70,7 @@ When inspecting or restricting chat participants via `getChatMember` and `restri
 | `can_send_video_notes` | `Boolean` | Send round video messages. |
 | `can_send_voice_notes` | `Boolean` | Send voice audio messages. |
 | `can_send_polls` | `Boolean` | Send polls and checklists. |
-| `can_send_other_messages`| `Boolean` | Send animations (GIFs), games, stickers, or invoke inline bots. |
+| `can_send_other_messages`| `Boolean` | Send animations (GIFs), games, stickers, HTML widgets *(Bot API 10.4+)*, or invoke inline bots. |
 | `can_add_web_page_previews`| `Boolean` | Attach link previews to sent messages. |
 | `can_react_to_messages` | `Boolean` | Add emoji reactions to messages. *(Defaults to `can_send_messages`)*. |
 | `can_edit_tag` | `Boolean` | Edit their own member tag. *(Defaults to `can_pin_messages`)*. |
@@ -106,8 +106,8 @@ Bots acting on behalf of managed business accounts can publish and edit stories 
 | `post_to_chat_page` | `Boolean` | Optional | Pass `true` to keep the story permanently accessible on the profile page after expiration. |
 | `protect_content` | `Boolean` | Optional | Protects story from forwarding, downloading, and screenshotting. |
 
-### 2.2 Story Areas (`StoryArea`):
-Interactive widgets placed over the story:
+### 2.2 Story Areas (`StoryArea` & `AreaPosition`):
+Interactive widgets placed over the story *(note: in Bot API 10.4, `StoryAreaPosition` was renamed to **`AreaPosition`**, shared with `TonWalletCardSticker`)*:
 - `StoryAreaTypeLocation`: Clickable venue/location pin.
 - `StoryAreaTypeSuggestedReaction`: Interactive reaction widget.
 - `StoryAreaTypeMessage`: Clickable quote linking to a message.
