@@ -171,7 +171,7 @@ chmod +x update.sh && ./update.sh
 
 ```text
 ├── assets/
-│   └── logo.svg                 # الشعار الرسمي للحزمة (Acrylic Optical Balance)
+│   └── logo.svg                 # الشعار الرسمي للحزمة (7-Module Antigravity Hex Matrix)
 ├── keys/
 │   └── keys.json                # ملف المفاتيح المعزولة (فارغ افتراضياً)
 ├── plugins/
