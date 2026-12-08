@@ -3,20 +3,22 @@ name: design-vault-21st
 description: >-
   Empirical design intelligence, official MIT 21st.dev runtime workflows
   (9 SHA-256 verified skills), 47 complete Light+Dark OKLCH Tailwind v4 themes
-  (theme_vault.py), offline 16-rule UI reviewer (ui_review.py), runnable
-  React 19 + CSS component recipes (Liquid Glass refraction, 3D glass folders,
+  (theme_vault.py), offline 27-rule UI, Zero-AI-Aura & 60/120fps reviewer
+  (ui_review.py), Exa-verified Zero-AI-Slop Manifesto & 60fps rendering budget,
+  runnable React 19 + CSS component recipes (Liquid Glass, 3D glass folders,
   1D physics clothing rail, FanDeck arc cards, fixed-DOM Wallet stack, Auth UI),
-  11 open-source icon sets (17,579 icons / 2,111 animated), 122 verified fonts,
-  and the 78-category 21st.dev taxonomy. Use when picking themes, building
-  Liquid Glass, interactive folders, e-commerce product hovers, auth/login
-  screens, shaders/gradients, icons, or running deterministic UI reviews.
-version: 2.0.0
+  WebGL/fluid physics standards, 11 open-source icon sets (17,579 icons / 2,111
+  animated), 122 verified fonts, and the 78-category 21st.dev taxonomy. Use when
+  picking themes, eliminating AI aura/glows, optimizing 60/120fps WebGL & blur
+  budgets, building Liquid Glass, interactive folders, e-commerce product hovers,
+  auth/login screens, shaders/gradients, icons, or running deterministic UI reviews.
+version: 2.4.0
 license: MIT
 ---
 
-# 21st.dev Design Intelligence, Official Workflows & Component Vault (`v2.0.0`)
+# 21st.dev Design Intelligence, Official Workflows & Component Vault (`v2.4.0`)
 
-Verified design tokens, **9 official SHA-256-verified MIT `21st.dev` workflow skills** (`21st-design-runtime v1.1.1`), **47 complete Light+Dark OKLCH themes**, **6 runnable React 19 + CSS recipes**, and **2 offline zero-dependency Python CLIs** (`theme_vault.py` & `ui_review.py`). See [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md) for full MIT / Apache-2.0 attribution.
+Verified design tokens, **9 official SHA-256-verified MIT `21st.dev` workflow skills** (`21st-design-runtime v1.1.1`), **47 complete Light+Dark OKLCH themes**, **6 runnable React 19 + CSS recipes**, an **Exa-verified Zero-AI-Aura Manifesto**, a **60/120 FPS Chromium Rendering & WebGL Budget**, and **2 offline zero-dependency Python CLIs** (`theme_vault.py` & 27-rule `ui_review.py`). See [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md) for full MIT / Apache-2.0 attribution.
 
 ## 1. Progressive-Disclosure Reference Map
 
@@ -24,7 +26,10 @@ Load only the reference matching your active task:
 
 | Task | File | Contents |
 | :--- | :--- | :--- |
+| **Zero-AI-Aura Manifesto (Exa-verified)** | [`references/zero-ai-slop-manifesto.md`](references/zero-ai-slop-manifesto.md) | Wave-1 & Wave-2 AI tell eradication (no radial hero glow, no faint dark grid, no neon shadows, no gradient text, no shouting eyebrows, no reflex cream+terracotta), Echo UI single-key-light physics, Jakub Krehel shadow-ring edges, `[hidden]` CSS guard |
+| **60/120 FPS Rendering & WebGL Budget (Exa-verified)** | [`references/rendering-60fps-budget.md`](references/rendering-60fps-budget.md) | Bans `backdrop-filter: url(#svg)` (Chromium `#404285923`), scroll-chrome blur stacking, WebGL-over-blur sync bubbles, `getBoundingClientRect()` in `rAF`, and perpetual idle `rAF`; enforces `<= 2` active WebGL contexts, demand-driven sleep, hoisted typed arrays, and `content-visibility: auto` |
 | **47 Light+Dark OKLCH themes & Tailwind v4** | [`references/themes-oklch.md`](references/themes-oklch.md) | 17 live `21st.dev` OKLCH themes + 30 `tweakcn` Apache-2.0 presets (`ΔL/ΔC = 0.0000`), `@theme inline` bridge, portability rule, 100 editor preset index |
+| **WebGL shaders, fluid physics & physical realism** | [`references/webgl-and-fluid-physics.md`](references/webgl-and-fluid-physics.md) | REA-verified blueprints: coupled 2-substep 1D apparel rail collision + FLIP 360° spin modal, continuous `340×272` Bézier glass folders + progressive fBm optical canvas + SVG specular rims, dual-shader WebGL Liquid Checkout (caustic water card + `smin` metaball focus lens), MIT `FlutedGlass` shader, studio cutout pipeline |
 | **Runnable React 19 + CSS recipes** | [`references/component-recipes.md`](references/component-recipes.md) | Copy-ready code: `LiquidGlassButton` (`<feDisplacementMap>` + specular `mask-composite`), `GlassFolderCard`, `useRailPhysics` (1D hanger physics), `FanDeckCard`, fixed-DOM `CardWallet`, accessible `AuthPanel` |
 | **Liquid Glass, shadows & backdrops** | [`references/liquid-glass-and-surfaces.md`](references/liquid-glass-and-surfaces.md) | `.g3-root` dark inset sheen, isolated `z-index: 0` lens math, radial dot desks (`22×22px`), 12 gradient archetypes, WCAG `4.5:1` glass contrast guard |
 | **Interaction specs & 5 Auth archetypes** | [`references/tactile-interactions-and-auth.md`](references/tactile-interactions-and-auth.md) | Full behavioral blueprints for folders, 1D product rail + 4 e-commerce hover cards, 5 Auth/OTP systems, floating dock, text shimmer, templates |
@@ -46,14 +51,14 @@ python scripts/theme_vault.py --fonts --group serif
 python scripts/theme_vault.py --presets
 ```
 
-### B. Deterministic Local UI Reviewer (`scripts/ui_review.py` — 16 Rules)
-Offline Python port of MIT `@21st-dev/cli` `21st review` (+ `21st-portability-oklch-var` check):
+### B. Deterministic Local UI Reviewer (`scripts/ui_review.py` — 27 Rules)
+Offline Python port of MIT `@21st-dev/cli` `21st review` (+ `21st-portability-oklch-var` + 6 Exa-verified Zero-AI-Aura checks + 5 Chromium 60/120fps performance gates):
 ```bash
 python scripts/ui_review.py src/
 python scripts/ui_review.py src/ --fix
 python scripts/ui_review.py src/ --strict --json
 ```
-Catches missing `alt`, placeholder `href="#"`, non-semantic `<div onClick>`, `autoFocus`, positive `tabIndex`, `target="_blank"` missing `rel="noopener noreferrer"` (auto-fixable), `outline-none` without `focus-visible:`, `transition-all`, long `duration-700/1000`, `hover:scale-*` shimmer, large fixed widths `w-[>=500px]`, `min-w-[>=500px]`, `overflow-x-hidden`, hardcoded hex/rgb colors, `disabled:pointer-events-none`, and non-portable `oklch(var(--...))` inside `.tsx/.jsx`. Suppress an intentional exception only with a reason: `21st-review-disable-next-line <rule-id> -- <reason>`.
+Catches all 16 accessibility/motion/responsive/portability defects, 6 AI-slop aura defects (`ai-slop-ambient-glow`, `ai-slop-hero-grid`, `ai-slop-gradient-text`, `ai-slop-neon-shadow`, `ai-slop-sparkle-badge`, `ai-slop-eyebrow-spam`), AND 5 Chromium 60/120fps performance killers (`perf-svg-backdrop-filter`, `perf-heavy-backdrop-blur`, `perf-universal-will-change`, `perf-raf-layout-thrash`, `perf-raf-no-visibility-pause`). Suppress an intentional exception only with a reason: `21st-review-disable-next-line <rule-id> -- <reason>`.
 
 ## 3. Mandatory Build Execution Contract
 

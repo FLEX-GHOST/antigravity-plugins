@@ -10,7 +10,7 @@ Optical surface recipes extracted from live `21st.dev` CSS bundles (`21st.dev` `
 | **Rim lighting** | Multi-stop **inset** specular highlight (`0.25px–1px` bright top/left bevel + subtle inner sheen + crisp outer drop shadow) | Flat `border-white/20` rectangle with uniform opacity on all 4 edges |
 | **Backdrop tinting** | Adaptive semi-opaque tint (`oklch` / `color-mix`) preserving `>= 4.5:1` text contrast over photography or gradients | Bare `bg-white/10` floating over busy bright/dark backgrounds causing illegible labels |
 | **Usage budget** | Focal control or hero object (dock, checkout card, floating pill bar, frosted folder flap, single popover) | Every card, table row, sidebar, input, and footer blurred simultaneously |
-| **GPU discipline** | Bounded elements (`backdrop-blur-md..xl`), `overflow-hidden`, never attached to giant rapid-scroll wrappers | Stacked nested `backdrop-blur-3xl` inside scrolling lists dropping frames on mobile |
+| **GPU discipline** | Bounded static focal elements (`backdrop-blur <= 14px`), `overflow-hidden`, never attached to full-width scrolling chrome (`topbar`/`fixed dock`), never layered over animating WebGL canvases, and **never** `backdrop-filter: url(#svg-filter)` (Chromium `#404285923`) | Stacked nested `backdrop-blur-2xl/3xl`, persistent header+dock blur, or SVG `feDisplacementMap` backdrop filters collapsing scroll FPS |
 
 ## 2. Exact `21st.dev` Production Surface & Shadow System
 
@@ -86,8 +86,8 @@ Architecture synthesized from `Apple Tahoe Liquid Glass Button` (`@jahed`) and `
   z-index: 0;
   border-radius: inherit;
   background: color-mix(in oklch, oklch(0.2 0.01 260) 42%, transparent);
-  backdrop-filter: blur(18px) saturate(180%) brightness(1.08);
-  -webkit-backdrop-filter: blur(18px) saturate(180%) brightness(1.08);
+  backdrop-filter: blur(14px) saturate(150%) brightness(1.05);
+  -webkit-backdrop-filter: blur(14px) saturate(150%) brightness(1.05);
   pointer-events: none;
 }
 
@@ -117,10 +117,10 @@ Architecture synthesized from `Apple Tahoe Liquid Glass Button` (`@jahed`) and `
 }
 ```
 
-### Optional Chromium SVG Edge Refraction (`<feDisplacementMap>`)
-- SVG `url(#glass-refract)` inside `backdrop-filter` works natively in Chromium; Safari/Firefox ignore `url(...)` inside `backdrop-filter` and fall back gracefully when declared as a progressive `@supports` enhancement:
-  - Keep `<feTurbulence>` / displacement map smooth (low frequency `0.008–0.015`, subtle `scale="10..18"`) and apply **only** to the isolated `::before` lens layer so text never blurs or warps.
-  - Pair with `@supports not (backdrop-filter: blur(1px))` fallback to opaque/high-alpha surface (`bg-neutral-900/92` or `bg-white/92`).
+### Banned: SVG `url(#...)` Inside `backdrop-filter` (Chromium `#404285923`)
+- **Never** assign `backdrop-filter: url(#glass-refract)` with `<feDisplacementMap>` in production CSS or JS. Confirmed Chromium Issue `#404285923` (Chrome 134+) shows SVG backdrop filters force full-size cross-process bitmap readbacks on every commit frame, collapsing scroll and interaction FPS.
+- Instead, deliver liquid refraction via a **bounded demand-driven WebGL shader** (see [`webgl-and-fluid-physics.md`](webgl-and-fluid-physics.md) and [`rendering-60fps-budget.md`](rendering-60fps-budget.md)) OR pure compositor multi-stop inset specular rims (`mask-composite: exclude` travelling highlight) with `@supports not (backdrop-filter: blur(1px))` opaque fallbacks (`bg-neutral-900/94` or `bg-white/94`).
+- **Scroll-Chrome Rule:** Persistent `position: sticky` headers and `position: fixed` bottom docks MUST use high-opacity translucent fills (`94–96%`) + shadow-ring borders (`0` backdrop-filter reads per scroll frame). Reserve `backdrop-filter: blur(<= 14px)` strictly for static focal surfaces (`gf-front`, open modal scrim).
 
 ### Milk-Glass Variant (Light Studio Canvas — as in `Glassmorphism Folder Cards`)
 - Surface tint: `linear-gradient(160deg, oklch(1 0 0 / 0.86), oklch(0.97 0.004 260 / 0.68))`
@@ -142,24 +142,26 @@ Inspired by `@gughigug/liquid-glass-checkout` (`911` bookmarks, `#DCEBF5` sky ba
 - **CVC flip:** `transform-style: preserve-3d`, `backface-visibility: hidden` on front/back faces; rotate `180deg` on CVC input focus or explicit `Flip card` toggle button.
 - **Liquid confirmation button:** state machine (`idle -> filling -> confirmed`) where a bottom-origin clip-path/scale fill resolves into a centered checkmark with accessible `aria-live="polite"` status text.
 
-## 5. Studio Desk & Background Textures (Replaces Generic Blur Blobs)
+## 5. Studio Desk & Surface Textures (Zero AI Hero Grids or Glow Blobs)
 
-- **Dotted Desk (`22px × 22px`, used in `glass-folder-cards`):**
+- **Workspace Dot Desk (`22px × 22px`, strictly for interactive folder/board canvases like `glass-folder-cards`, NEVER behind marketing hero copy):**
   ```css
   background-image: radial-gradient(currentColor 1.1px, transparent 1.4px);
   background-size: 22px 22px;
   opacity: 0.13;
   pointer-events: none;
   ```
-- **Compact HIG Dot Grid (`20px × 13px`, used in `sign-up-flow`):** over `#F2F2F7` light / `#000000` dark.
-- **Fixed Film Grain:** single `position: fixed; inset: 0; pointer-events: none; opacity: 0.03;` SVG fractalNoise layer (never attached to scrolling containers).
-- **Shader Alternatives:** `@paper-design/shaders-react` (grain gradient, mesh, waves, warp) or `threejs-webgl` — keep to hero or auth side-panel only (`<= 1` active WebGL canvas per viewport).
+- **Compact HIG Dot Desk (`20px × 13px`, interactive workspace panels only):** over `#F2F2F7` light / `#0A0A0A` matte dark.
+- **Architectural Flat Ground (Default Hero Standard):** Solid clean plaster/white (`#FFFFFF`, `#F4F4F5`, `#EDECE8`) or matte dark (`#101114`) with **zero radial glow clouds, zero faint vertical stripe/square grids, and zero blurred orbs**.
+- **Fixed Film Grain:** Optional single `position: fixed; inset: 0; pointer-events: none; opacity: 0.025;` SVG fractalNoise layer (never attached to scrolling containers).
+- **Opt-In Shaders:** `@paper-design/shaders-react` or `threejs-webgl` ONLY when the brief explicitly requests a shader surface (`<= 1` active WebGL canvas per viewport).
 
-## 6. 12 Verified Gradient Archetypes (`/community/gradients`)
+## 6. Bounded Print & Card Gradients (Opt-In Only — Never Unrequested Hero Glows)
 
-| Family | Archetypes | Best Role |
+> **Strict Anti-AI-Aura Rule:** Never place radial spotlight clouds, aurora washes, or purple/blue gradient blobs behind marketing hero headlines or dark-mode sections unless the user explicitly asks for them (see [`zero-ai-slop-manifesto.md`](zero-ai-slop-manifesto.md)). Use the bounded families below **only** inside framed print cards, peeking folder artwork, or explicit shader briefs:
+
+| Family | Archetypes | Allowed Bounded Role |
 | :--- | :--- | :--- |
-| **Atmosphere** | `Bloom Field`, `Silk Blend`, `Layered Tide` | Soft hero backgrounds, glass folder peeking prints |
-| **Direction** | `Axis Blend`, `Ribbon Field`, `Repeat Bands` | Editorial diagonal light washes, aurora headers |
-| **Pattern** | `Pulse Bars`, `Dither Grid` | Retro/tech dev-tool headers, ASCII/CRT pairings |
-| **Focus** | `Core Glow`, `Echo Rings`, `Orbit Sweep`, `Horizon Glow` | Single anchored radial spotlight behind device/app mockup |
+| **Print Artwork** | `Bloom Field`, `Silk Blend`, `Layered Tide` | Bounded peeking print cards inside frosted glass folders (never full-page hero aura) |
+| **Editorial Bands** | `Axis Blend`, `Ribbon Field`, `Repeat Bands` | Bounded album/poster/card media when explicitly art-directed |
+| **Technical Pattern** | `Pulse Bars`, `Dither Grid` | Retro/hardware micro-panels when paired with explicit monochrome terminal identity |

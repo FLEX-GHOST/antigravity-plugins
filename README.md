@@ -29,7 +29,7 @@
 
 | الملحق | الإصدار | محرك التشغيل | عدد المهارات | عدد الأدوات | نموذج المصادقة | الغرض الأساسي |
 |---|---|---|---|---|---|---|
-| **Frontend Taste** | `v3.2.0` | Native Directive + CLI Linters | 69 | — | بدون مفاتيح | هندسة المواقع، 47 ثيم OKLCH + `21st.dev` (`ui_review.py`)، SVG، 3D/WebGL، GSAP، CSS 2026 وRTL |
+| **Frontend Taste** | `v3.5.0` | Native Directive + CLI Linters | 69 | — | بدون مفاتيح | هندسة المواقع بلا طيف AI (`Zero-AI-Aura`) وأداء `60/120fps`، 47 ثيم OKLCH + `21st.dev` (`ui_review.py` 27 قاعدة) + WebGL/Fluid Physics، SVG، GSAP وRTL |
 | **REA** | `v7.0.0` | Node.js / REA Core | 5 | 274 | بيئة محلية | الهندسة العكسية الشاملة (Ghidra/IDA MCP/Kuna/Frida/Firmware/YARA/Web) |
 | **Exa Search** | `v3.5.1` | Node.js / Exa MCP | 5 | 3 | API Key | البحث الدلالي الذكي واستخراج المحتوى ووكيل البحث العميق |
 | **Snyk Security** | `v2.1.0` *(CLI `1.1309.1`)* | Node.js / Snyk CLI | 1 | 14 | Token | فحص الثغرات (SAST/SCA/SBOM/AIBOM/IaC/Containers/Secrets) |
@@ -41,11 +41,11 @@
 
 ## 2. تفصيل الملحقات (Plugins Breakdown)
 
-### 1. Frontend Taste & UI/UX Suite (`v3.2.0`)
-الحزمة الشاملة لهندسة المواقع، الشعارات والمخططات المتجهية (SVG)، الفن التوليدي، 3D/WebGL، الحركة، اختبارات الجودة، والمعمارية النظيفة. تضم **69 مهارة معزولة ومحدّثة** من مستودعاتها الرسمية ومن حزمة `21st.dev` الرسمية (`MIT`, موثّقة بـ SHA-256) مع أدوات فحص وتصدير ورندر وبحث محلية جاهزة (`theme_vault.py` لـ **47 ثيم OKLCH** + 11 مكتبة أيقونات + 122 خطًا، **`ui_review.py`** بـ **16 قاعدة** مراجعة واجهات مع `--fix`، `svg-lint.mjs`، `icon_lint.py`، `svg_cli.py` برندر Chrome تلقائي، `svg_audit.py`، `search.py` لـ 40 ملف بيانات، وسكربتات `impeccable` و`tasteskill 2.5.1`)، موزّعة على 7 محاور تقنية:
+### 1. Frontend Taste & UI/UX Suite (`v3.5.0`)
+الحزمة الشاملة لهندسة المواقع، الشعارات والمخططات المتجهية (SVG)، الفن التوليدي، 3D/WebGL، الحركة، اختبارات الجودة، والمعمارية النظيفة. تضم **69 مهارة معزولة ومحدّثة** من مستودعاتها الرسمية ومن حزمة `21st.dev` الرسمية (`MIT`, موثّقة بـ SHA-256) ومنهجية **القضاء الكامل على طيف الـ AI (`Zero-AI-Aura`)** وميزانية **أداء `60/120fps` في Chromium** المدعومة ببحث Exa مع أدوات فحص وتصدير ورندر وبحث محلية جاهزة (`theme_vault.py` لـ **47 ثيم OKLCH** + 11 مكتبة أيقونات + 122 خطًا، **`ui_review.py`** بـ **27 قاعدة** مراجعة واجهات ومكافحة طيف الـ AI وأداء المتصفح مع `--fix`، `svg-lint.mjs`، `icon_lint.py`، `svg_cli.py` برندر Chrome تلقائي، `svg_audit.py`، `search.py` لـ 40 ملف بيانات، وسكربتات `impeccable` و`tasteskill 2.5.1`)، موزّعة على 7 محاور تقنية:
 
 * **الذوق البصري ومكافحة AI Slop (10 مهارات):**  
-  `design-taste-frontend` (`v2.5.1`), `design-vault-21st` (`v2.0.0`: 47 ثيم OKLCH + 9 مهارات `21st.dev` MIT رسمية + `ui_review.py` + وصفات React 19 جاهزة لـ Liquid Glass ومجلدات 3D وعلاقة المنتجات 1D والـ Wallet وAuth UI + 17,579 أيقونة), `impeccable` (`v4.13.1`), `high-end-visual-design`, `frontend-design`, `apple-design`, `emil-design-eng`, `visual-design-foundations`, `theme-factory`, `unslop`.
+  `design-taste-frontend` (`v2.5.1`), `design-vault-21st` (`v2.4.0`: منهجية Zero-AI-Aura + ميزانية أداء `60/120fps` + معماريات Dual-WebGL Checkout وfBm Glass Folders وفيزياء 1D Apparel Rail ثلاثية الزوايا الموثقة بـ REA + 47 ثيم OKLCH + 9 مهارات `21st.dev` MIT رسمية + `ui_review.py` 27 قاعدة + 17,579 أيقونة), `impeccable` (`v4.13.1`), `high-end-visual-design`, `frontend-design`, `apple-design`, `emil-design-eng`, `visual-design-foundations`, `theme-factory`, `unslop`.
 * **الحركة والفيزياء وGSAP و3D/WebGL (14 مهارة):**  
   `animate`, `review-animations`, `improve-animations`, `find-animation-opportunities`, `animation-vocabulary`, `animation-performance`, `choreograph`, `gestures`, `ask-sonner`, `gsap-core`, `gsap-react`, `gsap-scrolltrigger`, `gsap-plugins`, `threejs-webgl` (تدمج 13 دليلاً لـ Three.js / R3F / GLSL).
 * **الـ SVG والمخططات والهوية والفن التوليدي (12 مهارة):**  
