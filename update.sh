@@ -145,4 +145,4 @@ if [ -d "$OAUTH_DIR" ] && [ ! -f "$OAUTH_DIR/mcp_oauth_tokens.json" ]; then
   printf '{}\n' > "$OAUTH_DIR/mcp_oauth_tokens.json"
 fi
 
-echo "[5/5] All 7 Antigravity Plugins Updated Successfully!"
+echo "[5/5] All 9 Antigravity Plugins Updated Successfully!"

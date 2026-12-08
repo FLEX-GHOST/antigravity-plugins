@@ -244,7 +244,7 @@ if ((Test-Path $OAuthDir) -and (-not (Test-Path $OAuthFile))) {
   Write-Utf8NoBom -Path $OAuthFile -Content "{}"
 }
 
-Write-Host "[5/5] All 7 Antigravity Plugins Updated Successfully!" -ForegroundColor Green
+Write-Host "[5/5] All 9 Antigravity Plugins Updated Successfully!" -ForegroundColor Green
 
 Get-ChildItem -Path $PluginsDest -Directory | ForEach-Object {
   $Manifest = Join-Path $_.FullName "plugin.json"

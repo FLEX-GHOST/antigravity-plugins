@@ -168,4 +168,4 @@ if ((Test-Path $OAuthDir) -and (-not (Test-Path $OAuthFile))) {
   Write-Utf8NoBom -Path $OAuthFile -Content "{}"
 }
 
-Write-Host "[5/5] All 7 Antigravity Plugins Installed Successfully!" -ForegroundColor Green
+Write-Host "[5/5] All 9 Antigravity Plugins Installed Successfully!" -ForegroundColor Green
