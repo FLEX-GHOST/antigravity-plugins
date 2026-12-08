@@ -1,13 +1,12 @@
 ---
 name: banner-design
-description: "Design banners for social media, ads, website heroes, creative assets, and print. Multiple art direction options with optional generated or supplied visuals. Actions: design, create, generate banner. Platforms: Facebook, Twitter/X, LinkedIn, YouTube, Instagram, Google Display, website hero, print. Styles: minimalist, gradient, bold typography, photo-based, illustrated, geometric, retro, glassmorphism, 3D, neon, duotone, editorial, collage."
-argument-hint: "[platform] [style] [dimensions]"
+description: Design banners for social media, ads, website heroes, and print (LinkedIn, X, YouTube, Instagram, Google Display) across minimalist, gradient, typography, photo, 3D, glassmorphism, and editorial styles.
+argument-hint: '[platform] [style] [dimensions]'
 license: MIT
 metadata:
   author: claudekit
-  version: "1.0.0"
+  version: 1.0.0
 ---
-
 # Banner Design - Multi-Format Creative Banner System
 
 Design banners across social, ads, web, and print formats. Generate multiple art direction options with CSS-built, user-supplied, or optionally generated visual elements. This skill handles banner design only. It does not handle video editing, full website design, or print production.

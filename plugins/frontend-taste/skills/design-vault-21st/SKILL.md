@@ -1,21 +1,9 @@
 ---
 name: design-vault-21st
-description: >-
-  Empirical design intelligence, official MIT 21st.dev runtime workflows
-  (9 SHA-256 verified skills), 47 complete Light+Dark OKLCH Tailwind v4 themes
-  (theme_vault.py), offline 27-rule UI, Zero-AI-Aura & 60/120fps reviewer
-  (ui_review.py), Exa-verified Zero-AI-Slop Manifesto & 60fps rendering budget,
-  runnable React 19 + CSS component recipes (Liquid Glass, 3D glass folders,
-  1D physics clothing rail, FanDeck arc cards, fixed-DOM Wallet stack, Auth UI),
-  WebGL/fluid physics standards, 11 open-source icon sets (17,579 icons / 2,111
-  animated), 122 verified fonts, and the 78-category 21st.dev taxonomy. Use when
-  picking themes, eliminating AI aura/glows, optimizing 60/120fps WebGL & blur
-  budgets, building Liquid Glass, interactive folders, e-commerce product hovers,
-  auth/login screens, shaders/gradients, icons, or running deterministic UI reviews.
+description: Design vault with 47 OKLCH Tailwind v4 themes, 27-rule ui_review.py, Zero-AI-Aura & 60/120fps WebGL/blur budgets, 21st.dev recipes (Liquid Glass, 3D folders, auth UI), 17,579 icons, and 122 fonts.
 version: 2.4.0
 license: MIT
 ---
-
 # 21st.dev Design Intelligence, Official Workflows & Component Vault (`v2.4.0`)
 
 Verified design tokens, **9 official SHA-256-verified MIT `21st.dev` workflow skills** (`21st-design-runtime v1.1.1`), **47 complete Light+Dark OKLCH themes**, **6 runnable React 19 + CSS recipes**, an **Exa-verified Zero-AI-Aura Manifesto**, a **60/120 FPS Chromium Rendering & WebGL Budget**, and **2 offline zero-dependency Python CLIs** (`theme_vault.py` & 27-rule `ui_review.py`). See [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md) for full MIT / Apache-2.0 attribution.

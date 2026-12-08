@@ -1,8 +1,7 @@
 ---
 name: guarding-architecture
-description: "Use when a change crosses module boundaries, adds a dependency direction between modules, touches a critical path, or conflicts with a stated principle - and when writing or updating architecture principles themselves. Encodes structural invariants as named, enforced contracts: statement, rationale, guard. Use whenever \"we'll just import it from there for now\" appears, which is how boundaries die."
+description: Encode and enforce structural architecture invariants (statement, rationale, guard) whenever changes cross module boundaries, add dependencies, or touch critical paths.
 ---
-
 # Guarding architecture
 
 **REQUIRED BACKGROUND:** the `principal-engineering` skill.
