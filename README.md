@@ -6,13 +6,13 @@
 
 <p align="center">
   <strong>حزمة إضافات متكاملة لمنصة Google Antigravity</strong><br>
-  6 إضافات إنتاجية رسمية &bull; 270+ أداة برمجية &bull; 67 مهارة معتمدة مجتمعياً &bull; معمارية عزل محكمة
+  7 إضافات إنتاجية رسمية &bull; 270+ أداة برمجية &bull; 68 مهارة معتمدة &bull; معمارية عزل محكمة
 </p>
 
 <p align="center">
   <img src="https://img.shields.io/badge/Platform-Antigravity%202.0%2B-blue?style=flat-square" alt="Antigravity 2.0+" />
-  <img src="https://img.shields.io/badge/Plugins-6%20Active-emerald?style=flat-square" alt="6 Plugins" />
-  <img src="https://img.shields.io/badge/Skills-67%20Verified-purple?style=flat-square" alt="67 Skills" />
+  <img src="https://img.shields.io/badge/Plugins-7%20Active-emerald?style=flat-square" alt="7 Plugins" />
+  <img src="https://img.shields.io/badge/Skills-68%20Verified-purple?style=flat-square" alt="68 Skills" />
   <img src="https://img.shields.io/badge/Community%20Installs-13.6M%2B-orange?style=flat-square" alt="13.6M+ Installs" />
   <img src="https://img.shields.io/badge/OS-Windows%20%7C%20Linux%20%7C%20macOS-lightgrey?style=flat-square" alt="Cross Platform" />
 </p>
@@ -35,6 +35,7 @@
 | **Snyk Security** | `v2.0.0` | Node.js / Snyk CLI | 1 | 15 | Token | فحص الثغرات الأمنية والتبعيات والحاويات |
 | **Serena** | `v2.0.0` | UVX / LSP Server | 1 | 25 | بيئة محلية | التنقل الدلالي في الكود وإعادة الهيكلة |
 | **Context7** | `v2.0.0` | Node.js / Context7 | 1 | 2 | API Key / حر | جلب التوثيقات البرمجية المحدثة للمكتبات |
+| **Telegram Bot API** | `v10.4.0` | Skill Bundle (23 Specs) | 1 | — | بدون مفاتيح | المرجع الشامل لبوتات تيليجرام (7.x–10.4) و Layer 233 Widgets |
 
 ---
 
@@ -77,6 +78,9 @@
 ### 6. Context7 (`v2.0.0`)
 أداة استدعاء التوثيقات الرسمية المحدثة للمكتبات والأطر البرمجية (React, Next.js, Supabase, Tailwind) لمنع الاعتماد على توثيقات قديمة أو واجهات ملغاة.
 
+### 7. Telegram Bot API (`v10.4.0`)
+المرجع الهندسي الشامل لتطوير بوتات تيليجرام (**Bot API 7.x – 10.4** و **MTProto Layer 233**). يضم مهارة معزولة بنمط Progressive Disclosure مدعومة بـ **23 دليلاً مرجعياً متخصصاً** تغطي الرسائل الغنية (`sendRichMessage`)، مسودات البث للذكاء الاصطناعي، القوالب والـ Carousels (حتى 50 وسائط عبر `<tg-slideshow>`)، لوحات المفاتيح، نجوم تيليجرام (`XTR`) والمدفوعات، وضع الأعمال، القصص، الـ Mini Apps، وودجات `messageMediaWidget` (mini-HTML بحد 4KB zlib-9 / 32KB UTF-8)، إضافةً لوصفات Rust وPython وTypeScript.
+
 ---
 
 ## 3. نظام عزل المفاتيح (`keys/keys.json`)
@@ -91,7 +95,7 @@
 }
 ```
 
-- المفاتيح اختيارية بالكامل؛ تعمل إضافات REA و Serena و Frontend Taste محلياً بالكامل دون الحاجة لأي مفتاح خارجي.
+- المفاتيح اختيارية بالكامل؛ تعمل إضافات REA و Serena و Frontend Taste و Telegram Bot API محلياً بالكامل دون الحاجة لأي مفتاح خارجي.
 - تُحقن المفاتيح تلقائياً في ملفات تهيئة الـ MCP (`mcp_config.json`) الخاصة بكل ملحق أثناء التثبيت، وتظل محفوظة في بيئة المستخدم المحلية فقط.
 
 ---
@@ -184,7 +188,12 @@ chmod +x update.sh && ./update.sh
 │   │   └── skills/              # المهارات الـ 54 المعزولة بالكامل
 │   ├── rea/                     # ملحق الهندسة العكسية (229 أداة)
 │   ├── serena/                  # ملحق التنقل الدلالي للأكواد (LSP)
-│   └── snyk/                    # ملحق الفحص والحماية الأمنية
+│   ├── snyk/                    # ملحق الفحص والحماية الأمنية
+│   └── telegram-bot-api/        # ملحق المرجع الشامل لـ Telegram Bot API (23 دليلاً)
+│       ├── assets/logo.svg
+│       ├── plugin.json
+│       ├── README.md
+│       └── skills/telegram-bot-api/
 ├── install.bat                  # مشغل التثبيت السريع لنظام Windows
 ├── install.ps1                  # سكربت التثبيت البرمجي لـ PowerShell
 ├── install.sh                   # سكربت التثبيت الموحد لـ Linux و macOS

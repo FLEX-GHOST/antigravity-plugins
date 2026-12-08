@@ -184,7 +184,7 @@ if (Test-Path (Split-Path -Parent $OAuthFile)) {
   "{}" | Set-Content $OAuthFile -Encoding UTF8
 }
 
-Write-Host "[5/5] All 6 Antigravity Plugins Updated Successfully!" -ForegroundColor Green
+Write-Host "[5/5] All 7 Antigravity Plugins Updated Successfully!" -ForegroundColor Green
 
 Get-ChildItem -Path $PluginsDest -Directory | ForEach-Object {
   $Manifest = Join-Path $_.FullName "plugin.json"

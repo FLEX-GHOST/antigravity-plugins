@@ -116,4 +116,4 @@ if [ -d "$OAUTH_DIR" ]; then
   echo "{}" > "$OAUTH_DIR/mcp_oauth_tokens.json"
 fi
 
-echo "[5/5] All 6 Antigravity Plugins Installed Successfully!"
+echo "[5/5] All 7 Antigravity Plugins Installed Successfully!"

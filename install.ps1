@@ -118,4 +118,4 @@ if (Test-Path (Split-Path -Parent $OAuthFile)) {
   "{}" | Set-Content $OAuthFile -Encoding UTF8
 }
 
-Write-Host "[5/5] All 6 Antigravity Plugins Installed Successfully!" -ForegroundColor Green
+Write-Host "[5/5] All 7 Antigravity Plugins Installed Successfully!" -ForegroundColor Green

@@ -1,0 +1,35 @@
+<svg width="34" height="34" viewBox="-3 -3 34 34" fill="none" xmlns="http://www.w3.org/2000/svg" shape-rendering="geometricPrecision">
+  <title>Telegram Bot API Logo</title>
+  <defs>
+    <clipPath id="tg_tile_clip">
+      <rect width="28" height="28" rx="4"/>
+    </clipPath>
+    <linearGradient id="tg_bg" x1="1" y1="0" x2="27" y2="28" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#38BDF8"/>
+      <stop offset="46%" stop-color="#229ED9"/>
+      <stop offset="100%" stop-color="#075985"/>
+    </linearGradient>
+    <radialGradient id="tg_light" cx="20%" cy="12%" r="68%">
+      <stop offset="0%" stop-color="#E0F2FE" stop-opacity="0.28"/>
+      <stop offset="100%" stop-color="#38BDF8" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="tg_rim" x1="14" y1="0" x2="14" y2="28" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.34"/>
+      <stop offset="48%" stop-color="#FFFFFF" stop-opacity="0.06"/>
+      <stop offset="100%" stop-color="#FFFFFF" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="tg_fold" x1="19" y1="9" x2="11" y2="20" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#CBEBFC"/>
+      <stop offset="100%" stop-color="#8CCDF5"/>
+    </linearGradient>
+  </defs>
+  <g clip-path="url(#tg_tile_clip)">
+    <rect width="28" height="28" rx="4" fill="url(#tg_bg)"/>
+    <rect width="28" height="28" rx="4" fill="url(#tg_light)"/>
+  </g>
+  <rect x="0.375" y="0.375" width="27.25" height="27.25" rx="3.625" stroke="url(#tg_rim)" stroke-width="0.75"/>
+  <path d="M3.5 8.4V4.65C3.5 4.01 4.01 3.5 4.65 3.5H8.4V4.95H5.25C5.08 4.95 4.95 5.08 4.95 5.25V8.4H3.5ZM19.6 24.5V23.05H22.75C22.92 23.05 23.05 22.92 23.05 22.75V19.6H24.5V23.35C24.5 23.99 23.99 24.5 23.35 24.5H19.6Z" fill="#FFFFFF" fill-opacity="0.36"/>
+  <path d="M11.42 20.35C11.86 20.38 12.06 20.19 12.28 19.97L14.32 18.0L11.77 16.12L11.34 19.95L11.42 20.35Z" fill="#5CB2E6"/>
+  <path d="M9.42 15.05L11.22 20.0C11.33 20.28 11.42 20.36 11.51 20.36L11.83 16.46L19.45 9.55L18.75 9.25L9.42 15.05Z" fill="url(#tg_fold)"/>
+  <path d="M22.58 8.05C22.83 7.06 22.02 6.49 21.06 6.85L5.72 12.74C4.73 13.12 4.76 13.84 5.62 14.12L9.55 15.35L18.62 9.64C19.05 9.37 19.44 9.52 19.12 9.81L11.77 16.43L18.02 21.02C18.73 21.41 19.24 21.21 19.42 20.37L22.58 8.05Z" fill="#FFFFFF"/>
+</svg>
