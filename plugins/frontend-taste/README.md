@@ -125,6 +125,16 @@ A production-grade frontend, SVG, visual identity, 3D/WebGL, motion, QA, and mod
 
 ---
 
+## Live Reference Showcase (`showcase/`)
+
+Inspect every capability end-to-end inside [`showcase/`](showcase/index.html) (**KOVA Studio**: Hero FlutedGlass + 47 OKLCH theme switcher, domain-warped fBm Glass Folders, 10-piece 3-angle Studio Apparel Rail + FLIP 360° inspector, Dual-WebGL Liquid Checkout & Wallet Stack, FanDeck 3D cards, 6-digit OTP Auth, SVG Path-Draw Icons, and Arabic RTL Lab):
+
+```bash
+python -m http.server 4173 --bind 127.0.0.1 --directory plugins/frontend-taste/showcase
+```
+
+---
+
 ## Scope Isolation
 
 All **69 skills** reside exclusively under `plugins/frontend-taste/skills/` (never duplicated into `~/.gemini/config/skills/`), guaranteeing clean uninstall/toggle lifecycles and zero cross-plugin name collisions.

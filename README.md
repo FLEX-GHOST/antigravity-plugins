@@ -59,6 +59,8 @@
 * **حوكمة الأكواد والمعمارية الموديلار (10 مهارات):**  
   `anti-sycophancy`, `deslop`, `verification-before-completion`, `simplify`, `grill-me`, `executing-plans`, `improve-codebase-architecture`, `guarding-architecture`, `architecture-patterns`, `api-and-interface-design`.
 
+* **موقع العرض التطبيقي المضمّن (`plugins/frontend-taste/showcase/`):** نموذج **KOVA Studio** حي متكامل يضم Hero FlutedGlass و47 ثيم OKLCH والمجلدات الزجاجية `fBm` وسكة الملابس ثلاثية الزوايا وبوابة الدفع السائلة Dual-WebGL & Wallet Stack، ويُشغَّل محلياً عبر `python -m http.server 4173 --directory plugins/frontend-taste/showcase`.
+
 ### 2. REA — Reverse Engineer Anything (`v7.0.0`)
 منظومة الهندسة العكسية الاحترافية (**274 أداة MCP** و5 مهارات متزامنة مع `morluto/rea@rea-agents-7.0.0`). تدعم تفكيك وتحليل ملفات الـ Native الثنائية (PE, ELF, Mach-O) عبر Ghidra (مع تعريف تواقيع الدوال والـ structs) و**Hex-Rays IDA MCP** و**Kuna x86-64 PE** وRizin وCutter وGDB وFrida، إضافةً إلى استخراج Firmware/Packages دون اتصال (Apple Image4, Qualcomm MBN, UBI, DTBO, 8051, ARM M-profile, RISC-V `ilp32f`, `.pkg`, `.deb`, `.vsix`, OCI, ISO 9660, UnityFS LZMA)، فحص YARA، سجلات Kubernetes/auditd/systemd، تطبيقات الويب وElectron (`structure-only` وExpo Router)، تطبيقات Android (`jadx-headless-mcp 0.8.0` / ADB / APKTool / JEB)، و`mitmdump 12.3.1` وحزم PCAP.
 

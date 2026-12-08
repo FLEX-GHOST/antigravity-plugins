@@ -1,0 +1,85 @@
+.rail-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  display: grid;
+  place-items: center;
+  padding: 1.5rem;
+  background: color-mix(in oklch, var(--background) 88%, transparent);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+}
+
+.rail-modal-close {
+  position: fixed;
+  top: 1.25rem;
+  right: 1.25rem;
+  z-index: 65;
+}
+
+.rail-modal-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 22rem);
+  gap: 2.5rem;
+  align-items: center;
+  width: min(920px, 100%);
+}
+
+.rail-spin-stage {
+  position: relative;
+  margin-inline: auto;
+  width: min(320px, 75vw);
+  aspect-ratio: 0.72;
+  perspective: 1400px;
+  cursor: grab;
+  touch-action: pan-y;
+}
+
+.rail-spin-stage:active { cursor: grabbing; }
+
+.rail-suspend-rod {
+  position: absolute;
+  left: 50%;
+  top: -40vh;
+  height: calc(40vh + 16px);
+  width: 3px;
+  transform: translateX(-50%);
+  background: linear-gradient(90deg, oklch(0.84 0.005 260), oklch(0.42 0.005 260));
+}
+
+.rail-spin-body {
+  position: absolute;
+  inset: 0;
+  transform-style: preserve-3d;
+}
+
+.rail-spin-face {
+  position: absolute;
+  inset: 0;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+
+.rail-spin-back { transform: rotateY(180deg); }
+
+.rail-modal-specs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+  margin: 1rem 0 1.25rem;
+  padding: 0;
+  list-style: none;
+}
+
+.rail-modal-specs li {
+  padding: 0.28rem 0.7rem;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  font-size: 0.76rem;
+  color: var(--muted-foreground);
+}
+
+@media (max-width: 820px) {
+  .rail-modal-grid { grid-template-columns: 1fr; gap: 1.5rem; text-align: center; }
+  .rail-modal-specs { justify-content: center; }
+}
