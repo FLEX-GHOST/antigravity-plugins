@@ -1,96 +1,127 @@
-# Frontend Taste (`v2.10.0`)
+<p align="center">
+  <img src="assets/logo.svg" width="68" height="68" alt="Frontend Taste Plugin Logo" />
+</p>
 
-The definitive clean UI/UX and frontend engineering plugin for Antigravity, curated to permanently eradicate generic AI templates, purple gradient meshes, Inter-font monotony, boolean prop proliferation, and janky transitions.
+# Frontend Taste (`v3.0.0`)
 
-This plugin bundles **54 official, community-verified skills (over 13.6M+ total installs)** from the world's premier creators (Anthropic, Vercel Labs, Emil Kowalski, Addy Osmani, Paul Bakaus, GreenSock, Leonxlnx, NextLevelBuilder).
-
----
-
-## 1. The 54 Bundled Skills
-
-### Layer A: Visual Design, Aesthetics & Anti-Slop
-| Skill | Author / Source | Ecosystem Installs | Purpose |
-| :--- | :--- | :--- | :--- |
-| **`design-taste-frontend`** | `leonxlnx/taste-skill` | **745.5K+** | Anti-slop frontend engine with 66KB section templates, card libraries, background textures, and brief inference. |
-| **`high-end-visual-design`** | `leonxlnx/taste-skill` | **458.9K+** | $150k+ agency visual mastery, asymmetric Bento grids, double-bezel card architecture, nested pill CTAs. |
-| **`frontend-design`** | `anthropics/skills` | **1.1M+** | High-contrast typography hierarchies, intentional chromatic palettes, elimination of hallmark AI tells. |
-| **`unslop`** | `heydamir/unslop` | Anti-Slop Standard | Eradication of AI slop, decorative lines, artificial glows, and visual noise from UI code. |
-| **`apple-design`** | `emilkowalski/skills` | **279.6K+** | Apple Human Interface Guidelines (HIG), continuous squircle geometry, and WWDC fluid interfaces. |
-| **`emil-design-eng`** | `emilkowalski/skills` | Emil Kowalski | Tactile component craft, micro-interactions, and visual polish. |
-| **`visual-design-foundations`** | Community Verified | Design Tokens | Structural hierarchy, typographic scale, chromatic tension, and negative space principles. |
-| **`theme-factory`** | `anthropics/skills` | **99.8K+** | 10 pre-set chromatic themes, typography pairings, and design token generators. |
-
-### Layer B: Motion, Animation Physics & Micro-Interactions
-| Skill | Author / Source | Ecosystem Installs | Purpose |
-| :--- | :--- | :--- | :--- |
-| **`improve-animations`** | `emilkowalski/skills` | **255.1K+** | Codebase-wide motion audits, jank elimination, and physics spring curve tuning. |
-| **`animation-vocabulary`** | `emilkowalski/skills` | **268.1K+** | Physical animation terminology (chassis, dampening, follow-through, spring stiffness). |
-| **`find-animation-opportunities`**| `emilkowalski/skills` | **238.9K+** | Identifying static, dead UI moments and prescribing exact micro-interactions. |
-| **`animate`** | `emilkowalski/skills` | **426.0K+** | Building production-ready physics animations: Apple springs, FLIP transitions, gesture velocity. |
-| **`review-animations`** | `emilkowalski/skills` | **289.3K+** | Motion review, physics-based spring curves (stiffness, damping), and micro-staggering. |
-| **`animation-performance`** | `emilkowalski/skills` | **66.8K+** | 60/120fps GPU frame budget profiling, composite-only properties, zero layout thrashing. |
-| **`choreograph`** | `emilkowalski/skills` | **7.2K+** | Multi-element animation orchestration, staggered reveals, and sequenced timelines. |
-| **`ask-sonner`** | `emilkowalski/skills` | **166.9K+** | Accessible interactive toast notifications and micro-feedback craft via Sonner. |
-| **`gsap-core`** | GreenSock Official | Industry Standard | High-performance vector motion timelines, SVG tweening, and physics choreography. |
-| **`gsap-react`** | `greensock/gsap-skills`| **73.9K+** | Official GSAP React integration, useGSAP hook, timeline cleanup, and context scoping. |
-
-### Layer C: Vector Engineering, Branding & SVG
-| Skill | Author / Source | Ecosystem Installs | Purpose |
-| :--- | :--- | :--- | :--- |
-| **`svg-precision-skill`** | Tested + Audited | Math Precision | Deterministic mathematical vector modeling, explicit scene graphs, pixel-grid snapping. |
-| **`svg-animations`** | `supermemoryai/skills` | **2.7K+** | Handcrafted SVG animations using native SMIL, path drawing, and animated spinners. |
-| **`svg-icon-generator`** | Verified Systems | Standardized | Standardized 24x24/32x32 UI icon geometry, uniform stroke alignment, and optical centering. |
-| **`svg-logo-designer`** | `rknall/claude-skills` | **8.6K+** | Professional vector marks, brand iconography, responsive viewBox architecture. |
-| **`logo-design`** | 1,400+ SVG Library | Senior Identity | Professional logo and brand-mark design system with optical testing and automated SVG audits. |
-| **`brandkit`** | `leonxlnx/taste-skill` | **390.7K+** | Complete brand-guidelines boards, logo systems, identity decks, and visual presentations. |
-| **`thesvg`** | `glincker/thesvg` | 7,600+ Logos | Official pixel-perfect brand logos and cloud architecture vectors (AWS, Azure, GCP, Stripe). |
-
-### Layer D: React 19, Vercel & Web Performance
-| Skill | Author / Source | Ecosystem Installs | Purpose |
-| :--- | :--- | :--- | :--- |
-| **`vercel-react-best-practices`** | `vercel-labs/agent-skills` | **878.6K+** | 70 rules for eliminating waterfalls, optimizing bundle sizes, and React 19 / Next.js patterns. |
-| **`vercel-react-view-transitions`**| `vercel-labs/agent-skills` | **183.2K+** | Native browser View Transitions API, shared element morphing, and page transitions. |
-| **`vercel-optimize`** | `vercel-labs/agent-skills` | **124.0K+** | Vercel deployment, edge caching, serverless runtime, and cold-start optimization. |
-| **`composition-patterns`** | `vercel-labs/agent-skills` | **442.4K+** | Scalable React composition patterns preventing boolean prop proliferation. |
-| **`core-web-vitals`** | `addyosmani/web-quality` | **34.1K+** | Targeted optimization for INP, LCP, and CLS using field and lab performance evidence. |
-| **`web-design-guidelines`** | `vercel-labs/agent-skills` | **835.8K+** | Auditing layouts against Web Interface Guidelines, touch targets, and responsive UX. |
-
-### Layer E: Accessibility, Component Architecture & QA
-| Skill | Author / Source | Ecosystem Installs | Purpose |
-| :--- | :--- | :--- | :--- |
-| **`accessibility`** | `addyosmani/web-quality` | **67.9K+** | WCAG 2.2 AAA compliance, focus traps, keyboard navigation, and screen reader announcements. |
-| **`frontend-ui-engineering`** | `addyosmani/agent-skills`| **76.5K+** | Production-grade UI architecture, responsive layouts, accessibility, and anti-AI aesthetic. |
-| **`break-ui`** | `emilkowalski/skills` | **94.8K+** | Adversarial UI stress-testing with worst-case data, unbreakable strings, and overflow tests. |
-| **`shadcn`** | Official Community | Registry Primitives | Accessible shadcn/ui components, registry integration, and custom theme presets. |
-| **`tailwind-design-system`** | Tailwind v4 Standard | Production Tokens | Design tokens, semantic styling, and responsive layout patterns. |
-| **`pick-ui-library`** | `emilkowalski/skills` | **213.7K+** | Curated taste-driven UI library selection (Base UI, Sonner, NumberFlow, cmdk). |
-| **`prototype`** | `emilkowalski/skills` | **202.4K+** | Multi-variant UI generation behind visual pickers for rapid design iteration. |
-| **`web-artifacts-builder`** | `anthropics/skills` | **117.0K+** | Multi-component web artifacts using modern React and Tailwind primitives. |
-| **`design-mobile-apps`** | `designed-by-ai/skills` | **1.3M+** | Mobile app screen design, touch interactions, and responsive React Native / HTML. |
-| **`canvas-design`** | `anthropics/skills` | **128.7K+** | Generative visual art, poster aesthetics, and canvas manifestos. |
-| **`brand-guidelines`** | `anthropics/skills` | **117.0K+** | Corporate brand standards, color palettes, and typographic styling. |
-
-### Layer F: Engineering Truth & Governance
-| Skill | Author / Source | Ecosystem Installs | Purpose |
-| :--- | :--- | :--- | :--- |
-| **`anti-sycophancy`** | Truth Protocol | Engineering Invariant | Eliminating sycophantic agreement; empirical verdict-first technical decision making. |
-| **`deslop`** | Clean Code Standard | Deslop Rule | Purging AI slop, unwanted comments, and defensive boilerplate from codebases. |
-| **`verification-before-completion`**| Verification Law | Empirical Proof | Pre-completion empirical verification; running build, test, and lint before claiming completion. |
-| **`simplify`** | Simplicity Law | Anti-Sprawl | Refactoring and simplifying recently modified code; deleting premature abstractions. |
-| **`grill-me`** | Deep Interview | Design Protocol | Adversarial design interview to resolve ambiguities before implementation. |
-| **`executing-plans`** | Execution Law | Strict Execution | Step-by-step implementation execution without midway halting. |
-| **`improve-codebase-architecture`**| Architecture Standard | Modularity | Modular boundary separation, clean interfaces, and refactoring architectural sprawl. |
-
-### Layer G: Architecture Boundaries & Modular Design
-| Skill | Author / Source | Ecosystem Installs | Purpose |
-| :--- | :--- | :--- | :--- |
-| **`guarding-architecture`** | `riekelt/skills` | **22.6K+** | Enforces structural architectural boundaries, prevents God-files, and isolates feature modules. |
-| **`architecture-patterns`** | `wshobson/skills` | **25.0K+** | Clean Architecture, domain-driven tactical patterns, bounded contexts, and separation of concerns. |
-| **`api-and-interface-design`** | `addyosmani/skills` | **71.2K+** | Modular interface contracts, ergonomic API shapes, and strict component props design. |
-
+A production-grade frontend, SVG, visual identity, 3D/WebGL, motion, QA, and modular architecture plugin for **Google Antigravity**. Bundles **68 verified, fully isolated skills** synced to official upstream repositories (zero broken cross-skill links, zero stubs, zero global scope pollution) alongside working Node.js and Python linters, renderers, and searchable design databases.
 
 ---
 
-## 2. Architecture & Scope Isolation
+## Bundled Executable Tooling (Zero Extra Installs Required)
 
-All 54 skills reside exclusively within this plugin (`plugins/frontend-taste/skills/`) and are never duplicated into the global `~/.gemini/config/skills/` directory, ensuring zero token bloat and preventing tool routing degradation.
+| Tool | Location | Purpose |
+| :--- | :--- | :--- |
+| **`svg-lint.mjs`** | `skills/svg-diagram/tools/svg-lint/bin/svg-lint.mjs` | 12-check Node.js SVG diagram linter (overlap, connector routing, text overflow, viewBox clipping, palette, XML escaping) |
+| **`icon_lint.py`** | `skills/svg-icon-generator/scripts/icon_lint.py` | Lucide 24×24 safe-zone, stroke uniformity, `currentColor`, accessibility, security (`<script>`), and precision linter |
+| **`svg_cli.py`** | `skills/svg-precision-skill/scripts/svg_cli.py` | Spec-driven deterministic SVG builder, validator, and PNG renderer (with automatic headless Chrome/Edge fallback) |
+| **`svg_audit.py` / `render_png.py`** | `skills/logo-design/scripts/` | Brand-mark complexity/angle audit, 16px–512px PNG renderer, concept sheets, and 1,400+ SVG logo library search |
+| **`search.py` / `design_system.py`** | `skills/ui-ux-pro-max/scripts/` | Offline search across 40 validated CSV datasets (styles, palettes, font pairings, UX guidelines, icons, charts, stacks) |
+| **`impeccable` / `impeccable.cmd`** | `skills/impeccable/scripts/` | Context loader, live browser DOM inspector, and design command runner (`v4.13.1`) |
+| **`start.mjs` / `gate.mjs` / `consistency.mjs`** | `skills/design-taste-frontend/scripts/` | 10 Node.js scripts for `tasteskill 2.5.1` layout dealing, copy linting, photo fetching, performance & finish gates |
+
+---
+
+## Complete Skill Inventory (68 Isolated Skills)
+
+### Layer A — Visual Taste, Brand Identity & Anti-Slop (9)
+| Skill | Upstream Source | Role |
+| :--- | :--- | :--- |
+| `design-taste-frontend` | `leonxlnx/taste-skill` (`v2.5.1`) | End-to-end anti-slop website engine with 22 references, assets, and 10 Node.js scripts |
+| `impeccable` | `pbakaus/impeccable` (`v4.13.1`) | Full `.gemini` design critique, polish, shape, audit, colorize, typeset & overdrive suite |
+| `high-end-visual-design` | `leonxlnx/taste-skill` | High-craft visual direction, asymmetric Bento grids, double-bezel cards, spacing rhythm |
+| `frontend-design` | `anthropics/skills` | Distinctive aesthetic direction, typography hierarchy, and anti-template craft |
+| `apple-design` | `emilkowalski/skills` | Fluid Cupertino surfaces, optical sizing, depth, spring physics, and restraint |
+| `emil-design-eng` | `emilkowalski/skills` | Invisible UI polish details, tactile feedback, and component craft |
+| `visual-design-foundations` | `wshobson/agents` | Color theory, typographic scale, spacing tokens, and structural hierarchy |
+| `theme-factory` | `anthropics/skills` | 10 complete pre-set theme specifications (`themes/`) and custom theme generation |
+| `unslop` | `heydamir/unslop` | Surgical cleanup of vibecoded AI-looking interfaces, glows, and visual clutter |
+
+### Layer B — Motion, Physics, GSAP & 3D WebGL (14)
+| Skill | Upstream Source | Role |
+| :--- | :--- | :--- |
+| `animate` | `emilkowalski/skills` | Decision-first animation engineering (purpose, tool, curve, interruption, exit) |
+| `review-animations` | `emilkowalski/skills` | High-bar motion code critique grounded in velocity & spring physics |
+| `improve-animations` | `emilkowalski/skills` | Codebase-wide motion audit and prioritized implementation roadmaps |
+| `find-animation-opportunities` | `emilkowalski/skills` | Identifying dead UI moments worthy of motion while rejecting noisy fluff |
+| `animation-vocabulary` | `emilkowalski/skills` | Reverse-lookup glossary turning vague motion descriptions into exact engineering terms |
+| `animation-performance` | `emilkowalski/skills` | 60/120fps composite-only GPU frame budgeting and main-thread jank elimination |
+| `choreograph` | `emilkowalski/skills` | Orchestrating staggers, hero entrances, view swaps, and multi-element timelines |
+| `gestures` | `emilkowalski/skills` | Drag, swipe, press, pointer capture, rubber-banding, and momentum physics |
+| `ask-sonner` | `emilkowalski/skills` | Accessible Sonner toast notifications, promise flows, stacking, and dark-mode styling |
+| `gsap-core` | `greensock/gsap-skills` | Core GSAP API (`to`/`from`/`fromTo`, easing, stagger, `matchMedia`, reduced motion) |
+| `gsap-react` | `greensock/gsap-skills` | Official `useGSAP` hook, scoping refs, and automatic unmount cleanup |
+| `gsap-scrolltrigger` | `greensock/gsap-skills` | ScrollTrigger pinning, scrub timelines, batch reveals, and snap choreography |
+| `gsap-plugins` | `greensock/gsap-skills` | DrawSVG, MorphSVG, SplitText, Flip, MotionPath, Observer, and Draggable |
+| `threejs-webgl` | `CloudAI-X/threejs-skills` | Consolidated hub wrapping all 13 Three.js / R3F / GLSL / PBR / post-processing manuals |
+
+### Layer C — SVG, Diagrams, Identity & Generative Visuals (12)
+| Skill | Upstream Source | Role |
+| :--- | :--- | :--- |
+| `logo-design` | `kaankiziltug/logo-design-skill` | Brand-mark identity workflow, 1,400+ SVG reference library, audit & presentation scripts |
+| `svg-logo-designer` | `rknall/claude-skills` | Multi-variant scalable vector logo exploration and layout concepts |
+| `svg-icon-generator` | Exa-verified (`Lucide` + `SVGO`) | Official 24×24 / 2px-stroke icon spec, WCAG/RTL rules, SVGO config, and `icon_lint.py` |
+| `svg-precision-skill` | `dkyazzentwatwa/chatgpt-skills` | Deterministic JSON-to-SVG builder (`svg_cli.py`), validator & Chrome PNG renderer |
+| `svg-diagram` | `bybit-exchange/svg-diagram` | Hand-placed architecture/flowchart/sequence SVG diagrams + 12-check `svg-lint.mjs` |
+| `svg-animations` | `supermemoryai/skills` | SMIL & CSS path drawing, shape morphing, motion paths, gradients, and masks |
+| `thesvg` | `glincker/thesvg` | 7,600+ official brand SVG logos and cloud architecture icons (AWS, Azure, GCP) |
+| `brandkit` | `leonxlnx/taste-skill` | Brand-guidelines boards, logo systems, identity decks, and art-directed mockups |
+| `brand-guidelines` | `anthropics/skills` | Corporate brand colors, typography standards, and identity consistency |
+| `banner-design` | `nextlevelbuilder/ui-ux-pro-max-skill` | Multi-format creative banner design (hero, social, ads, OpenGraph, print) |
+| `canvas-design` | `anthropics/skills` | Static poster/visual art generation with 80+ bundled typography files (`canvas-fonts/`) |
+| `algorithmic-art` | `anthropics/skills` | Seeded generative p5.js / HTML5 canvas visual art and interactive flow fields |
+
+### Layer D — React 19, Vercel & Modern CSS / Media / RTL (5)
+| Skill | Upstream Source | Role |
+| :--- | :--- | :--- |
+| `vercel-react-best-practices` | `vercel-labs/agent-skills` | 70+ rules covering React 19 / Next.js waterfalls, bundle size, and rendering |
+| `vercel-react-view-transitions` | `vercel-labs/agent-skills` | Native `<ViewTransition>`, `addTransitionType`, and shared-element morphing |
+| `vercel-optimize` | `vercel-labs/agent-skills` | Metric-backed Vercel caching, runtime, bandwidth, and Fluid compute optimization |
+| `composition-patterns` | `vercel-labs/agent-skills` | Compound components, lifted state, React 19 patterns, and full `rules/` library |
+| `modern-css-and-media` | Exa-verified (`web.dev` / MDN / W3C) | Baseline 2024–2026 CSS matrix, AVIF/WebP + 6-file SVG favicons, Arabic RTL bidi guide |
+
+### Layer E — UI Systems & Multi-Platform Building (8)
+| Skill | Upstream Source | Role |
+| :--- | :--- | :--- |
+| `ui-ux-pro-max` | `nextlevelbuilder/ui-ux-pro-max-skill` | 40 CSV design intelligence datasets + `search.py` and `design_system.py` |
+| `frontend-ui-engineering` | `addyosmani/agent-skills` | Production responsive architecture, state handling, accessibility, and craft |
+| `shadcn` | `shadcn-ui/ui` | Official shadcn/ui components, registries, theme presets, and composition |
+| `tailwind-design-system` | `wshobson/agents` | Tailwind CSS v4 tokens, `@theme`, component libraries, and semantic styling |
+| `pick-ui-library` | `emilkowalski/skills` | Curated UI primitive recommendations (Base UI, Sonner, NumberFlow, charts) |
+| `prototype` | `emilkowalski/skills` | Multi-variant UI prototyping behind an interactive visual picker (`PICKER.md`) |
+| `web-artifacts-builder` | `anthropics/skills` | Multi-component React + Tailwind + shadcn HTML artifact builder with init/bundle scripts |
+| `design-mobile-apps` | `designed-by-ai/skills` | Mobile app screen design and touch-first React Native / HTML patterns |
+
+### Layer F — Performance, Accessibility, SEO & Browser QA (10)
+| Skill | Upstream Source | Role |
+| :--- | :--- | :--- |
+| `core-web-vitals` | `addyosmani/web-quality-skills` | Field & lab optimization for LCP, INP, and CLS |
+| `performance` | `addyosmani/web-quality-skills` | End-to-end web loading, runtime profiling, RUM, and asset budgets |
+| `fix-layout-shift` | `emilkowalski/skills` | Root-cause diagnosis and elimination of cumulative layout shifts |
+| `accessibility` | `addyosmani/web-quality-skills` | WCAG 2.2 compliance, ARIA APG, focus traps, keyboard and screen-reader audits |
+| `seo` | `addyosmani/web-quality-skills` | Technical SEO, OpenGraph, JSON-LD structured data, sitemaps, and crawlability |
+| `best-practices` | `addyosmani/web-quality-skills` | Security headers, HTTPS, CSP, clean console, modern APIs, and image hygiene |
+| `web-quality-audit` | `addyosmani/web-quality-skills` | Unified Lighthouse & web quality auditing gate |
+| `web-design-guidelines` | `vercel-labs/agent-skills` | Web Interface Guidelines review for UX, touch targets, and contrast |
+| `break-ui` | `emilkowalski/skills` | Adversarial UI stress-testing with worst-case data (`CATALOG.md`) |
+| `webapp-testing` | `anthropics/skills` | Playwright automated functional & visual verification of running web apps |
+
+### Layer G — Engineering Truth, Governance & Modular Architecture (10)
+| Skill | Upstream Source | Role |
+| :--- | :--- | :--- |
+| `anti-sycophancy` | Engineering Standard | Verdict-first technical honesty and evidence-backed pushback |
+| `deslop` | Engineering Standard (`v2.0.0`) | Surgical diff cleanup purging AI comment noise, redundant guards, and visual tells |
+| `verification-before-completion` | `obra/superpowers` | Empirical command output required before any pass/complete claim |
+| `simplify` | Engineering Standard | Anti-sprawl simplification and premature-abstraction deletion |
+| `grill-me` | `mattpocock/skills` (`grilling`) | Decision-tree design interrogation before implementation |
+| `executing-plans` | `obra/superpowers` | Continuous step-by-step plan execution with bundled `code-reviewer.md` |
+| `improve-codebase-architecture` | `mattpocock/skills` | Module-deepening discovery and architectural refactoring |
+| `guarding-architecture` | `riekelt/skills` | Named, enforced module boundary invariants |
+| `architecture-patterns` | `wshobson/agents` | Clean Architecture, Hexagonal, and DDD tactical patterns |
+| `api-and-interface-design` | `addyosmani/agent-skills` | Stable REST/GraphQL/module contracts and ergonomic prop APIs |
+
+---
+
+## Scope Isolation
+
+All **68 skills** reside exclusively under `plugins/frontend-taste/skills/` (never duplicated into `~/.gemini/config/skills/`), guaranteeing clean uninstall/toggle lifecycles and zero cross-plugin name collisions.

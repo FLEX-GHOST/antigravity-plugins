@@ -1,16 +1,17 @@
 {
   "name": "frontend-taste",
   "displayName": "Frontend Taste",
-  "version": "2.10.0",
-  "description": "Enterprise UI/UX & Frontend Engineering Suite: 54 official community-verified skills (13.6M+ installs) covering clean UI architecture, Clean Architecture patterns, boundary guarding, Vercel React best practices, Core Web Vitals, accessibility, motion audits, Sonner toasts, unslop visual cleanup, and precision SVG engineering.",
+  "version": "3.0.0",
+  "description": "Production Frontend, SVG, Visual Art & Web Architecture Suite: 68 verified isolated skills with built-in Node/Python linters and search engines covering anti-slop website engineering, SVG logos/diagrams/icons/animation, Three.js/WebGL (13 manuals), GSAP + ScrollTrigger + DrawSVG/MorphSVG, Baseline 2024–2026 CSS, Arabic RTL typography, shadcn/ui, Tailwind v4, Core Web Vitals, SEO, accessibility, Playwright visual QA, and Clean Architecture.",
   "logo": "assets/logo.svg",
   "suggestedPrompts": [
-    "Design a high-end landing page with Linear-style aesthetics and micro-interactions",
-    "Audit this component for WCAG 2.2 accessibility and keyboard navigation",
-    "Audit codebase motion for animation jank and spring curve physics",
-    "Optimize Core Web Vitals, INP, and React rendering waterfalls",
-    "Build a production-grade Sonner toast notification with physics-based swipe",
-    "Unslop and clean up artificial lines, glows, and decorations from this component",
-    "Run verification checks before claiming task completion"
-  ]
+    "Design and build a production landing page with distinctive typography, verified Baseline 2026 CSS, and zero AI slop",
+    "Create a crisp geometric SVG logo, 24x24 icon set, or architecture diagram and validate it with the bundled linters",
+    "Audit this web app for Core Web Vitals, CLS layout shifts, WCAG 2.2 accessibility, SEO, and animation performance"
+  ],
+  "author": {
+    "name": "FLEX-GHOST",
+    "url": "https://github.com/FLEX-GHOST"
+  },
+  "repository": "https://github.com/FLEX-GHOST/antigravity-plugins"
 }

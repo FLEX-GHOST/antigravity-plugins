@@ -6,14 +6,14 @@
 
 <p align="center">
   <strong>حزمة إضافات متكاملة لمنصة Google Antigravity</strong><br>
-  7 إضافات إنتاجية رسمية &bull; 270+ أداة برمجية &bull; 68 مهارة معتمدة &bull; معمارية عزل محكمة
+  7 إضافات إنتاجية رسمية &bull; 270+ أداة برمجية &bull; 82 مهارة معزولة وموثّقة &bull; معمارية عزل محكمة
 </p>
 
 <p align="center">
   <img src="https://img.shields.io/badge/Platform-Antigravity%202.0%2B-blue?style=flat-square" alt="Antigravity 2.0+" />
   <img src="https://img.shields.io/badge/Plugins-7%20Active-emerald?style=flat-square" alt="7 Plugins" />
-  <img src="https://img.shields.io/badge/Skills-68%20Verified-purple?style=flat-square" alt="68 Skills" />
-  <img src="https://img.shields.io/badge/Community%20Installs-13.6M%2B-orange?style=flat-square" alt="13.6M+ Installs" />
+  <img src="https://img.shields.io/badge/Skills-82%20Verified-purple?style=flat-square" alt="82 Skills" />
+  <img src="https://img.shields.io/badge/SVG%20%26%20UI-Built--in%20Linters-orange?style=flat-square" alt="Built-in Linters" />
   <img src="https://img.shields.io/badge/OS-Windows%20%7C%20Linux%20%7C%20macOS-lightgrey?style=flat-square" alt="Cross Platform" />
 </p>
 
@@ -29,7 +29,7 @@
 
 | الملحق | الإصدار | محرك التشغيل | عدد المهارات | عدد الأدوات | نموذج المصادقة | الغرض الأساسي |
 |---|---|---|---|---|---|---|
-| **Frontend Taste** | `v2.10.0` | Native Directive | 54 | — | بدون مفاتيح | هندسة الواجهات، الذوق البصري، ومنع AI Slop |
+| **Frontend Taste** | `v3.0.0` | Native Directive + CLI Linters | 68 | — | بدون مفاتيح | هندسة المواقع، SVG والرسوم، 3D/WebGL، GSAP، Baseline CSS 2026 وRTL |
 | **REA** | `v6.10.1` | Node.js / REA Core | 5 | 229 | بيئة محلية | الهندسة العكسية الشاملة وتفكيك التطبيقات |
 | **Exa Search** | `v2.0.0` | NPX / Exa Server | 5 | 3 | API Key | البحث الدلالي الذكي واستخراج المحتوى |
 | **Snyk Security** | `v2.0.0` | Node.js / Snyk CLI | 1 | 15 | Token | فحص الثغرات الأمنية والتبعيات والحاويات |
@@ -41,27 +41,23 @@
 
 ## 2. تفصيل الملحقات (Plugins Breakdown)
 
-### 1. Frontend Taste & UI/UX Suite (`v2.10.0`)
-الحزمة الأساسية لهندسة وتصميم واجهات المستخدم الاحترافية بمستوى منصات الويب الحديثة (Apple, Vercel, Linear). تضم **54 مهارة معتمدة** مجتمعياً بإجمالي يتجاوز 13.6 مليون تثبيت، وتغطي 9 محاور تقنية:
+### 1. Frontend Taste & UI/UX Suite (`v3.0.0`)
+الحزمة الشاملة لهندسة المواقع، الشعارات والمخططات المتجهية (SVG)، الفن التوليدي، 3D/WebGL، الحركة، اختبارات الجودة، والمعمارية النظيفة. تضم **68 مهارة معزولة ومحدّثة** من مستودعاتها الرسمية مع أدوات فحص ورندر وبحث محلية جاهزة (`svg-lint.mjs`، `icon_lint.py`، `svg_cli.py` برندر Chrome تلقائي، `svg_audit.py`، `search.py` لـ 40 ملف بيانات، وسكربتات `impeccable` و`tasteskill 2.5.1`)، موزّعة على 7 محاور تقنية:
 
-* **معايير الذوق البصري ومكافحة AI Slop (8 مهارات):**  
-  `design-taste-frontend`, `high-end-visual-design`, `frontend-design`, `apple-design`, `emil-design-eng`, `visual-design-foundations`, `theme-factory`, `unslop`.
-* **الحركة والفيزياء التفاعلية (10 مهارات):**  
-  `animate`, `review-animations`, `improve-animations` (255K+), `find-animation-opportunities` (238K+), `animation-vocabulary` (268K+), `animation-performance`, `choreograph`, `gsap-core`, `gsap-react` (74K+), `ask-sonner` (166K+).
-* **هندسة المتجهات والشعارات والـ SVG (7 مهارات):**  
-  `svg-precision-skill`, `svg-animations`, `svg-icon-generator`, `svg-logo-designer`, `logo-design`, `thesvg`, `brandkit`.
-* **معمارية React 19 وتطبيقات Vercel (4 مهارات):**  
-  `vercel-react-best-practices` (878K+), `vercel-react-view-transitions` (183K+), `vercel-optimize` (124K+), `composition-patterns` (442K+).
-* **أداء الويب ومؤشرات Core Web Vitals (2 مهارات):**  
-  `core-web-vitals` (34K+), `web-design-guidelines`.
-* **إمكانية الوصول الشاملة والتنقل (2 مهارات):**  
-  `accessibility` (68K+), `break-ui`.
-* **أنظمة المكونات والإنتاج الهندسي (11 مهارة):**  
-  `frontend-ui-engineering` (76K+), `shadcn`, `tailwind-design-system`, `pick-ui-library`, `ui-ux-pro-max`, `web-artifacts-builder`, `design-mobile-apps`, `prototype`, `canvas-design`, `brand-guidelines`.
-* **حوكمة الأكواد والتحقق الصارم (7 مهارات):**  
-  `anti-sycophancy`, `deslop`, `verification-before-completion`, `simplify`, `grill-me`, `executing-plans`, `improve-codebase-architecture`.
-* **معمارية الأكواد والتصميم الموديلار (3 مهارات):**  
-  `guarding-architecture`, `architecture-patterns`, `api-and-interface-design`.
+* **الذوق البصري ومكافحة AI Slop (9 مهارات):**  
+  `design-taste-frontend` (`v2.5.1`), `impeccable` (`v4.13.1`), `high-end-visual-design`, `frontend-design`, `apple-design`, `emil-design-eng`, `visual-design-foundations`, `theme-factory`, `unslop`.
+* **الحركة والفيزياء وGSAP و3D/WebGL (14 مهارة):**  
+  `animate`, `review-animations`, `improve-animations`, `find-animation-opportunities`, `animation-vocabulary`, `animation-performance`, `choreograph`, `gestures`, `ask-sonner`, `gsap-core`, `gsap-react`, `gsap-scrolltrigger`, `gsap-plugins`, `threejs-webgl` (تدمج 13 دليلاً لـ Three.js / R3F / GLSL).
+* **الـ SVG والمخططات والهوية والفن التوليدي (12 مهارة):**  
+  `logo-design`, `svg-logo-designer`, `svg-icon-generator` (Lucide 24×24 + SVGO + `icon_lint.py`), `svg-precision-skill`, `svg-diagram` (مدقق `svg-lint.mjs` بـ 12 فحصاً), `svg-animations`, `thesvg`, `brandkit`, `brand-guidelines`, `banner-design`, `canvas-design` (مع الخطوط المضمّنة), `algorithmic-art`.
+* **React 19 وVercel وCSS 2026 والوسائط وRTL العربي (5 مهارات):**  
+  `vercel-react-best-practices`, `vercel-react-view-transitions`, `vercel-optimize`, `composition-patterns`, `modern-css-and-media` (Baseline 2024–2026 + AVIF/WebP + Favicon + W3C Arabic RTL).
+* **أنظمة الواجهات وبناء التطبيقات (8 مهارات):**  
+  `ui-ux-pro-max` (40 قاعدة بيانات + `search.py`), `frontend-ui-engineering`, `shadcn`, `tailwind-design-system`, `pick-ui-library`, `prototype`, `web-artifacts-builder`, `design-mobile-apps`.
+* **الأداء وإمكانية الوصول والـ SEO واختبار المتصفح (10 مهارات):**  
+  `core-web-vitals`, `performance`, `fix-layout-shift`, `accessibility`, `seo`, `best-practices`, `web-quality-audit`, `web-design-guidelines`, `break-ui`, `webapp-testing` (Playwright).
+* **حوكمة الأكواد والمعمارية الموديلار (10 مهارات):**  
+  `anti-sycophancy`, `deslop`, `verification-before-completion`, `simplify`, `grill-me`, `executing-plans`, `improve-codebase-architecture`, `guarding-architecture`, `architecture-patterns`, `api-and-interface-design`.
 
 ### 2. REA — Reverse Engineer Anything (`v6.10.1`)
 منظومة الهندسة العكسية الاحترافية. تدعم تفكيك وتحليل ملفات الـ Native الثنائية (PE, ELF, Mach-O)، تطبيقات الويب و Electron، تطبيقات Android عبر ADB و APKTool، حزم الشبكات (PCAP)، ودعم Frida و Rizin و GDB.
@@ -162,7 +158,7 @@ chmod +x update.sh && ./update.sh
 بعد اكتمال التثبيت أو التحديث، أعد تشغيل أو تحديث واجهة **Antigravity** عبر اختصار `Ctrl + R`، ثم يمكنك التحقق عبر موجه الأوامر:
 
 ```powershell
-# فحص عدد مهارات Frontend Taste المنشورة (يجب أن يكون 54)
+# فحص عدد مهارات Frontend Taste المنشورة (يجب أن يكون 68)
 (Get-ChildItem -Path "$HOME\.gemini\config\plugins\frontend-taste\skills" -Directory).Count
 
 # فحص نظافة النطاق العام (يجب أن يظهر 0 مهارات حرة)
@@ -181,11 +177,12 @@ chmod +x update.sh && ./update.sh
 ├── plugins/
 │   ├── context7/                # ملحق جلب التوثيقات المحدثة
 │   ├── exa/                     # ملحق البحث الدلالي الذكي
-│   ├── frontend-taste/          # ملحق هندسة الواجهات والذوق البصري (54 مهارة)
+│   ├── frontend-taste/          # ملحق هندسة المواقع وSVG والواجهات (68 مهارة)
 │   │   ├── assets/logo.svg
 │   │   ├── plugin.json
+│   │   ├── README.md
 │   │   ├── rules/AGENTS.md
-│   │   └── skills/              # المهارات الـ 54 المعزولة بالكامل
+│   │   └── skills/              # المهارات الـ 68 المعزولة بالكامل مع أدوات الفحص
 │   ├── rea/                     # ملحق الهندسة العكسية (229 أداة)
 │   ├── serena/                  # ملحق التنقل الدلالي للأكواد (LSP)
 │   ├── snyk/                    # ملحق الفحص والحماية الأمنية
