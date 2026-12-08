@@ -1,85 +1,92 @@
 ---
 name: design-vault-21st
 description: >-
-  Empirical design intelligence and token vault extracted from live browser
-  analysis of 21st.dev (12,000+ components, 510 templates, 1,063 themes, 17,579
-  open-source icons). Provides 17 complete Light+Dark OKLCH Tailwind v4 themes
-  with a zero-dependency CSS exporter (theme_vault.py), engineered Liquid Glass
-  refraction recipes, tactile 3D glass folder and 1D physics product-rail hover
-  blueprints, 5 high-craft Auth/Login patterns, all 11 icon libraries (incl.
-  2,111 animated hover-draw icons), 122 verified fonts, and the 78-category
-  21st.dev taxonomy. Use when picking themes/palettes, building Liquid Glass UI,
-  interactive folders, e-commerce product hover galleries, auth/login screens,
-  shaders/gradients, or choosing open-source icon sets.
-version: 1.0.0
+  Empirical design intelligence, official MIT 21st.dev runtime workflows
+  (9 SHA-256 verified skills), 47 complete Light+Dark OKLCH Tailwind v4 themes
+  (theme_vault.py), offline 16-rule UI reviewer (ui_review.py), runnable
+  React 19 + CSS component recipes (Liquid Glass refraction, 3D glass folders,
+  1D physics clothing rail, FanDeck arc cards, fixed-DOM Wallet stack, Auth UI),
+  11 open-source icon sets (17,579 icons / 2,111 animated), 122 verified fonts,
+  and the 78-category 21st.dev taxonomy. Use when picking themes, building
+  Liquid Glass, interactive folders, e-commerce product hovers, auth/login
+  screens, shaders/gradients, icons, or running deterministic UI reviews.
+version: 2.0.0
 license: MIT
 ---
 
-# 21st.dev Design Intelligence & Token Vault
+# 21st.dev Design Intelligence, Official Workflows & Component Vault (`v2.0.0`)
 
-Verified design patterns, OKLCH themes, optical surface recipes, tactile interaction blueprints, iconography specs, and font pairings captured directly from live inspection of `https://21st.dev`. Every pattern encodes **mechanics, tokens, geometry, and accessibility** — never copy proprietary paid templates verbatim.
+Verified design tokens, **9 official SHA-256-verified MIT `21st.dev` workflow skills** (`21st-design-runtime v1.1.1`), **47 complete Light+Dark OKLCH themes**, **6 runnable React 19 + CSS recipes**, and **2 offline zero-dependency Python CLIs** (`theme_vault.py` & `ui_review.py`). See [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md) for full MIT / Apache-2.0 attribution.
 
 ## 1. Progressive-Disclosure Reference Map
 
-Load only the reference file matching the current task:
+Load only the reference matching your active task:
 
-| Task | Reference File | What It Contains |
+| Task | File | Contents |
 | :--- | :--- | :--- |
-| **Themes, colors & Tailwind v4 `@theme inline`** | [`references/themes-oklch.md`](references/themes-oklch.md) | 17 complete Light+Dark OKLCH themes (44 tokens each), `Modern Minimal` dark ref, `@theme inline` bridge, 100 built-in editor preset index |
-| **Liquid Glass, refraction, shadows & desks** | [`references/liquid-glass-and-surfaces.md`](references/liquid-glass-and-surfaces.md) | `.g3-root` dark inset sheen, Tahoe `<feDisplacementMap>` isolated lens layer, Wallet liquid-wave cards, radial dot desks, 12 gradient archetypes, WCAG 4.5:1 glass contrast guard |
-| **Folders, product hover rails & Auth/Login UI** | [`references/tactile-interactions-and-auth.md`](references/tactile-interactions-and-auth.md) | 3D frosted glass folder cards, 1D physics clothing/product rail + 4 e-commerce hover cards, 5 Auth/Sign-In/OTP architectures, floating dock, text shimmer, editorial serif-sans hero |
-| **Icons (17,579), fonts (122) & 78 categories** | [`references/icons-fonts-and-catalog.md`](references/icons-fonts-and-catalog.md) | 11 open-source icon sets + SVG signatures + `--icon-stroke` + hover-draw animations, 38 semantic icon categories, 51 Sans / 41 Serif / 30 Mono fonts, 78 component categories, `@21st-dev/cli` & MCP |
+| **47 Light+Dark OKLCH themes & Tailwind v4** | [`references/themes-oklch.md`](references/themes-oklch.md) | 17 live `21st.dev` OKLCH themes + 30 `tweakcn` Apache-2.0 presets (`ΔL/ΔC = 0.0000`), `@theme inline` bridge, portability rule, 100 editor preset index |
+| **Runnable React 19 + CSS recipes** | [`references/component-recipes.md`](references/component-recipes.md) | Copy-ready code: `LiquidGlassButton` (`<feDisplacementMap>` + specular `mask-composite`), `GlassFolderCard`, `useRailPhysics` (1D hanger physics), `FanDeckCard`, fixed-DOM `CardWallet`, accessible `AuthPanel` |
+| **Liquid Glass, shadows & backdrops** | [`references/liquid-glass-and-surfaces.md`](references/liquid-glass-and-surfaces.md) | `.g3-root` dark inset sheen, isolated `z-index: 0` lens math, radial dot desks (`22×22px`), 12 gradient archetypes, WCAG `4.5:1` glass contrast guard |
+| **Interaction specs & 5 Auth archetypes** | [`references/tactile-interactions-and-auth.md`](references/tactile-interactions-and-auth.md) | Full behavioral blueprints for folders, 1D product rail + 4 e-commerce hover cards, 5 Auth/OTP systems, floating dock, text shimmer, templates |
+| **Icons (17,579), fonts (122) & 78 categories** | [`references/icons-fonts-and-catalog.md`](references/icons-fonts-and-catalog.md) | 11 open-source icon sets + SVG signatures + `--icon-stroke` + hover-draw (`pathLength="1"`), 38 icon categories, 51 Sans / 41 Serif / 30 Mono fonts, 78 categories |
+| **Official MIT `21st.dev` workflow skills (9)** | `references/official-skills/` | SHA-256 verified [`21st-ui-reference.md`](references/official-skills/21st-ui-reference.md), [`21st-ui-build.md`](references/official-skills/21st-ui-build.md), [`21st-ui-explore.md`](references/official-skills/21st-ui-explore.md), [`21st-ui-review.md`](references/official-skills/21st-ui-review.md), [`21st-design-sync.md`](references/official-skills/21st-design-sync.md), [`21st-cli-use.md`](references/official-skills/21st-cli-use.md), [`21st-ai.md`](references/official-skills/21st-ai.md), [`21st-registry.md`](references/official-skills/21st-registry.md), [`21st-video.md`](references/official-skills/21st-video.md) |
 
-## 2. Instant CLI Token & Icon Generator (`theme_vault.py`)
+## 2. Bundled Offline CLI Tools (Zero Dependencies)
 
-Run the bundled zero-dependency Python utility against [`data/themes.json`](data/themes.json):
-
+### A. Theme, Font & Icon Vault (`scripts/theme_vault.py`)
 ```bash
 python scripts/theme_vault.py --list
 python scripts/theme_vault.py --search "warm editorial"
 python scripts/theme_vault.py --export claude-amber --format v4
-python scripts/theme_vault.py --export vercel --format raw
+python scripts/theme_vault.py --export mocha-mousse --format raw
 python scripts/theme_vault.py --export swiss-red --format json
 python scripts/theme_vault.py --icons --animated
 python scripts/theme_vault.py --icons --style fill
 python scripts/theme_vault.py --fonts --group serif
+python scripts/theme_vault.py --presets
 ```
 
-Outputs valid Tailwind v4 CSS (`@import "tailwindcss";`, `@custom-variant dark`, `:root`, `.dark`, `@theme inline`) with **raw OKLCH triplets** (`L C H`) so opacity utilities (`bg-primary/15`, `border-border/60`) work natively.
-
-## 3. Core Platform Design Read (Why Top 21st.dev UI Feels Expensive)
-
-1. **Perceptual OKLCH color tokens over flat hex:** Dark surfaces use nuanced zinc (`0.141 0.004 285.824`) or warm obsidian (`0.268 0.004 106.643`), paired with subtle chroma hairlines (`oklch(97.5% 0.002 286 / 0.075)`).
-2. **Dark elevation uses top-edge inset highlights, not black mud:** A `0.25px–0.5px` bright `#ffffff1f` inset rim + `#ffffff08` top sheen reads like machined glass; drop shadows anchor depth underneath.
-3. **Display typography tension:** Medium-weight geometric sans (`General Sans`, `Geist`, `Outfit`) set at tight display tracking (`-0.032em`, `line-height: 1.04`) — optionally contrasted with an *italic serif* accent phrase (`Playfair Display`, `Instrument Serif`, `Lora`).
-4. **Tactile physicality over decorative blobs:** Replace generic floating cards with real physical metaphors that respond to cursor/touch/keyboard (`glass-folder-cards` peeking files on hover, `product-rail-gallery` 1D hanger swing, `liquid-glass-checkout` card selection & liquid confirmation).
-5. **Explicit transition properties, crisp press feel:** `transition: background-color .18s, color .18s, box-shadow .18s, filter .18s, scale .12s;` + `:active { scale: .97; }` — never `transition-all`.
-
-## 4. Real Defects Caught on Live Community Previews (Do Not Repeat)
-
-Visual inspection of live `21st.dev` previews surfaced four recurring mistakes even in high-bookmark components:
-
-- **Low-contrast text over transparent glass** (seen in `Apple Tahoe Liquid Glass Button` card preview: dark ink sitting over deep cobalt refraction). *Fix:* enforce `>= 4.5:1` WCAG contrast via adaptive scrim (`bg-white/70` for dark ink or `bg-neutral-950/55` + white ink over dark imagery).
-- **Inside-only right-aligned labels inside inputs** (seen in `Auth Section 1` demo). *Fix:* always render a visible, programmatically associated `<label htmlFor="...">` above the field; reserve placeholder for format examples.
-- **Flat outline primary CTA next to outline OAuth buttons** (seen in `AuthFuse` preview: `Sign In` and `Continue with Google` share identical visual weight). *Fix:* keep the primary submit button high-contrast solid (`bg-primary text-primary-foreground`) and secondary/OAuth triggers subtle outline.
-- **Unscoped purple/fuchsia `blur-[100px]` hero blobs:** Actively mocked across modern anti-slop reviews. Reach for domain-matched WebGL shaders (`@paper-design/shaders-react`), structured CSS gradients, radial dot studio desks, or clean editorial whitespace instead.
-
-## 5. Companion Registry Workflow (`@21st-dev/cli`)
-
-When a project explicitly wants to pull community components or register MCP tooling:
-
+### B. Deterministic Local UI Reviewer (`scripts/ui_review.py` — 16 Rules)
+Offline Python port of MIT `@21st-dev/cli` `21st review` (+ `21st-portability-oklch-var` check):
 ```bash
-npm i -g @21st-dev/cli
-21st login
-21st search "liquid glass navbar"
-21st add <author>/<slug>
-npx @21st-dev/cli install-skill
+python scripts/ui_review.py src/
+python scripts/ui_review.py src/ --fix
+python scripts/ui_review.py src/ --strict --json
+```
+Catches missing `alt`, placeholder `href="#"`, non-semantic `<div onClick>`, `autoFocus`, positive `tabIndex`, `target="_blank"` missing `rel="noopener noreferrer"` (auto-fixable), `outline-none` without `focus-visible:`, `transition-all`, long `duration-700/1000`, `hover:scale-*` shimmer, large fixed widths `w-[>=500px]`, `min-w-[>=500px]`, `overflow-x-hidden`, hardcoded hex/rgb colors, `disabled:pointer-events-none`, and non-portable `oklch(var(--...))` inside `.tsx/.jsx`. Suppress an intentional exception only with a reason: `21st-review-disable-next-line <rule-id> -- <reason>`.
+
+## 3. Mandatory Build Execution Contract
+
+1. **Reference first:** Inspect existing project tokens (`globals.css`, `components.json`, `.21st/design.json`) and load at least one matching reference file above before writing JSX.
+2. **Pick domain-true OKLCH theme:** Run `theme_vault.py --search "<domain>"` → export via `--format v4` into `globals.css`. Inside `.tsx/.jsx`, **always use semantic utilities (`bg-primary`, `text-muted-foreground`) or `var(--color-primary)`**, never raw `oklch(var(--primary))`.
+3. **Engineer surfaces properly:**
+   - Dark elevation: top-edge inset highlights (`0 0.25px 0.25px 0 #ffffff1f inset`) + subtle hairline (`oklch(97.5% 0.002 286 / 0.075)`).
+   - Liquid Glass: isolated `z-index: 0` lens layer (`backdrop-filter` + optional Chromium `<feDisplacementMap>`), `mask-composite: exclude` travelling specular rim, **mandatory WCAG `4.5:1` scrim**, `prefers-reduced-transparency` fallback.
+4. **Fix observed community pitfalls automatically:**
+   - Never put dark ink over transparent glass against dark/cobalt imagery.
+   - Never use placeholder-only or inside-right labels — render explicit `<label htmlFor>` above inputs.
+   - Primary submit CTAs MUST be solid high-contrast (`bg-primary text-primary-foreground`), clearly distinct from outline OAuth buttons.
+   - Keep DOM order fixed in stacked decks (`--depth` CSS var) so transitions animate smoothly without remounting nodes.
+   - Bind 3D hover tilt listeners on outer non-rotating hit-boxes to prevent edge flicker.
+   - Always keep `letter-spacing: 0` on Arabic / RTL (`dir="rtl"`) text regardless of theme `--letter-spacing`.
+5. **Run deterministic review before completion:** Run `python scripts/ui_review.py <changed-files>` (or `npx -y @21st-dev/cli review <path>`), fix proven errors/warnings, and report findings with file:line attribution.
+
+## 4. Official `@21st-dev/cli` Registry Commands (Optional Live Access)
+
+`init --design-context`, `review`, `logo`, and `theme` work without a paid plan:
+```bash
+npx -y @21st-dev/cli init --design-context
+npx -y @21st-dev/cli search "pricing table" --context auto
+npx -y @21st-dev/cli logo "stripe" --json
+npx -y @21st-dev/cli theme <id>
+npx -y @21st-dev/cli review src/ --fix
+npx -y @21st-dev/cli add <author>/<slug>
 ```
 
-## 6. Cross-Skill Escalation
+## 5. Cross-Skill Escalation
 
 - Full anti-slop page orchestration & browser gate scripts → `design-taste-frontend` / `impeccable` / `unslop`
-- Custom 24×24 inline SVG icon linting → `svg-icon-generator` (`scripts/icon_lint.py`)
-- Spring/gesture drag mechanics & interruptibility → `gestures` / `animate` / `emil-design-eng`
-- Custom GLSL/WebGL shaders & R3F scenes → `threejs-webgl`
-- Baseline CSS `@supports` checks & Arabic RTL typography (`letter-spacing: 0`) → `modern-css-and-media`
+- Custom 24×24 SVG icon linting → `svg-icon-generator` (`scripts/icon_lint.py`)
+- Spring/gesture interruptibility → `gestures` / `animate` / `emil-design-eng`
+- Custom GLSL/WebGL shaders & R3F → `threejs-webgl`
+- Baseline 2024–2026 CSS & Arabic RTL → `modern-css-and-media`

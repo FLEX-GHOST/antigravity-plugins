@@ -1,12 +1,12 @@
 {
   "name": "frontend-taste",
   "displayName": "Frontend Taste",
-  "version": "3.1.0",
-  "description": "Production Frontend, SVG, Visual Art & Web Architecture Suite: 69 verified isolated skills with built-in Node/Python linters, OKLCH theme exporter (theme_vault.py — 17 Light+Dark themes, 100 presets, 11 icon sets / 17,579 icons, 122 fonts, Liquid Glass & tactile 21st.dev patterns), SVG logos/diagrams/icons/animation, Three.js/WebGL (13 manuals), GSAP + ScrollTrigger + DrawSVG/MorphSVG, Baseline 2024–2026 CSS, Arabic RTL typography, shadcn/ui, Tailwind v4, Core Web Vitals, SEO, accessibility, Playwright visual QA, and Clean Architecture.",
+  "version": "3.2.0",
+  "description": "Production Frontend, SVG, Visual Art & Web Architecture Suite: 69 verified isolated skills with built-in Node/Python linters, offline 16-rule UI reviewer (ui_review.py), 47 Light+Dark OKLCH Tailwind v4 themes (theme_vault.py), 9 SHA-256 verified MIT 21st.dev workflow skills, runnable React 19 + Liquid Glass / 3D folder / 1D product-rail / Wallet / Auth recipes, 11 icon sets (17,579 icons), 122 fonts, SVG logos/diagrams/icons/animation, Three.js/WebGL (13 manuals), GSAP + ScrollTrigger + DrawSVG/MorphSVG, Baseline 2024–2026 CSS, Arabic RTL typography, shadcn/ui, Tailwind v4, Core Web Vitals, SEO, accessibility, Playwright visual QA, and Clean Architecture.",
   "logo": "assets/logo.svg",
   "suggestedPrompts": [
     "Design and build a production landing page with a verified OKLCH theme, tactile interactions, and zero AI slop",
-    "Create a crisp Liquid Glass component, 3D folder cards, interactive product rail, or auth flow with WCAG contrast",
+    "Create a crisp Liquid Glass component, 3D folder cards, interactive product rail, or auth flow and run ui_review.py",
     "Build a geometric SVG logo, 24x24 icon set, or architecture diagram and validate it with the bundled linters"
   ],
   "author": {

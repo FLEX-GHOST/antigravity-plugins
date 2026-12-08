@@ -97,7 +97,7 @@ Build cohesive, accessible visual systems using typography, color, spacing, and 
 
 ## Quick Start: Design Tokens in Tailwind v4 (OKLCH + `@theme inline`)
 
-Prefer CSS-first Tailwind v4 tokens using perceptual **OKLCH triplets** (`L C H`) so opacity utilities (`bg-primary/15`, `border-border/60`) work natively in both light and dark modes (export any of 17 verified Light+Dark presets via `design-vault-21st/scripts/theme_vault.py --export <slug>`):
+Prefer CSS-first Tailwind v4 tokens using perceptual **OKLCH triplets** (`L C H`) so opacity utilities (`bg-primary/15`, `border-border/60`) work natively in both light and dark modes (export any of 47 verified Light+Dark presets via `design-vault-21st/scripts/theme_vault.py --export <slug>`):
 
 ```css
 @import "tailwindcss";

@@ -2,7 +2,7 @@
   <img src="assets/logo.svg" width="68" height="68" alt="Frontend Taste Plugin Logo" />
 </p>
 
-# Frontend Taste (`v3.1.0`)
+# Frontend Taste (`v3.2.0`)
 
 A production-grade frontend, SVG, visual identity, 3D/WebGL, motion, QA, and modular architecture plugin for **Google Antigravity**. Bundles **69 verified, fully isolated skills** synced to official upstream repositories and empirical live UI inspection (zero broken cross-skill links, zero stubs, zero global scope pollution) alongside working Node.js and Python linters, OKLCH theme exporters, renderers, and searchable design databases.
 
@@ -12,7 +12,8 @@ A production-grade frontend, SVG, visual identity, 3D/WebGL, motion, QA, and mod
 
 | Tool | Location | Purpose |
 | :--- | :--- | :--- |
-| **`theme_vault.py`** | `skills/design-vault-21st/scripts/theme_vault.py` | Query & export 17 verified Light+Dark OKLCH Tailwind v4 themes (`data/themes.json`), 100 presets, 122 fonts, and 11 open-source icon sets |
+| **`theme_vault.py`** | `skills/design-vault-21st/scripts/theme_vault.py` | Query & export **47** verified Light+Dark OKLCH Tailwind v4 themes (`data/themes.json`), 100 presets, 122 fonts, and 11 open-source icon sets |
+| **`ui_review.py`** | `skills/design-vault-21st/scripts/ui_review.py` | Offline deterministic **16-rule** UI reviewer with `--fix`, `--strict`, and `--json` (ported from MIT `@21st-dev/cli`) |
 | **`svg-lint.mjs`** | `skills/svg-diagram/tools/svg-lint/bin/svg-lint.mjs` | 12-check Node.js SVG diagram linter (overlap, connector routing, text overflow, viewBox clipping, palette, XML escaping) |
 | **`icon_lint.py`** | `skills/svg-icon-generator/scripts/icon_lint.py` | Lucide 24×24 safe-zone, stroke uniformity, `currentColor`, accessibility, security (`<script>`), and precision linter |
 | **`svg_cli.py`** | `skills/svg-precision-skill/scripts/svg_cli.py` | Spec-driven deterministic SVG builder, validator, and PNG renderer (with automatic headless Chrome/Edge fallback) |
@@ -29,7 +30,7 @@ A production-grade frontend, SVG, visual identity, 3D/WebGL, motion, QA, and mod
 | Skill | Upstream Source | Role |
 | :--- | :--- | :--- |
 | `design-taste-frontend` | `leonxlnx/taste-skill` (`v2.5.1`) | End-to-end anti-slop website engine with 22 references, assets, and 10 Node.js scripts |
-| `design-vault-21st` | Live `21st.dev` audit (`v1.0.0`) | 17 Light+Dark OKLCH themes (`theme_vault.py`), Liquid Glass refraction, 3D folders, 1D product-rail hovers, 5 Auth UI systems, 11 icon sets (`17,579` icons), 122 fonts & 78 categories |
+| `design-vault-21st` | `21st.dev` + `tweakcn` + `Vitrine` (`v2.0.0`) | **47** Light+Dark OKLCH themes (`theme_vault.py`), **16-rule** `ui_review.py`, **9** SHA-256 verified MIT `21st.dev` skills, runnable React 19 Liquid Glass / 3D folder / 1D product-rail / FanDeck / Wallet / Auth recipes, 11 icon sets (`17,579`), 122 fonts & 78 categories |
 | `impeccable` | `pbakaus/impeccable` (`v4.13.1`) | Full `.gemini` design critique, polish, shape, audit, colorize, typeset & overdrive suite |
 | `high-end-visual-design` | Curated (`v2` anti-slop fix) | Loadable font pairings, OKLCH surface archetypes, selective double-bezel, GPU-safe motion |
 | `frontend-design` | `anthropics/skills` | Distinctive aesthetic direction, typography hierarchy, and anti-template craft |
