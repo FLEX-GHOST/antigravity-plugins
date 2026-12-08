@@ -6,7 +6,7 @@
 
 <p align="center">
   <strong>حزمة إضافات متكاملة لمنصة Google Antigravity</strong><br>
-  7 إضافات إنتاجية رسمية &bull; 270+ أداة برمجية &bull; 83 مهارة معزولة وموثّقة &bull; معمارية عزل محكمة
+  7 إضافات إنتاجية رسمية &bull; 323 أداة MCP برمجية &bull; 83 مهارة معزولة وموثّقة &bull; معمارية عزل محكمة
 </p>
 
 <p align="center">
@@ -30,11 +30,11 @@
 | الملحق | الإصدار | محرك التشغيل | عدد المهارات | عدد الأدوات | نموذج المصادقة | الغرض الأساسي |
 |---|---|---|---|---|---|---|
 | **Frontend Taste** | `v3.1.0` | Native Directive + CLI Linters | 69 | — | بدون مفاتيح | هندسة المواقع، ثيمات OKLCH و`21st.dev`، SVG، 3D/WebGL، GSAP، CSS 2026 وRTL |
-| **REA** | `v6.10.1` | Node.js / REA Core | 5 | 229 | بيئة محلية | الهندسة العكسية الشاملة وتفكيك التطبيقات |
-| **Exa Search** | `v2.0.0` | NPX / Exa Server | 5 | 3 | API Key | البحث الدلالي الذكي واستخراج المحتوى |
-| **Snyk Security** | `v2.0.0` | Node.js / Snyk CLI | 1 | 15 | Token | فحص الثغرات الأمنية والتبعيات والحاويات |
-| **Serena** | `v2.0.0` | UVX / LSP Server | 1 | 25 | بيئة محلية | التنقل الدلالي في الكود وإعادة الهيكلة |
-| **Context7** | `v2.0.0` | Node.js / Context7 | 1 | 2 | API Key / حر | جلب التوثيقات البرمجية المحدثة للمكتبات |
+| **REA** | `v7.0.0` | Node.js / REA Core | 5 | 274 | بيئة محلية | الهندسة العكسية الشاملة (Ghidra/IDA MCP/Kuna/Frida/Firmware/YARA/Web) |
+| **Exa Search** | `v3.5.1` | Node.js / Exa MCP | 5 | 3 | API Key | البحث الدلالي الذكي واستخراج المحتوى ووكيل البحث العميق |
+| **Snyk Security** | `v2.1.0` *(CLI `1.1309.1`)* | Node.js / Snyk CLI | 1 | 14 | Token | فحص الثغرات (SAST/SCA/SBOM/AIBOM/IaC/Containers/Secrets) |
+| **Serena** | `v2.1.0` | UVX / LSP Server | 1 | 30 | بيئة محلية | التنقل الدلالي في الكود وإعادة الهيكلة (GPL-3.0-or-later) |
+| **Context7** | `v4.9.7` | Node.js / Context7 | 1 | 2 | API Key / حر | جلب التوثيقات البرمجية المحدثة مع دعم معامل `version` |
 | **Telegram Bot API** | `v10.5.1` | Skill Bundle (24 Specs) | 1 | — | بدون مفاتيح | المرجع الشامل لبوتات تيليجرام (7.x–10.5)، الضغط المليوني وFloodWait |
 
 ---
@@ -59,20 +59,20 @@
 * **حوكمة الأكواد والمعمارية الموديلار (10 مهارات):**  
   `anti-sycophancy`, `deslop`, `verification-before-completion`, `simplify`, `grill-me`, `executing-plans`, `improve-codebase-architecture`, `guarding-architecture`, `architecture-patterns`, `api-and-interface-design`.
 
-### 2. REA — Reverse Engineer Anything (`v6.10.1`)
-منظومة الهندسة العكسية الاحترافية. تدعم تفكيك وتحليل ملفات الـ Native الثنائية (PE, ELF, Mach-O)، تطبيقات الويب و Electron، تطبيقات Android عبر ADB و APKTool، حزم الشبكات (PCAP)، ودعم Frida و Rizin و GDB.
+### 2. REA — Reverse Engineer Anything (`v7.0.0`)
+منظومة الهندسة العكسية الاحترافية (**274 أداة MCP** و5 مهارات متزامنة مع `morluto/rea@rea-agents-7.0.0`). تدعم تفكيك وتحليل ملفات الـ Native الثنائية (PE, ELF, Mach-O) عبر Ghidra (مع تعريف تواقيع الدوال والـ structs) و**Hex-Rays IDA MCP** و**Kuna x86-64 PE** وRizin وCutter وGDB وFrida، إضافةً إلى استخراج Firmware/Packages دون اتصال (Apple Image4, Qualcomm MBN, UBI, DTBO, 8051, ARM M-profile, RISC-V `ilp32f`, `.pkg`, `.deb`, `.vsix`, OCI, ISO 9660, UnityFS LZMA)، فحص YARA، سجلات Kubernetes/auditd/systemd، تطبيقات الويب وElectron (`structure-only` وExpo Router)، تطبيقات Android (`jadx-headless-mcp 0.8.0` / ADB / APKTool / JEB)، و`mitmdump 12.3.1` وحزم PCAP.
 
-### 3. Exa Search (`v2.0.0`)
-محرك استرجاع المعلومات الدلالي عالي الدقة. يقوم بالبحث في صفحات الويب الحقيقية واستخراج النصوص المنظفة واسترجاع أحدث التطورات التقنية وتوليد قوائم الشركات وتتبع الأخبار.
+### 3. Exa Search (`v3.5.1`)
+محرك استرجاع المعلومات الدلالي عالي الدقة (يعمل مباشرة عبر `node exa-mcp-server/dist/stdio.cjs` مع **3 أدوات** و5 مهارات متزامنة مع `exa-labs/agent-skills`). يقوم بالبحث في صفحات الويب الحقيقية واستخراج النصوص المنظفة وتشغيل وكيل البحث المتعدد الخطوات `agent_run` واسترجاع أخبار ومعلومات الشركات وتوليد قوائم العملاء.
 
-### 4. Snyk Security (`v2.0.0`)
-أداة الفحص الأمني الصارم للكود المصدري والحاويات (Docker) وملفات البنية التحتية ككود (IaC) وقوائم التبعيات البرمجية (SCA/SBOM)، مع فحص تسريب المفاتيح السرية (Secret Scan).
+### 4. Snyk Security (`v2.1.0` — CLI `v1.1309.1`)
+أداة الفحص الأمني الصارم (**14 أداة MCP**) للكود المصدري (SAST) والحاويات (Docker) وملفات البنية التحتية ككود (IaC) وقوائم التبعيات البرمجية (SCA / SBOM / AIBOM / `package_health_check` / `breakability_check`)، مع فحص تسريب المفاتيح السرية (Secret Scan).
 
-### 5. Serena Code Agent (`v2.0.0`)
-وكيل الملاحة الدلالية الذكي للأكواد. يتكامل مباشرة مع خوادم بروتوكول اللغة (LSP) لتتبع استدعاءات الدوال، استعراض شجرة الرموز (AST)، وإعادة تسمية وتعديل الدوال بدقة جراحية على مستوى المشروع.
+### 5. Serena Code Agent (`v2.1.0`)
+وكيل الملاحة الدلالية الذكي للأكواد (**30 أداة MCP**، رخصة `GPL-3.0-or-later`). يتكامل مباشرة مع خوادم بروتوكول اللغة (LSP) لتتبع استدعاءات الدوال، استعراض شجرة الرموز (AST)، إعادة تسمية وتعديل الدوال بدقة جراحية، مع إصلاح تعليق `stdio` على Windows (`#2270`) ودعم الترميزات المتعددة (`#2274`).
 
-### 6. Context7 (`v2.0.0`)
-أداة استدعاء التوثيقات الرسمية المحدثة للمكتبات والأطر البرمجية (React, Next.js, Supabase, Tailwind) لمنع الاعتماد على توثيقات قديمة أو واجهات ملغاة.
+### 6. Context7 (`v4.9.7`)
+أداة استدعاء التوثيقات الرسمية المحدثة للمكتبات والأطر البرمجية (**أداتان MCP**: `resolve-library-id` و`query-docs` مع دعم معامل `version` الصريح بدلاً من إلحاقه بالمعرّف) لمنع الاعتماد على توثيقات قديمة أو واجهات ملغاة.
 
 ### 7. Telegram Bot API (`v10.5.1`)
 المرجع الهندسي الشامل لتطوير بوتات تيليجرام (**Bot API 7.x – 10.5** و **MTProto Layer 233**). يضم مهارة معزولة بنمط Progressive Disclosure مدعومة بـ **24 دليلاً مرجعياً متخصصاً** تغطي معمارية الضغط العالي المليوني ومعالجة `FloodWait` / `429` الموزعة (Redis Lua GCRA، `NetQueryDelayer`، أخطاء النقل `-429`، البث المدفوع وفق قانون Little، وتقسيم السيرفر المحلي `--filter`)، إضافةً إلى `setMySettings` وتقسيم `BotFullInfo`، روابط الدعوة الجماعية `t.me/botinvite/`، الرسائل الغنية (`sendRichMessage`)، مسودات البث للذكاء الاصطناعي، الـ Carousels (حتى 50 وسائط)، نجوم تيليجرام (`XTR`) وأنواع محفظة TON، سمات مشاركة الدردشة، وضع الأعمال، الـ Mini Apps، وودجات `messageMediaWidget`، مع وصفات Rust وPython وTypeScript.
@@ -183,7 +183,7 @@ chmod +x update.sh && ./update.sh
 │   │   ├── README.md
 │   │   ├── rules/AGENTS.md
 │   │   └── skills/              # المهارات الـ 69 المعزولة بالكامل مع أدوات الفحص
-│   ├── rea/                     # ملحق الهندسة العكسية (229 أداة)
+│   ├── rea/                     # ملحق الهندسة العكسية (274 أداة — v7.0.0)
 │   ├── serena/                  # ملحق التنقل الدلالي للأكواد (LSP)
 │   ├── snyk/                    # ملحق الفحص والحماية الأمنية
 │   └── telegram-bot-api/        # ملحق المرجع الشامل لـ Telegram Bot API (24 دليلاً)

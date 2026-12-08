@@ -14,8 +14,8 @@ and returns every encoding at that address: O(log n + matches), without a
 second retained lookup index.
 
 The owning implementation is
-[`KunaStringInventory.ts`](../../../../src/kuna/KunaStringInventory.ts), consumed
-by [`KunaStringQueries.ts`](../../../../src/kuna/KunaStringQueries.ts). Inspect
+[`KunaStringInventory.ts`](https://github.com/morluto/rea/blob/rea-agents-7.0.0/src/kuna/KunaStringInventory.ts), consumed
+by [`KunaStringQueries.ts`](https://github.com/morluto/rea/blob/rea-agents-7.0.0/src/kuna/KunaStringQueries.ts). Inspect
 their current versions before adapting the example. Numeric u64 addresses,
 same-address encodings, duplicate rejection, source digests, caller selection,
 and the existing session lifetime were part of the contract. Full listings and

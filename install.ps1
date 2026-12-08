@@ -1,5 +1,25 @@
 $ErrorActionPreference = "Stop"
 [Console]::OutputEncoding = [System.Text.Encoding]::UTF8
+$Utf8NoBom = New-Object System.Text.UTF8Encoding($false)
+
+function Write-Utf8NoBom {
+  param([string]$Path, [string]$Content)
+  [System.IO.File]::WriteAllText($Path, ($Content.TrimEnd("`r", "`n") + "`n"), $Utf8NoBom)
+}
+
+function Mirror-PluginDir {
+  param([string]$Source, [string]$Destination)
+  New-Item -ItemType Directory -Force -Path $Destination | Out-Null
+  $prevPref = $ErrorActionPreference
+  $ErrorActionPreference = "Continue"
+  & robocopy $Source $Destination /MIR /XD __pycache__ /NFL /NDL /NJH /NJS /NP | Out-Null
+  $rc = $LASTEXITCODE
+  $ErrorActionPreference = $prevPref
+  if ($rc -ge 8) {
+    throw "robocopy failed mirroring '$Source' to '$Destination' (exit $rc)"
+  }
+}
+
 $BundleRoot = Split-Path -Parent $MyInvocation.MyCommand.Path
 $KeysFile = Join-Path $BundleRoot "keys\keys.json"
 $PluginsSrc = Join-Path $BundleRoot "plugins"
@@ -11,23 +31,34 @@ $OAuthFile = Join-Path $HOME ".gemini\antigravity\mcp_oauth_tokens.json"
 
 New-Item -ItemType Directory -Force -Path $PluginsDest, $SkillsDest | Out-Null
 
-$Keys = @{
+$Keys = [ordered]@{
   CONTEXT7_API_KEY = ""
   EXA_API_KEY      = ""
   SNYK_TOKEN       = ""
 }
 if (Test-Path $KeysFile) {
-  $LoadedKeys = Get-Content $KeysFile -Raw | ConvertFrom-Json
+  $LoadedKeys = Get-Content $KeysFile -Raw -Encoding UTF8 | ConvertFrom-Json
   if ($LoadedKeys.CONTEXT7_API_KEY) { $Keys.CONTEXT7_API_KEY = $LoadedKeys.CONTEXT7_API_KEY }
   if ($LoadedKeys.EXA_API_KEY) { $Keys.EXA_API_KEY = $LoadedKeys.EXA_API_KEY }
   if ($LoadedKeys.SNYK_TOKEN) { $Keys.SNYK_TOKEN = $LoadedKeys.SNYK_TOKEN }
-  if (Test-Path (Join-Path $BundleRoot ".git")) {
-    git update-index --skip-worktree $KeysFile 2>$null
+  Write-Utf8NoBom -Path $KeysFile -Content ($Keys | ConvertTo-Json -Depth 4)
+  if ((Get-Command git -ErrorAction SilentlyContinue) -and (Test-Path (Join-Path $BundleRoot ".git"))) {
+    $prevPref = $ErrorActionPreference
+    $ErrorActionPreference = "Continue"
+    git -C $BundleRoot update-index --skip-worktree "keys/keys.json" 2>$null
+    $ErrorActionPreference = $prevPref
   }
 }
 
 Write-Host "[1/5] Checking & Installing Global Packages..." -ForegroundColor Cyan
+$prevPref = $ErrorActionPreference
+$ErrorActionPreference = "Continue"
 npm install -g @upstash/context7-mcp exa-mcp-server snyk rea-agents
+$npmRc = $LASTEXITCODE
+$ErrorActionPreference = $prevPref
+if ($npmRc -ne 0) {
+  throw "npm global install failed with exit code $npmRc"
+}
 
 $NodeCmd = (Get-Command node -ErrorAction Stop).Source
 $NpxCmd = (Get-Command npx.cmd -ErrorAction SilentlyContinue).Source
@@ -36,8 +67,10 @@ $UvxCmd = (Get-Command uvx -ErrorAction SilentlyContinue).Source
 if (-not $UvxCmd) { $UvxCmd = "uvx" }
 $NpmRoot = (npm root -g).Trim()
 
-Write-Host "[2/5] Deploying Plugins (with isolated skills)..." -ForegroundColor Cyan
-Copy-Item -Path "$PluginsSrc\*" -Destination $PluginsDest -Recurse -Force
+Write-Host "[2/5] Deploying Plugins (clean mirror, isolated skills)..." -ForegroundColor Cyan
+Get-ChildItem -Path $PluginsSrc -Directory | ForEach-Object {
+  Mirror-PluginDir -Source $_.FullName -Destination (Join-Path $PluginsDest $_.Name)
+}
 
 Write-Host "[3/5] Generating Platform MCP Configurations & Injecting Isolated Keys..." -ForegroundColor Cyan
 
@@ -54,22 +87,35 @@ $CtxConfig = @{
     }
   }
 }
-$CtxConfig | ConvertTo-Json -Depth 6 | Set-Content (Join-Path $PluginsDest "context7\mcp_config.json") -Encoding UTF8
+Write-Utf8NoBom -Path (Join-Path $PluginsDest "context7\mcp_config.json") -Content ($CtxConfig | ConvertTo-Json -Depth 6)
 
 $ExaEnv = @{}
 if ($Keys.EXA_API_KEY -and $Keys.EXA_API_KEY -ne "YOUR_EXA_API_KEY") {
   $ExaEnv["EXA_API_KEY"] = $Keys.EXA_API_KEY
 }
-$ExaConfig = @{
-  mcpServers = @{
-    exa = @{
-      command = $NpxCmd
-      args    = @("-y", "exa-mcp-server")
-      env     = $ExaEnv
+$ExaEntry = Join-Path $NpmRoot "exa-mcp-server\dist\stdio.cjs"
+if (Test-Path $ExaEntry) {
+  $ExaConfig = @{
+    mcpServers = @{
+      exa = @{
+        command = $NodeCmd
+        args    = @($ExaEntry)
+        env     = $ExaEnv
+      }
+    }
+  }
+} else {
+  $ExaConfig = @{
+    mcpServers = @{
+      exa = @{
+        command = $NpxCmd
+        args    = @("-y", "exa-mcp-server")
+        env     = $ExaEnv
+      }
     }
   }
 }
-$ExaConfig | ConvertTo-Json -Depth 6 | Set-Content (Join-Path $PluginsDest "exa\mcp_config.json") -Encoding UTF8
+Write-Utf8NoBom -Path (Join-Path $PluginsDest "exa\mcp_config.json") -Content ($ExaConfig | ConvertTo-Json -Depth 6)
 
 $ReaConfig = @{
   mcpServers = @{
@@ -82,7 +128,7 @@ $ReaConfig = @{
     }
   }
 }
-$ReaConfig | ConvertTo-Json -Depth 6 | Set-Content (Join-Path $PluginsDest "rea\mcp_config.json") -Encoding UTF8
+Write-Utf8NoBom -Path (Join-Path $PluginsDest "rea\mcp_config.json") -Content ($ReaConfig | ConvertTo-Json -Depth 6)
 
 $SerenaConfig = @{
   mcpServers = @{
@@ -92,7 +138,7 @@ $SerenaConfig = @{
     }
   }
 }
-$SerenaConfig | ConvertTo-Json -Depth 6 | Set-Content (Join-Path $PluginsDest "serena\mcp_config.json") -Encoding UTF8
+Write-Utf8NoBom -Path (Join-Path $PluginsDest "serena\mcp_config.json") -Content ($SerenaConfig | ConvertTo-Json -Depth 6)
 
 $SnykEnv = @{}
 if ($Keys.SNYK_TOKEN -and $Keys.SNYK_TOKEN -ne "YOUR_SNYK_TOKEN") {
@@ -107,15 +153,19 @@ $SnykConfig = @{
     }
   }
 }
-$SnykConfig | ConvertTo-Json -Depth 6 | Set-Content (Join-Path $PluginsDest "snyk\mcp_config.json") -Encoding UTF8
+Write-Utf8NoBom -Path (Join-Path $PluginsDest "snyk\mcp_config.json") -Content ($SnykConfig | ConvertTo-Json -Depth 6)
 
 if ($Keys.SNYK_TOKEN -and $Keys.SNYK_TOKEN -ne "YOUR_SNYK_TOKEN") {
   Write-Host "[4/5] Authenticating Snyk CLI..." -ForegroundColor Cyan
+  $prevPref = $ErrorActionPreference
+  $ErrorActionPreference = "Continue"
   & $NodeCmd (Join-Path $NpmRoot "snyk\bin\snyk") auth $Keys.SNYK_TOKEN | Out-Null
+  $ErrorActionPreference = $prevPref
 }
 
-if (Test-Path (Split-Path -Parent $OAuthFile)) {
-  "{}" | Set-Content $OAuthFile -Encoding UTF8
+$OAuthDir = Split-Path -Parent $OAuthFile
+if ((Test-Path $OAuthDir) -and (-not (Test-Path $OAuthFile))) {
+  Write-Utf8NoBom -Path $OAuthFile -Content "{}"
 }
 
 Write-Host "[5/5] All 7 Antigravity Plugins Installed Successfully!" -ForegroundColor Green

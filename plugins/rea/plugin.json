@@ -1,8 +1,8 @@
 {
   "name": "rea",
   "displayName": "REA — Reverse Engineer Anything",
-  "version": "6.10.1",
-  "description": "Autonomous binary decompilation, full-stack JavaScript & Electron runtime reconstruction, mobile APK/IPA dissection, firmware extraction, and deep packet/protocol inspection.",
+  "version": "7.0.0",
+  "description": "Autonomous binary decompilation (Ghidra, Hex-Rays IDA MCP, Rizin, Cutter, Kuna x86-64 PE), full-stack JavaScript & Electron reconstruction, mobile APK/IPA dissection, offline firmware/package/archive extraction, YARA scanning, and deep packet/protocol inspection.",
   "logo": "assets/logo.svg",
   "suggestedPrompts": [
     "Decompile this native binary and trace its cryptographic verification flow",
@@ -23,10 +23,10 @@
     "mcp"
   ],
   "author": {
-    "name": "REA Security Suite",
-    "url": "https://github.com/rea-agents"
+    "name": "REA (morluto/rea)",
+    "url": "https://github.com/morluto/rea"
   },
-  "homepage": "https://github.com/rea-agents",
-  "repository": "https://github.com/rea-agents",
+  "homepage": "https://rea.tools",
+  "repository": "https://github.com/morluto/rea",
   "license": "MIT"
 }

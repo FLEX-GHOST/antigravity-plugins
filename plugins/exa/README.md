@@ -4,8 +4,8 @@ Exa is an AI-native search and content retrieval engine built specifically for L
 
 ## What's Included
 
-- **MCP Server** — Connects Antigravity to Exa's semantic search (`web_search_exa`), clean URL content extraction (`web_fetch_exa`), and autonomous deep research agent (`agent_run`)
-- **Skills (5 Included)**:
+- **MCP Server (`v3.5.1`)** — Connects Antigravity to Exa's semantic search (`web_search_exa`), clean URL content extraction (`web_fetch_exa`), and autonomous deep research agent (`agent_run`) via direct local `exa-mcp-server/dist/stdio.cjs` (optional `web_search_advanced_exa` supported via Exa MCP URL/config)
+- **Skills (5 Included — synced to `exa-labs/agent-skills`)**:
   - `exa-search` — Precision semantic web search with domain, category, and freshness filters
   - `exa-contents` — High-fidelity full-text, highlights, and subpage extraction from target URLs
   - `build-with-exa` — Architect applications and agent pipelines using Exa APIs and SDKs

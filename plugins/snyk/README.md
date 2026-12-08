@@ -4,7 +4,7 @@ Snyk integrates static application security testing (SAST), software composition
 
 ## What's Included
 
-- **MCP Server** — Connects Antigravity to the local authenticated Snyk CLI (`v1.1308.4`) with 15 security tools
+- **MCP Server (`v1.1309.1`)** — Connects Antigravity to the local authenticated Snyk CLI (`v1.1309.1`) with **14 security tools** (`snyk_code_scan`, `snyk_sca_scan`, `snyk_secret_scan`, `snyk_iac_scan`, `snyk_container_scan`, `snyk_sbom_scan`, `snyk_aibom`, `snyk_package_health_check`, `snyk_breakability_check`, plus auth/trust/version helpers)
 - **Skills** — A `snyk-security` skill with structured workflows for vulnerability discovery, access control auditing, and automated remediation
 
 ## Available Tools

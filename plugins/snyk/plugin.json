@@ -1,8 +1,8 @@
 {
   "name": "snyk",
   "displayName": "Snyk Security",
-  "version": "2.0.0",
-  "description": "Developer-first application security platform. Scans source code (SAST), open-source dependencies (SCA), containers, Infrastructure-as-Code, and exposed secrets.",
+  "version": "2.1.0",
+  "description": "Developer-first application security platform (Snyk CLI v1.1309.1). Scans source code (SAST), open-source dependencies (SCA), containers, Infrastructure-as-Code, and exposed secrets.",
   "logo": "assets/logo.svg",
   "suggestedPrompts": [
     "Scan this project for security vulnerabilities and authorization bypasses with Snyk",

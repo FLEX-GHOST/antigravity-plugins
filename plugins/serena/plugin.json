@@ -1,7 +1,7 @@
 {
   "name": "serena",
   "displayName": "Serena Code Agent",
-  "version": "2.0.0",
+  "version": "2.1.0",
   "description": "LSP-powered semantic code navigation, symbol graph analysis, and AST-precision refactoring across multi-language repositories.",
   "logo": "assets/logo.svg",
   "suggestedPrompts": [
@@ -25,5 +25,5 @@
   },
   "homepage": "https://github.com/oraios/serena",
   "repository": "https://github.com/oraios/serena",
-  "license": "MIT"
+  "license": "GPL-3.0-or-later"
 }

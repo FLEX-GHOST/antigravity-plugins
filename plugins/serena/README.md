@@ -4,7 +4,7 @@ Serena equips Antigravity with Language Server Protocol (LSP) semantic intellige
 
 ## What's Included
 
-- **MCP Server** — 25 semantic code analysis, symbol refactoring, LSP diagnostic, and project memory tools
+- **MCP Server (`v2.1.0+`, GPL-3.0-or-later)** — **30 semantic code analysis, symbol refactoring, file editing, LSP diagnostic, shell, and project memory tools** (synced via `uvx` from `oraios/serena`, including Windows stdio hang fix `#2270` and multi-encoding fallback `#2274`)
 - **Skills** — A `serena-mcp` skill for AST-level code navigation, safe symbol renaming, and architectural mapping
 
 ## Available Tools

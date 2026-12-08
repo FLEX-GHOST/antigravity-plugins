@@ -44,11 +44,16 @@ if ! command -v uvx >/dev/null 2>&1; then
   export PATH="$HOME/.local/bin:$PATH"
 fi
 
-echo "[2/5] Updating Global NPM Packages to Latest..."
+echo "[2/5] Updating Global NPM Packages & Serena Cache to Latest..."
 npm install -g @upstash/context7-mcp@latest exa-mcp-server@latest snyk@latest rea-agents@latest
+uvx --refresh --from git+https://github.com/oraios/serena serena --help >/dev/null 2>&1 || true
 
-echo "[3/5] Deploying Plugins (with isolated skills)..."
-cp -R "$PLUGINS_SRC/"* "$PLUGINS_DEST/"
+echo "[3/5] Deploying Plugins (clean mirror, isolated skills)..."
+for p in "$PLUGINS_SRC"/*/; do
+  name="$(basename "$p")"
+  rm -rf "$PLUGINS_DEST/$name"
+  cp -R "$p" "$PLUGINS_DEST/$name"
+done
 
 echo "[4/5] Regenerating Platform MCP Configurations & Preserving Keys..."
 NODE_BIN="$(command -v node)"
@@ -88,13 +93,12 @@ const exaEnv = {};
 if (keys.EXA_API_KEY && keys.EXA_API_KEY !== "YOUR_EXA_API_KEY") {
   exaEnv.EXA_API_KEY = keys.EXA_API_KEY;
 }
+const exaEntry = path.join(npmRoot, "exa-mcp-server", "dist", "stdio.cjs");
 writeJson(path.join(pluginsDest, "exa", "mcp_config.json"), {
   mcpServers: {
-    exa: {
-      command: npxBin,
-      args: ["-y", "exa-mcp-server"],
-      env: exaEnv
-    }
+    exa: fs.existsSync(exaEntry)
+      ? { command: nodeBin, args: [exaEntry], env: exaEnv }
+      : { command: npxBin, args: ["-y", "exa-mcp-server"], env: exaEnv }
   }
 });
 
@@ -137,8 +141,8 @@ if [ -n "$SNYK_TOKEN_VAL" ] && [ "$SNYK_TOKEN_VAL" != "YOUR_SNYK_TOKEN" ]; then
   "$NODE_BIN" "$NPM_ROOT/snyk/bin/snyk" auth "$SNYK_TOKEN_VAL" >/dev/null 2>&1 || true
 fi
 
-if [ -d "$OAUTH_DIR" ]; then
-  echo "{}" > "$OAUTH_DIR/mcp_oauth_tokens.json"
+if [ -d "$OAUTH_DIR" ] && [ ! -f "$OAUTH_DIR/mcp_oauth_tokens.json" ]; then
+  printf '{}\n' > "$OAUTH_DIR/mcp_oauth_tokens.json"
 fi
 
 echo "[5/5] All 7 Antigravity Plugins Updated Successfully!"
