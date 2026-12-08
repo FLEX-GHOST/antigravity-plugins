@@ -1,0 +1,17 @@
+{
+  "name": "rust",
+  "displayName": "Rust Production Suite",
+  "version": "4.0.0",
+  "description": "Hyperscaler Rust Production Systems Engineering Suite (Edition 2024 / Rust 1.85–1.100+): 9 isolated progressive-disclosure skills, 32 Exa-verified reference manuals, always-on zero-panic & architecture directive, and built-in offline CLI tools (55-rule rust_audit.py static reviewer + rust_config_gen.py scaffolder). Covers Rust 1.100 (! never type, Allocator API, DropGuard, cargo::unused_dependencies, min-publish-age), strict zero-panic lints, Tokio cancellation safety, 5-stage shutdown & Linux io_uring / Thread-per-Core (compio/monoio vs work-stealing), hyperscaler networking (TCP_NODELAY/TCP_USER_TIMEOUT, Framed codecs, HTTP/2, QUIC/quinn, tonic gRPC + K8s L4 rebalancing, WebSocket single-writer fan-out, Google SRE 10% retry budgets, idempotency keys & Transactional Outbox), enterprise Cargo virtual workspaces (Hexagonal Modular Monolith, Functional Core / Imperative Shell, Clean Code), Axum 0.8 + post-quantum rustls 0.23.27+ (aws-lc-rs X25519MLKEM768) + Linux Landlock + systemd Type=notify/Watchdog + cargo-auditable/cargo-vet + 5-layer SSRF + cap-std security, Miri/Loom unsafe soundness, live jemalloc_pprof & frame-pointer eBPF flamegraphs + stable Tokio RuntimeMetrics, SQLite WAL + PostgreSQL sqlx/Redis queues + atomic fsync, and cargo-nextest/proptest/virtual-time/OpenTelemetry observability.",
+  "logo": "assets/logo.svg",
+  "suggestedPrompts": [
+    "Audit this Rust workspace with rust_audit.py --strict (55 rules) for panics, async/lock bugs, PQ TLS, networking flaws, SQL/SSRF risks, and architecture leaks",
+    "Design an enterprise Rust Cargo virtual workspace with Axum 0.8, tonic gRPC, Landlock/systemd hardening, jemalloc_pprof, SQLite WAL or Postgres sqlx, and OpenTelemetry",
+    "Architect a resilient high-concurrency Rust service choosing Tokio work-stealing vs Linux io_uring Thread-per-Core with 10% retry budgets, Transactional Outbox, and nextest virtual-time tests"
+  ],
+  "author": {
+    "name": "FLEX-GHOST",
+    "url": "https://github.com/FLEX-GHOST"
+  },
+  "repository": "https://github.com/FLEX-GHOST/antigravity-plugins"
+}

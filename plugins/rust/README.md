@@ -1,0 +1,39 @@
+<p align="center">
+  <img src="assets/logo.svg" width="68" height="68" alt="Rust Production Suite Logo" />
+</p>
+
+# Rust Production Suite (`v4.0.0`)
+
+An isolated, zero-dependency Antigravity plugin encoding the complete **Rust Edition 2024 & 1.85–1.100+** hyperscaler production systems engineering standard. Combines an always-on concise directive (`rules/AGENTS.md`), **9 progressive-disclosure skills**, **32 Exa-verified reference manuals**, and **2 deterministic offline Python 3 CLI tools** (`rust_audit.py` + `rust_config_gen.py`).
+
+## What's Included
+
+- **Always-On Directive:** `rules/AGENTS.md` (zero-panic, compiler-enforced architecture, networking, async/`io_uring`, PQ TLS/Landlock/`systemd` security, live profiling, testing, observability, and build-hygiene law)
+- **9 Isolated Skills (32 Reference Manuals):**
+  1. `rust-production-core` — Edition 2024 & 1.85–1.100+ features, strict lints, error architecture, API guidelines, Cargo zero-bloat & supply chain, plus CLI tools
+  2. `rust-tokio-async` — Non-blocking executors, `select!` cancellation safety, 5-stage graceful shutdown, Axum SSE/WS drain, subprocess & retry resilience, Linux `io_uring` & Thread-per-Core (`compio`/`monoio`)
+  3. `rust-networking-and-protocols` — TCP tuning (`TCP_NODELAY`, keepalive, Linux `TCP_USER_TIMEOUT`), `Framed` codecs, HTTP/2, QUIC/HTTP/3 (`quinn`), gRPC (`tonic` + K8s L4 rebalancing + `buf`), WebSocket split single-writer fan-out, SRE 10% retry budgets, idempotency keys & Transactional Outbox
+  4. `rust-architecture-and-clean-code` — Flat virtual Cargo workspaces (`crates/*`, matklad pattern), compiler-enforced Hexagonal Modular Monolith boundaries, Functional Core / Imperative Shell, Parse Don't Validate, modern `foo.rs` + `foo/` layout, `cargo xtask`, ADRs & composition root DI
+  5. `rust-concurrency-and-unsafe` — Atomic memory ordering, `DashMap` deadlock prevention, lock hierarchies, `unsafe` soundness, Miri, TSan, Loom & Kani
+  6. `rust-axum-and-security` — Axum 0.8+, 3-layer upload budgets, `rustls 0.23.27+` (`aws-lc-rs` default `X25519MLKEM768`), `reqwest 0.13` 5-layer SSRF defense, `cap-std`, in-process Linux `landlock`, hardened `systemd` (`Type=notify`/`WatchdogSec`), `cargo-auditable`/`cargo-vet`/`cargo-mutants`, zero-leak `tracing`
+  7. `rust-performance-and-memory` — Zero-copy `Bytes`, `Cow`, `NumBuffer`, struct padding, enum boxing, `Allocator` API, `tikv-jemallocator`, live `jemalloc_pprof` heap profiling, `-C force-frame-pointers=yes` eBPF flamegraphs, stable `tokio::runtime::RuntimeMetrics`, `ahash`, profiling
+  8. `rust-storage-and-sqlite` — Buffered `tokio::fs`, crash-safe atomic Linux fsync (file + directory), SQLite WAL (`>= 3.51.3`, single-writer `BEGIN IMMEDIATE`), PostgreSQL `sqlx` (`PgPoolOptions`, `FOR UPDATE SKIP LOCKED` queues, `UNNEST` batching), and Redis Lua/pipelines
+  9. `rust-testing-and-observability` — `cargo-nextest`, `#[tokio::test(start_paused = true)]` virtual time, `tower::ServiceExt::oneshot`, `#[sqlx::test]`, `wiremock`, `proptest`, `fail-rs` chaos failpoints, OpenTelemetry W3C `traceparent` across Postgres queues, bounded-cardinality Prometheus metrics & probes
+- **Built-in Offline CLI Tools (Python 3 stdlib, zero external deps):**
+  - `skills/rust-production-core/scripts/rust_audit.py` — **55-rule** deterministic static auditor (`--strict`, `--json`, `--run-tools`)
+  - `skills/rust-production-core/scripts/rust_config_gen.py` — Production config generator (`Cargo.toml` lints, `workspace-toml`, `clippy.toml`, `deny.toml`, `rust-toolchain.toml`, `.cargo/config.toml`, `adr`)
+
+## Quick CLI Usage
+
+```bash
+# Audit any Rust workspace or crate (55 deterministic rules)
+python3 ~/.gemini/config/plugins/rust/skills/rust-production-core/scripts/rust_audit.py /path/to/repo --strict
+
+# Generate virtual Cargo workspace, lints, deny.toml, clippy.toml, and ADR templates
+python3 ~/.gemini/config/plugins/rust/skills/rust-production-core/scripts/rust_config_gen.py --list
+python3 ~/.gemini/config/plugins/rust/skills/rust-production-core/scripts/rust_config_gen.py --template all --out /path/to/repo
+```
+
+## License
+
+MIT
