@@ -1,26 +1,18 @@
 ---
 name: telegram-bot-api
-version: 10.5.1
-description: >-
-  Authoritative master standard for the Telegram Bot API (7.x through 10.5) and
-  MTProto Layer 233. Use when building, refactoring, scaling, or debugging
-  Telegram bots, FloodWait / HTTP 429 retry_after handling, million-scale
-  high-load queues, local Bot API server sharding, setMySettings, BotFullInfo,
-  webhooks, rich messages, streaming AI drafts, carousels, keyboards, Stars
-  payments, TON wallet types, Business mode, guest mode, stories, inline
-  search, Mini Apps, or mini-HTML widgets.
+version: 11.5.0
+description: 'Production Telegram Bot API 7.x-10.5 & MTProto standard: priority GCRA, FloodWait, webhooks, low-RAM multi-tenant bots, Stars XTR, Local Bot API --local, Mini Apps Ed25519, and tg_audit.py.'
 license: MIT
 ---
-
 # Telegram Bot API Universal Master Standard & Architecture Manual
 
 This skill is the single source of truth for Telegram Bot API engineering, covering all architectural domains from low-RAM multi-tenant foundations to cutting-edge **Bot API 10.5** (released November 22, 2026) and MTProto Layer 233 widgets (verified directly against official `core.telegram.org/bots/api` specifications).
 
 ---
 
-## 1. Quick Navigation: The 24 Dedicated Reference Manuals
+## 1. Quick Navigation: The 33 Dedicated Reference Manuals
 
-Exhaustive, production-grade documentation is organized across 24 specialized manuals in [`references/`](references/):
+Exhaustive, production-grade documentation is organized across 33 specialized manuals in [`references/`](references/) plus a 45-rule offline CLI auditor in [`scripts/tg_audit.py`](scripts/tg_audit.py):
 
 | Manual | Scope & Core Topics | Direct Link |
 | :--- | :--- | :--- |
@@ -47,7 +39,21 @@ Exhaustive, production-grade documentation is organized across 24 specialized ma
 | **21. Games & High Scores** | HTML5 Games API (`sendGame`, `callback_game`), leaderboards (`setGameScore`, `getGameHighScores`), and in-app canvas delivery. | [`games_and_high_scores.md`](references/games_and_high_scores.md) |
 | **22. Carousel & Slideshow** | Exhaustive architecture of Carousels (`<tg-slideshow>`, `InputRichBlockSlideshow`), Collages (`<tg-collage>`), 50-media limit, per-slide spoilers, `<figcaption>`, `<cite>`, swipe physics, mixed media, multipart uploads, and production SDK patterns. | [`carousel_and_slideshow.md`](references/carousel_and_slideshow.md) |
 | **23. Widgets & Mini-HTML Media** | `messageMediaWidget` (Layer 233), Bot API 10.4 (`sendWidget`, `sendSharedWidget`, `widget_query`, `shared_widget_query`, `WidgetQueryType` TON queries), mini-HTML 4KB/32KB specs, zlib RFC 1950, and dual state. | [`widgets_and_message_media.md`](references/widgets_and_message_media.md) |
-| **24. High-Load & FloodWait** | Million-scale 3-tier queue architecture, Redis Lua atomic cooldown & GCRA scripts, Bot API `429` vs TDLib `NetQueryDelayer` `420` vs MTProto `-429`, Little's Law paid broadcasts, WAR session ordering, and `--filter` local server sharding. | [`high_load_and_floodwait_architecture.md`](references/high_load_and_floodwait_architecture.md) |
+| **24. High-Load & FloodWait** | Million-scale 3-tier queue architecture, Redis Lua atomic cooldown & GCRA scripts, Bot API `429` vs TDLib `NetQueryDelayer` `420` vs MTProto `-429`, `getFile` `#755` media download limits, streaming draft throttling, Little's Law paid broadcasts + Stars cap, WAR session ordering, and `--filter` local server sharding. | [`high_load_and_floodwait_architecture.md`](references/high_load_and_floodwait_architecture.md) |
+| **25. 100K-Bot Multi-Tenant Factory** | Stateless `/webhook/{tenant_key}` multiplexing, zero-RAM idle tenant hydration, single global HTTP/2 pool, noisy-neighbor isolation, `X-Telegram-Bot-Api-Secret-Token` constant-time auth, `--filter` Nginx sharding, and Mini App `initData` HMAC-SHA256 verification. | [`multi_tenant_100k_bot_factory.md`](references/multi_tenant_100k_bot_factory.md) |
+| **26. Button Styling (Bot API 9.4+)** | Native `style` (`primary`/`success`/`danger`) + `icon_custom_emoji_id`, zero-loss converters, Premium emoji error isolation (strip ONLY emoji, NEVER `style`), `<tg-button-row>` vs `<p>`, and Zero Duplicate Emoji Exclusivity. | [`button_styling_and_botapi_94_plus.md`](references/button_styling_and_botapi_94_plus.md) |
+| **27. Go & Rust FloodWait Recipes** | Production zero-panic Go 1.24–1.27 & Rust Edition 2024 implementations: atomic multi-bucket Redis Lua (`take_all_or_none.lua`), shared `AtomicU64`/`atomic.Int64` cooldown gate, Little's Law AIMD budget, fast-ACK webhooks, and `initData` verifier. | [`floodwait_go_and_rust_implementations.md`](references/floodwait_go_and_rust_implementations.md) |
+| **28. Priority GCRA & Panel Coalescing** | Two-tier priority bulkhead GCRA (`Interactive` vs `Background`, reserving 4 instant group slots), anti-thundering-herd TAT push on `429`, single-flight revision-ordered callback panel edit coalescer (`25 ms` window + smart markup merge + RAII release guard), HTTP/1.1 vs H2 HOL tuning, and error-chain token redaction. | [`gcra_priority_pacing_and_panel_coalescing.md`](references/gcra_priority_pacing_and_panel_coalescing.md) |
+| **29. Ultra-Low-RAM & Zero Cold-Start** | All-active worst-case memory architecture: `CompactMap` + `OnceLock` zero-byte optional caches, unified `(Option<V>, Instant)` unpoisoned negative caching, `/proc/meminfo`+`RLIMIT_NOFILE` dynamic hot budgets, SQLite `LOOKASIDE=0`/`SMALL_MALLOC`/`cache_size=-64`/`soft_heap_limit`, event-gated central sweeper + off-worker OS memory purge, lazy optional subsystems, and keyset boot pre-warming. | [`ultra_low_ram_hyperscale_and_zero_cold_start.md`](references/ultra_low_ram_hyperscale_and_zero_cold_start.md) |
+| **30. Edge Hardening, Dedup & Isolation** | Cloudflare `Under Attack Mode` ASNs (`AS62041`/`AS44907`), Nginx `proxy_intercept_errors off` webhook survival, 16-worker UDS + `SO_REUSEPORT` + panel load shedder, 4-stage ingress gate (secret, negative hash cache, 60s age gate exempting interactive updates, post-activation watermark), sovereign 6-dimension isolation, canonical `chat_id`/`query_id`/anti-reaction `edit_fingerprint`, safe temporary kick (`until_date = now+35s`), prepared Mini App auth, and bot-scoped self-healing `file_id` cache. | [`webhook_edge_hardening_dedup_and_isolation.md`](references/webhook_edge_hardening_dedup_and_isolation.md) |
+| **31. Local Bot API Server Ops & Migration** | Exact `tdlib/telegram-bot-api` flags (`--local` 2 GB/`file://`, `--http-ip-address`, `--http-stat-port`, `--filter=rem/mod`, `--log-max-file-size`), absolute local `file_path` handling, cloud→local (`logOut`) & zero-loss local→local (`deleteWebhook`→`close`→move `<bot_id>/`) migrations, and disk hygiene. | [`local_bot_api_server_ops_and_migration.md`](references/local_bot_api_server_ops_and_migration.md) |
+| **32. Stars (`XTR`) Idempotent Payments** | Official `XTR` rules (`provider_token=""`, exact 1 `LabeledPrice`), 10-second `pre_checkout_query` `P0` SLA (never fulfill here!), atomic `UNIQUE(telegram_payment_charge_id)` fulfillment ledger, multi-use invoice replay defense, `refundStarPayment`, `editUserStarSubscription`, and 24h outage reconciliation. | [`stars_payments_idempotency_and_refund_architecture.md`](references/stars_payments_idempotency_and_refund_architecture.md) |
+| **33. Mini Apps Ed25519 Auth & Storage** | Official third-party zero-`bot_token` Ed25519 `signature` verification (`<bot_id>:WebAppData\n`, official prod/test pubkeys, unpadded base64url trap in Go & Rust), `DeviceStorage`, `SecureStorage`, `CloudStorage`, and banning `initDataUnsafe`. | [`mini_apps_ed25519_third_party_auth_and_storage.md`](references/mini_apps_ed25519_third_party_auth_and_storage.md) |
+
+### Built-In Offline CLI Auditor (`scripts/tg_audit.py` — 45 Rules)
+```bash
+python3 scripts/tg_audit.py /path/to/bot-repo --strict
+```
 
 ---
 
@@ -104,6 +110,19 @@ Exhaustive, production-grade documentation is organized across 24 specialized ma
 - **Callback Query Mode**: When `callback_query_mode` is `"auto"` or `"inline"`, `CallbackQuery` from bot-sent messages may deliver `inline_message_id` instead of `message`. Handle both shapes defensively.
 - **Expandable Rich Blockquote AST**: `RichBlockExpandableBlockQuotation` and `InputRichBlockExpandableBlockQuotation` replaced `text` with `blocks` (`Array<RichBlock>` / `Array<InputRichBlock>`).
 - **AreaPosition Rename (10.4)**: `StoryAreaPosition` was renamed to `AreaPosition` (shared with `TonWalletCardSticker`). Consult [`bot_api_10_features.md`](references/bot_api_10_features.md).
+
+### Pillar 10: Priority-Tiered GCRA & Coalesced Callback Panel Edits
+- **Asymmetric Burst Bulkheads**: Separate `Interactive` and `Background` outbound pacing on the same GCRA `TAT` so bulk/entertainment traffic can never exhaust the last 4 instant group slots reserved for critical commands. On `429`, push `chat_gcra_tat >= flood_deadline + normal_burst` to stagger queued waiters one emission interval apart.
+- **Single-Flight Callback Panel Coalescing**: Collapse rapid inline keyboard taps per `(bot_hash, bare_chat_id, msg_id)` behind a single-flight slot with monotonic revision rejection, smart markup-into-full-edit merging, `25 ms` micro-coalescing, RAII `SlotReleaseGuard`, and silent `"message is not modified"` handling. Always redact `/bot<id>:<secret>` across HTTP error chains. Consult [`gcra_priority_pacing_and_panel_coalescing.md`](references/gcra_priority_pacing_and_panel_coalescing.md).
+
+### Pillar 11: Ultra-Low-RAM All-Active Hyperscale & Zero Cold-Start
+- **All-Active Readiness**: Avoid per-tenant `DashMap::new()` shard overhead (use `RwLock<AHashMap>` + `OnceLock` lazy maps), share immutable config via `Arc`, size hot-context budgets dynamically from `/proc/meminfo` + `RLIMIT_NOFILE`, and harden per-tenant SQLite (`SQLITE_CONFIG_LOOKASIDE=0`, `SMALL_MALLOC=1`, `cache_size=-64`, `soft_heap_limit`).
+- **Event-Gated Central Sweeper & Lazy Heavy Subsystems**: Replace per-bot timers with ONE cooperative central sweeper driven by atomic dirty/feature flags, offloading `sqlite3_release_memory`/`jemalloc` purge/`malloc_trim` to `spawn_blocking`. Never block context hydration on MTProto or voice handshakes. Consult [`ultra_low_ram_hyperscale_and_zero_cold_start.md`](references/ultra_low_ram_hyperscale_and_zero_cold_start.md).
+
+### Pillar 12: Edge Survival, Sovereign Isolation & Canonical Deduplication
+- **Cloudflare & Nginx Survival**: Allowlist `AS62041` & `AS44907` under Cloudflare Under Attack Mode; disable `proxy_intercept_errors` inside Nginx `location /webhook/` so 5xx never becomes a `200 OK` HTML page.
+- **4-Stage Ingress Gate & Sovereign Isolation**: Enforce constant-time secret auth → unpoisoned negative token-hash cache → `60s` age gate (strictly exempting interactive updates) → post-activation watermark, split across dual-lane `ResourceGovernor` semaphores. Enforce strict tenant isolation (`WHERE scope_id = ?1`, task-local `BOT_SCOPE`, 3-tier SHA-256 disk sharding, zero cross-tenant authority, bot-scoped `file_id` caches).
+- **Canonical Dedup & Safe Moderation**: Normalize `-100` chat IDs and `i64 as u64` callback query IDs; require `edit_date` + content fingerprint before acting on `edited_message` (reactions fire `edited_message`!); use `until_date = now + 35s` on temporary `banChatMember` kicks and `use_independent_chat_permissions: true` on `restrictChatMember`. Consult [`webhook_edge_hardening_dedup_and_isolation.md`](references/webhook_edge_hardening_dedup_and_isolation.md).
 
 
 

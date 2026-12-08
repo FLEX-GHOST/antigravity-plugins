@@ -2,14 +2,16 @@
   <img src="assets/logo.svg" width="68" height="68" alt="Telegram Bot API Plugin Logo" />
 </p>
 
-# Telegram Bot API (`v10.5.1`)
+# Telegram Bot API (`v11.5.0`)
 
-An isolated, zero-dependency Antigravity plugin providing the complete **Telegram Bot API (7.x – 10.5)** and **MTProto Layer 233** master engineering standard. Ships **1 progressive-disclosure skill** backed by **24 specialized reference manuals** — no API keys, no MCP server, and no external runtime packages required.
+An isolated, zero-dependency Antigravity plugin providing the complete **Telegram Bot API (7.x – 10.5)**, **MTProto Layer 233**, and **Hyperscale Multi-Tenant Production Architecture** master engineering standard. Ships an **always-on directive (`rules/AGENTS.md`)**, **1 progressive-disclosure skill** backed by **33 Exa-verified reference manuals**, and a **45-rule multi-language offline CLI auditor (`tg_audit.py`)** — no API keys, no MCP server, and no external runtime packages required.
 
 ## What's Included
 
+- **Always-On Directive:** `rules/AGENTS.md` (Priority GCRA, FloodWait, callback coalescing, ultra-low-RAM all-active hyperscale, edge/Nginx/Cloudflare survival, Local Bot API ops, Stars idempotent checkout, third-party Ed25519 Mini App auth, sovereign isolation, formatting, and styling law)
 - **Skill:** `telegram-bot-api` (`skills/telegram-bot-api/SKILL.md`)
-- **Reference Manuals:** `24` modular domain specs inside `skills/telegram-bot-api/references/`
+- **Reference Manuals:** `33` modular domain specs inside `skills/telegram-bot-api/references/`
+- **Offline CLI Auditor:** `skills/telegram-bot-api/scripts/tg_audit.py` (45 deterministic rules for Rust, Go, Python, TypeScript, and Nginx `.conf` files)
 - **Context Footprint:** Minimal — only skill metadata loads by default; individual reference manuals are read on demand.
 
 ## Coverage Overview
@@ -20,9 +22,9 @@ An isolated, zero-dependency Antigravity plugin providing the complete **Telegra
 | **Formatting & Visuals** | `html_vs_markdown_formatting.md`, `modern_telegram_features.md`, `replies_quotes_and_accent_colors.md` | Standard HTML vs Rich HTML vs MarkdownV2, `<tg-time>`, `<tg-emoji>`, expandable quotes, spoilers, accents |
 | **Bot API 10.x & Widgets** | `bot_api_10_features.md`, `widgets_and_message_media.md` | `setMySettings`, `BotFullInfo`, `t.me/botinvite/`, guest mode, Live Photos, TON wallet types, Chat Share Themes, Layer 233 widgets (4 KB zlib-9 / 32 KB UTF-8) |
 | **Interactions & Menus** | `keyboards_and_interactions.md`, `custom_emojis_and_in_message_buttons.md`, `inline_mode_and_search.md`, `commands_menu_and_batch_actions.md` | Inline/reply keyboards, `copy_text`, `<tg-button-row>`, `BotCommandScope`, native `copyMessage` broadcasts |
-| **Monetization & Business** | `telegram_stars_and_gifts.md`, `payments_and_passport.md`, `subscriptions_verification_and_boosts.md`, `telegram_business_and_secretary.md` | Telegram Stars (`XTR`), Paid Media, Star Gifts, Payments 2.0, Secretary mode, paid broadcasts |
-| **Platform & Administration** | `mini_apps_modern_specs.md`, `stories_and_admin_rights.md`, `chat_admin_and_forum_topics.md`, `media_albums_and_location.md`, `games_and_high_scores.md` | Fullscreen Mini Apps, Stories API, forum topics, media groups, HTML5 games |
-| **Reliability, Scale & SDKs** | `network_webhooks_and_limits.md`, `high_load_and_floodwait_architecture.md`, `code_recipes_and_helpers.md` | All 29 `Update` types, webhook fast-ACK, Redis Lua GCRA & atomic cooldowns, TDLib `NetQueryDelayer` / MTProto `-429`, Little's Law 1M+ broadcasts, `--filter` sharding, Rust / Python / TS recipes |
+| **Monetization & Business** | `telegram_stars_and_gifts.md`, `payments_and_passport.md`, `stars_payments_idempotency_and_refund_architecture.md`, `subscriptions_verification_and_boosts.md`, `telegram_business_and_secretary.md` | Telegram Stars (`XTR`), 10s `pre_checkout_query` SLA, atomic `telegram_payment_charge_id` idempotent ledger, multi-use invoice replay defense, `refundStarPayment`, Paid Media, Star Gifts, Secretary mode |
+| **Platform & Administration** | `mini_apps_modern_specs.md`, `mini_apps_ed25519_third_party_auth_and_storage.md`, `stories_and_admin_rights.md`, `chat_admin_and_forum_topics.md`, `media_albums_and_location.md`, `games_and_high_scores.md` | Fullscreen Mini Apps, zero-token third-party Ed25519 `signature` verification (Go/Rust), `DeviceStorage`/`SecureStorage`, Stories API, forum topics, media groups, HTML5 games |
+| **Reliability, Scale, Hyperscale & SDKs** | `network_webhooks_and_limits.md`, `high_load_and_floodwait_architecture.md`, `multi_tenant_100k_bot_factory.md`, `gcra_priority_pacing_and_panel_coalescing.md`, `ultra_low_ram_hyperscale_and_zero_cold_start.md`, `webhook_edge_hardening_dedup_and_isolation.md`, `local_bot_api_server_ops_and_migration.md`, `button_styling_and_botapi_94_plus.md`, `floodwait_go_and_rust_implementations.md`, `code_recipes_and_helpers.md` | All 29 `Update` types, `<2 ms` fast-ACK webhooks, Cloudflare `AS62041`/`AS44907` & Nginx `proxy_intercept_errors off`, Local Bot API Server (`--local` 2 GB/`file://`, `--filter`, zero-loss migrations), 4-stage ingress gating, two-tier priority bulkhead GCRA + anti-herd TAT push, single-flight coalesced panel edits, ultra-low-RAM all-active architecture, sovereign 6-dimension isolation, canonical dedup & anti-reaction `edit_fingerprint`, atomic Redis Lua GCRA, Bot API 9.4+ `style`, and Rust/Go/Python/TS recipes |
 
 ## Core Architectural Pillars
 

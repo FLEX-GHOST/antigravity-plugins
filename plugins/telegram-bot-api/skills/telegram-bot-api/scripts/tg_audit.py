@@ -1,0 +1,539 @@
+#!/usr/bin/env python3
+"""Deterministic 45-rule offline static auditor for Telegram Bot API codebases.
+
+Supports Rust (.rs), Go (.go), Python (.py), TypeScript/JavaScript (.ts/.js),
+and Nginx configs (.conf). Zero external dependencies (Python 3 stdlib only).
+Audits FloodWait/429 resilience, priority GCRA, callback edit coalescing,
+webhook & Nginx edge security, ultra-low-RAM multi-tenant hygiene, local Bot
+API server safety, Stars (XTR) payment idempotency, Ed25519/HMAC Mini App
+auth, formatting pipelines, broadcasts, button styling, and token redaction.
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+import os
+import re
+import sys
+from dataclasses import asdict, dataclass
+from pathlib import Path
+from typing import Iterable
+
+SKIP_DIRS = {".git", "target", "node_modules", "vendor", ".venv", "venv", "__pycache__", "dist", "build"}
+CODE_EXTS = {".rs", ".go", ".py", ".ts", ".tsx", ".js", ".mjs", ".cjs", ".conf"}
+
+
+@dataclass(frozen=True)
+class Finding:
+    rule_id: str
+    severity: str  # ERROR | WARN | INFO
+    file: str
+    line: int
+    message: str
+    remediation: str
+
+
+def iter_code_files(root: Path) -> Iterable[Path]:
+    for dirpath, dirnames, filenames in os.walk(root):
+        dirnames[:] = sorted(d for d in dirnames if d not in SKIP_DIRS)
+        for fname in sorted(filenames):
+            p = Path(dirpath) / fname
+            if p.suffix in CODE_EXTS and not fname.endswith(("_test.go", "_test.rs", ".test.ts", ".spec.ts")):
+                yield p
+
+
+def audit_file(path: Path, root: Path) -> list[Finding]:
+    findings: list[Finding] = []
+    rel = str(path.relative_to(root))
+    raw = path.read_text(encoding="utf-8", errors="replace")
+    lines = raw.splitlines()
+    lower_raw = raw.lower()
+
+    # Special Nginx .conf webhook error-interception audit (TG-030)
+    if path.suffix == ".conf":
+        if "/webhook" in lower_raw and "proxy_intercept_errors on" in lower_raw:
+            wh_m = re.search(r"location\s+[^{]*/webhook[^{]*\{([^}]*)\}", raw, re.DOTALL | re.IGNORECASE)
+            if not wh_m or "proxy_intercept_errors off" not in wh_m.group(1).lower():
+                findings.append(Finding(
+                    "TG-030", "ERROR", rel, 1,
+                    "Nginx `proxy_intercept_errors on` with `/webhook` missing `proxy_intercept_errors off;` inside webhook block.",
+                    "Set `proxy_intercept_errors off;` and preserve raw 502/503/504 inside `location /webhook/` so Telegram retries instead of dropping updates on HTML 200 error pages."
+                ))
+        return findings
+
+    # File-level Telegram detection heuristic: always run secret/token & universal TG rules
+    is_tg_file = any(k in lower_raw for k in (
+        "telegram", "sendmessage", "sendrichmessage", "copymessage", "forwardmessage",
+        "setwebhook", "retry_after", "flood_wait", "floodwait", "initdata",
+        "x-telegram-bot-api-secret-token", "sendmessagedraft", "tg-button", "iter_participants",
+        "allow_paid_broadcast", "pre_checkout_query", "widget_query", "icon_custom_emoji_id",
+        "banchatmember", "restrictchatmember", "editmessagetext", "editmessagereplymarkup",
+        "edited_message", "messageedited", "bot_token", "media_cache", "file_id",
+        "sqlite3_release_memory", "purge_memory_to_os", "malloc_trim",
+        "sendinvoice", "createinvoicelink", "initdataunsafe", "ed25519", "getfile",
+    ))
+
+    # TG-001: Hardcoded Telegram bot token anywhere
+    token_re = re.compile(r'["\']\d{8,10}:[A-Za-z0-9_-]{35}["\']')
+    # File-level hyperscale & isolation checks (TG-034, TG-038)
+    if path.suffix == ".rs":
+        for m in re.finditer(r"\bstruct\s+[A-Za-z0-9_]*(?:AppContext|BotContext|TenantContext|BotState)\s*\{([^}]*)\}", raw, re.DOTALL):
+            if "DashMap<" in m.group(1) or "FastDashMap<" in m.group(1):
+                line_no = raw[:m.start()].count("\n") + 1
+                findings.append(Finding(
+                    "TG-034", "WARN", rel, line_no,
+                    "Per-bot context struct embeds `DashMap` directly (allocates `CPU*4` shards per map × every active bot).",
+                    "Use `RwLock<AHashMap<K, V>>` (`CompactMap`) and `OnceLock<CompactMap>` for lazy zero-byte optional caches."
+                ))
+
+    if any(k in lower_raw for k in ("media_cache", "file_id_cache")) and "file_id" in lower_raw:
+        if not any(k in lower_raw for k in ("bot_ns", "bot_id", "bot_hash", "bot_key", "scoped_key", "bot_token.split")):
+            findings.append(Finding(
+                "TG-038", "WARN", rel, 1,
+                "Media `file_id` cache appears unscoped by bot ID (`file_id` is strictly bot-scoped in Telegram).",
+                "Prefix cache keys with `{bot_numeric_id}:{source}:{id}` and auto-evict + retry on stale `file_id` errors."
+            ))
+
+    for idx, line in enumerate(lines, start=1):
+        if token_re.search(line) and "example" not in line.lower() and "dummy" not in line.lower():
+            findings.append(Finding(
+                "TG-001", "ERROR", rel, idx,
+                "Hardcoded Telegram Bot API token literal detected.",
+                "Load tokens from env/secrets vault wrapped in SecretString / slog.LogValuer; never commit tokens."
+            ))
+
+    if not is_tg_file:
+        return findings
+
+    # File-level checks
+    if (
+        "/webhook" in lower_raw
+        or re.search(r"\b(?:handle_webhook|webhook_handler|tg_webhook|telegram_webhook)\b", lower_raw)
+    ) and "x-telegram-bot-api-secret-token" not in lower_raw:
+        findings.append(Finding(
+            "TG-002", "WARN", rel, 1,
+            "Webhook route detected without `X-Telegram-Bot-Api-Secret-Token` verification in file.",
+            "Verify `X-Telegram-Bot-Api-Secret-Token` in constant time BEFORE parsing the JSON body; return 401 on mismatch."
+        ))
+
+    if re.search(r"\binitdata\b", lower_raw) and not any(k in lower_raw for k in ("webappdata", "hmac", "ed25519")):
+        findings.append(Finding(
+            "TG-003", "ERROR", rel, 1,
+            "Mini App `initData` referenced without `WebAppData` HMAC-SHA256 or Ed25519 verification.",
+            "Verify `initData` via constant-time HMAC-SHA256 (`WebAppData`, `bot_token`) or third-party Ed25519 (`signature` + Telegram public key) before trusting user_id."
+        ))
+
+    if "allow_paid_broadcast" in raw and not any(k in lower_raw for k in ("budget", "max_stars", "cap", "limit", "spent")):
+        findings.append(Finding(
+            "TG-004", "WARN", rel, 1,
+            "`allow_paid_broadcast` used without visible Stars spend cap / budget guard.",
+            "Enforce a hard per-campaign Stars spend circuit-breaker (0.1 XTR/msg above 30/s) so retry bugs cannot drain balance."
+        ))
+
+    # File-level hyperscale & isolation checks (TG-034, TG-038)
+    if path.suffix == ".rs":
+        for m in re.finditer(r"\bstruct\s+[A-Za-z0-9_]*(?:AppContext|BotContext|TenantContext|BotState)\s*\{([^}]*)\}", raw, re.DOTALL):
+            if "DashMap<" in m.group(1) or "FastDashMap<" in m.group(1):
+                line_no = raw[:m.start()].count("\n") + 1
+                findings.append(Finding(
+                    "TG-034", "WARN", rel, line_no,
+                    "Per-bot context struct embeds `DashMap` directly (allocates `CPU*4` shards per map × every active bot).",
+                    "Use `RwLock<AHashMap<K, V>>` (`CompactMap`) and `OnceLock<CompactMap>` for lazy zero-byte optional caches."
+                ))
+
+    if any(k in lower_raw for k in ("media_cache", "file_id_cache")) and "file_id" in lower_raw:
+        if not any(k in lower_raw for k in ("bot_ns", "bot_id", "bot_hash", "bot_key", "scoped_key", "bot_token.split")):
+            findings.append(Finding(
+                "TG-038", "WARN", rel, 1,
+                "Media `file_id` cache appears unscoped by bot ID (`file_id` is strictly bot-scoped in Telegram).",
+                "Prefix cache keys with `{bot_numeric_id}:{source}:{id}` and auto-evict + retry on stale `file_id` errors."
+            ))
+
+    for idx, line in enumerate(lines, start=1):
+        low = line.lower()
+        window = "\n".join(lines[max(0, idx - 5):min(len(lines), idx + 8)])
+        low_win = window.lower()
+
+        # TG-005: Legacy Markdown v1 parse_mode (breaks on underscores in usernames/URLs)
+        if re.search(r'parse_mode["\']?\s*[:=]\s*["\']Markdown["\']', line):
+            findings.append(Finding(
+                "TG-005", "ERROR", rel, idx,
+                "Legacy `parse_mode: \"Markdown\"` (v1) breaks with HTTP 400 on unescaped underscores in usernames/URLs.",
+                "Use `parse_mode: \"HTML\"` (with `&`, `<`, `>` escaped) or `\"MarkdownV2\"` with complete character escaping."
+            ))
+
+        # TG-006: Regex-parsing description instead of parameters.retry_after
+        if re.search(r"retry\s+after\s*\\d|retry\s+after\s*\(", low):
+            findings.append(Finding(
+                "TG-006", "ERROR", rel, idx,
+                "Regex-parsing `description` for `retry after` instead of reading `parameters.retry_after`.",
+                "Parse structured JSON integer `body.parameters.retry_after` directly."
+            ))
+
+        # TG-007: Coercing missing retry_after to 0 (instant spin-loop ban risk)
+        if "retry_after" in low and re.search(r"(?:unwrap_or\s*\(\s*0\s*\)|\|\|\s*0\b|\bor\s+0\b|\?\?\s*0\b)", low):
+            findings.append(Finding(
+                "TG-007", "ERROR", rel, idx,
+                "Missing `retry_after` coerced to `0` (causes instant spin-loop ban escalation).",
+                "On missing/null `retry_after`, apply bounded exponential fallback backoff (e.g. 5s->60s) and alert."
+            ))
+
+        # TG-008: Subtracting jitter from retry_after
+        if "retry_after" in low and re.search(r"retry_after[^;\n]*-\s*(?:jitter|rand)", low):
+            findings.append(Finding(
+                "TG-008", "ERROR", rel, idx,
+                "Subtracting jitter from Telegram's `retry_after` violates Telegram's cooldown deadline.",
+                "Use additive-only jitter (`retry_after + jitter`) so requests never fire early."
+            ))
+
+        # TG-009: Non-constant-time comparison of secret_token
+        if "secret-token" in low or "secret_token" in low:
+            if re.search(r"(?:==|!=)", line) and not any(k in low_win for k in ("ct_eq", "constanttime", "compare_digest", "timingsafeequal")):
+                findings.append(Finding(
+                    "TG-009", "ERROR", rel, idx,
+                    "Webhook `secret_token` compared with non-constant-time `==`/`!=`.",
+                    "Use `subtle::ConstantTimeEq`, `subtle.ConstantTimeCompare`, `hmac.compare_digest`, or `crypto.timingSafeEqual`."
+                ))
+
+        # TG-010: Sleeping for retry_after inside a webhook handler
+        if re.search(r"(?:fn|func|def|async\s+function)\s+\w*webhook\w*", low):
+            if any(k in low_win for k in ("sleep(", "time.sleep", "retry_after")):
+                findings.append(Finding(
+                    "TG-010", "ERROR", rel, idx,
+                    "Blocking sleep / `retry_after` wait detected inside webhook handler (starves 100-conn ingress!).",
+                    "Enqueue update to bounded queue and return HTTP 200 OK in < 20ms; handle 429 strictly in background dispatchers."
+                ))
+
+        # TG-011: forwardMessage inside broadcast code
+        if "forwardmessage" in low and any(k in low_win for k in ("broadcast", "bulk", "campaign", "for ", "while ")):
+            findings.append(Finding(
+                "TG-011", "ERROR", rel, idx,
+                "`forwardMessage` used in broadcast path (triggers severe anti-spam flood buckets + forward header).",
+                "Use `copyMessage` exclusively for broadcasts (`forwardMessage` only for explicit forward commands)."
+            ))
+
+        # TG-012: SQL OFFSET pagination in broadcast/users query
+        if re.search(r"\bOFFSET\b", line, re.IGNORECASE) and any(k in low_win for k in ("broadcast", "users", "chats", "subscribers")):
+            findings.append(Finding(
+                "TG-012", "WARN", rel, idx,
+                "SQL `OFFSET` pagination in broadcast scan degrades to O(N^2) at 1M+ users.",
+                "Use keyset cursor pagination (`WHERE user_id > $1 ORDER BY user_id ASC LIMIT 1000`)."
+            ))
+
+        # TG-013: <br> tag inside standard HTML sendMessage
+        if re.search(r"<br\s*/?>", low) and "sendmessage" in low_win and "sendrichmessage" not in low_win:
+            findings.append(Finding(
+                "TG-013", "ERROR", rel, idx,
+                "`<br>` tag detected near standard `sendMessage` (Telegram standard HTML rejects `<br>` with HTTP 400).",
+                "Use raw `\\n` in `sendMessage` HTML, and reserve `<br/>` strictly for `sendRichMessage`."
+            ))
+
+        # TG-014: <tg-button> wrapped inside <p>
+        if re.search(r"<p[^>]*>[^<]*<tg-button", low):
+            findings.append(Finding(
+                "TG-014", "ERROR", rel, idx,
+                "`<tg-button>` wrapped inside `<p>` instead of `<tg-button-row>`.",
+                "Wrap rich buttons strictly inside `<tg-button-row><tg-button ...>...</tg-button></tg-button-row>`."
+            ))
+
+        # TG-015: Heavy MTProto iter_participants RAM bomb
+        if "iter_participants" in low or "get_participants" in low:
+            findings.append(Finding(
+                "TG-015", "ERROR", rel, idx,
+                "Heavy MTProto `iter_participants` inflates RAM with full TL member dumps.",
+                "Use local SQLite/KV store + lightweight `getChatMember` invalidation."
+            ))
+
+        # TG-016: Per-bot or per-handler HTTP client creation
+        if re.search(r"(?:reqwest::Client::new|http\.Client\s*\{\s*\}|aiohttp\.ClientSession\(\))", line):
+            if any(k in low_win for k in ("webhook", "handler", "update", "send", "tenant", "bot_id")):
+                findings.append(Finding(
+                    "TG-016", "WARN", rel, idx,
+                    "Fresh HTTP client instantiated inside bot/update handler destroys connection pooling.",
+                    "Share ONE global HTTP/2 client pool across all tenant bots and handlers."
+                ))
+
+        # TG-017: Logging raw bot API URL containing token
+        if re.search(r"(?:info|warn|error|debug|print|log)[^;\n]*api\.telegram\.org/bot", low):
+            findings.append(Finding(
+                "TG-017", "ERROR", rel, idx,
+                "Logging full `api.telegram.org/bot<token>` URL leaks bot token into logs.",
+                "Redact the token segment before logging or log only the Bot API method name."
+            ))
+
+        # TG-018: sendMessageDraft with draft_id == 0
+        if "sendmessagedraft" in low and re.search(r"draft_id[\":=\s]+0\b", low_win):
+            findings.append(Finding(
+                "TG-018", "ERROR", rel, idx,
+                "`sendMessageDraft` called with `draft_id = 0` (must be non-zero).",
+                "Pass a non-zero unique `draft_id` per stream and debounce pushes (`400-800ms`)."
+            ))
+
+        # TG-019: sendMessageDraft without visible throttle/debounce
+        if "sendmessagedraft" in low and not any(k in lower_raw for k in ("throttle", "debounce", "interval", "elapsed", "last_draft", "min_interval")):
+            findings.append(Finding(
+                "TG-019", "WARN", rel, idx,
+                "`sendMessageDraft` used without visible debounce/throttle logic (risks per-chat 429 flood).",
+                "Throttle draft updates to `400-800ms` per `(chat_id, draft_id)` and finalize with `sendMessage`."
+            ))
+
+        # TG-020: getChat with @username for arbitrary user resolution
+        if "getchat" in low and "username" in low_win and "channel" not in low_win and "supergroup" not in low_win:
+            findings.append(Finding(
+                "TG-020", "INFO", rel, idx,
+                "`getChat` with `@username` works only for channels/supergroups (returns 400 for arbitrary users).",
+                "Parse numeric `i64` IDs directly or resolve arbitrary user `@username` via MTProto single canonical path."
+            ))
+
+        # TG-021: Polling loop inside multi-tenant loop
+        if "getupdates" in low and any(k in low_win for k in ("tenants", "sub_bots", "bots", "for bot", "for _, bot")):
+            findings.append(Finding(
+                "TG-021", "ERROR", rel, idx,
+                "Per-tenant `getUpdates` polling loop detected (does not scale to multi-tenant factories).",
+                "Use a single stateless HTTPS webhook multiplexer (`POST /webhook/{tenant_key}`)."
+            ))
+
+        # TG-022: Unbounded retry loop on 429 without max attempts / deadline
+        if "429" in line and "loop {" in low_win and not any(k in low_win for k in ("max_attempt", "attempts", "expires_at", "deadline", "budget")):
+            findings.append(Finding(
+                "TG-022", "WARN", rel, idx,
+                "Infinite `429` retry loop without visible attempt cap or `expires_at` deadline check.",
+                "Bound retries and verify `now < job.expires_at` before resending delayed jobs."
+            ))
+
+        # TG-023: Treating network timeout identically to 429 FloodWait
+        if "429" in line and "timeout" in low and ("||" in line or " or " in low or "|" in line):
+            findings.append(Finding(
+                "TG-023", "WARN", rel, idx,
+                "Network timeout combined directly into `429` FloodWait retry branch (timeouts have UNKNOWN delivery outcome!).",
+                "Isolate timeouts into an uncertain-outcome / reconciliation state instead of blindly duplicating messages."
+            ))
+
+        # TG-024: Stripping `style` when handling custom emoji error
+        if "icon_custom_emoji_id" in low_win and re.search(r'(?:remove|delete|pop)\s*\(\s*["\']style["\']', low):
+            findings.append(Finding(
+                "TG-024", "ERROR", rel, idx,
+                "Stripping button `style` alongside `icon_custom_emoji_id` violates Bot API 9.4+ styling invariant.",
+                "Strip ONLY `icon_custom_emoji_id` on Premium emoji error; preserve `style` (`primary`/`success`/`danger`)."
+            ))
+
+        # TG-025: copyMessage on widget message
+        if "copymessage" in low and "widget" in low_win:
+            findings.append(Finding(
+                "TG-025", "WARN", rel, idx,
+                "`copyMessage` near widget handling — Bot API 10.4+ forbids copying HTML widget messages.",
+                "Re-dispatch via `sendWidget` / `sendSharedWidget` instead of `copyMessage`."
+            ))
+
+        # TG-026: Using raw deflate/gzip on mini-HTML widget payload instead of RFC 1950 zlib
+        if "widget" in low_win and any(k in low for k in ("gzip", "flate.newwriter", "deflateraw", "rawdeflate")):
+            findings.append(Finding(
+                "TG-026", "ERROR", rel, idx,
+                "Widget payload compressed with gzip/raw-deflate instead of RFC 1950 zlib-9.",
+                "Use RFC 1950 zlib level 9 (`<= 4,096 B` compressed, `<= 32,768 B` raw UTF-8)."
+            ))
+
+        # TG-027: getMe expecting bot fields on User instead of BotFullInfo (Bot API 10.5)
+        if "getme" in low and any(k in low_win for k in ("user.can_join_groups", "user.supports_inline_queries")):
+            findings.append(Finding(
+                "TG-027", "WARN", rel, idx,
+                "Reading bot capability flags from `User` instead of Bot API 10.5 `BotFullInfo`.",
+                "Update `getMe` response schema to `BotFullInfo` (bot-only flags moved off `User` in Bot API 10.5)."
+            ))
+
+        # TG-028: Unbounded concurrent getFile downloads without semaphore
+        if "getfile" in low and any(k in low_win for k in ("tokio::spawn", "go func", "asyncio.create_task", "promise.all")):
+            if not any(k in low_win for k in ("semaphore", "setlimit", "pool", "limit", "max_concurrent")):
+                findings.append(Finding(
+                    "TG-028", "WARN", rel, idx,
+                    "Unbounded concurrent `getFile` task spawning risks MEDIA DC `MTProto error: -429` (`tdlib/telegram-bot-api#755`).",
+                    "Gate `getFile` downloads behind a dedicated semaphore (`<= 8-10` concurrent per bot) and dedupe on `file_unique_id`."
+                ))
+
+        # TG-029: Logging raw bot_token field directly in structured logger
+        if re.search(r"(?:tracing::|log::|slog\.|logger\.|console\.)(?:info|warn|error|debug|log)", low) or re.search(r"\bbot_token\s*=\s*%", low):
+            if re.search(r"(?:\bbot_token\s*=\s*(?:%|\?|bot_token\b|token\b)|[\"']bot_token[\"']\s*[,:]\s*(?:bot_token|token)\b)", low):
+                if not any(k in low for k in ("redacted", "empty", "is_empty", "hash", "prefix", "len(")):
+                    findings.append(Finding(
+                        "TG-029", "ERROR", rel, idx,
+                        "Raw `bot_token` logged directly in structured log event (leaks secret credentials).",
+                        "Log only the numeric bot ID (`token.split(':').next()`) or hashed tenant scope; never log raw tokens."
+                    ))
+
+        # TG-031: Edit-lock deletion on edited_message without edit_date / content fingerprint check
+        if any(k in low for k in ("edited_message", "messageedited")) and any(k in low_win for k in ("deletemessage", "delete_message", "delete_messages")):
+            if not any(k in lower_raw for k in ("edit_date", "fingerprint", "edit_fingerprint")):
+                findings.append(Finding(
+                    "TG-031", "WARN", rel, idx,
+                    "Moderation deletion on `edited_message` without `edit_date` or content fingerprint check (emoji reactions trigger false edit deletions!).",
+                    "Verify `edit_date > prev_edit_date` AND `content_fingerprint != prev_fingerprint` against previously observed messages."
+                ))
+
+        # TG-032: Kick via banChatMember + unbanChatMember without until_date safety floor
+        if "banchatmember" in low and "unbanchatmember" in "\n".join(lines[idx - 1:min(len(lines), idx + 25)]).lower():
+            kick_win = "\n".join(lines[max(0, idx - 8):min(len(lines), idx + 12)]).lower()
+            if "until_date" not in kick_win:
+                findings.append(Finding(
+                    "TG-032", "WARN", rel, idx,
+                    "Temporary kick (`banChatMember` + `unbanChatMember`) missing `until_date` safety floor (`now + 35s`).",
+                    "Set `until_date = now + 35` on `banChatMember` so a transient `unbanChatMember` failure never permanently bans the user."
+                ))
+
+        # TG-033: Rapid callback editMessageText / editMessageReplyMarkup without coalescing or 'message is not modified' guard
+        if any(k in low for k in ("editmessagetext", "editmessagereplymarkup")) and any(k in lower_raw for k in ("callback_query", "handle_callback")):
+            if not any(k in lower_raw for k in ("message is not modified", "coalesc", "panel_edit", "debounce")):
+                findings.append(Finding(
+                    "TG-033", "WARN", rel, idx,
+                    "Callback `editMessage*` without panel edit coalescing or benign `message is not modified` handling.",
+                    "Route callback panel edits through a single-flight coalesced edit slot (25ms window + revision guard) and silence `message is not modified`."
+                ))
+
+        # TG-035: setWebhook called inside a multi-bot startup loop without registry hash check
+        if "setwebhook" in low and re.search(r"\b(?:for|while)\b", "\n".join(lines[max(0, idx - 6):idx]).lower()):
+            if not any(k in lower_raw for k in ("registry_hash", "webhook_hash", "desired_hash", "last_webhook")):
+                findings.append(Finding(
+                    "TG-035", "WARN", rel, idx,
+                    "`setWebhook` invoked in a loop without persisted webhook registry hash check (causes startup `429` storms across bot fleets).",
+                    "Compute `sha256(url|secret|token_hash|version)` and skip `setWebhook` whenever the persisted hash matches."
+                ))
+
+        # TG-036: Webhook message age gate without exempting interactive updates nearby
+        if re.search(r"\b(?:age_secs\b\s*>|max_message_age\b)", low) and "webhook" in lower_raw:
+            age_win = "\n".join(lines[max(0, idx - 12):min(len(lines), idx + 4)]).lower()
+            if not any(k in age_win for k in ("callback_query", "inline_query", "is_interactive")):
+                findings.append(Finding(
+                    "TG-036", "WARN", rel, idx,
+                    "Webhook message age gate drops updates without exempting interactive updates (`callback_query` / `inline_query`).",
+                    "Exempt `callback_query`, `inline_query`, `chosen_inline_result`, `pre_checkout_query`, and `widget_query` from message age drops."
+                ))
+
+        # TG-037: Logging raw HTTP client error inside Bot API call without token redaction
+        if re.search(r"(?:tracing::|log::)(?:warn|error|debug)!\s*\([^)]*(?:%err\b|%e\b|\{err\}|\{e\})", line):
+            if any(k in low_win for k in ("telegram_api_url", "api.telegram.org", "bot_api", "sendmessage", "setwebhook", "banchatmember", "unbanchatmember")):
+                if not any(k in low for k in ("sanitize_token", "sanitize_reqwest", "redact")):
+                    findings.append(Finding(
+                        "TG-037", "WARN", rel, idx,
+                        "Raw HTTP client error logged inside Bot API call site (can leak `/bot<id>:<secret>` URL into logs).",
+                        "Pass HTTP errors through a URL token redactor (`sanitize_token_from_text` / `sanitize_reqwest_error`) across the error source chain."
+                    ))
+
+        # TG-039: Calling allocator/SQLite OS purge directly inside async fn without spawn_blocking
+        if any(k in low for k in ("sqlite3_release_memory(", "purge_memory_to_os(", "malloc_trim(")):
+            if "spawn_blocking" not in low_win and "async fn" in "\n".join(lines[max(0, idx - 25):idx]).lower():
+                findings.append(Finding(
+                    "TG-039", "WARN", rel, idx,
+                    "Synchronous allocator/SQLite OS memory purge called directly inside `async fn` (stalls async worker threads).",
+                    "Execute `sqlite3_release_memory` / `jemalloc` purge / `malloc_trim` strictly inside `tokio::task::spawn_blocking`."
+                ))
+
+        # TG-040: restrictChatMember without use_independent_chat_permissions
+        if "restrictchatmember" in low:
+            restrict_win = "\n".join(lines[max(0, idx - 4):min(len(lines), idx + 22)]).lower()
+            if "permissions" in restrict_win and "use_independent_chat_permissions" not in restrict_win:
+                findings.append(Finding(
+                    "TG-040", "WARN", rel, idx,
+                    "`restrictChatMember` called without `use_independent_chat_permissions: true`.",
+                    "Pass `\"use_independent_chat_permissions\": true` so granular media/message permissions are applied independently."
+                ))
+
+        # Exa-verified Stars payments, Ed25519 Mini App auth & Local Bot API rules (TG-041..TG-045)
+        # TG-041: Fulfilling order/credits inside pre_checkout_query instead of successful_payment
+        if "pre_checkout_query" in low and re.search(r"\b(?:fn|func|def|async\s+function|if)\b", low):
+            pcq_win = "\n".join(lines[idx - 1:min(len(lines), idx + 15)]).lower()
+            if any(k in pcq_win for k in ("grant_", "credit_", "deliver_", "activate_subscription", "add_balance")) and "successful_payment" not in pcq_win:
+                findings.append(Finding(
+                    "TG-041", "ERROR", rel, idx,
+                    "Order fulfillment/crediting detected inside `pre_checkout_query` handler (payment is NOT confirmed yet!).",
+                    "Only validate & answer `answerPreCheckoutQuery` (<10s SLA); fulfill orders strictly on `successful_payment` keyed by `telegram_payment_charge_id`."
+                ))
+
+        # TG-042: Telegram Stars (XTR) invoice with non-empty provider_token
+        if any(k in low for k in ("sendinvoice", "createinvoicelink")) or ('"xtr"' in low or "'xtr'" in low):
+            inv_win = "\n".join(lines[max(0, idx - 4):min(len(lines), idx + 14)])
+            if re.search(r'currency["\']?\s*[:=]\s*["\']XTR["\']', inv_win) and re.search(
+                r'provider_token["\']?\s*[:=]\s*["\'][^"\']+["\']', inv_win
+            ):
+                findings.append(Finding(
+                    "TG-042", "ERROR", rel, idx,
+                    "Telegram Stars (`currency: \"XTR\"`) invoice specifies a non-empty `provider_token`.",
+                    "Pass empty string `\"\"` (or omit `provider_token`) and supply exactly ONE `LabeledPrice` item for Stars (`XTR`)."
+                ))
+
+        # TG-043: Backend trusting spoofable `initDataUnsafe`
+        if "initdataunsafe" in low and not low.lstrip().startswith(("//", "#", "*")) and not any(
+            k in low for k in ("never", "don't", "do not", "warning")
+        ):
+            findings.append(Finding(
+                "TG-043", "ERROR", rel, idx,
+                "Reference to spoofable `initDataUnsafe` detected (trivial to forge in client DevTools!).",
+                "Validate raw `initData` server-side via HMAC-SHA256 (`hash`) or Ed25519 (`signature` + Telegram public key)."
+            ))
+
+        # TG-044: Decoding Ed25519 Mini App signature with padded standard Base64 instead of unpadded base64url
+        if "ed25519" in lower_raw and "signature" in low_win:
+            if any(k in line for k in ("StdEncoding", "URL_SAFE.decode", "STANDARD.decode", "b64decode(")):
+                if "RawURLEncoding" not in line and "URL_SAFE_NO_PAD" not in line and "urlsafe_b64decode" not in line:
+                    findings.append(Finding(
+                        "TG-044", "WARN", rel, idx,
+                        "Mini App Ed25519 `signature` decoded with padded/standard Base64 (Telegram omits `=` padding in base64url!).",
+                        "Use `base64.RawURLEncoding` (Go), `URL_SAFE_NO_PAD` (Rust), or add `=` padding before `urlsafe_b64decode` (Python)."
+                    ))
+
+        # TG-045: Local Bot API `--local` getFile path blindly concatenated onto https://api.telegram.org/file/bot...
+        if "file_path" in low and "/file/bot" in low and "local" in lower_raw:
+            if not any(k in lower_raw for k in ("starts_with('/')", "startswith('/')", "strings.hasprefix", "filepath.isabs")):
+                findings.append(Finding(
+                    "TG-045", "WARN", rel, idx,
+                    "Local Bot API `--local` `file_path` concatenated onto `/file/bot` URL without checking absolute local path (`/`).",
+                    "In `--local` mode `getFile` returns an absolute filesystem path; branch on `file_path.starts_with('/')` and read via contained `cap-std`/`os.Root`."
+                ))
+
+    return findings
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(description="45-rule offline static auditor for Telegram Bot API codebases (Rust/Go/Python/TS/Nginx).")
+    parser.add_argument("path", nargs="?", default=".", help="Path to Telegram bot project")
+    parser.add_argument("--strict", action="store_true", help="Exit non-zero on WARN as well as ERROR")
+    parser.add_argument("--json", action="store_true", help="Emit JSON report")
+    args = parser.parse_args()
+
+    root = Path(args.path).resolve()
+    if not root.exists():
+        print(f"Error: path does not exist: {root}", file=sys.stderr)
+        return 2
+
+    files = list(iter_code_files(root))
+    findings: list[Finding] = []
+    for f in files:
+        findings.extend(audit_file(f, root))
+
+    errors = sum(1 for x in findings if x.severity == "ERROR")
+    warns = sum(1 for x in findings if x.severity == "WARN")
+    infos = sum(1 for x in findings if x.severity == "INFO")
+
+    if args.json:
+        print(json.dumps({
+            "root": str(root),
+            "files_scanned": len(files),
+            "summary": {"errors": errors, "warnings": warns, "info": infos},
+            "findings": [asdict(x) for x in findings],
+        }, indent=2))
+    else:
+        print(f"Telegram Bot API Production Audit: {root}")
+        print(f"Scanned: {len(files)} source files")
+        print(f"Summary: {errors} ERROR | {warns} WARN | {infos} INFO")
+        for x in findings:
+            print(f"  [{x.severity}] {x.rule_id} {x.file}:{x.line} — {x.message}")
+            print(f"      Fix: {x.remediation}")
+
+    if errors > 0:
+        return 1
+    if args.strict and warns > 0:
+        return 1
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

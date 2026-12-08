@@ -246,7 +246,7 @@ Unlike legacy media messages, carousels in `sendRichMessage` can be freely combi
 
 ## 6. Production Implementations
 
-### 6.1. Rust (Strongly Typed AST with Zero Teloxide)
+### 6.1. Rust (Strongly Typed AST — Direct Official Bot API)
 
 ```rust
 use serde::{Deserialize, Serialize};

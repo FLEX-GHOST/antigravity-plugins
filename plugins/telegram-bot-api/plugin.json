@@ -1,13 +1,13 @@
 {
   "name": "telegram-bot-api",
   "displayName": "Telegram Bot API",
-  "version": "10.5.1",
-  "description": "Authoritative Telegram Bot API (7.x–10.5) & MTProto Layer 233 engineering standard with 24 reference manuals covering million-scale FloodWait/429 queue architecture, local Bot API sharding, setMySettings, BotFullInfo, rich messaging, streaming AI drafts, carousels, Stars payments, TON wallet types, Business mode, Mini Apps, and mini-HTML widgets.",
+  "version": "11.5.0",
+  "description": "Hyperscaler Telegram Bot API (7.x–10.5) & MTProto Layer 233 engineering suite with always-on directive (rules/AGENTS.md), 33 Exa-verified reference manuals, and 45-rule offline CLI auditor (tg_audit.py for Rust/Go/Python/TS/Nginx). Covers two-tier priority bulkhead GCRA pacing & anti-thundering-herd 429 TAT recovery, single-flight coalesced callback panel edit engines, ultra-low-RAM all-active multi-tenant architecture (CompactMap/OnceLock spine, SQLite LOOKASIDE=0/cache_size=-64/soft_heap_limit, dynamic /proc/meminfo+RLIMIT_NOFILE budgets, event-gated sweepers, zero-first-message-latency lazy hydration), sovereign 6-dimension multi-tenant isolation, Cloudflare Under Attack ASN allowlisting (AS62041/AS44907), Nginx proxy_intercept_errors off webhook survival, tdlib Local Bot API Server (--local 2 GB/file://, --filter sharding, zero-loss logOut/close migrations), Telegram Stars (XTR) 10s pre_checkout_query SLA & atomic telegram_payment_charge_id idempotency, Mini Apps third-party Ed25519 signature auth (zero bot_token) + DeviceStorage/SecureStorage, atomic Redis Lua GCRA, Bot API 9.4+ button styling, Bot API 10.5 setMySettings/BotFullInfo, rich messaging, streaming AI drafts, carousels, and mini-HTML widgets.",
   "logo": "assets/logo.svg",
   "suggestedPrompts": [
-    "Design a Telegram Bot API 10.5 rich message with expandable block quotes and a slideshow",
-    "Architect a million-user Telegram bot with Redis GCRA rate limiting and coordinated FloodWait handling",
-    "Build a Layer 233 mini-HTML widget within the 4 KB zlib-9 and 32 KB UTF-8 limits"
+    "Audit this Telegram bot repository and Nginx configs with tg_audit.py --strict (45 rules) for FloodWait, Stars payments, Ed25519 auth, RAM, and webhook bugs",
+    "Architect a hyperscale ultra-low-RAM multi-tenant Telegram webhook platform with priority GCRA, Local Bot API --filter sharding, and sovereign isolation",
+    "Implement Telegram Stars (XTR) idempotent checkout/refunds or zero-token third-party Mini App Ed25519 initData verification in Rust or Go"
   ],
   "author": {
     "name": "FLEX-GHOST",

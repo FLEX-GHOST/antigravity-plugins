@@ -360,6 +360,30 @@ $$C = \text{Target RPS} \times \text{Mean RTT (seconds)}$$
 - **Continuous Dead-User Pruning:** Listen to `my_chat_member` updates in private chats (fired automatically whenever a user blocks or unblocks your bot!) AND mark `is_blocked = true` on `403` responses. Skipping 30–50% dead accounts cuts 1M-user broadcast time by hours!
 - **Resumable Checkpoints:** Persist `(campaign_id, last_cursor_user_id, sent_ok, failed_blocked, failed_other, status)` every batch so a crash or deploy resumes cleanly without double-messaging already-reached users.
 
+- **Paid Broadcast Spend Circuit-Breaker (Mandatory):** Because `allow_paid_broadcast: true` bills `0.1 XTR` per successful message above `30/s` (up to `100,000 XTR` for 1M users), ALWAYS enforce an application-level **max Stars budget cap per campaign** (`spent_tenths_xtr < campaign_max_tenths_xtr`) and require explicit opt-in per broadcast job — a runaway retry loop with `allow_paid_broadcast: true` can drain your bot's entire Stars balance in minutes! *(Note: `core.telegram.org/bots/faq` specifies `≥ 100,000 XTR` & `≥ 100,000 MAU` eligibility while `bots/api` mentions `≥ 10,000 XTR` minimum balance — treat `@BotFather` / `bots/faq` as governing.)*
+
+### 7.4 `getFile` Media Download Flood & `-429` Quota (`tdlib/telegram-bot-api#755`)
+Verified by `levlam` (Jan 2026): Telegram enforces an **overall media download volume/rate quota per bot token** — routing `getFile` across proxies or self-hosting local Bot API does **not** raise it. High-volume voice/video-note bots hitting `15–20+` concurrent `getFile` downloads/sec trigger `Session:2:download#0 ... MTProto error: -429`!
+- **Mitigations:**
+  1. **Deduplicate on `file_unique_id`:** Never download the same forwarded media twice — cache processed results keyed by `file_unique_id`.
+  2. **Lazy Download Only:** Download media strictly when user intent requires it (not speculatively on every incoming group photo/voice).
+  3. **Dedicated Media Semaphore:** Cap concurrent `getFile` / file transfers per bot token (`<= 8–10` workers) separately from text `sendMessage` lanes so media `-429` never stalls chat replies.
+  4. **Local `--local` Zero-Copy Path:** On local `telegram-bot-api --local`, read the downloaded `file_path` directly from NVMe instead of re-fetching over HTTP.
+
+### 7.5 Streaming AI Drafts (`sendMessageDraft` / `sendRichMessageDraft`) Throttle & Fallback
+Streaming LLM tokens directly to Telegram without debouncing causes instant per-chat `429` bans!
+- **Debounce Interval (`draft_throttle_ms`):** Coalesce LLM token chunks and push drafts at most every **`400–800 ms`** per `(chat_id, draft_id)` with strictly monotonic revision counters (drop superseded chunks!).
+- **Bot API 10.x Draft Lifecycle:** Pass a non-zero `draft_id`, `can_stop: true` (shows a Stop button emitting `stopped_message_generation` update), and `keep_on_stop` if partial output should remain visible; remember drafts are ephemeral 30-second previews that MUST be finalized via `sendMessage` / `sendRichMessage`.
+- **Automatic `TEXTDRAFT_PEER_INVALID` Fallback:** If a chat rejects drafts, pin that `chat_id` in cache to the `editMessageText` fallback (debounced `>= 1,000–1,500 ms` in private chats, `>= 3,500 ms` in groups!). Suppress `sendChatAction(typing)` (deferred `400 ms`, re-pinged every `4 s`) immediately upon first visible draft/chunk.
+
+### 7.6 TDLib `NetQueryDelayer.cpp` Exact Retry Branches
+Verified directly from `td/telegram/net/NetQueryDelayer.cpp`:
+- `500 WORKER_BUSY_TOO_LONG_RETRY` -> fixed `1 s` retry delay (never immediate `0 s` spin).
+- `420 FLOOD_SKIP_FAILED_WAIT` -> fixed `1 s` retry delay.
+- `-503` without `need_resend_on_503_` -> translated to `502 Bad Gateway` immediately to prevent infinite flood loops.
+- `420 FLOOD_PREMIUM_WAIT_<X>` -> separately notifies upload vs download speed limiters while clamping wait to `[1 s, 14 days]`.
+- For production multi-bucket atomic Redis Lua (`take_all_or_none.lua`) and complete **Go + Rust** FloodWait/Webhook/AIMD implementations, see [`floodwait_go_and_rust_implementations.md`](floodwait_go_and_rust_implementations.md).
+
 ---
 
 ## 8. Self-Hosted Local Bot API Server (`tdlib/telegram-bot-api`) Production Guide
