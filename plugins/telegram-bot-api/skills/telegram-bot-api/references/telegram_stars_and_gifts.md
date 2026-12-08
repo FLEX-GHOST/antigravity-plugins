@@ -64,12 +64,14 @@ Allows bots and channels to sell exclusive photos, videos, and live photos. Cont
 
 Telegram normally throttles bot broadcast messaging to ~30 messages per second across chats.
 
-### The 1,000 msg/sec High-Velocity Protocol:
-By setting `allow_paid_broadcast: true`:
+### The 1,000 msg/sec High-Velocity Protocol (`core.telegram.org/bots/faq`):
+By enabling Paid Broadcasts in `@BotFather` and setting `allow_paid_broadcast: true`:
+- **Eligibility:** Requires **`≥ 100,000 Telegram Stars`** on the bot's balance **AND** **`≥ 100,000` monthly active users**.
 - The bot can transmit up to **1,000 messages per second**.
-- Telegram charges a flat infrastructure fee of **0.1 Telegram Stars per message**.
+- Telegram charges **0.1 Telegram Stars per successful message *above* the free 30 msg/sec** allowance *(failed sends such as `403 blocked` are not charged)*.
 - Fees are automatically deducted from the bot’s Star balance.
-- Supported in: `sendMessage`, `sendPhoto`, `sendVideo`, `sendPaidMedia`, `sendDocument`, etc.
+- Supported in: `sendMessage`, `sendRichMessage`, `sendPhoto`, `sendLivePhoto`, `sendVideo`, `sendPaidMedia`, `sendDocument`, `sendWidget`, `sendSharedWidget`, etc.
+- For Little's Law concurrency sizing, AIMD pacing, and 1M-user cost math, see [`high_load_and_floodwait_architecture.md`](high_load_and_floodwait_architecture.md).
 
 ---
 

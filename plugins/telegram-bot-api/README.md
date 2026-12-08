@@ -2,14 +2,14 @@
   <img src="assets/logo.svg" width="68" height="68" alt="Telegram Bot API Plugin Logo" />
 </p>
 
-# Telegram Bot API (`v10.5.0`)
+# Telegram Bot API (`v10.5.1`)
 
-An isolated, zero-dependency Antigravity plugin providing the complete **Telegram Bot API (7.x – 10.5)** and **MTProto Layer 233** master engineering standard. Ships **1 progressive-disclosure skill** backed by **23 specialized reference manuals** — no API keys, no MCP server, and no external runtime packages required.
+An isolated, zero-dependency Antigravity plugin providing the complete **Telegram Bot API (7.x – 10.5)** and **MTProto Layer 233** master engineering standard. Ships **1 progressive-disclosure skill** backed by **24 specialized reference manuals** — no API keys, no MCP server, and no external runtime packages required.
 
 ## What's Included
 
 - **Skill:** `telegram-bot-api` (`skills/telegram-bot-api/SKILL.md`)
-- **Reference Manuals:** `23` modular domain specs inside `skills/telegram-bot-api/references/`
+- **Reference Manuals:** `24` modular domain specs inside `skills/telegram-bot-api/references/`
 - **Context Footprint:** Minimal — only skill metadata loads by default; individual reference manuals are read on demand.
 
 ## Coverage Overview
@@ -22,13 +22,13 @@ An isolated, zero-dependency Antigravity plugin providing the complete **Telegra
 | **Interactions & Menus** | `keyboards_and_interactions.md`, `custom_emojis_and_in_message_buttons.md`, `inline_mode_and_search.md`, `commands_menu_and_batch_actions.md` | Inline/reply keyboards, `copy_text`, `<tg-button-row>`, `BotCommandScope`, native `copyMessage` broadcasts |
 | **Monetization & Business** | `telegram_stars_and_gifts.md`, `payments_and_passport.md`, `subscriptions_verification_and_boosts.md`, `telegram_business_and_secretary.md` | Telegram Stars (`XTR`), Paid Media, Star Gifts, Payments 2.0, Secretary mode, paid broadcasts |
 | **Platform & Administration** | `mini_apps_modern_specs.md`, `stories_and_admin_rights.md`, `chat_admin_and_forum_topics.md`, `media_albums_and_location.md`, `games_and_high_scores.md` | Fullscreen Mini Apps, Stories API, forum topics, media groups, HTML5 games |
-| **Reliability & SDKs** | `network_webhooks_and_limits.md`, `code_recipes_and_helpers.md` | Webhook secret tokens, FloodWait backoff, canonical resolution, Rust / Python / TypeScript recipes |
+| **Reliability, Scale & SDKs** | `network_webhooks_and_limits.md`, `high_load_and_floodwait_architecture.md`, `code_recipes_and_helpers.md` | All 29 `Update` types, webhook fast-ACK, Redis Lua GCRA & atomic cooldowns, TDLib `NetQueryDelayer` / MTProto `-429`, Little's Law 1M+ broadcasts, `--filter` sharding, Rust / Python / TS recipes |
 
 ## Core Architectural Pillars
 
 1. **Formatting Pipelines:** `\n` for standard HTML `sendMessage`, `<br/>` for `sendRichMessage`, plus zero-width mention sanitization.
 2. **Low-RAM Presence Validation:** Embedded SQLite/KV caching paired with lightweight `getChatMember` invalidation instead of heavy MTProto `iter_participants`.
-3. **Webhook & Rate-Limit Resilience:** `X-Telegram-Bot-Api-Secret-Token` validation and jittered backoff on HTTP 429 `retry_after`.
+3. **Million-Scale & Coordinated FloodWait:** Fast-ACK webhooks (`< 20 ms`), `chat_id`-partitioned workers (zero WAR races), `P0`–`P3` priority lanes, atomic Redis `MAX` `retry_after` cooldowns with additive-only jitter, timeout isolation, and `--filter` local server sharding.
 4. **Canonical Entity Resolution:** Direct numeric ID parsing or single-path MTProto username resolution with strict zero-fallback fail-fast semantics.
 5. **Native Broadcasts:** `copyMessage` exclusivity to preserve formatting, stickers, and custom emojis without forward attribution headers *(note: widget messages cannot be copied via `copyMessage` / `copyMessages`)*.
 6. **Sandboxed Mini-HTML Widgets:** Strict 32 KB raw / 4 KB RFC 1950 zlib-9 bounds, zero network access, dual `chat_data` / `public_data` state, `WidgetQueryType` (including TON wallet queries), and string `widget_id`.

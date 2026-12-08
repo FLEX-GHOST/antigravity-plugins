@@ -42,17 +42,26 @@ X-Telegram-Bot-Api-Secret-Token: k98A_xL92_TelegramSecretToken_2026
 ```
 - Reject any incoming request immediately with `HTTP 401 Unauthorized` if this header is missing or does not match in constant time.
 
+### 2.3 Official Webhook Ingress Rules (`core.telegram.org/bots/webhooks` & `setWebhook`):
+- **Allowed Source Subnets (firewall allowlist):** `149.154.160.0/20` and `91.108.4.0/22` *(re-check official webhooks guide if ranges expand)*.
+- **Mandatory TLS:** `TLS 1.2+` strictly required on all supported ports (`443`, `80`, `88`, `8443`) with full intermediate certificate chain. Self-signed certs must be uploaded as `InputFile` in `setWebhook.certificate`.
+- **`max_connections`:** `1–100` (default **`40`**) on cloud `api.telegram.org`, and up to **`100,000`** on a self-hosted local Bot API server (`--local`). Use `ip_address` to pin a fixed destination IP bypassing DNS.
+- **Fast-ACK Rule:** Respond with `HTTP 200 OK` immediately (enqueue updates asynchronously in `< 20 ms`). Non-`2xx` responses trigger automatic retries from Telegram until Telegram drops the update after repeated failures.
+- **Diagnostics (`getWebhookInfo` → `WebhookInfo`):** Monitor `pending_update_count` (inbound updates queued on Telegram), `last_error_date`, `last_error_message`, and `last_synchronization_error_date`.
+
 ---
 
 ## 3. Rate Limits & FloodWait Management
 
 Telegram enforces strict rate-limiting boundaries across different scopes:
 
-### 3.1 Universal Rate Limit Boundaries:
-1. **Global Bot Throughput**: ~30 messages per second across all chats.
-2. **Individual Private Chat**: 1 message per second.
-3. **Group / Supergroup**: 20 messages per minute.
-4. **Paid High-Speed Broadcast**: Up to **1,000 messages per second** when setting `allow_paid_broadcast: true` (charged 0.1 Stars per message).
+### 3.1 Universal Rate Limit Boundaries (`core.telegram.org/bots/faq`):
+1. **Proactive Bulk Notifications (Free)**: `~30 messages/second` across all chats *(does not cap reactive replies to incoming user messages, which can exceed `1,000 msg/s`)*.
+2. **Individual Private Chat**: Avoid `> 1 message/second` *(short bursts may pass before `429`)*.
+3. **Group / Supergroup**: `≤ 20 messages/minute`.
+4. **Paid High-Speed Broadcast (`allow_paid_broadcast: true`)**: Up to **`1,000 messages/second`** at **`0.1 Stars`** per **successful** message **above** the free `30 msg/s` *(failed sends are not charged)*. Requires enabling in `@BotFather` with **`≥ 100,000 Stars` balance** and **`≥ 100,000` monthly active users**.
+
+> Exact internal flood algorithms are undisclosed and dynamic. Self-hosting `telegram-bot-api` does **not** raise flood limits, and there are **no IP-based flood limits** (`tdlib/telegram-bot-api#237`, `#677`).
 
 ### 3.2 FloodWait (`retry_after`) Protocol:
 When a rate limit is exceeded, Telegram returns HTTP 429 Too Many Requests:
@@ -68,9 +77,11 @@ When a rate limit is exceeded, Telegram returns HTTP 429 Too Many Requests:
 ```
 
 #### Production Handling Invariants:
-1. **Inspect `parameters.retry_after`**: Extract the exact wait duration in seconds.
-2. **Non-blocking Backoff**: In Tokio/Async environments, sleep asynchronously (`tokio::time::sleep`) rather than blocking the worker thread.
-3. **Jitter Addition**: Add a randomized jitter (+100ms to +500ms) to prevent thundering herd reconnection storms.
+1. **Inspect `parameters.retry_after` (JSON field, seconds):** Never regex `description`, and never coerce a missing `retry_after` to `0`.
+2. **Coordinate Fleet-Wide Cooldowns:** Never rely solely on per-worker `sleep()` when multiple workers share a bot token — persist `max(current_deadline, now + retry_after + jitter)` atomically in Redis so sibling workers stop immediately.
+3. **Additive-Only Jitter:** Always **add** randomized jitter (`+100 ms` to `+500 ms`), never subtract from Telegram's `retry_after`.
+4. **Separate Timeouts from `429`:** A `429` is a confirmed rejection (safe to retry after cooldown). A network timeout leaves delivery **unknown** — do not enter the same automatic retry branch without reconciliation.
+5. **For million-scale 3-tier queue architecture, Redis Lua GCRA/cooldown scripts, Little's Law concurrency math, TDLib `NetQueryDelayer` / MTProto `-429` internals, and local server sharding (`--filter`), consult [`high_load_and_floodwait_architecture.md`](high_load_and_floodwait_architecture.md).**
 
 ---
 
@@ -110,7 +121,7 @@ Notifies the user that an asynchronous task is executing on the bot's server. Di
 }
 ```
 
-#### The 10 Official `action` Types:
+#### The 11 Official `action` Types:
 | Action String | Intended Media / User Status |
 | :--- | :--- |
 | `"typing"` | Composing a text message or AI generation draft |
@@ -132,7 +143,7 @@ Notifies the user that an asynchronous task is executing on the bot's server. Di
 
 ## 5. The Complete Update Dispatch Architecture (All Update Types)
 
-In Telegram Bot API, incoming events are delivered as an `Update` object containing `update_id` and **at most one** of the following event payloads:
+In Telegram Bot API, incoming events are delivered as an `Update` object containing `update_id` *(sequential positive integer; **note:** resets randomly if there are no new updates for `≥ 1 week`)* and **at most one** of the following **29** official event payloads:
 
 | # | Update Field | Underlying Payload Object | Trigger Condition |
 | :--- | :--- | :--- | :--- |
@@ -160,8 +171,11 @@ In Telegram Bot API, incoming events are delivered as an `Update` object contain
 | 22 | `chat_boost` | `ChatBoostUpdated` | A user boosted the chat (increasing boost level). |
 | 23 | `removed_chat_boost` | `ChatBoostRemoved` | A user's boost on the chat was removed or expired. |
 | 24 | `guest_message` | `Message` | Bot API 10.0+: Message sent via Guest Mode in a chat the bot is not a member of. |
-| 25 | `managed_bot` | `ManagedBotUpdated` | Bot API 10.0+: A child bot managed by the current manager bot was created or updated. |
-| 26 | `stopped_message_generation`| `MessageGenerationStopped` | Bot API 10.3+: User pressed the "Stop" button during `sendRichMessageDraft` / `sendMessageDraft`. |
+| 25 | `managed_bot` | `ManagedBotUpdated` | Bot API 9.6+: A child bot managed by the current manager bot was created, or its token/owner changed. |
+| 26 | `subscription` | `BotSubscriptionUpdated` | Bot API 10.2+: A user's payment subscription changed. |
+| 27 | `stopped_message_generation`| `MessageGenerationStopped` | Bot API 10.3+: User pressed the "Stop" button during `sendRichMessageDraft` / `sendMessageDraft`. |
+| 28 | `widget_query` | `WidgetQuery` | Bot API 10.4+: Incoming query from an HTML widget in a message sent by or via the bot (`5 queries / 5 s` per user). |
+| 29 | `shared_widget_query` | `SharedWidgetQuery` | Bot API 10.4+: Incoming anonymous query from a forwarded message with a shared widget (zero chat context). |
 
 ### Critical `allowed_updates` Registration Invariants:
 1. **Omitted / Empty Setting**: Omitting `allowed_updates` delivers all update types **EXCEPT** `chat_member`, `message_reaction`, and `message_reaction_count`.

@@ -1,12 +1,14 @@
 ---
 name: telegram-bot-api
-version: 10.5.0
+version: 10.5.1
 description: >-
   Authoritative master standard for the Telegram Bot API (7.x through 10.5) and
-  MTProto Layer 233. Use when building, refactoring, or debugging Telegram bots,
-  setMySettings, BotFullInfo, webhooks, rich messages, streaming AI drafts,
-  carousels, keyboards, Stars payments, TON wallet types, Business mode, guest
-  mode, stories, inline search, Mini Apps, or mini-HTML widgets.
+  MTProto Layer 233. Use when building, refactoring, scaling, or debugging
+  Telegram bots, FloodWait / HTTP 429 retry_after handling, million-scale
+  high-load queues, local Bot API server sharding, setMySettings, BotFullInfo,
+  webhooks, rich messages, streaming AI drafts, carousels, keyboards, Stars
+  payments, TON wallet types, Business mode, guest mode, stories, inline
+  search, Mini Apps, or mini-HTML widgets.
 license: MIT
 ---
 
@@ -16,9 +18,9 @@ This skill is the single source of truth for Telegram Bot API engineering, cover
 
 ---
 
-## 1. Quick Navigation: The 23 Dedicated Reference Manuals
+## 1. Quick Navigation: The 24 Dedicated Reference Manuals
 
-Exhaustive, production-grade documentation is organized across 23 specialized manuals in [`references/`](references/):
+Exhaustive, production-grade documentation is organized across 24 specialized manuals in [`references/`](references/):
 
 | Manual | Scope & Core Topics | Direct Link |
 | :--- | :--- | :--- |
@@ -34,7 +36,7 @@ Exhaustive, production-grade documentation is organized across 23 specialized ma
 | **10. Stories & Admin Rights** | Telegram Stories API (`postStory`, `editStory`, `StoryArea`), Chat Administrator Rights, and Forum Topic permissions. | [`stories_and_admin_rights.md`](references/stories_and_admin_rights.md) |
 | **11. Inline Mode & Search** | Inline Mode lifecycle (`answerInlineQuery`), 13+ `InlineQueryResult` types, detached `InputMessageContent`, and Switch to PM / Mini App buttons. | [`inline_mode_and_search.md`](references/inline_mode_and_search.md) |
 | **12. Payments & Passport** | Telegram Payments 2.0, Stars vs Fiat invoices, two-phase pre-checkout handshake, and Telegram Passport KYC encryption. | [`payments_and_passport.md`](references/payments_and_passport.md) |
-| **13. Network, Webhooks & Limits**| Webhooks (`secret_token`, ports 443/80/88/8443), rate limits (30 msg/s, 1 msg/s private), FloodWait handling, and 20MB/50MB/2GB file limits. | [`network_webhooks_and_limits.md`](references/network_webhooks_and_limits.md) |
+| **13. Network, Webhooks & Limits**| Webhooks (`secret_token`, subnets, TLS 1.2+, `max_connections`), rate limits, FloodWait basics, all 29 `Update` types, and file limits (20MB/50MB/2GB). | [`network_webhooks_and_limits.md`](references/network_webhooks_and_limits.md) |
 | **14. Mini Apps Modern Specs** | Fullscreen mode, Orientation Lock (`lockOrientation`), Device Safe Area (`safeAreaInset`), Home Screen icons, and BottomButton custom emojis. | [`mini_apps_modern_specs.md`](references/mini_apps_modern_specs.md) |
 | **15. Quotes & Accent Colors** | Replies 2.0 (`ReplyParameters.quote`), vertical striped quote bars, chat `accent_color_id`, pattern emojis, and ephemeral messages. | [`replies_quotes_and_accent_colors.md`](references/replies_quotes_and_accent_colors.md) |
 | **16. Subscriptions & Boosts** | Paid Star channel subscriptions (`createChatSubscriptionInviteLink`), organization verification (`verifyChat`, `verifyUser`), and boost level analytics. | [`subscriptions_verification_and_boosts.md`](references/subscriptions_verification_and_boosts.md) |
@@ -45,6 +47,7 @@ Exhaustive, production-grade documentation is organized across 23 specialized ma
 | **21. Games & High Scores** | HTML5 Games API (`sendGame`, `callback_game`), leaderboards (`setGameScore`, `getGameHighScores`), and in-app canvas delivery. | [`games_and_high_scores.md`](references/games_and_high_scores.md) |
 | **22. Carousel & Slideshow** | Exhaustive architecture of Carousels (`<tg-slideshow>`, `InputRichBlockSlideshow`), Collages (`<tg-collage>`), 50-media limit, per-slide spoilers, `<figcaption>`, `<cite>`, swipe physics, mixed media, multipart uploads, and production SDK patterns. | [`carousel_and_slideshow.md`](references/carousel_and_slideshow.md) |
 | **23. Widgets & Mini-HTML Media** | `messageMediaWidget` (Layer 233), Bot API 10.4 (`sendWidget`, `sendSharedWidget`, `widget_query`, `shared_widget_query`, `WidgetQueryType` TON queries), mini-HTML 4KB/32KB specs, zlib RFC 1950, and dual state. | [`widgets_and_message_media.md`](references/widgets_and_message_media.md) |
+| **24. High-Load & FloodWait** | Million-scale 3-tier queue architecture, Redis Lua atomic cooldown & GCRA scripts, Bot API `429` vs TDLib `NetQueryDelayer` `420` vs MTProto `-429`, Little's Law paid broadcasts, WAR session ordering, and `--filter` local server sharding. | [`high_load_and_floodwait_architecture.md`](references/high_load_and_floodwait_architecture.md) |
 
 ---
 
@@ -60,10 +63,11 @@ Exhaustive, production-grade documentation is organized across 23 specialized ma
 - **Always use local embedded storage (SQLite / Key-Value cache)** combined with lightweight HTTP Bot API `getChatMember` / `getChatAdministrators` for deterministic, low-memory member sampling and presence tracking.
 - **Dynamic Cache Invalidation**: When `getChatMember` reports `left`, `kicked`, or returns 400, immediately purge the user record from the local chat store to prevent ghost mentions.
 
-### Pillar 3: Webhook Verification & Resilience
-- Always protect webhook endpoints using `X-Telegram-Bot-Api-Secret-Token`.
-- Webhooks must listen on supported ports: `443`, `80`, `88`, or `8443`.
-- Always handle HTTP 429 FloodWait by inspecting `parameters.retry_after` and executing non-blocking exponential backoff with jitter.
+### Pillar 3: Webhook Verification, FloodWait & Million-Scale Resilience
+- Always protect webhook endpoints using constant-time `X-Telegram-Bot-Api-Secret-Token` validation and TLS 1.2+ on supported ports (`443`, `80`, `88`, `8443`), allowlisting `149.154.160.0/20` and `91.108.4.0/22`.
+- **Fast-ACK & Per-Chat Ordering**: Enqueue updates to a broker partitioned by `chat_id` (prevents Write-After-Read session races) and return `HTTP 200 OK` immediately (`< 20 ms`). Never sleep for `retry_after` inside a webhook request.
+- **Coordinated `429` Cooldowns**: Read `parameters.retry_after` (JSON integer, seconds — never regex `description`, never default missing values to `0`). Persist `max(current_deadline, now + retry_after + additive_jitter)` atomically across all workers via Redis Lua; never subtract jitter from Telegram's wait.
+- **Timeouts ≠ `429`**: A `429` is a confirmed rejection; a network timeout leaves delivery **unknown** — do not auto-retry timeouts identically to `429`. Isolate `P0` (`pre_checkout_query`, `widget_query`, callbacks) from `P3` broadcasts. Self-hosting `telegram-bot-api` does **not** raise flood limits. Consult [`high_load_and_floodwait_architecture.md`](references/high_load_and_floodwait_architecture.md).
 
 ### Pillar 4: Interactive Keyboards Standard
 - Use `CopyTextButton` (`copy_text`) for one-tap clipboard copying of referral codes or keys.

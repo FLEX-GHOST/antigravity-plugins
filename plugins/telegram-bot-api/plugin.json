@@ -1,13 +1,13 @@
 {
   "name": "telegram-bot-api",
   "displayName": "Telegram Bot API",
-  "version": "10.5.0",
-  "description": "Authoritative Telegram Bot API (7.x–10.5) & MTProto Layer 233 engineering standard with 23 reference manuals covering setMySettings, BotFullInfo, rich messaging, streaming AI drafts, carousels, keyboards, Stars payments, TON wallet types, Business mode, Mini Apps, and mini-HTML widgets.",
+  "version": "10.5.1",
+  "description": "Authoritative Telegram Bot API (7.x–10.5) & MTProto Layer 233 engineering standard with 24 reference manuals covering million-scale FloodWait/429 queue architecture, local Bot API sharding, setMySettings, BotFullInfo, rich messaging, streaming AI drafts, carousels, Stars payments, TON wallet types, Business mode, Mini Apps, and mini-HTML widgets.",
   "logo": "assets/logo.svg",
   "suggestedPrompts": [
     "Design a Telegram Bot API 10.5 rich message with expandable block quotes and a slideshow",
-    "Build a Layer 233 mini-HTML widget within the 4 KB zlib-9 and 32 KB UTF-8 limits",
-    "Implement a resilient webhook handler with secret-token verification and FloodWait backoff"
+    "Architect a million-user Telegram bot with Redis GCRA rate limiting and coordinated FloodWait handling",
+    "Build a Layer 233 mini-HTML widget within the 4 KB zlib-9 and 32 KB UTF-8 limits"
   ],
   "author": {
     "name": "FLEX-GHOST",

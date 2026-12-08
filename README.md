@@ -35,7 +35,7 @@
 | **Snyk Security** | `v2.0.0` | Node.js / Snyk CLI | 1 | 15 | Token | فحص الثغرات الأمنية والتبعيات والحاويات |
 | **Serena** | `v2.0.0` | UVX / LSP Server | 1 | 25 | بيئة محلية | التنقل الدلالي في الكود وإعادة الهيكلة |
 | **Context7** | `v2.0.0` | Node.js / Context7 | 1 | 2 | API Key / حر | جلب التوثيقات البرمجية المحدثة للمكتبات |
-| **Telegram Bot API** | `v10.5.0` | Skill Bundle (23 Specs) | 1 | — | بدون مفاتيح | المرجع الشامل لبوتات تيليجرام (7.x–10.5) و Layer 233 Widgets |
+| **Telegram Bot API** | `v10.5.1` | Skill Bundle (24 Specs) | 1 | — | بدون مفاتيح | المرجع الشامل لبوتات تيليجرام (7.x–10.5)، الضغط المليوني وFloodWait |
 
 ---
 
@@ -78,8 +78,8 @@
 ### 6. Context7 (`v2.0.0`)
 أداة استدعاء التوثيقات الرسمية المحدثة للمكتبات والأطر البرمجية (React, Next.js, Supabase, Tailwind) لمنع الاعتماد على توثيقات قديمة أو واجهات ملغاة.
 
-### 7. Telegram Bot API (`v10.5.0`)
-المرجع الهندسي الشامل لتطوير بوتات تيليجرام (**Bot API 7.x – 10.5** و **MTProto Layer 233**). يضم مهارة معزولة بنمط Progressive Disclosure مدعومة بـ **23 دليلاً مرجعياً متخصصاً** تغطي `setMySettings` وتقسيم `BotFullInfo`، روابط الدعوة الجماعية `t.me/botinvite/`، الرسائل الغنية (`sendRichMessage`)، مسودات البث للذكاء الاصطناعي، القوالب والـ Carousels (حتى 50 وسائط عبر `<tg-slideshow>`)، لوحات المفاتيح، نجوم تيليجرام (`XTR`) وأنواع محفظة TON، سمات مشاركة الدردشة، وضع الأعمال، القصص، الـ Mini Apps، وودجات `messageMediaWidget` (mini-HTML بحد 4KB zlib-9 / 32KB UTF-8)، إضافةً لوصفات Rust وPython وTypeScript.
+### 7. Telegram Bot API (`v10.5.1`)
+المرجع الهندسي الشامل لتطوير بوتات تيليجرام (**Bot API 7.x – 10.5** و **MTProto Layer 233**). يضم مهارة معزولة بنمط Progressive Disclosure مدعومة بـ **24 دليلاً مرجعياً متخصصاً** تغطي معمارية الضغط العالي المليوني ومعالجة `FloodWait` / `429` الموزعة (Redis Lua GCRA، `NetQueryDelayer`، أخطاء النقل `-429`، البث المدفوع وفق قانون Little، وتقسيم السيرفر المحلي `--filter`)، إضافةً إلى `setMySettings` وتقسيم `BotFullInfo`، روابط الدعوة الجماعية `t.me/botinvite/`، الرسائل الغنية (`sendRichMessage`)، مسودات البث للذكاء الاصطناعي، الـ Carousels (حتى 50 وسائط)، نجوم تيليجرام (`XTR`) وأنواع محفظة TON، سمات مشاركة الدردشة، وضع الأعمال، الـ Mini Apps، وودجات `messageMediaWidget`، مع وصفات Rust وPython وTypeScript.
 
 ---
 
@@ -189,7 +189,7 @@ chmod +x update.sh && ./update.sh
 │   ├── rea/                     # ملحق الهندسة العكسية (229 أداة)
 │   ├── serena/                  # ملحق التنقل الدلالي للأكواد (LSP)
 │   ├── snyk/                    # ملحق الفحص والحماية الأمنية
-│   └── telegram-bot-api/        # ملحق المرجع الشامل لـ Telegram Bot API (23 دليلاً)
+│   └── telegram-bot-api/        # ملحق المرجع الشامل لـ Telegram Bot API (24 دليلاً)
 │       ├── assets/logo.svg
 │       ├── plugin.json
 │       ├── README.md
