@@ -95,52 +95,68 @@ Build cohesive, accessible visual systems using typography, color, spacing, and 
 }
 ```
 
-## Quick Start: Design Tokens in Tailwind
+## Quick Start: Design Tokens in Tailwind v4 (OKLCH + `@theme inline`)
 
-```js
-// tailwind.config.js
-module.exports = {
-  theme: {
-    extend: {
-      fontFamily: {
-        sans: ["Inter", "system-ui", "sans-serif"],
-        mono: ["JetBrains Mono", "monospace"],
-      },
-      fontSize: {
-        xs: ["0.75rem", { lineHeight: "1rem" }],
-        sm: ["0.875rem", { lineHeight: "1.25rem" }],
-        base: ["1rem", { lineHeight: "1.5rem" }],
-        lg: ["1.125rem", { lineHeight: "1.75rem" }],
-        xl: ["1.25rem", { lineHeight: "1.75rem" }],
-        "2xl": ["1.5rem", { lineHeight: "2rem" }],
-      },
-      colors: {
-        brand: {
-          50: "#eff6ff",
-          500: "#3b82f6",
-          600: "#2563eb",
-          700: "#1d4ed8",
-        },
-      },
-      spacing: {
-        // Extends default with custom values
-        18: "4.5rem",
-        88: "22rem",
-      },
-    },
-  },
-};
+Prefer CSS-first Tailwind v4 tokens using perceptual **OKLCH triplets** (`L C H`) so opacity utilities (`bg-primary/15`, `border-border/60`) work natively in both light and dark modes (export any of 17 verified Light+Dark presets via `design-vault-21st/scripts/theme_vault.py --export <slug>`):
+
+```css
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+:root {
+  --background: 1 0 0;
+  --foreground: 0.141 0.004 285.824;
+  --card: 1 0 0;
+  --primary: 0.485 0.291 264.121;
+  --primary-foreground: 1 0 0;
+  --muted: 0.939 0 0;
+  --muted-foreground: 0.552 0.014 285.942;
+  --border: 0.92 0.004 286.32;
+  --ring: 0.485 0.291 264.121;
+  --radius: 0.5rem;
+  --font-sans: "General Sans", "Plus Jakarta Sans", system-ui, sans-serif;
+  --font-mono: "Geist Mono", "JetBrains Mono", ui-monospace, monospace;
+}
+
+.dark {
+  --background: 0.141 0.004 285.824;
+  --foreground: 0.968 0.001 286.375;
+  --card: 0.141 0.004 285.824;
+  --primary: 0.485 0.291 264.121;
+  --primary-foreground: 1 0 0;
+  --muted: 0.21 0.006 285.883;
+  --muted-foreground: 0.654 0.014 286.01;
+  --border: 0.274 0.005 286.033;
+  --ring: 0.485 0.291 264.121;
+}
+
+@theme inline {
+  --color-background: oklch(var(--background));
+  --color-foreground: oklch(var(--foreground));
+  --color-card: oklch(var(--card));
+  --color-primary: oklch(var(--primary));
+  --color-primary-foreground: oklch(var(--primary-foreground));
+  --color-muted: oklch(var(--muted));
+  --color-muted-foreground: oklch(var(--muted-foreground));
+  --color-border: oklch(var(--border));
+  --color-ring: oklch(var(--ring));
+  --radius-lg: var(--radius);
+  --font-sans: var(--font-sans);
+  --font-mono: var(--font-mono);
+}
 ```
 
 ## Typography Best Practices
 
 ### Font Pairing
 
-**Safe combinations**:
+**Distinctive pairings**:
 
-- Heading: **Inter** / Body: **Inter** (single family)
-- Heading: **Playfair Display** / Body: **Source Sans Pro** (contrast)
-- Heading: **Space Grotesk** / Body: **IBM Plex Sans** (geometric)
+- Display: **General Sans** / Mono: **Geist Mono** (dev-tool & SaaS precision)
+- Display: **Playfair Display** (or **Lora** italic accent) / Body: **DM Sans** (warm editorial)
+- Display: **Outfit** / Serif: **Source Serif 4** (humanist AI & knowledge apps)
+- Display: **Space Grotesk** / Body: **IBM Plex Sans** (technical geometric)
+- Arabic RTL: **IBM Plex Sans Arabic** (or **Cairo** / **Readex Pro**) / Serif: **Amiri** (`letter-spacing: 0`)
 
 ### Responsive Typography
 

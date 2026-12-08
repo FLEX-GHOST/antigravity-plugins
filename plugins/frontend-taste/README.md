@@ -2,9 +2,9 @@
   <img src="assets/logo.svg" width="68" height="68" alt="Frontend Taste Plugin Logo" />
 </p>
 
-# Frontend Taste (`v3.0.0`)
+# Frontend Taste (`v3.1.0`)
 
-A production-grade frontend, SVG, visual identity, 3D/WebGL, motion, QA, and modular architecture plugin for **Google Antigravity**. Bundles **68 verified, fully isolated skills** synced to official upstream repositories (zero broken cross-skill links, zero stubs, zero global scope pollution) alongside working Node.js and Python linters, renderers, and searchable design databases.
+A production-grade frontend, SVG, visual identity, 3D/WebGL, motion, QA, and modular architecture plugin for **Google Antigravity**. Bundles **69 verified, fully isolated skills** synced to official upstream repositories and empirical live UI inspection (zero broken cross-skill links, zero stubs, zero global scope pollution) alongside working Node.js and Python linters, OKLCH theme exporters, renderers, and searchable design databases.
 
 ---
 
@@ -12,6 +12,7 @@ A production-grade frontend, SVG, visual identity, 3D/WebGL, motion, QA, and mod
 
 | Tool | Location | Purpose |
 | :--- | :--- | :--- |
+| **`theme_vault.py`** | `skills/design-vault-21st/scripts/theme_vault.py` | Query & export 17 verified Light+Dark OKLCH Tailwind v4 themes (`data/themes.json`), 100 presets, 122 fonts, and 11 open-source icon sets |
 | **`svg-lint.mjs`** | `skills/svg-diagram/tools/svg-lint/bin/svg-lint.mjs` | 12-check Node.js SVG diagram linter (overlap, connector routing, text overflow, viewBox clipping, palette, XML escaping) |
 | **`icon_lint.py`** | `skills/svg-icon-generator/scripts/icon_lint.py` | Lucide 24×24 safe-zone, stroke uniformity, `currentColor`, accessibility, security (`<script>`), and precision linter |
 | **`svg_cli.py`** | `skills/svg-precision-skill/scripts/svg_cli.py` | Spec-driven deterministic SVG builder, validator, and PNG renderer (with automatic headless Chrome/Edge fallback) |
@@ -22,14 +23,15 @@ A production-grade frontend, SVG, visual identity, 3D/WebGL, motion, QA, and mod
 
 ---
 
-## Complete Skill Inventory (68 Isolated Skills)
+## Complete Skill Inventory (69 Isolated Skills)
 
-### Layer A — Visual Taste, Brand Identity & Anti-Slop (9)
+### Layer A — Visual Taste, Brand Identity & Anti-Slop (10)
 | Skill | Upstream Source | Role |
 | :--- | :--- | :--- |
 | `design-taste-frontend` | `leonxlnx/taste-skill` (`v2.5.1`) | End-to-end anti-slop website engine with 22 references, assets, and 10 Node.js scripts |
+| `design-vault-21st` | Live `21st.dev` audit (`v1.0.0`) | 17 Light+Dark OKLCH themes (`theme_vault.py`), Liquid Glass refraction, 3D folders, 1D product-rail hovers, 5 Auth UI systems, 11 icon sets (`17,579` icons), 122 fonts & 78 categories |
 | `impeccable` | `pbakaus/impeccable` (`v4.13.1`) | Full `.gemini` design critique, polish, shape, audit, colorize, typeset & overdrive suite |
-| `high-end-visual-design` | `leonxlnx/taste-skill` | High-craft visual direction, asymmetric Bento grids, double-bezel cards, spacing rhythm |
+| `high-end-visual-design` | Curated (`v2` anti-slop fix) | Loadable font pairings, OKLCH surface archetypes, selective double-bezel, GPU-safe motion |
 | `frontend-design` | `anthropics/skills` | Distinctive aesthetic direction, typography hierarchy, and anti-template craft |
 | `apple-design` | `emilkowalski/skills` | Fluid Cupertino surfaces, optical sizing, depth, spring physics, and restraint |
 | `emil-design-eng` | `emilkowalski/skills` | Invisible UI polish details, tactile feedback, and component craft |
@@ -124,4 +126,4 @@ A production-grade frontend, SVG, visual identity, 3D/WebGL, motion, QA, and mod
 
 ## Scope Isolation
 
-All **68 skills** reside exclusively under `plugins/frontend-taste/skills/` (never duplicated into `~/.gemini/config/skills/`), guaranteeing clean uninstall/toggle lifecycles and zero cross-plugin name collisions.
+All **69 skills** reside exclusively under `plugins/frontend-taste/skills/` (never duplicated into `~/.gemini/config/skills/`), guaranteeing clean uninstall/toggle lifecycles and zero cross-plugin name collisions.

@@ -6,13 +6,13 @@
 
 <p align="center">
   <strong>حزمة إضافات متكاملة لمنصة Google Antigravity</strong><br>
-  7 إضافات إنتاجية رسمية &bull; 270+ أداة برمجية &bull; 82 مهارة معزولة وموثّقة &bull; معمارية عزل محكمة
+  7 إضافات إنتاجية رسمية &bull; 270+ أداة برمجية &bull; 83 مهارة معزولة وموثّقة &bull; معمارية عزل محكمة
 </p>
 
 <p align="center">
   <img src="https://img.shields.io/badge/Platform-Antigravity%202.0%2B-blue?style=flat-square" alt="Antigravity 2.0+" />
   <img src="https://img.shields.io/badge/Plugins-7%20Active-emerald?style=flat-square" alt="7 Plugins" />
-  <img src="https://img.shields.io/badge/Skills-82%20Verified-purple?style=flat-square" alt="82 Skills" />
+  <img src="https://img.shields.io/badge/Skills-83%20Verified-purple?style=flat-square" alt="83 Skills" />
   <img src="https://img.shields.io/badge/SVG%20%26%20UI-Built--in%20Linters-orange?style=flat-square" alt="Built-in Linters" />
   <img src="https://img.shields.io/badge/OS-Windows%20%7C%20Linux%20%7C%20macOS-lightgrey?style=flat-square" alt="Cross Platform" />
 </p>
@@ -29,7 +29,7 @@
 
 | الملحق | الإصدار | محرك التشغيل | عدد المهارات | عدد الأدوات | نموذج المصادقة | الغرض الأساسي |
 |---|---|---|---|---|---|---|
-| **Frontend Taste** | `v3.0.0` | Native Directive + CLI Linters | 68 | — | بدون مفاتيح | هندسة المواقع، SVG والرسوم، 3D/WebGL، GSAP، Baseline CSS 2026 وRTL |
+| **Frontend Taste** | `v3.1.0` | Native Directive + CLI Linters | 69 | — | بدون مفاتيح | هندسة المواقع، ثيمات OKLCH و`21st.dev`، SVG، 3D/WebGL، GSAP، CSS 2026 وRTL |
 | **REA** | `v6.10.1` | Node.js / REA Core | 5 | 229 | بيئة محلية | الهندسة العكسية الشاملة وتفكيك التطبيقات |
 | **Exa Search** | `v2.0.0` | NPX / Exa Server | 5 | 3 | API Key | البحث الدلالي الذكي واستخراج المحتوى |
 | **Snyk Security** | `v2.0.0` | Node.js / Snyk CLI | 1 | 15 | Token | فحص الثغرات الأمنية والتبعيات والحاويات |
@@ -41,11 +41,11 @@
 
 ## 2. تفصيل الملحقات (Plugins Breakdown)
 
-### 1. Frontend Taste & UI/UX Suite (`v3.0.0`)
-الحزمة الشاملة لهندسة المواقع، الشعارات والمخططات المتجهية (SVG)، الفن التوليدي، 3D/WebGL، الحركة، اختبارات الجودة، والمعمارية النظيفة. تضم **68 مهارة معزولة ومحدّثة** من مستودعاتها الرسمية مع أدوات فحص ورندر وبحث محلية جاهزة (`svg-lint.mjs`، `icon_lint.py`، `svg_cli.py` برندر Chrome تلقائي، `svg_audit.py`، `search.py` لـ 40 ملف بيانات، وسكربتات `impeccable` و`tasteskill 2.5.1`)، موزّعة على 7 محاور تقنية:
+### 1. Frontend Taste & UI/UX Suite (`v3.1.0`)
+الحزمة الشاملة لهندسة المواقع، الشعارات والمخططات المتجهية (SVG)، الفن التوليدي، 3D/WebGL، الحركة، اختبارات الجودة، والمعمارية النظيفة. تضم **69 مهارة معزولة ومحدّثة** من مستودعاتها الرسمية ومن استخراج مباشر من `21st.dev` مع أدوات فحص وتصدير ورندر وبحث محلية جاهزة (`theme_vault.py` لـ 17 ثيم OKLCH + 11 مكتبة أيقونات + 122 خطًا، `svg-lint.mjs`، `icon_lint.py`، `svg_cli.py` برندر Chrome تلقائي، `svg_audit.py`، `search.py` لـ 40 ملف بيانات، وسكربتات `impeccable` و`tasteskill 2.5.1`)، موزّعة على 7 محاور تقنية:
 
-* **الذوق البصري ومكافحة AI Slop (9 مهارات):**  
-  `design-taste-frontend` (`v2.5.1`), `impeccable` (`v4.13.1`), `high-end-visual-design`, `frontend-design`, `apple-design`, `emil-design-eng`, `visual-design-foundations`, `theme-factory`, `unslop`.
+* **الذوق البصري ومكافحة AI Slop (10 مهارات):**  
+  `design-taste-frontend` (`v2.5.1`), `design-vault-21st` (ثيمات OKLCH + Liquid Glass + مجلدات 3D + منتجات بالـ hover + Auth UI + 17,579 أيقونة), `impeccable` (`v4.13.1`), `high-end-visual-design`, `frontend-design`, `apple-design`, `emil-design-eng`, `visual-design-foundations`, `theme-factory`, `unslop`.
 * **الحركة والفيزياء وGSAP و3D/WebGL (14 مهارة):**  
   `animate`, `review-animations`, `improve-animations`, `find-animation-opportunities`, `animation-vocabulary`, `animation-performance`, `choreograph`, `gestures`, `ask-sonner`, `gsap-core`, `gsap-react`, `gsap-scrolltrigger`, `gsap-plugins`, `threejs-webgl` (تدمج 13 دليلاً لـ Three.js / R3F / GLSL).
 * **الـ SVG والمخططات والهوية والفن التوليدي (12 مهارة):**  
@@ -158,7 +158,7 @@ chmod +x update.sh && ./update.sh
 بعد اكتمال التثبيت أو التحديث، أعد تشغيل أو تحديث واجهة **Antigravity** عبر اختصار `Ctrl + R`، ثم يمكنك التحقق عبر موجه الأوامر:
 
 ```powershell
-# فحص عدد مهارات Frontend Taste المنشورة (يجب أن يكون 68)
+# فحص عدد مهارات Frontend Taste المنشورة (يجب أن يكون 69)
 (Get-ChildItem -Path "$HOME\.gemini\config\plugins\frontend-taste\skills" -Directory).Count
 
 # فحص نظافة النطاق العام (يجب أن يظهر 0 مهارات حرة)
@@ -177,12 +177,12 @@ chmod +x update.sh && ./update.sh
 ├── plugins/
 │   ├── context7/                # ملحق جلب التوثيقات المحدثة
 │   ├── exa/                     # ملحق البحث الدلالي الذكي
-│   ├── frontend-taste/          # ملحق هندسة المواقع وSVG والواجهات (68 مهارة)
+│   ├── frontend-taste/          # ملحق هندسة المواقع وSVG والواجهات (69 مهارة)
 │   │   ├── assets/logo.svg
 │   │   ├── plugin.json
 │   │   ├── README.md
 │   │   ├── rules/AGENTS.md
-│   │   └── skills/              # المهارات الـ 68 المعزولة بالكامل مع أدوات الفحص
+│   │   └── skills/              # المهارات الـ 69 المعزولة بالكامل مع أدوات الفحص
 │   ├── rea/                     # ملحق الهندسة العكسية (229 أداة)
 │   ├── serena/                  # ملحق التنقل الدلالي للأكواد (LSP)
 │   ├── snyk/                    # ملحق الفحص والحماية الأمنية

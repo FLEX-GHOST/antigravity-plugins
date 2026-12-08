@@ -35,14 +35,19 @@ Verified against `lucide.dev/guide/design/icon-design-guide`:
 | **Pixel-Grid Alignment** | Snap orthogonal paths, arc centers, and diagonals to integer coordinates (max `1–2` decimals) | Fuzzy edges on `1x` displays |
 | **Base-Shape Reuse** | Keep base glyph geometry identical across variants (`bell`, `bell-off`, `bell-ring`) | Jarring visual jumps when toggling state icons |
 
-### Cross-Library Reference Grids
+### Cross-Library Reference Grids (Verified via `21st.dev/community/icons` — 17,579 icons / 2,111 animated)
 
-| Library | Default `viewBox` | Default Stroke | Style |
-| :--- | :--- | :--- | :--- |
-| **Lucide** | `0 0 24 24` | `2px` round/round | Clean outline |
-| **Tabler** | `0 0 24 24` | `2px` round/round | Clean outline |
-| **Heroicons (Outline / Mini / Micro)** | `24x24` / `20x20` / `16x16` | `1.5px` / solid / solid | Multi-size optical cuts |
-| **Phosphor** | `0 0 256 256` | Variable weight (`thin`..`bold` + `fill` + `duotone`) | High-precision multi-weight |
+| Library | Default `viewBox` | License | Geometry / Default Stroke | Style & Animated Support |
+| :--- | :--- | :--- | :--- | :--- |
+| **Phosphor** (`9,072`) | `0 0 256 256` | `MIT` | Fill paths (`Thin 0.75px`, `Light 1.125px`, `Regular 1.5px`, `Bold 2.25px`) | Multi-weight outline, `fill`, `duotone` |
+| **Tabler** (`6,184`) | `0 0 24 24` | `MIT` | Stroke `2px` (`1–2.5` via `--icon-stroke`) | Clean dashboard outline & filled |
+| **Hugeicons** (`5,065`) | `0 0 24 24` | `MIT` | Stroke `2px` (`1–2.5`) | Rounded modern SaaS (`206` animated) |
+| **Remix Icon** (`3,188`) | `0 0 24 24` | `Apache-2.0` | **Fill-based** `currentColor` (no stroke slider) | Crisp `16–20px` optical balance (`line`/`fill`) |
+| **Lucide** (`1,768`) | `0 0 24 24` | `ISC` | Stroke `2px` round/round (use `1.5` for refined headings) | Canonical `shadcn/ui` (`1,046` animated via AnimateIcons + Lucide Animated) |
+| **Heroicons** (`1,288`) | `0 0 24 24` / `20` / `16` | `MIT` | Stroke `1.5px` / mini solid / micro solid | Multi-size optical cuts (`316` animated) |
+| **Material Line (`line-md`)** (`1,218`) | `0 0 24 24` | `MIT` | Stroke `2px` (`stroke-dasharray` / `stroke-dashoffset`) | Pure SVG draw-in animated transitions |
+
+> **Never mix two stroke families on one screen.** Unify dynamic stroke weight with `class="[&_*]:[stroke-width:var(--icon-stroke,1.75)]"`, preserve constant thickness at large sizes (`> 32px`) with `vector-effect="non-scaling-stroke"`, and drive lightweight hover-draw reveals via normalized `pathLength="1" stroke-dasharray="1" stroke-dashoffset="0"`. For the full 11-set matrix and 38 semantic categories, see `design-vault-21st/references/icons-fonts-and-catalog.md`.
 
 ## 2. Canonical Inline SVG Template
 
