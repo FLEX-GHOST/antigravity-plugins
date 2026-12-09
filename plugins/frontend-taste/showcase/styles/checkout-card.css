@@ -8,8 +8,8 @@
 }
 
 .checkout-mode-bar {
-  width: 240px;
   margin-bottom: 0;
+  flex-shrink: 0;
 }
 
 .checkout-stage {

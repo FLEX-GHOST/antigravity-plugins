@@ -4,17 +4,17 @@ export function mountIconLab(root) {
   let pack = "lucide";
   let packs = { lucideLab: [], phosphorLab: [], tablerLab: [], hugeLab: [] };
   root.innerHTML = `
-    <div class="stroke-bar" style="flex-wrap:wrap;gap:.55rem;">
+    <div class="stroke-bar">
       <div class="segmented" role="group" aria-label="Icon family">
         <button type="button" class="seg-btn" data-ic-pack="lucide" aria-pressed="true">Lucide</button>
         <button type="button" class="seg-btn" data-ic-pack="phosphor" aria-pressed="false">Phosphor</button>
         <button type="button" class="seg-btn" data-ic-pack="tabler" aria-pressed="false">Tabler</button>
         <button type="button" class="seg-btn" data-ic-pack="huge" aria-pressed="false">Hugeicons</button>
       </div>
-      <div style="display:flex;align-items:center;gap:.45rem;flex:1;min-width:130px;">
+      <div class="stroke-ctrl">
         <label class="sr-only" for="icon-stroke-range">Stroke width</label>
         <input id="icon-stroke-range" type="range" min="1.2" max="2.4" step="0.05" value="1.75" />
-        <span id="icon-stroke-val">1.75px</span>
+        <span id="icon-stroke-val" class="stroke-val">1.75px</span>
       </div>
     </div>
     <div class="icon-grid" id="icon-vault-grid"></div>

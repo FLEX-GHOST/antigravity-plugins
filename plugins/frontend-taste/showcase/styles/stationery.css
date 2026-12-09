@@ -92,7 +92,7 @@
   flex-direction: column;
   align-items: center;
   justify-content: space-between;
-  padding: 0.72rem 0.2rem;
+  padding: 1.1rem 0.2rem 0.7rem;
   border-radius: 3px 1px 1px 3px;
   background:
     linear-gradient(93deg, oklch(1 0 0 / 0.2), transparent 16%, oklch(0 0 0 / 0.12) 22%, transparent 32%, oklch(0 0 0 / 0.22) 92%),
@@ -119,7 +119,7 @@
   letter-spacing: 0.04em;
   text-transform: uppercase;
   line-height: 1.1;
-  max-height: 175px;
+  max-height: 160px;
   overflow: hidden;
   text-overflow: ellipsis;
 }
@@ -193,6 +193,12 @@
   border: 1px solid var(--border);
   background: var(--background);
 }
+
+.sb-toolbar { display: flex; flex-wrap: wrap; gap: 0.4rem; align-items: center; }
+.sb-detail-copy { flex: 1 1 200px; min-width: 0; font-family: "IBM Plex Sans Arabic", system-ui, sans-serif; font-size: 0.86rem; letter-spacing: 0; }
+.sb-detail-actions { display: flex; gap: 0.4rem; flex-shrink: 0; }
+.sb-book[data-reading="true"] .sb-spine::after { content: ""; position: absolute; top: 6px; width: 6px; height: 6px; border-radius: 999px; background: oklch(0.86 0.14 82); box-shadow: 0 0 0 1.5px oklch(0 0 0 / 0.28); }
+.sb-book[aria-expanded="true"] .sb-spine::after { opacity: 0; }
 
 @media (max-width: 980px) {
   .stationery-stage { grid-template-columns: minmax(0, 1fr); }

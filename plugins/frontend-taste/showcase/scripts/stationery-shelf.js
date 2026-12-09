@@ -1,15 +1,4 @@
-const BOOKS = [
-  { id: "design-ill", title: "Design & Illustration", author: "Archive Monograph", year: "2024", h: 232, thickness: 42, rot: 0, cloth: "oklch(0.84 0.17 86)", ink: "oklch(0.16 0.01 60)", cover: "assets/books/cover-01.jpg", note: "Editorial print & visual system studies." },
-  { id: "nk-print", title: "Made in Print", author: "N. Bonner", year: "2022", h: 214, thickness: 30, rot: 0, cloth: "oklch(0.64 0.16 346)", ink: "oklch(0.99 0 0)", cover: "assets/books/cover-02.jpg", note: "Graphic packaging & archival ephemera." },
-  { id: "accident", title: "Design by Accident", author: "M. Spiekermann", year: "2023", h: 256, thickness: 48, rot: 0, cloth: "oklch(0.42 0.12 256)", ink: "oklch(0.99 0 0)", cover: "assets/books/cover-03.jpg", note: "Experimental typography & swiss layout craft." },
-  { id: "creative", title: "The Creative Act", author: "R. Rubin", year: "2023", h: 244, thickness: 28, rot: -2, cloth: "oklch(0.56 0.21 26)", ink: "oklch(0.99 0 0)", cover: "assets/books/cover-04.jpg", note: "A way of being for makers and designers." },
-  { id: "smlxl", title: "S M L XL", author: "R. Koolhaas", year: "1995", h: 252, thickness: 38, rot: 0, cloth: "oklch(0.54 0.21 288)", ink: "oklch(0.99 0 0)", cover: "assets/books/cover-05.jpg", note: "Monumental spatial architecture anthology." },
-  { id: "optic", title: "Optic", author: "L. Vermeer", year: "2026", h: 238, thickness: 42, rot: 0, cloth: "oklch(0.67 0.17 65)", ink: "oklch(0.99 0 0)", cover: "assets/books/cover-06.jpg", note: "Glass refraction, caustics & surface craft." },
-  { id: "dead13", title: "Dead Thirteen", author: "K. Muller", year: "2021", h: 222, thickness: 32, rot: 0, cloth: "oklch(0.84 0.17 88)", ink: "oklch(0.16 0.01 60)", cover: "assets/books/cover-07.jpg", note: "Poster grid & high-contrast ink printing." },
-  { id: "visible", title: "1984 · Visible Signs", author: "G. Orwell / Ed.", year: "2025", h: 254, thickness: 44, rot: 0, cloth: "oklch(0.26 0.06 266)", ink: "oklch(0.98 0 0)", cover: "assets/books/cover-08.jpg", note: "Collector edition poster cover & typography." },
-  { id: "manual", title: "Ideal Manual of Style", author: "A. Lindqvist", year: "2024", h: 260, thickness: 48, rot: 0, cloth: "oklch(0.45 0.01 260)", ink: "oklch(0.9 0.005 85)", cover: "assets/books/cover-09.jpg", note: "Complete reference on bookbinding & margins." },
-  { id: "print", title: "Printable Editions", author: "S. Takahashi", year: "2025", h: 242, thickness: 38, rot: -2.4, cloth: "oklch(0.76 0.08 242)", ink: "oklch(0.24 0.08 258)", cover: "assets/books/cover-10.jpg", note: "Smyth-sewn linen volumes & studio papers." },
-];
+import { DOSTOEVSKY_NOVELS } from "./dostoevsky-data.js";
 
 function createShelfAudio() {
   let ctx = null;
@@ -50,8 +39,9 @@ function layoutShelf(books, activeIdx, coverW, gap, openGap) {
   return { slots, width: x + 18 };
 }
 
-export function mountBookshelf(root, onJumpSpread) {
-  let activeId = "visible";
+export function mountBookshelf(root, onOpenNovel) {
+  let activeId = DOSTOEVSKY_NOVELS[0].id;
+  let readingId = DOSTOEVSKY_NOVELS[0].id;
   let soundOn = true;
   let userPan = 0;
   let baseOffset = 0;
@@ -66,17 +56,17 @@ export function mountBookshelf(root, onJumpSpread) {
   root.innerHTML = `
     <div class="st-card-head">
       <div>
-        <h3 class="st-card-title">3D Hardcover Edition Bookshelf</h3>
-        <p class="st-card-meta">10 real cover volumes · Drag to glide · Arrow keys + Esc</p>
+        <h3 class="st-card-title">Fyodor Dostoevsky 3D Hardcover Shelf</h3>
+        <p class="st-card-meta">8 collector volumes · Click spine to inspect · Open in reader</p>
       </div>
-      <div style="display:flex;gap:.4rem;align-items:center;">
-        <button type="button" id="sb-prev-btn" class="st-chip" aria-label="Previous book">&#8249;</button>
-        <button type="button" id="sb-next-btn" class="st-chip" aria-label="Next book">&#8250;</button>
+      <div class="sb-toolbar">
+        <button type="button" id="sb-prev-btn" class="st-chip" aria-label="Previous novel">&#8249;</button>
+        <button type="button" id="sb-next-btn" class="st-chip" aria-label="Next novel">&#8250;</button>
         <button type="button" id="sb-sound-btn" class="st-chip" aria-pressed="true">Sound: On</button>
         <button type="button" id="sb-close-btn" class="st-chip">Shelve</button>
       </div>
     </div>
-    <div class="shelf-viewport" id="sb-viewport" tabindex="0" aria-label="Interactive 3D hardcover bookshelf">
+    <div class="shelf-viewport" id="sb-viewport" tabindex="0" aria-label="Interactive 3D Dostoevsky hardcover bookshelf">
       <div class="shelf-track" id="sb-track"></div>
     </div>
     <div class="shelf-plank" aria-hidden="true"></div>
@@ -87,15 +77,16 @@ export function mountBookshelf(root, onJumpSpread) {
   const track = root.querySelector("#sb-track");
   const detail = root.querySelector("#sb-detail");
   const soundBtn = root.querySelector("#sb-sound-btn");
+  const closeBtn = root.querySelector("#sb-close-btn");
 
-  track.innerHTML = BOOKS.map((b) => `
-    <button type="button" class="sb-book" data-id="${b.id}" aria-expanded="false" style="--book-cloth:${b.cloth};--book-ink:${b.ink};--spine-w:${b.thickness}px;--book-h:${b.h}px;--book-rot:${b.rot}deg;--cover-w:168px;">
+  track.innerHTML = DOSTOEVSKY_NOVELS.map((b) => `
+    <button type="button" class="sb-book" data-id="${b.id}" data-reading="${b.id === readingId}" aria-expanded="false" style="--book-cloth:${b.cloth};--book-ink:${b.ink};--spine-w:${b.thickness}px;--book-h:${b.h}px;--book-rot:${b.rot}deg;--cover-w:168px;">
       <span class="sb-spine">
         <span class="sb-spine-title">${b.title}</span>
         <span class="sb-spine-year">${b.year}</span>
       </span>
       <span class="sb-cover">
-        <img class="sb-cover-img" src="${b.cover}" alt="${b.title} hardcover" loading="lazy" draggable="false" />
+        <img class="sb-cover-img" src="${b.cover}" alt="${b.arTitle} — ${b.title}" loading="lazy" draggable="false" />
         <span class="sb-cover-hinge" aria-hidden="true"></span>
       </span>
       <span class="sb-page-edge" aria-hidden="true"></span>
@@ -109,9 +100,16 @@ export function mountBookshelf(root, onJumpSpread) {
     track.style.transform = `translate3d(${(baseOffset + userPan).toFixed(1)}px, 0, 0)`;
   }
 
+  function openBookInReader(novelId) {
+    readingId = novelId;
+    bookBtns.forEach((b) => { b.dataset.reading = String(b.dataset.id === readingId); });
+    onOpenNovel?.(novelId);
+    renderShelf(true);
+  }
+
   function renderShelf(silent = false) {
-    const activeIdx = BOOKS.findIndex((b) => b.id === activeId);
-    const { slots, width } = layoutShelf(BOOKS, activeIdx, 168, 4, 16);
+    const activeIdx = DOSTOEVSKY_NOVELS.findIndex((b) => b.id === activeId);
+    const { slots, width } = layoutShelf(DOSTOEVSKY_NOVELS, activeIdx, 168, 5, 16);
     const vw = viewport.clientWidth || 540;
     track.style.width = `${width}px`;
     if (width <= vw) {
@@ -127,16 +125,21 @@ export function mountBookshelf(root, onJumpSpread) {
     bookBtns.forEach((btn, idx) => {
       const open = idx === activeIdx;
       btn.style.left = `${slots[idx]}px`;
-      btn.style.width = open ? "186px" : `${BOOKS[idx].thickness}px`;
+      btn.style.width = open ? "186px" : `${DOSTOEVSKY_NOVELS[idx].thickness}px`;
       btn.setAttribute("aria-expanded", String(open));
+      btn.dataset.reading = String(btn.dataset.id === readingId);
     });
     applyTrackTransform(false);
     if (!silent && soundOn) audio.play(activeIdx >= 0 ? "pull" : "push");
-    const book = BOOKS[activeIdx];
+    const book = DOSTOEVSKY_NOVELS[activeIdx];
+    closeBtn.disabled = !book;
+    closeBtn.textContent = book ? "Shelve" : "Shelved";
+    closeBtn.setAttribute("aria-pressed", String(Boolean(book)));
+    const isReading = book && book.id === readingId;
     detail.innerHTML = book
-      ? `<div><strong>${book.title}</strong> · <span class="st-card-meta">${book.author} (${book.year}) — ${book.note}</span></div><button type="button" id="sb-jump-spread" class="st-chip" aria-pressed="true">Open Spread</button>`
-      : `<span class="st-card-meta">All 10 volumes shelved · Click any spine or drag shelf</span>`;
-    detail.querySelector("#sb-jump-spread")?.addEventListener("click", () => onJumpSpread?.(activeIdx));
+      ? `<div class="sb-detail-copy" dir="rtl" lang="ar"><strong>${book.arTitle}</strong> <span class="st-card-meta">(${book.year}) · ${book.note}</span></div><div class="sb-detail-actions"><button type="button" id="sb-open-btn" class="st-chip" aria-pressed="${isReading ? "true" : "false"}">${isReading ? "Open in Reader" : "Open"}</button></div>`
+      : `<span class="st-card-meta">All 8 Dostoevsky volumes shelved · Click any spine to pull &amp; open</span>`;
+    detail.querySelector("#sb-open-btn")?.addEventListener("click", () => openBookInReader(book.id));
   }
 
   bookBtns.forEach((btn) => {
@@ -147,6 +150,10 @@ export function mountBookshelf(root, onJumpSpread) {
       if (didDrag) { didDrag = false; return; }
       activeId = activeId === btn.dataset.id ? null : btn.dataset.id;
       renderShelf(false);
+    });
+    btn.addEventListener("dblclick", () => {
+      activeId = btn.dataset.id;
+      openBookInReader(btn.dataset.id);
     });
   });
 
@@ -180,9 +187,9 @@ export function mountBookshelf(root, onJumpSpread) {
   }, { passive: false });
 
   const stepBook = (delta) => {
-    const idx = BOOKS.findIndex((b) => b.id === activeId);
-    const next = idx < 0 ? 0 : (idx + delta + BOOKS.length) % BOOKS.length;
-    activeId = BOOKS[next].id;
+    const idx = DOSTOEVSKY_NOVELS.findIndex((b) => b.id === activeId);
+    const next = idx < 0 ? 0 : (idx + delta + DOSTOEVSKY_NOVELS.length) % DOSTOEVSKY_NOVELS.length;
+    activeId = DOSTOEVSKY_NOVELS[next].id;
     renderShelf(false);
   };
   root.querySelector("#sb-prev-btn").addEventListener("click", () => stepBook(-1));
@@ -192,11 +199,18 @@ export function mountBookshelf(root, onJumpSpread) {
     soundBtn.setAttribute("aria-pressed", String(soundOn));
     soundBtn.textContent = soundOn ? "Sound: On" : "Sound: Off";
   });
-  root.querySelector("#sb-close-btn").addEventListener("click", () => { activeId = null; renderShelf(false); });
+  closeBtn.addEventListener("click", (e) => {
+    e.stopPropagation();
+    if (!activeId) return;
+    activeId = null;
+    userPan = 0;
+    renderShelf(false);
+  });
   viewport.addEventListener("keydown", (e) => {
     if (e.key === "ArrowRight") { e.preventDefault(); stepBook(1); }
     else if (e.key === "ArrowLeft") { e.preventDefault(); stepBook(-1); }
-    else if (e.key === "Escape") { activeId = null; renderShelf(false); }
+    else if (e.key === "Enter" && activeId) { e.preventDefault(); openBookInReader(activeId); }
+    else if (e.key === "Escape" && activeId) { activeId = null; renderShelf(false); }
   });
   new ResizeObserver(() => renderShelf(true)).observe(viewport);
   renderShelf(true);

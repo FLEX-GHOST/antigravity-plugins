@@ -153,9 +153,13 @@
   font-family: "JetBrains Mono", ui-monospace, monospace;
   font-size: 0.68rem;
   cursor: pointer;
+  transition: background-color 160ms ease, color 160ms ease, border-color 160ms ease, opacity 160ms ease;
 }
 
+.st-chip:hover:not(:disabled):not([aria-pressed="true"]) { border-color: var(--foreground); color: var(--foreground); }
+.st-chip:disabled { opacity: 0.45; cursor: default; }
 .st-chip[aria-pressed="true"] { background: var(--foreground); border-color: var(--foreground); color: var(--background); }
+.st-chip[aria-pressed="true"]:hover:not(:disabled) { opacity: 0.88; }
 
 @media (max-width: 980px) {
   .stationery-desk-grid, .stationery-catalog, .toc-shell { grid-template-columns: minmax(0, 1fr); }

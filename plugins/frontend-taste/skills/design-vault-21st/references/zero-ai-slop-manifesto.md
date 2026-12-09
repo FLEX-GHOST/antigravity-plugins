@@ -56,9 +56,15 @@ Banning purple + Inter caused models to converge on a **second statistical clich
 }
 ```
 
-### CSS & Platform Hygiene
+### CSS, Flex/Grid Containment & Platform Hygiene
 - Always include `[hidden] { display: none !important; }` in base CSS so component layout rules (`.field { display: grid; }`) never override HTML's native `hidden` attribute.
 - Always enforce explicit `<select>` `line-height: normal` so native dropdown labels stay vertically centered on Windows & macOS Chromium.
+- **Intrinsic Input & Flex/Grid Containment Law (Zero Child-Spilling-Out-Of-Frame Defects):**
+  - Chromium/Blink gives `<input type="range">` an intrinsic minimum width of `~129px` under default `min-width: auto`. Placed beside segmented pills or sibling value spans (`1.75px`) inside a flex row, it silently pushes trailing text outside the parent frame.
+  - **Mandatory pattern:** Give the parent `flex-wrap: wrap; max-width: 100%;`, give the input wrapper `flex: 1 1 168px; min-width: 0; max-width: 100%;`, set `flex: 1 1 0; min-width: 0; width: 100%;` on `input[type="range"]`, and pin numeric readouts with `flex-shrink: 0; min-width: 3.4rem; text-align: right; font-variant-numeric: tabular-nums;`.
+  - **Ban Split-Brain Width vs Grid Minimums:** Never set `width: 240px` on a container whose grid demands `repeat(2, minmax(126px, 1fr))` (`252px + chrome > 240px`). Always use `grid-template-columns: repeat(N, minmax(0, 1fr))` + `width: min(Xpx, 100%); max-width: 100%;` + `min-width: 0` on `.seg-btn` children.
+  - **Daylight Liquid Glass Contrast:** On pure light grounds, recessed Liquid Glass controls require a cool smoked-crystal trough tint (`oklch(0.84 0.032 238 / 0.62)`), translucent rim (`oklch(0.32 0.06 244 / 0.16)`), `mask-composite: exclude` specular refraction edge, and grounded elevated lens (`::before`) — never invisible translucent-white-on-white.
+  - **Mandatory Playwright Containment Check:** Verify `document.documentElement.scrollWidth <= window.innerWidth` and zero non-clipped child overflows (`cr.right <= br.right + 1.5 && cr.left >= br.left - 1.5`) across `1440×900`, `1120×900`, and `390×844`.
 - Always specify a **Restraint** line in your Design Read naming what the interface deliberately omits (e.g., *"Restraint: zero radial glows, zero background hero grids, zero gradient headlines, zero eyebrow pills"*).
 
 ---

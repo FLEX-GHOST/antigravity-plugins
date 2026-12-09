@@ -18,8 +18,8 @@ export function mountBooksStationery(root) {
     </div>
     <div class="stationery-catalog" id="stationery-catalog"></div>
   `;
-  const jumpToSpread = mountFlipBook(root.querySelector("#st-flip-card"));
-  mountBookshelf(root.querySelector("#st-shelf-card"), jumpToSpread);
+  const openNovel = mountFlipBook(root.querySelector("#st-flip-card"));
+  mountBookshelf(root.querySelector("#st-shelf-card"), openNovel);
   mountPenCase3D(root.querySelector("#st-pens-3d"));
   mountPenStudio(root.querySelector("#st-pen-card"));
   mountPadAndCatalog(root.querySelector("#st-pad-card"), root.querySelector("#stationery-catalog"));

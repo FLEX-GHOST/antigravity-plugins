@@ -1,9 +1,10 @@
 import { svgMarkup } from "./icon-loader.js";
 
-export function createBookReaderModal({ deskEl, coverEl, onPrev, onNext, getStatus }) {
+export function createBookReaderModal({ deskEl, coverEl, onPrev, onNext, getStatus, getTitle }) {
   let modal = null;
   let stageSlot = null;
   let statusNode = null;
+  let titleNode = null;
   let open = false;
   let returnBtn = null;
 
@@ -14,7 +15,7 @@ export function createBookReaderModal({ deskEl, coverEl, onPrev, onNext, getStat
     modal.className = "book-modal";
     modal.setAttribute("role", "dialog");
     modal.setAttribute("aria-modal", "true");
-    modal.setAttribute("aria-label", "قراءة كتاب الجريمة والعقاب بملء الشاشة");
+    modal.setAttribute("aria-label", "قراءة الرواية بملء الشاشة");
     modal.innerHTML = `
       <div class="book-modal-backdrop" id="bm-bg" aria-hidden="true"></div>
       <div class="book-modal-stack">
@@ -25,7 +26,7 @@ export function createBookReaderModal({ deskEl, coverEl, onPrev, onNext, getStat
         </div>
         <div class="gw-lb-hud book-modal-hud" dir="rtl" lang="ar">
           <div class="gw-lb-meta">
-            <strong>الجريمة والعقاب — دوستويفسكي</strong>
+            <strong id="bm-title"></strong>
             <span id="bm-status"></span>
           </div>
           <span class="gw-lb-sep" aria-hidden="true"></span>
@@ -36,6 +37,7 @@ export function createBookReaderModal({ deskEl, coverEl, onPrev, onNext, getStat
     document.body.appendChild(modal);
     stageSlot = modal.querySelector("#bm-slot");
     statusNode = modal.querySelector("#bm-status");
+    titleNode = modal.querySelector("#bm-title");
     const closeBtn = modal.querySelector("#bm-close");
     const prevBtn = modal.querySelector("#bm-prev");
     const nextBtn = modal.querySelector("#bm-next");
@@ -56,6 +58,7 @@ export function createBookReaderModal({ deskEl, coverEl, onPrev, onNext, getStat
 
   function syncStatus() {
     if (statusNode) statusNode.textContent = getStatus();
+    if (titleNode && getTitle) titleNode.textContent = getTitle();
   }
 
   function openModal(icons, trigger) {

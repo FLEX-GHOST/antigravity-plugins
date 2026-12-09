@@ -5,20 +5,42 @@
 
 .stroke-bar {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 1rem;
+  gap: 0.6rem 0.85rem;
   margin-bottom: 1rem;
   padding: 0.65rem 0.85rem;
   border-radius: var(--radius);
   background: var(--secondary);
   font-family: "JetBrains Mono", ui-monospace, monospace;
   font-size: 0.75rem;
+  max-width: 100%;
+}
+
+.stroke-bar .segmented { max-width: 100%; flex-wrap: wrap; }
+
+.stroke-ctrl {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  flex: 1 1 168px;
+  min-width: 0;
+  max-width: 100%;
 }
 
 .stroke-bar input[type="range"] {
-  flex: 1;
+  flex: 1 1 0;
+  min-width: 0;
+  width: 100%;
   accent-color: var(--primary);
+}
+
+.stroke-val {
+  flex-shrink: 0;
+  min-width: 3.4rem;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
 }
 
 .icon-grid {
@@ -213,4 +235,6 @@
   .icon-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .glass-dock { height: 54px; }
   .dock-item > span:last-child { display: none; }
+  .stroke-bar .segmented { padding: 3px; flex-wrap: nowrap; width: 100%; justify-content: space-between; }
+  .stroke-bar .seg-btn { padding: 0 0.42rem; font-size: 0.72rem; height: 28px; flex: 1 1 0; text-align: center; }
 }

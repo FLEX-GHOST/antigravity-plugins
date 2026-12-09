@@ -1,48 +1,38 @@
-import { SPREADS, createPageAudio, rightFaceHtml, leftFaceHtml } from "./dostoevsky-data.js";
+import { getNovelById, createPageAudio, rightFaceHtml, leftFaceHtml } from "./dostoevsky-data.js";
 import { loadShowcaseIcons, svgMarkup } from "./icon-loader.js";
 import { createBookReaderModal } from "./stationery-book-modal.js";
 
 export function mountFlipBook(root) {
-  const leafCount = SPREADS.length - 1;
-  let targetPage = 0;
-  let soundOn = true;
-  let mediaIcons = {};
+  let novel = getNovelById("crime-punishment");
+  const leafCount = novel.spreads.length - 1;
+  let targetPage = 0, soundOn = true, mediaIcons = {};
   const audio = createPageAudio();
   const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  const f = Array(leafCount).fill(0);
-  const v = Array(leafCount).fill(0);
-  let dragIdx = -1;
-  let dragSide = "";
-  let grabU = 0;
-  let hoverSide = "";
-  let raf = 0;
-  let lastT = 0;
-  let stageRect = null;
-  let moved = false;
-  let downX = 0;
+  const f = Array(leafCount).fill(0), v = Array(leafCount).fill(0);
+  let dragIdx = -1, dragSide = "", grabU = 0, hoverSide = "", raf = 0, lastT = 0, stageRect = null, moved = false, downX = 0;
 
   root.innerHTML = `
     <div class="st-card-head">
       <div class="flip-head-ar" dir="rtl" lang="ar">
-        <h3 class="st-card-title flip-head-title">الجريمة والعقاب — فيودور دوستويفسكي</h3>
-        <p class="flip-head-sub">اسحب الورقة من اليسار أو اليمين بتقليب ثلاثي الأبعاد مع صوت الورق</p>
+        <h3 class="st-card-title flip-head-title" id="flip-head-title">${novel.arTitle} — فيودور دوستويفسكي</h3>
+        <p class="flip-head-sub" id="flip-head-sub">${novel.note}</p>
       </div>
       <div style="display:flex;gap:.4rem;align-items:center;flex-shrink:0;">
         <button type="button" id="flip-sound-btn" class="st-chip" aria-pressed="true">الصوت: مفعّل</button>
-        <span class="st-card-meta" id="flip-counter">1 / ${SPREADS.length}</span>
+        <span class="st-card-meta" id="flip-counter">1 / ${novel.spreads.length}</span>
       </div>
     </div>
     <div class="flip-book-desk" id="flip-desk">
-      <div class="flip-book-cover" id="flip-cover" data-expanded="false">
-        <div class="flip-stage" id="flip-stage" dir="rtl" lang="ar" tabindex="0" aria-label="كتاب الجريمة والعقاب التفاعلي">
-          <div class="flip-base flip-base-right">${rightFaceHtml(SPREADS[0])}</div>
-          <div class="flip-base flip-base-left">${leftFaceHtml(SPREADS[SPREADS.length - 1])}</div>
+      <div class="flip-book-cover" id="flip-cover" data-expanded="false" style="--flip-leather:${novel.cloth};">
+        <div class="flip-stage" id="flip-stage" dir="rtl" lang="ar" tabindex="0" aria-label="كتاب ${novel.arTitle} التفاعلي">
+          <div class="flip-base flip-base-right" id="fb-right"></div>
+          <div class="flip-base flip-base-left" id="fb-left"></div>
           <div class="flip-cast flip-cast-right" id="fc-right" aria-hidden="true"></div>
           <div class="flip-cast flip-cast-left" id="fc-left" aria-hidden="true"></div>
           ${Array.from({ length: leafCount }, (_, i) => `
             <div class="flip-leaf" data-leaf="${i}">
-              <div class="flip-face flip-face-front">${leftFaceHtml(SPREADS[i])}<span class="flip-shade" aria-hidden="true"></span></div>
-              <div class="flip-face flip-face-back">${rightFaceHtml(SPREADS[i + 1])}<span class="flip-shade" aria-hidden="true"></span></div>
+              <div class="flip-face flip-face-front"><div class="flip-face-body"></div><span class="flip-shade" aria-hidden="true"></span></div>
+              <div class="flip-face flip-face-back"><div class="flip-face-body"></div><span class="flip-shade" aria-hidden="true"></span></div>
             </div>
           `).join("")}
           <div class="flip-spine-shadow" aria-hidden="true"></div>
@@ -52,17 +42,23 @@ export function mountFlipBook(root) {
     <div class="flip-controls" dir="rtl" lang="ar">
       <button type="button" id="flip-prev" class="btn-secondary">الصفحة السابقة</button>
       <div class="flip-mid-tools">
-        <span class="flip-page-status" id="flip-status">صفحة 1 من ${SPREADS.length}</span>
+        <span class="flip-page-status" id="flip-status">صفحة 1 من ${novel.spreads.length}</span>
         <button type="button" id="flip-expand-btn" class="flip-ico-btn" aria-label="قراءة الكتاب بملء الشاشة" title="ملء الشاشة"></button>
       </div>
       <button type="button" id="flip-next" class="btn-secondary">الصفحة التالية</button>
     </div>
   `;
 
+  const headTitle = root.querySelector("#flip-head-title");
+  const headSub = root.querySelector("#flip-head-sub");
   const desk = root.querySelector("#flip-desk");
   const cover = root.querySelector("#flip-cover");
   const stage = root.querySelector("#flip-stage");
+  const baseRight = root.querySelector("#fb-right");
+  const baseLeft = root.querySelector("#fb-left");
   const leaves = Array.from(stage.querySelectorAll(".flip-leaf"));
+  const frontBodies = leaves.map((l) => l.querySelector(".flip-face-front .flip-face-body"));
+  const backBodies = leaves.map((l) => l.querySelector(".flip-face-back .flip-face-body"));
   const frontShades = leaves.map((l) => l.querySelector(".flip-face-front .flip-shade"));
   const backShades = leaves.map((l) => l.querySelector(".flip-face-back .flip-shade"));
   const castLeft = root.querySelector("#fc-left");
@@ -77,8 +73,24 @@ export function mountFlipBook(root) {
     coverEl: cover,
     onPrev: () => goTo(targetPage - 1, true),
     onNext: () => goTo(targetPage + 1, true),
-    getStatus: () => `صفحة ${targetPage + 1} من ${SPREADS.length}`,
+    getStatus: () => `صفحة ${targetPage + 1} من ${novel.spreads.length}`,
+    getTitle: () => `${novel.arTitle} — دوستويفسكي`,
   });
+
+  function fillNovelPages(item) {
+    const sp = item.spreads;
+    headTitle.textContent = `${item.arTitle} — فيودور دوستويفسكي`;
+    headSub.textContent = `${item.note} · اسحب الورقة للتقليب`;
+    cover.style.setProperty("--flip-leather", item.cloth);
+    stage.setAttribute("aria-label", `كتاب ${item.arTitle} التفاعلي`);
+    baseRight.innerHTML = rightFaceHtml(sp[0], item.arTitle);
+    baseLeft.innerHTML = leftFaceHtml(sp[sp.length - 1]);
+    for (let i = 0; i < leafCount; i++) {
+      frontBodies[i].innerHTML = leftFaceHtml(sp[i]);
+      backBodies[i].innerHTML = rightFaceHtml(sp[i + 1], item.arTitle);
+    }
+    modal.syncStatus();
+  }
 
   function paint() {
     let maxL = 0;
@@ -95,8 +107,8 @@ export function mountFlipBook(root) {
     }
     castLeft.style.opacity = (maxL * 0.36).toFixed(3);
     castRight.style.opacity = (maxR * 0.36).toFixed(3);
-    counter.textContent = `${targetPage + 1} / ${SPREADS.length}`;
-    statusEl.textContent = `صفحة ${targetPage + 1} من ${SPREADS.length}`;
+    counter.textContent = `${targetPage + 1} / ${novel.spreads.length}`;
+    statusEl.textContent = `صفحة ${targetPage + 1} من ${novel.spreads.length}`;
     modal.syncStatus();
   }
 
@@ -139,6 +151,17 @@ export function mountFlipBook(root) {
     targetPage = clamped;
     if (reduced) { for (let i = 0; i < leafCount; i++) f[i] = i < targetPage ? 1 : 0; paint(); return; }
     kick();
+  }
+
+  function openNovel(novelId) {
+    novel = getNovelById(novelId);
+    fillNovelPages(novel);
+    targetPage = 0;
+    for (let i = 0; i < leafCount; i++) { f[i] = 0; v[i] = 0; }
+    if (soundOn) audio.playRustle(1.15);
+    paint();
+    root.dataset.opened = "true";
+    window.setTimeout(() => { root.dataset.opened = "false"; }, 750);
   }
 
   stage.addEventListener("pointerdown", (e) => {
@@ -214,6 +237,7 @@ export function mountFlipBook(root) {
     if (mediaIcons.expand) expandBtn.innerHTML = svgMarkup(mediaIcons.expand, 16, "gw-stroke-ico");
   });
 
+  fillNovelPages(novel);
   paint();
-  return (idx) => goTo(Math.abs(idx) % SPREADS.length, true);
+  return openNovel;
 }
