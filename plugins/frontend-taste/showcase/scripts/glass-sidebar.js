@@ -99,7 +99,7 @@ export function mountGlassSidebar(aside, mobileTrigger) {
     if ("onscrollend" in window) window.addEventListener("scrollend", release, { once: true, signal });
     window.addEventListener("wheel", release, { once: true, passive: true, signal });
     window.addEventListener("touchstart", release, { once: true, passive: true, signal });
-    lockTimer = window.setTimeout(release, 1100);
+    lockTimer = window.setTimeout(release, 2200);
   }
 
   function jumpToSection(sectionId) {
