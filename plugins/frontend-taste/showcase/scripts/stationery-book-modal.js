@@ -17,15 +17,20 @@ export function createBookReaderModal({ deskEl, coverEl, onPrev, onNext, getStat
     modal.setAttribute("aria-label", "قراءة كتاب الجريمة والعقاب بملء الشاشة");
     modal.innerHTML = `
       <div class="book-modal-backdrop" id="bm-bg" aria-hidden="true"></div>
-      <button type="button" class="gw-lb-float-btn book-modal-close" id="bm-close" aria-label="إغلاق وضع القراءة"></button>
-      <div class="book-modal-shell">
-        <button type="button" class="gw-lb-float-btn book-modal-nav" id="bm-next" aria-label="الصفحة التالية"></button>
-        <div class="book-modal-slot" id="bm-slot"></div>
-        <button type="button" class="gw-lb-float-btn book-modal-nav" id="bm-prev" aria-label="الصفحة السابقة"></button>
-      </div>
-      <div class="book-modal-pill" dir="rtl" lang="ar">
-        <strong>الجريمة والعقاب — دوستويفسكي</strong>
-        <span id="bm-status"></span>
+      <div class="book-modal-stack">
+        <div class="book-modal-shell">
+          <button type="button" class="book-side-btn" id="bm-next" aria-label="الصفحة التالية"></button>
+          <div class="book-modal-slot" id="bm-slot"></div>
+          <button type="button" class="book-side-btn" id="bm-prev" aria-label="الصفحة السابقة"></button>
+        </div>
+        <div class="gw-lb-hud book-modal-hud" dir="rtl" lang="ar">
+          <div class="gw-lb-meta">
+            <strong>الجريمة والعقاب — دوستويفسكي</strong>
+            <span id="bm-status"></span>
+          </div>
+          <span class="gw-lb-sep" aria-hidden="true"></span>
+          <button type="button" class="gw-hud-btn gw-hud-close" id="bm-close" aria-label="إغلاق وضع القراءة" title="إغلاق (Esc)"></button>
+        </div>
       </div>
     `;
     document.body.appendChild(modal);
@@ -34,7 +39,7 @@ export function createBookReaderModal({ deskEl, coverEl, onPrev, onNext, getStat
     const closeBtn = modal.querySelector("#bm-close");
     const prevBtn = modal.querySelector("#bm-prev");
     const nextBtn = modal.querySelector("#bm-next");
-    if (icons?.close) closeBtn.innerHTML = svgMarkup(icons.close, 19, "gw-stroke-ico");
+    if (icons?.close) closeBtn.innerHTML = svgMarkup(icons.close, 18, "gw-stroke-ico");
     if (icons?.chevLeft) nextBtn.innerHTML = svgMarkup(icons.chevLeft, 22, "gw-stroke-ico");
     if (icons?.chevRight) prevBtn.innerHTML = svgMarkup(icons.chevRight, 22, "gw-stroke-ico");
     closeBtn.addEventListener("click", closeModal);

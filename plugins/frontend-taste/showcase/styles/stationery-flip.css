@@ -70,26 +70,45 @@
 .flip-ico-btn:hover { transform: scale(1.07); border-color: var(--primary); }
 .flip-ico-btn:active { transform: scale(0.92); }
 
-.book-modal { position: fixed; inset: 0; z-index: 92; display: grid; place-items: center; padding: 2rem 1.25rem 5.5rem; opacity: 0; pointer-events: none; transition: opacity 220ms ease; }
+.book-modal { position: fixed; inset: 0; z-index: 92; display: grid; place-items: center; padding: 1.5rem; opacity: 0; pointer-events: none; transition: opacity 200ms ease; }
 .book-modal[data-open="true"] { opacity: 1; pointer-events: auto; }
 .book-modal-backdrop { position: absolute; inset: 0; background: oklch(0.08 0.012 45 / 0.84); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); }
-.book-modal-close { position: fixed; top: 20px; right: 20px; z-index: 4; width: 42px; height: 42px; }
 
-.book-modal-shell {
+.book-modal-stack {
   position: relative;
   z-index: 2;
   display: flex;
+  flex-direction: column;
   align-items: center;
-  justify-content: center;
-  gap: 1.25rem;
-  width: min(1080px, 94vw);
-  transform: scale(0.93);
+  gap: 1rem;
+  width: min(1040px, 94vw);
+  transform: scale(0.94);
   transition: transform 300ms cubic-bezier(0.32, 0.72, 0, 1);
 }
 
-.book-modal[data-open="true"] .book-modal-shell { transform: scale(1); }
-.book-modal-slot { flex: 1; max-width: 900px; min-width: 0; }
-.book-modal-nav { width: 46px; height: 46px; flex-shrink: 0; }
+.book-modal[data-open="true"] .book-modal-stack { transform: scale(1); }
+.book-modal-shell { display: flex; align-items: center; justify-content: center; gap: 0.9rem; width: 100%; }
+.book-modal-slot { flex: 1; max-width: 880px; min-width: 0; }
+
+.book-side-btn {
+  width: 44px;
+  height: 44px;
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+  border: 0;
+  border-radius: 999px;
+  color: oklch(0.98 0 0 / 0.9);
+  background: linear-gradient(180deg, oklch(0.24 0.014 255 / 0.65), oklch(0.16 0.012 255 / 0.72));
+  backdrop-filter: blur(14px) saturate(1.5);
+  -webkit-backdrop-filter: blur(14px) saturate(1.5);
+  box-shadow: inset 0 1px 0 oklch(1 0 0 / 0.36), inset 0 0 0 1px oklch(1 0 0 / 0.14), 0 12px 26px -10px oklch(0 0 0 / 0.58);
+  cursor: pointer;
+  transition: transform 200ms cubic-bezier(0.32, 0.72, 0, 1), background-color 160ms ease;
+}
+
+.book-side-btn:hover { background: oklch(0.28 0.016 255 / 0.78); transform: scale(1.06); }
+.book-side-btn:active { transform: scale(0.9); }
 
 .flip-book-cover[data-expanded="true"] { padding: 12px 15px; border-radius: 16px; box-shadow: inset 0 1px 0 oklch(1 0 0 / 0.2), 0 36px 80px -20px oklch(0 0 0 / 0.72); }
 .flip-book-cover[data-expanded="true"] .flip-stage { height: min(560px, 68vh); }
@@ -98,37 +117,12 @@
 .flip-book-cover[data-expanded="true"] .flip-prose { font-size: 1.15rem; line-height: 2; }
 .flip-book-cover[data-expanded="true"] .flip-quote { font-size: 1.1rem; line-height: 1.92; padding: 0.9rem 1.1rem; }
 
-.book-modal-pill {
-  position: fixed;
-  left: 50%;
-  bottom: 24px;
-  z-index: 4;
-  transform: translate3d(-50%, 10px, 0);
-  display: inline-flex;
-  align-items: center;
-  gap: 1rem;
-  padding: 0.55rem 1.15rem;
-  border-radius: 999px;
-  color: oklch(0.98 0 0);
-  background: oklch(0.16 0.014 255 / 0.64);
-  backdrop-filter: blur(14px) saturate(1.5);
-  -webkit-backdrop-filter: blur(14px) saturate(1.5);
-  box-shadow: inset 0 1px 0 oklch(1 0 0 / 0.36), 0 0 0 1px oklch(1 0 0 / 0.16), 0 16px 32px -12px oklch(0 0 0 / 0.6);
-  font-family: "IBM Plex Sans Arabic", system-ui, sans-serif;
-  font-size: 0.82rem;
-  letter-spacing: 0;
-  transition: transform 300ms cubic-bezier(0.32, 0.72, 0, 1);
-}
-
-.book-modal[data-open="true"] .book-modal-pill { transform: translate3d(-50%, 0, 0); }
-.book-modal-pill span { opacity: 0.76; }
-
 @media (max-width: 640px) {
   .flip-stage { height: 390px; }
   .fp-sheet { padding: 0.72rem 0.68rem; }
   .flip-prose { font-size: 0.82rem; line-height: 1.72; }
   .flip-quote { font-size: 0.8rem; padding: 0.45rem 0.55rem; }
   .flip-book-title { font-size: 1.06rem; }
-  .book-modal-nav { width: 36px; height: 36px; }
+  .book-side-btn { width: 36px; height: 36px; }
   .book-modal-shell { gap: 0.45rem; }
 }
