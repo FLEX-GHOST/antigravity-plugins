@@ -72,11 +72,11 @@ export function stepRailPhysics(sim, sideWidths, stageW, itemH, carousel, now) {
       sim.vturn[i] += at * dt;
       sim.turn[i] += sim.vturn[i] * dt;
 
-      const as = -24 * sim.swing[i] - 2.1 * sim.vswing[i] - clamp(ax, -6000, 6000) * 0.0045;
+      const as = -24 * sim.swing[i] - 2.85 * sim.vswing[i] - clamp(ax, -6000, 6000) * 0.0042;
       sim.vswing[i] += as * dt;
       sim.swing[i] = clamp(sim.swing[i] + sim.vswing[i] * dt, -12, 12);
 
-      const atag = -46 * (sim.tag[i] - sim.swing[i] * 0.6) - 3.4 * sim.vtag[i] - sim.vswing[i] * 0.9;
+      const atag = -46 * (sim.tag[i] - sim.swing[i] * 0.6) - 4.2 * sim.vtag[i] - sim.vswing[i] * 0.85;
       sim.vtag[i] += atag * dt;
       sim.tag[i] = clamp(sim.tag[i] + sim.vtag[i] * dt, -28, 28);
     }
@@ -106,9 +106,19 @@ export function stepRailPhysics(sim, sideWidths, stageW, itemH, carousel, now) {
   }
 
   for (let i = 0; i < count; i += 1) {
-    if (Math.abs(sim.vx[i]) > 0.4 || Math.abs(sim.x[i] - sim.tx[i]) > 0.25 || Math.abs(sim.turn[i] - sim.tturn[i]) > 0.08 || Math.abs(sim.vturn[i]) > 0.08 || Math.abs(sim.swing[i]) > 0.03 || Math.abs(sim.tag[i]) > 0.06) {
+    if (Math.abs(sim.vx[i]) > 0.5 || Math.abs(sim.x[i] - sim.tx[i]) > 0.3 || Math.abs(sim.turn[i] - sim.tturn[i]) > 0.1 || Math.abs(sim.vturn[i]) > 0.12 || Math.abs(sim.swing[i]) > 0.05 || Math.abs(sim.vswing[i]) > 0.15 || Math.abs(sim.tag[i]) > 0.08) {
       return true;
     }
+  }
+  for (let i = 0; i < count; i += 1) {
+    sim.x[i] = sim.tx[i];
+    sim.vx[i] = 0;
+    sim.turn[i] = sim.tturn[i];
+    sim.vturn[i] = 0;
+    sim.swing[i] = 0;
+    sim.vswing[i] = 0;
+    sim.tag[i] = 0;
+    sim.vtag[i] = 0;
   }
   return false;
 }

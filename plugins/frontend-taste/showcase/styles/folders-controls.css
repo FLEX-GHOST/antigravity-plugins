@@ -32,37 +32,9 @@
   width: 340px;
   height: 198px;
   z-index: 10;
-  backdrop-filter: blur(8px) saturate(1.2);
-  -webkit-backdrop-filter: blur(8px) saturate(1.2);
   transform-origin: 50% 100%;
   transform: perspective(760px) rotateX(var(--gf-hinge));
   transition: transform 760ms var(--gf-spring);
-}
-
-.gf-front--bump { animation: gf-bump 640ms var(--gf-ease) 340ms both; }
-@keyframes gf-bump {
-  0%, 100% { scale: 1; }
-  35% { scale: 1.018 0.975; }
-  70% { scale: 0.996 1.006; }
-}
-
-.gf-tint {
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(180deg, oklch(1 0 0 / 0.16) 0%, oklch(1 0 0 / 0.5) 42%, oklch(0.99 0 0 / 0.93) 100%);
-}
-
-.gf-root[data-tone="dark"] .gf-tint {
-  background: linear-gradient(180deg, oklch(0.18 0.004 260 / 0.2) 0%, oklch(0.15 0.004 260 / 0.64) 46%, oklch(0.11 0.004 260 / 0.95) 100%);
-}
-
-.gf-spec {
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(145deg, oklch(1 0 0 / 0.32), transparent 56%);
-  opacity: calc(0.6 + var(--gf-px) * 0.25 - var(--gf-py) * 0.25);
-  mix-blend-mode: soft-light;
-  pointer-events: none;
 }
 
 .gf-hit {
@@ -70,9 +42,12 @@
   inset: 0;
   z-index: 1;
   border: 0;
+  border-radius: 22px;
   background: transparent;
   cursor: pointer;
 }
+
+.gf-hit:focus-visible { outline-offset: -3px; }
 
 .gf-label {
   position: absolute;
@@ -89,10 +64,6 @@
 .gf-root[data-place="top-right"] .gf-label { right: 28px; top: 48px; }
 .gf-title { font-size: 18px; font-weight: 560; line-height: 1.15; letter-spacing: -0.014em; }
 .gf-meta { font-family: "JetBrains Mono", ui-monospace, monospace; font-size: 12px; color: var(--gf-ink-soft); }
-.gf-meta--roll { animation: gf-roll 480ms var(--gf-ease) both; }
-@keyframes gf-roll { from { opacity: 0; translate: 0 7px; } to { opacity: 1; translate: 0 0; } }
-.gf-plus-spin { animation: gf-turn 520ms var(--gf-spring); }
-@keyframes gf-turn { from { rotate: -90deg; } to { rotate: 0deg; } }
 
 .gf-key {
   position: absolute;
@@ -106,7 +77,7 @@
   display: grid;
   place-items: center;
   cursor: pointer;
-  transition: transform 300ms var(--gf-spring), box-shadow 300ms var(--gf-ease);
+  transition: transform 300ms var(--gf-spring);
 }
 
 .gf-key:hover { transform: translateY(-2px); }

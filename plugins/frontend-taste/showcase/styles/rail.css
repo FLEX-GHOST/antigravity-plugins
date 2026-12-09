@@ -117,33 +117,41 @@
   border: 0;
   padding: 0;
   background: transparent;
-  cursor: pointer;
+  pointer-events: none;
   border-radius: 12px;
+  transform-origin: 50% 4%;
   contain: layout style;
+}
+
+.rail-stage[data-inview="true"] .rail-item,
+.rail-stage[data-inview="true"] .rail-tag-pivot {
+  will-change: transform;
+}
+
+.rail-item[data-turning="true"] .rail-side,
+.rail-item[data-turning="true"] .rail-turn {
+  will-change: transform, opacity;
 }
 
 .rail-swing {
   position: absolute;
-  left: 50%;
-  top: 0;
-  bottom: 0;
-  transform-origin: 50% 4%;
+  inset: 0;
   pointer-events: none;
 }
 
 .rail-wall-shadow {
   position: absolute;
-  left: 16%;
-  right: 16%;
-  top: 18%;
-  bottom: 4%;
+  left: 37%;
+  right: 31%;
+  top: 21%;
+  bottom: 2%;
   border-radius: 40%;
-  background: linear-gradient(180deg, oklch(0 0 0 / 0.24), oklch(0 0 0 / 0.12) 70%, transparent);
+  background: linear-gradient(180deg, oklch(0 0 0 / 0.22), oklch(0 0 0 / 0.1) 70%, transparent);
   pointer-events: none;
 }
 
 .rail-shell[data-studio="light"] .rail-wall-shadow {
-  background: linear-gradient(180deg, oklch(0 0 0 / 0.11), oklch(0 0 0 / 0.05) 70%, transparent);
+  background: linear-gradient(180deg, oklch(0 0 0 / 0.1), oklch(0 0 0 / 0.04) 70%, transparent);
 }
 
 .rail-side,
@@ -151,13 +159,7 @@
   position: absolute;
   inset: 0;
   pointer-events: none;
-}
-
-.rail-drape {
-  position: absolute;
-  inset: 0;
-  transform-origin: top center;
-  transform: skewX(var(--drape, 0deg));
+  transform-origin: center top;
 }
 
 .rail-img {
@@ -222,9 +224,10 @@
   flex-direction: column;
   align-items: center;
   gap: 0.45rem;
-  min-height: 6rem;
+  height: 7.2rem;
   padding: 1.15rem 1.5rem 0;
   text-align: center;
+  contain: strict;
 }
 
 .rail-caption-title { margin: 0; font-size: 0.94rem; font-weight: 600; }

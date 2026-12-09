@@ -1,6 +1,6 @@
 import { armFbmQueue, scheduleFbmPaint } from "./fbm-art.js";
 import { BACK_PATH, EXTRA_FILES, FRONT_PATH, INITIAL_FOLDERS } from "./folders-data.js";
-import { buildSheet, makeSvgRim } from "./folders-dom.js";
+import { bindFolderTilt, buildSheet, makeFolderBackSvg, makeFolderFrontSvg } from "./folders-dom.js";
 
 export function mountFolders(root) {
   if (!root) return;
@@ -26,17 +26,18 @@ export function mountFolders(root) {
 
     const back = document.createElement("div");
     back.className = "gf-back";
-    back.style.clipPath = `path('${BACK_PATH}')`;
     back.setAttribute("aria-hidden", "true");
     if (folder.art) {
-      const bgCanvas = document.createElement("canvas");
-      bgCanvas.className = "gf-art";
-      back.append(bgCanvas);
-      scheduleFbmPaint(bgCanvas, folder.art, folder.seed, 364, 296);
+      const bgImg = document.createElement("img");
+      bgImg.className = "gf-art";
+      bgImg.alt = "";
+      bgImg.decoding = "async";
+      bgImg.draggable = false;
+      back.append(bgImg);
+      scheduleFbmPaint(bgImg, folder.art, folder.seed, 340, 272, BACK_PATH, false);
+    } else {
+      back.append(makeFolderBackSvg(folder.id, folder.tone, BACK_PATH));
     }
-    const sheen = document.createElement("div");
-    sheen.className = "gf-back-sheen";
-    back.append(sheen);
 
     const files = document.createElement("div");
     files.className = "gf-files";
@@ -45,9 +46,7 @@ export function mountFolders(root) {
 
     const front = document.createElement("div");
     front.className = "gf-front";
-    front.style.clipPath = `path('${FRONT_PATH}')`;
-    front.innerHTML = `<div class="gf-tint" aria-hidden="true"></div><div class="gf-spec" aria-hidden="true"></div>`;
-    front.append(makeSvgRim("gf-front-rim", 340, 198, FRONT_PATH, `gf-rim-${folder.id}`));
+    front.append(makeFolderFrontSvg(folder.id, folder.tone, FRONT_PATH));
 
     const hit = document.createElement("button");
     hit.type = "button";
@@ -57,7 +56,7 @@ export function mountFolders(root) {
     lbl.innerHTML = `<span class="gf-title">${folder.label}</span><span class="gf-meta"></span>`;
     const metaEl = lbl.querySelector(".gf-meta");
     front.append(hit, lbl);
-    tilt.append(shadow, back, makeSvgRim("gf-back-rim", 340, 272, BACK_PATH, null), files, front);
+    tilt.append(shadow, back, files, front);
 
     let moreBtn = null;
     let menuEl = null;
@@ -69,9 +68,7 @@ export function mountFolders(root) {
       hit.setAttribute("aria-label", `${folder.open ? "Close" : "Open"} ${folder.label}, ${folder.items.length} items`);
       metaEl.textContent = folder.metaOverride || `${folder.items.length} ${folder.items.length === 1 ? "item" : "items"}`;
       if (animateMeta) {
-        metaEl.classList.remove("gf-meta--roll");
-        void metaEl.offsetWidth;
-        metaEl.classList.add("gf-meta--roll");
+        metaEl.animate([{ opacity: 0, transform: "translateY(7px)" }, { opacity: 1, transform: "none" }], { duration: 420, easing: "cubic-bezier(0.2, 0.8, 0.2, 1)" });
       }
       Array.from(files.children).forEach((btn) => { btn.tabIndex = folder.open ? 0 : -1; });
       if (moreBtn && menuEl) {
@@ -98,9 +95,7 @@ export function mountFolders(root) {
       const node = buildSheet(doc, files.children.length, Math.min(4, folder.items.length), fIdx, folder, syncFolder, true);
       files.append(node);
       layoutSheetSlots();
-      front.classList.remove("gf-front--bump");
-      void front.offsetWidth;
-      front.classList.add("gf-front--bump");
+      front.animate([{ scale: "1" }, { scale: "1.018 0.975", offset: 0.35 }, { scale: "0.996 1.006", offset: 0.7 }, { scale: "1" }], { duration: 600, delay: 320, easing: "cubic-bezier(0.2, 0.8, 0.2, 1)" });
       folder.open = true;
       syncFolder(true);
     }
@@ -123,10 +118,7 @@ export function mountFolders(root) {
       key.innerHTML = `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M12 4.5v15M4.5 12h15"/></svg>`;
       key.addEventListener("click", (e) => {
         e.stopPropagation();
-        const svg = key.querySelector("svg");
-        svg?.classList.remove("gf-plus-spin");
-        void key.offsetWidth;
-        svg?.classList.add("gf-plus-spin");
+        key.querySelector("svg")?.animate([{ transform: "rotate(-90deg)" }, { transform: "rotate(0deg)" }], { duration: 480, easing: "cubic-bezier(0.34, 1.36, 0.5, 1)" });
         appendItem({ ...EXTRA_FILES[extraPtr++ % EXTRA_FILES.length] });
       });
       tilt.append(key);
@@ -168,30 +160,7 @@ export function mountFolders(root) {
       tilt.append(moreBtn, menuEl);
     }
 
-    let boxRect = null;
-    let moveRaf = 0;
-    let nextPx = "0";
-    let nextPy = "0";
-    el.addEventListener("pointerenter", () => { boxRect = el.getBoundingClientRect(); armFbmQueue(); });
-    el.addEventListener("pointermove", (e) => {
-      if (e.pointerType === "touch") return;
-      const r = boxRect || el.getBoundingClientRect();
-      nextPx = (((e.clientX - r.left) / r.width) * 2 - 1).toFixed(3);
-      nextPy = (((e.clientY - r.top) / r.height) * 2 - 1).toFixed(3);
-      if (!moveRaf) {
-        moveRaf = requestAnimationFrame(() => {
-          moveRaf = 0;
-          el.style.setProperty("--gf-px", nextPx);
-          el.style.setProperty("--gf-py", nextPy);
-        });
-      }
-    });
-    el.addEventListener("pointerleave", () => {
-      boxRect = null;
-      if (moveRaf) { cancelAnimationFrame(moveRaf); moveRaf = 0; }
-      el.style.setProperty("--gf-px", "0");
-      el.style.setProperty("--gf-py", "0");
-    });
+    bindFolderTilt(el, tilt, armFbmQueue);
 
     stage.append(tilt);
     el.append(stage);
@@ -199,6 +168,10 @@ export function mountFolders(root) {
     syncFolder();
     refs.push({ folder, syncFolder });
   });
+
+  new IntersectionObserver(([entry]) => {
+    root.dataset.inview = entry?.isIntersecting ? "true" : "false";
+  }).observe(root);
 
   if (typeof window.requestIdleCallback === "function") {
     window.requestIdleCallback(() => armFbmQueue(), { timeout: 600 });

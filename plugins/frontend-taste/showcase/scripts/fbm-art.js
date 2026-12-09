@@ -103,14 +103,11 @@ const queue = [];
 let queueArmed = false;
 let queueRaf = 0;
 
-export function paintFbmCanvas(canvas, key, seed, w, h) {
+export function paintFbmImage(img, key, seed, w, h, clipD = null, scrim = false) {
   const recipe = RECIPES[key] || RECIPES.aurora;
-  const cacheKey = `${key}:${seed}:${w}:${h}`;
+  const cacheKey = `${key}:${seed}:${w}:${h}:${clipD ? 1 : 0}:${scrim ? 1 : 0}`;
   if (cache.has(cacheKey)) {
-    const src = cache.get(cacheKey);
-    canvas.width = src.width;
-    canvas.height = src.height;
-    canvas.getContext("2d")?.drawImage(src, 0, 0);
+    img.src = cache.get(cacheKey);
     return;
   }
 
@@ -172,14 +169,43 @@ export function paintFbmCanvas(canvas, key, seed, w, h) {
     }
   }
 
-  const off = document.createElement("canvas");
-  off.width = gw;
-  off.height = gh;
-  off.getContext("2d")?.putImageData(new ImageData(pix, gw, gh), 0, 0);
-  cache.set(cacheKey, off);
-  canvas.width = gw;
-  canvas.height = gh;
-  canvas.getContext("2d")?.drawImage(off, 0, 0);
+  const raw = document.createElement("canvas");
+  raw.width = gw;
+  raw.height = gh;
+  const rctx = raw.getContext("2d");
+  rctx?.putImageData(new ImageData(pix, gw, gh), 0, 0);
+
+  let out = raw;
+  if (clipD) {
+    out = document.createElement("canvas");
+    out.width = w;
+    out.height = h;
+    const octx = out.getContext("2d");
+    if (octx) {
+      const path = new Path2D(clipD);
+      octx.save();
+      octx.clip(path);
+      octx.drawImage(raw, 0, 0, w, h);
+      const sheen = octx.createLinearGradient(0, 0, 0, h * 0.28);
+      sheen.addColorStop(0, "rgba(255,255,255,0.24)");
+      sheen.addColorStop(1, "rgba(255,255,255,0)");
+      octx.fillStyle = sheen;
+      octx.fillRect(0, 0, w, h * 0.28);
+      octx.restore();
+      octx.strokeStyle = "rgba(255,255,255,0.48)";
+      octx.lineWidth = 1.2;
+      octx.stroke(path);
+    }
+  } else if (scrim && rctx) {
+    const grd = rctx.createLinearGradient(0, 0, 0, gh * 0.42);
+    grd.addColorStop(0, "rgba(0,0,0,0.46)");
+    grd.addColorStop(1, "rgba(0,0,0,0)");
+    rctx.fillStyle = grd;
+    rctx.fillRect(0, 0, gw, gh * 0.42);
+  }
+  const url = out.toDataURL("image/png");
+  cache.set(cacheKey, url);
+  img.src = url;
 }
 
 function drainQueue() {
@@ -188,7 +214,7 @@ function drainQueue() {
   const start = performance.now();
   while (queue.length && performance.now() - start < 5.5) {
     const job = queue.shift();
-    if (job.canvas.isConnected) paintFbmCanvas(job.canvas, job.key, job.seed, job.w, job.h);
+    if (job.img.isConnected) paintFbmImage(job.img, job.key, job.seed, job.w, job.h, job.clipD, job.scrim);
     if (isScrolling()) break;
   }
   if (queue.length && !document.hidden && !isScrolling()) queueRaf = requestAnimationFrame(drainQueue);
@@ -200,10 +226,10 @@ document.addEventListener("visibilitychange", () => {
   if (!document.hidden && queueArmed && queue.length && !queueRaf && !isScrolling()) queueRaf = requestAnimationFrame(drainQueue);
 });
 
-export function scheduleFbmPaint(canvas, key, seed, w, h) {
-  const cacheKey = `${key}:${seed}:${w}:${h}`;
-  if (cache.has(cacheKey)) { paintFbmCanvas(canvas, key, seed, w, h); return; }
-  queue.push({ canvas, key, seed, w, h });
+export function scheduleFbmPaint(img, key, seed, w, h, clipD = null, scrim = false) {
+  const cacheKey = `${key}:${seed}:${w}:${h}:${clipD ? 1 : 0}:${scrim ? 1 : 0}`;
+  if (cache.has(cacheKey)) { img.src = cache.get(cacheKey); return; }
+  queue.push({ img, key, seed, w, h, clipD, scrim });
   if (queueArmed && !queueRaf) queueRaf = requestAnimationFrame(drainQueue);
 }
 

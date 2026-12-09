@@ -50,11 +50,7 @@ export function createGarmentNode(item, idx, stage) {
     <span class="rail-swing">
       <span class="rail-wall-shadow" aria-hidden="true"></span>
       <span class="rail-side"><img src="${item.sideImg}" alt="" class="rail-img" width="645" height="1000" decoding="async" draggable="false" /></span>
-      <span class="rail-turn">
-        <span class="rail-drape">
-          <img src="${item.img}" alt="${item.name}" class="rail-img" width="645" height="1000" decoding="async" draggable="false" />
-        </span>
-      </span>
+      <span class="rail-turn"><img src="${item.img}" alt="${item.name}" class="rail-img" width="645" height="1000" decoding="async" draggable="false" /></span>
       <span class="rail-tag-pivot" aria-hidden="true">
         <span class="rail-tag-thread"></span>
         <span class="rail-tag-card"><span class="rail-tag-hole"></span>${item.tag}</span>
@@ -64,13 +60,64 @@ export function createGarmentNode(item, idx, stage) {
   stage.append(btn);
   return {
     btn,
-    swing: btn.querySelector(".rail-swing"),
-    wallShadow: btn.querySelector(".rail-wall-shadow"),
     side: btn.querySelector(".rail-side"),
     turn: btn.querySelector(".rail-turn"),
-    drape: btn.querySelector(".rail-drape"),
     tag: btn.querySelector(".rail-tag-pivot"),
     sideImg: btn.querySelector(".rail-side img"),
     frontImg: btn.querySelector(".rail-turn img"),
   };
+}
+
+export function createDomCache(count) {
+  return Array.from({ length: count }, () => ({
+    x: NaN, z: "", swing: NaN, turn: NaN, opT: NaN, opS: NaN, sideY: NaN, drape: NaN, tag: NaN, turning: "",
+  }));
+}
+
+export function applyGarmentDom(n, p, sim, i, itemW, active, restTurn, clamp) {
+  const tr = sim.turn[i];
+  const g = clamp(1 - tr / restTurn, 0, 1);
+  const xVal = sim.x[i] - itemW / 2;
+  const sw = sim.swing[i];
+  const zVal = active === i ? "30" : String(10 + i);
+  const opT = clamp((g - 0.42) / 0.16, 0, 1);
+  const opS = clamp((0.58 - g) / 0.16, 0, 1);
+  const sideY = Math.min(1, g * 2) * -82;
+  const drape = clamp(-sim.vswing[i] * 0.016, -5, 5);
+  const tagDeg = -12 + sim.tag[i];
+  const turning = g > 0.002 ? "true" : "false";
+
+  if (turning !== p.turning) { n.btn.dataset.turning = turning; p.turning = turning; }
+  if (!(Math.abs(xVal - p.x) < 0.05 && Math.abs(sw - p.swing) < 0.05)) {
+    n.btn.style.transform = `translate3d(${xVal.toFixed(2)}px,0,0) rotate(${sw.toFixed(2)}deg)`;
+    p.x = xVal;
+    p.swing = sw;
+  }
+  if (zVal !== p.z) { n.btn.style.zIndex = zVal; p.z = zVal; }
+  if (!(Math.abs(opT - p.opT) < 0.01)) { n.turn.style.opacity = opT.toFixed(3); p.opT = opT; }
+  if (!(Math.abs(opS - p.opS) < 0.01)) { n.side.style.opacity = opS.toFixed(3); p.opS = opS; }
+  if (opT > 0.001) {
+    if (!(Math.abs(tr - p.turn) < 0.08 && Math.abs(drape - p.drape) < 0.08)) {
+      n.turn.style.transform = `perspective(1100px) rotateY(${tr.toFixed(2)}deg) skewX(${drape.toFixed(2)}deg)`;
+      p.turn = tr;
+      p.drape = drape;
+    }
+  } else if (p.turn !== 999) {
+    n.turn.style.transform = "";
+    p.turn = 999;
+    p.drape = 0;
+  }
+  if (opS > 0.001 && g > 0.002) {
+    if (!(Math.abs(sideY - p.sideY) < 0.08)) {
+      n.side.style.transform = `perspective(1100px) rotateY(${sideY.toFixed(2)}deg)`;
+      p.sideY = sideY;
+    }
+  } else if (p.sideY !== 0) {
+    n.side.style.transform = "";
+    p.sideY = 0;
+  }
+  if (!(Math.abs(tagDeg - p.tag) < 0.05)) {
+    n.tag.style.transform = `rotate(${tagDeg.toFixed(2)}deg)`;
+    p.tag = tagDeg;
+  }
 }

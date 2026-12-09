@@ -48,7 +48,6 @@
   position: relative;
   height: 274px;
   perspective: 1200px;
-  will-change: transform;
 }
 
 .shelf-plank {
@@ -62,7 +61,6 @@
   position: absolute;
   bottom: 0;
   height: var(--book-h, 240px);
-  transform-style: preserve-3d;
   transform-origin: bottom center;
   transform: rotate(var(--book-rot, 0deg));
   transition: transform 440ms cubic-bezier(0.22, 1, 0.36, 1), left 440ms cubic-bezier(0.22, 1, 0.36, 1), width 440ms cubic-bezier(0.22, 1, 0.36, 1);
@@ -80,6 +78,7 @@
 
 .sb-book[aria-expanded="true"] {
   z-index: 8;
+  transform-style: preserve-3d;
   transform: translate3d(0, -10px, 34px) rotate(0deg);
 }
 

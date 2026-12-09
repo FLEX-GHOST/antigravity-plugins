@@ -36,7 +36,8 @@
 .flip-base { position: absolute; top: 0; bottom: 0; width: 50%; overflow: hidden; }
 .flip-base-right { right: 0; border-radius: 0 5px 5px 0; border-left: 1px solid oklch(0.3 0.02 65 / 0.12); }
 .flip-base-left { left: 0; border-radius: 5px 0 0 5px; }
-.flip-leaf { position: absolute; top: 0; bottom: 0; left: 0; width: 50%; transform-origin: 100% 50%; transform-style: preserve-3d; will-change: transform; }
+.flip-leaf { position: absolute; top: 0; bottom: 0; left: 0; width: 50%; transform-origin: 100% 50%; transform-style: preserve-3d; }
+.flip-stage:hover .flip-leaf, .flip-stage:active .flip-leaf { will-change: transform; }
 .flip-face { position: absolute; inset: 0; backface-visibility: hidden; -webkit-backface-visibility: hidden; overflow: hidden; background: oklch(0.968 0.016 82); }
 .flip-face-front { border-radius: 5px 0 0 5px; box-shadow: inset -1px 0 0 oklch(0.3 0.02 65 / 0.14); }
 .flip-face-back { transform: rotateY(180deg); border-radius: 0 5px 5px 0; box-shadow: inset 1px 0 0 oklch(0.3 0.02 65 / 0.14); }

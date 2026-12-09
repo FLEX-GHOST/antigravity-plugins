@@ -1,5 +1,5 @@
 import { GARMENTS } from "./garments-data.js";
-import { createGarmentNode, createRailChrome } from "./rail-dom.js";
+import { applyGarmentDom, createDomCache, createGarmentNode, createRailChrome } from "./rail-dom.js";
 import { createRailMediaLoader } from "./rail-media.js";
 import { openRailModal } from "./rail-modal.js";
 import { ASPECT, REST_TURN, clamp, computeRailTargets, createRailSim, footprint, stepRailPhysics } from "./rail-physics.js";
@@ -17,6 +17,7 @@ export function mountRail(root, modalRoot) {
   const sim = createRailSim(count);
   let stageW = 960;
   let itemH = 340;
+  let itemW = 220;
   let carousel = false;
   let active = null;
   let focused = 4;
@@ -28,11 +29,7 @@ export function mountRail(root, modalRoot) {
   const nodes = GARMENTS.map((item, idx) => {
     const node = createGarmentNode(item, idx, stage);
     node.btn.addEventListener("focus", () => { media.ensureSide(); media.ensureFront(); focused = idx; setActive(idx); });
-    node.btn.addEventListener("click", (e) => {
-      if (ptr.moved) return;
-      if (e.pointerType === "touch" && active !== idx) { setActive(idx); return; }
-      inspectIndex(idx);
-    });
+    node.btn.addEventListener("click", (e) => { if (e.detail === 0) inspectIndex(idx); });
     return node;
   });
   const media = createRailMediaLoader(nodes);
@@ -42,42 +39,15 @@ export function mountRail(root, modalRoot) {
     media.ensureFront();
     const item = GARMENTS[idx];
     const n = nodes[idx];
-    openRailModal(modalRoot, item, idx, count, () => n.turn.getBoundingClientRect(), () => {
+    openRailModal(modalRoot, item, idx, count, () => n.btn.getBoundingClientRect(), () => {
       n.btn.focus({ preventScroll: true });
       impulse(idx, (idx % 2 ? 1 : -1) * 40);
     });
   }
 
   ctaBtn.addEventListener("click", () => inspectIndex(active ?? focused));
-
-  const prevDom = Array.from({ length: count }, () => ({ foot: -1, x: NaN, z: "", swing: NaN, turn: NaN, opT: NaN, opS: NaN, sideY: NaN, drape: NaN, sh: NaN, tag: NaN }));
-
-  function applyDom(i) {
-    const n = nodes[i];
-    const p = prevDom[i];
-    const tr = sim.turn[i];
-    const foot = Math.max(44, footprint(itemH, tr, sideWidths[i]) - 2);
-    const g = clamp(1 - tr / REST_TURN, 0, 1);
-    const xVal = sim.x[i] - foot / 2;
-    const zVal = active === i ? "30" : String(10 + i);
-    const opT = clamp((g - 0.42) / 0.16, 0, 1);
-    const opS = clamp((0.58 - g) / 0.16, 0, 1);
-    const sideY = Math.min(1, g * 2) * -82;
-    const drape = clamp(-sim.vswing[i] * 0.016, -5, 5);
-    const sh = 0.32 + 0.68 * g;
-    const tagDeg = -12 + sim.tag[i];
-    if (Math.abs(foot - p.foot) > 0.6) { n.btn.style.width = `${foot.toFixed(1)}px`; p.foot = foot; }
-    if (!(Math.abs(xVal - p.x) < 0.05)) { n.btn.style.transform = `translate3d(${xVal.toFixed(2)}px,0,0)`; p.x = xVal; }
-    if (zVal !== p.z) { n.btn.style.zIndex = zVal; p.z = zVal; }
-    if (!(Math.abs(sim.swing[i] - p.swing) < 0.05)) { n.swing.style.transform = `rotate(${sim.swing[i].toFixed(2)}deg)`; p.swing = sim.swing[i]; }
-    if (!(Math.abs(tr - p.turn) < 0.08)) { n.turn.style.transform = `perspective(1100px) rotateY(${tr.toFixed(2)}deg)`; p.turn = tr; }
-    if (!(Math.abs(opT - p.opT) < 0.01)) { n.turn.style.opacity = opT.toFixed(3); p.opT = opT; }
-    if (!(Math.abs(opS - p.opS) < 0.01)) { n.side.style.opacity = opS.toFixed(3); p.opS = opS; }
-    if (!(Math.abs(sideY - p.sideY) < 0.08)) { n.side.style.transform = `perspective(1100px) rotateY(${sideY.toFixed(2)}deg)`; p.sideY = sideY; }
-    if (!(Math.abs(drape - p.drape) < 0.08)) { n.drape.style.setProperty("--drape", `${drape.toFixed(2)}deg`); p.drape = drape; }
-    if (!(Math.abs(sh - p.sh) < 0.01)) { n.wallShadow.style.transform = `translate3d(10px,14px,0) scaleX(${sh.toFixed(3)})`; p.sh = sh; }
-    if (!(Math.abs(tagDeg - p.tag) < 0.05)) { n.tag.style.transform = `rotate(${tagDeg.toFixed(2)}deg)`; p.tag = tagDeg; }
-  }
+  const prevDom = createDomCache(count);
+  const applyDom = (i) => applyGarmentDom(nodes[i], prevDom[i], sim, i, itemW, active, REST_TURN, clamp);
 
   function stop() {
     if (sim.raf) cancelAnimationFrame(sim.raf);
@@ -127,16 +97,15 @@ export function mountRail(root, modalRoot) {
     stageLeft = stage.getBoundingClientRect().left;
     carousel = stageW < 640;
     itemH = Math.round(carousel ? clamp(stageW * 0.86, 250, 340) : clamp((stageW - 36) / 3.05, 250, 370));
+    itemW = Math.round(itemH * ASPECT);
     const rodY = 24;
-    const w = Math.round(itemH * ASPECT);
     stage.style.height = `${Math.round(itemH * 0.90) + 34}px`;
     rodWrap.style.top = `${rodY}px`;
     rodWrap.style.height = "10px";
     nodes.forEach((n) => {
       n.btn.style.top = `${rodY - 2}px`;
+      n.btn.style.width = `${itemW}px`;
       n.btn.style.height = `${itemH}px`;
-      n.swing.style.width = `${w}px`;
-      n.swing.style.marginLeft = `${-Math.round(w / 2)}px`;
       n.tag.style.top = `${Math.round(itemH * 0.11)}px`;
     });
     const focusIdx = carousel ? (active ?? focused) : active;
@@ -192,19 +161,22 @@ export function mountRail(root, modalRoot) {
     if (e.pointerType !== "mouse" || carousel) return;
     if (!stageLeft) stageLeft = stage.getBoundingClientRect().left;
     const hit = nearestIndex(e.clientX);
-    if (active !== null && hit !== active) {
-      const lx = e.clientX - stageLeft;
-      if (Math.abs(lx - sim.x[active]) < footprint(itemH, 0, sideWidths[active]) / 2 + 10) return;
-    }
+    if (active !== null && hit !== active && Math.abs(e.clientX - stageLeft - sim.x[active]) < footprint(itemH, 0, sideWidths[active]) / 2 + 10) return;
     if (hit !== null) setActive(hit);
   });
 
   const endPtr = (e) => {
     if (ptr.id !== e.pointerId) return;
     if (stage.hasPointerCapture(e.pointerId)) stage.releasePointerCapture(e.pointerId);
+    const wasTap = e.type === "pointerup" && !ptr.moved && ptr.idx >= 0;
+    const tapIdx = ptr.idx;
     ptr.id = -1;
     if (sim.drag >= 0) { sim.drag = -1; sim.free = performance.now() + 650; wake(); }
-    window.setTimeout(() => { ptr.moved = false; }, 0);
+    ptr.moved = false;
+    if (wasTap) {
+      if (e.pointerType === "touch" && active !== tapIdx) setActive(tapIdx);
+      else inspectIndex(tapIdx);
+    }
   };
   stage.addEventListener("pointerup", endPtr);
   stage.addEventListener("pointercancel", endPtr);
@@ -231,11 +203,9 @@ export function mountRail(root, modalRoot) {
   new ResizeObserver(() => requestAnimationFrame(() => layout(false))).observe(stage);
   new IntersectionObserver(([entry]) => {
     visible = Boolean(entry?.isIntersecting);
-    if (visible) {
-      media.ensureSide();
-      if (!isScrolling()) triggerEntryWave();
-      wake();
-    } else stop();
+    stage.dataset.inview = visible ? "true" : "false";
+    if (visible) { media.ensureSide(); if (!isScrolling()) triggerEntryWave(); wake(); }
+    else stop();
   }).observe(stage);
   onScrollEnd(() => { if (visible && !document.hidden) { triggerEntryWave(); wake(); } });
   document.addEventListener("visibilitychange", () => (document.hidden ? stop() : wake()));

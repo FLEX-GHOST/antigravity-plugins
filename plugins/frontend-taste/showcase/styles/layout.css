@@ -147,6 +147,8 @@ a:focus-visible, button:focus-visible, select:focus-visible, input:focus-visible
   border-top: 1px solid var(--border);
   scroll-margin-top: 72px;
   contain: layout style;
+  content-visibility: auto;
+  contain-intrinsic-size: auto 920px;
 }
 
 .section-index {
