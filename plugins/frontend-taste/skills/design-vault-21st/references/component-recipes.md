@@ -1,6 +1,6 @@
 # Production React 19 + CSS Component Engineering Recipes
 
-Self-contained implementation patterns distilled from REA runtime dissections (`glass-folder-cards`, `product-rail-gallery`, `liquid-glass-checkout`) and MIT open-source components (`ham7a311/Vitrine` + `21st.dev`). Adapt semantic tokens to your project Tailwind v4 utilities (`bg-primary`, `text-foreground`, `border-border`). Note: **Never** use `backdrop-filter: url(#svg-filter)` (Chromium `#404285923`) or `getBoundingClientRect()` inside `rAF`; follow [`rendering-60fps-budget.md`](rendering-60fps-budget.md).
+Self-contained implementation patterns distilled from production runtime architectures (`glass-folder-cards`, `product-rail-gallery`, `liquid-glass-checkout`) and MIT open-source components (`ham7a311/Vitrine` + `21st.dev`). Adapt semantic tokens to your project Tailwind v4 utilities (`bg-primary`, `text-foreground`, `border-border`). Note: **Never** use `backdrop-filter: url(#svg-filter)` (Chromium `#404285923`) or `getBoundingClientRect()` inside `rAF`; follow [`rendering-60fps-budget.md`](rendering-60fps-budget.md).
 
 ---
 

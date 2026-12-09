@@ -38,7 +38,7 @@ export function mountPadAndCatalog(padHost, catalogHost) {
   padHost.innerHTML = `
     <div class="st-card-head">
       <div>
-        <h3 class="st-card-title">REA Tear-Off Paper Desk Calendar</h3>
+        <h3 class="st-card-title">Tear-Off Paper Desk Calendar</h3>
         <p class="st-card-meta">Crimped tear stub · 42-day grid · Pinned sticky notes</p>
       </div>
       <div style="display:flex;gap:.4rem;">

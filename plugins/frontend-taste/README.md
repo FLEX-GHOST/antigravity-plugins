@@ -30,7 +30,7 @@ A production-grade frontend, SVG, visual identity, 3D/WebGL, motion, QA, and mod
 | Skill | Upstream Source | Role |
 | :--- | :--- | :--- |
 | `design-taste-frontend` | `leonxlnx/taste-skill` (`v2.5.1`) | End-to-end anti-slop website engine with 22 references, assets, and 10 Node.js scripts |
-| `design-vault-21st` | `21st.dev` + `tweakcn` + `Vitrine` + Exa + REA (`v2.4.0`) | **Exa-verified Zero-AI-Aura Manifesto + 60/120fps Chromium Rendering Budget**, **REA-verified Dual-WebGL Liquid Checkout / fBm Optical Glass Folders / 3-Angle 2-Substep 1D Apparel Rail blueprints**, **47** Light+Dark OKLCH themes (`theme_vault.py`), **27-rule** `ui_review.py`, **9** SHA-256 verified MIT `21st.dev` skills, runnable React 19 recipes, 11 icon sets (`17,579`), 122 fonts & 78 categories |
+| `design-vault-21st` | `21st.dev` + `tweakcn` + `Vitrine` (`v2.5.0`) | **Zero-AI-Aura Manifesto + 60/120fps Chromium Rendering Budget**, **Production Dual-WebGL Liquid Checkout / fBm Optical Glass Folders / 3-Angle 2-Substep 1D Apparel Rail / 3D Bookshelf & Pull-Out Pen Case / Glass Calendar & Clock blueprints**, **47** Light+Dark OKLCH themes (`theme_vault.py`), **27-rule** `ui_review.py`, **9** SHA-256 verified MIT `21st.dev` skills, **1,556+** offline real SVGs across 8 families, Anti-Cliché Icon Playbook, 122 fonts & 78 categories |
 | `impeccable` | `pbakaus/impeccable` (`v4.13.1`) | Full `.gemini` design critique, polish, shape, audit, colorize, typeset & overdrive suite |
 | `high-end-visual-design` | Curated (`v2` anti-slop fix) | Loadable font pairings, OKLCH surface archetypes, selective double-bezel, GPU-safe motion |
 | `frontend-design` | `anthropics/skills` | Distinctive aesthetic direction, typography hierarchy, and anti-template craft |

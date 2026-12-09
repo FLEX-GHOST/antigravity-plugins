@@ -1,6 +1,6 @@
-# Editorial Books, Pens & Stationery Blueprints (`REA-Verified 21st.dev Patterns`)
+# Editorial Books, Pens & Stationery Blueprints (`21st.dev Production Patterns`)
 
-Deep architectural blueprints extracted via `rea_rea` from 17 production book, shelf, page-flip, pen, ink, annotation, and stationery bundles (`@starc007/beui-bookshelf`, `@ncdai/chanhdai-bookshelf`, `@kokonutd/kokonut-page-flip`, `@dhxwhy/flipbook-scroll-gallery`, `@aloksivastava1025/3-d-book-carousel-reading-mode`, `@shugar/book`, `@kedhareswer/signature-pen-footer`, `@kedhareswer/journal-spread-carousel`, `@iamtoribryan/annotated-text`, `@emiralbayrak038/tear-off-calendar`, `@ncdai/apple-hello-effect`, `@wrapcoders/product-hover-showcase`).
+Deep architectural blueprints synthesized from 17 production book, shelf, page-flip, pen, ink, annotation, and stationery systems (`@starc007/beui-bookshelf`, `@ncdai/chanhdai-bookshelf`, `@kokonutd/kokonut-page-flip`, `@dhxwhy/flipbook-scroll-gallery`, `@aloksivastava1025/3-d-book-carousel-reading-mode`, `@shugar/book`, `@kedhareswer/signature-pen-footer`, `@kedhareswer/journal-spread-carousel`, `@iamtoribryan/annotated-text`, `@emiralbayrak038/tear-off-calendar`, `@ncdai/apple-hello-effect`, `@wrapcoders/product-hover-showcase`).
 
 ---
 
@@ -58,8 +58,20 @@ Instead of unstable CSS 3D z-fighting when turning book corners, compute exact c
 
 ---
 
-## 4. Stationery Products & Tear-Off Paper Pads (`@emiralbayrak038`, `@wrapcoders`)
-- **Stacked Under-Sheets & Perforated Tear Stub:** Layer `3–4` offset backing sheets (`translate(i * 1.9px, i * 3px) rotate(±0.18deg)`), jagged top perforated stub (`clip-path: polygon(...)`), and interactive `Tear page` / `Restore` spring exit plus clickable colored sticky-note pins.
-- **Physical Product Showcase Cards (Books, Fountain Pens, Notebooks, Highlighters):**
-  - Present clean paper/stone studio contrast (`oklch(0.975 0.008 85)` warm cotton rag OR deep espresso leather `oklch(0.18 0.015 55)` — WCAG `>= 4.5:1`), variant swatches (nib size `EF / F / M`, ink color, cover cloth), multi-angle hover tilt + subtle floor contact shadow (strictly no neon halos or generic 3-icon feature cards).
-  - Strictly ban `#hex` and `rgba()` in `.css` tokens — write every paper, cloth, leather, brass nib, and ink color in `oklch(...)` or `color-mix(in oklch, ...)`.
+## 4. Stationery Products, Interactive 3D Pen Cases & Tear-Off Paper Pads
+
+### A. Interactive 3D Acrylic Pen Case & Pull-Out Pen Rack (Bookshelf Kinematics for Pens)
+Apply the same physical pull-out kinematics used in 3D bookshelves to stationery & pen storefronts (e.g., Iraqi & international stationery markets: **Deli Delight G118 0.5mm Gel**, **Xiangda No.508 Dual-Tip Watercolor**, **Uni-ball Eye UB-157 / Signo UM-151**, **Staedtler Triplus Fineliner 334**, **Pilot G-2**, **Stabilo Boss**, **Sakura Pigma Micron**, **Faber-Castell Grip 2011**, **Goldex / FUTAER**):
+- **Frosted Acrylic Display Tray:** Stand `8–12` pens upright side-by-side inside a clear beveled acrylic case (`backdrop-filter: blur(8px)`, crisp top rim highlight, subtle inner shadow floor).
+- **3D Pull-Out & Cap-Pop Inspection:** Hover lifts a pen (`translate3d(0, -18px, 16px)`); clicking or pressing `ArrowLeft`/`ArrowRight` slides the pen upward & forward, unsheathes its cap smoothly (`translateY(-28px) rotate(-14deg)`) to expose its true tip geometry (`0.38mm` micro-needle, `0.5mm` gel cone, `brush` felt tip, or `4mm` chisel highlighter), plays a subtle WebAudio plastic cap click, and reveals real brand/tip/pack metadata.
+- **Live Paper Swatch Test Pad:** Pair the 3D case with an interactive HTML5 `<canvas>` paper swatch strip locked to the selected pen's true stroke width, opacity (`0.42` for highlighters, `0.95` for archival pigment), and ink color so shoppers can actually test-draw with every pen before adding to cart.
+
+### B. Realistic WebAudio Page-Turn & Pen Foley
+- **Cotton Page-Turn Rustle:** Generate a `190ms` white-noise buffer routed through a sweeping `BiquadFilterNode` (`bandpass`, `1450 Hz -> 520 Hz`, `Q=1.6`) + low settling thump (`110 Hz -> 55 Hz` triangle) gated behind user interaction with an explicit `Sound: On / Off` toggle.
+- **Arabic Literary Editions (`dir="rtl"`):** When presenting Arabic books (e.g., *الجريمة والعقاب — فيودور دوستويفسكي*), enforce `dir="rtl" lang="ar"`, `letter-spacing: 0`, generous `line-height: 1.85`, literary Arabic serif (`Amiri` / `IBM Plex Sans Arabic`), and natural right-to-left page progression.
+
+### C. Tear-Off Paper Desk Calendar & Studio Storefront Cards (`@emiralbayrak038`, `@wrapcoders`)
+- **Two-Column Tear-Off Pad:** Left vibrant color pillar (`84px–136px` giant day numeral, weekday, interactive `"Pinned notes"` list) + right full `6×7` monthly paper grid, `4` stacked rotated under-sheets (`translate(i * 1.9px, i * 3px) rotate(±0.18deg)`), `3` serrated `clip-path: polygon(...)` tear stubs, sticky-note color pins, and animated falling page tear.
+- **Physical Product Showcase Cards:** Always pair high-resolution studio product photography (`aspect-ratio: 16/9`, upper-left `145°` key light, grounded shadow — zero flat SVG cartoons!) with live variant chips (`EF / F / M`, `Dot / Grid / Blank`, `12 Colors`). Write every paper, cloth, leather, brass, and ink token in `oklch(...)` / `color-mix(in oklch, ...)` (zero `#hex`/`rgba()` in CSS).
+- **Zero Native Scrollbars on 3D Shelves & Pen Cases:** Never expose raw OS horizontal scrollbars (`overflow-x: auto`) above a wooden bookshelf plank or acrylic pen lip. Instead use `overflow: hidden` + soft edge alpha masks (`mask-image: linear-gradient(90deg, transparent, #000 20px, #000 calc(100% - 20px), transparent)`), auto-center the active volume via `translate3d(...)` (`440ms cubic-bezier(0.16, 1, 0.3, 1)`), and support pointer drag-to-pan with rubber-band overscroll (`* 0.28`), horizontal trackpad wheel pan, and `<` / `>` / keyboard arrow stepping.
+- **Zero-Flash Persistent 3D Double-Sided Book Leaves (LTR & Arabic RTL):** Never implement page turns by replacing `innerHTML` at the end of a curl animation (causes a visible flash/flicker). Mount persistent 3D leaves (`transform-style: preserve-3d; backface-visibility: hidden`) with both front and back (`rotateY(180deg)`) faces in the DOM, driven by a 2-substep damped spring (`k = 210, d = 22`) with hover corner-peek (`±7.5%`), 1:1 pointer drag (`acos`), dynamic cast/fold shadows (`sin(p * PI)`), and WebAudio cotton-paper rustle foley. For **Arabic RTL** editions (e.g. *فيودور دوستويفسكي — الجريمة والعقاب* in `Amiri` + `IBM Plex Sans Arabic`, `letter-spacing: 0`), hinge leaves on the center spine (`left: 0; width: 50%; transform-origin: 100% 50%`) so turning forward swings the left page from `0deg` to `+180deg` onto the right side naturally.

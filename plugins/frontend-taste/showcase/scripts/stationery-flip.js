@@ -1,182 +1,219 @@
-const SPREADS = [
-  {
-    chapter: "I · Alpine Field Notes",
-    title: "Obersee Morning Light",
-    leftImg: "assets/journal/spread-01.jpg",
-    rightImg: "assets/journal/spread-02.jpg",
-    note: "Cold air over clear basin water. Printed on 170 gsm matte cotton spread with center Smyth-sewn gutter.",
-    caption: "Plate 01 · 35mm Archival Print",
-  },
-  {
-    chapter: "II · Coastal Monograph",
-    title: "Cliffs & Salt Exposure",
-    leftImg: "assets/journal/spread-03.jpg",
-    rightImg: "assets/journal/spread-04.jpg",
-    note: "Drag the lower-right page corner to invoke exact Sutherland-Hodgman polygon clipping and 2D Householder flap reflection.",
-    caption: "Plate 02 · Taped Contact Sheet",
-  },
-  {
-    chapter: "III · Architectural Study",
-    title: "Daylight Shadow Geometry",
-    leftImg: "assets/journal/spread-05.jpg",
-    rightImg: "assets/journal/spread-06.jpg",
-    note: "Measured single-key-light tonal gradients reproduced without artificial radial glow or digital bloom.",
-    caption: "Plate 03 · Studio Folio",
-  },
-  {
-    chapter: "IV · Press Proof Sheet",
-    title: "Ink Density & Paper Fiber",
-    leftImg: "assets/journal/spread-07.jpg",
-    rightImg: "assets/journal/spread-08.jpg",
-    note: "Final lithograph sign-off plate paired with archival cobalt fountain pen inspection notes.",
-    caption: "Plate 04 · Press Sign-Off",
-  },
-];
-
-function clipHalfPlane(poly, mid, n, flip) {
-  const out = [];
-  const side = (pt) => ((pt.x - mid.x) * n.x + (pt.y - mid.y) * n.y) * (flip ? -1 : 1);
-  for (let i = 0; i < poly.length; i++) {
-    const a = poly[i];
-    const b = poly[(i + 1) % poly.length];
-    const da = side(a);
-    const db = side(b);
-    if (da >= 0) out.push(a);
-    if ((da >= 0) !== (db >= 0)) {
-      const t = da / (da - db);
-      out.push({ x: a.x + (b.x - a.x) * t, y: a.y + (b.y - a.y) * t });
-    }
-  }
-  return out;
-}
+import { SPREADS, createPageAudio, rightFaceHtml, leftFaceHtml } from "./dostoevsky-data.js";
+import { loadShowcaseIcons, svgMarkup } from "./icon-loader.js";
+import { createBookReaderModal } from "./stationery-book-modal.js";
 
 export function mountFlipBook(root) {
-  let spreadIdx = 0;
+  const leafCount = SPREADS.length - 1;
+  let targetPage = 0;
+  let soundOn = true;
+  let mediaIcons = {};
+  const audio = createPageAudio();
+  const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const f = Array(leafCount).fill(0);
+  const v = Array(leafCount).fill(0);
+  let dragIdx = -1;
+  let dragSide = "";
+  let grabU = 0;
+  let hoverSide = "";
+  let raf = 0;
+  let lastT = 0;
+  let stageRect = null;
+  let moved = false;
+  let downX = 0;
+
   root.innerHTML = `
     <div class="st-card-head">
-      <div>
-        <h3 class="st-card-title">REA Photographic Page-Flip Book</h3>
-        <p class="st-card-meta">Drag right corner or step · Real editorial photography + Householder curl</p>
+      <div class="flip-head-ar" dir="rtl" lang="ar">
+        <h3 class="st-card-title flip-head-title">الجريمة والعقاب — فيودور دوستويفسكي</h3>
+        <p class="flip-head-sub">اسحب الورقة من اليسار أو اليمين بتقليب ثلاثي الأبعاد مع صوت الورق</p>
       </div>
-      <span class="st-card-meta" id="flip-counter">Spread 1 / 4</span>
+      <div style="display:flex;gap:.4rem;align-items:center;flex-shrink:0;">
+        <button type="button" id="flip-sound-btn" class="st-chip" aria-pressed="true">الصوت: مفعّل</button>
+        <span class="st-card-meta" id="flip-counter">1 / ${SPREADS.length}</span>
+      </div>
     </div>
-    <div class="flip-wrap" id="flip-wrap">
-      <div class="flip-page flip-page-left" id="flip-left"></div>
-      <div class="flip-page" id="flip-right"></div>
-      <div class="flip-spine-shadow" aria-hidden="true"></div>
-      <div class="flip-flap" id="flip-flap" aria-hidden="true"></div>
+    <div class="flip-book-desk" id="flip-desk">
+      <div class="flip-book-cover" id="flip-cover" data-expanded="false">
+        <div class="flip-stage" id="flip-stage" dir="rtl" lang="ar" tabindex="0" aria-label="كتاب الجريمة والعقاب التفاعلي">
+          <div class="flip-base flip-base-right">${rightFaceHtml(SPREADS[0])}</div>
+          <div class="flip-base flip-base-left">${leftFaceHtml(SPREADS[SPREADS.length - 1])}</div>
+          <div class="flip-cast flip-cast-right" id="fc-right" aria-hidden="true"></div>
+          <div class="flip-cast flip-cast-left" id="fc-left" aria-hidden="true"></div>
+          ${Array.from({ length: leafCount }, (_, i) => `
+            <div class="flip-leaf" data-leaf="${i}">
+              <div class="flip-face flip-face-front">${leftFaceHtml(SPREADS[i])}<span class="flip-shade" aria-hidden="true"></span></div>
+              <div class="flip-face flip-face-back">${rightFaceHtml(SPREADS[i + 1])}<span class="flip-shade" aria-hidden="true"></span></div>
+            </div>
+          `).join("")}
+          <div class="flip-spine-shadow" aria-hidden="true"></div>
+        </div>
+      </div>
     </div>
-    <div class="flip-controls">
-      <button type="button" id="flip-prev" class="btn-secondary">Prev Spread</button>
-      <span class="st-card-meta" id="flip-drag-hint">Drag lower-right corner</span>
-      <button type="button" id="flip-next" class="btn-secondary">Next Spread</button>
+    <div class="flip-controls" dir="rtl" lang="ar">
+      <button type="button" id="flip-prev" class="btn-secondary">الصفحة السابقة</button>
+      <div class="flip-mid-tools">
+        <span class="flip-page-status" id="flip-status">صفحة 1 من ${SPREADS.length}</span>
+        <button type="button" id="flip-expand-btn" class="flip-ico-btn" aria-label="قراءة الكتاب بملء الشاشة" title="ملء الشاشة"></button>
+      </div>
+      <button type="button" id="flip-next" class="btn-secondary">الصفحة التالية</button>
     </div>
   `;
 
-  const flipWrap = root.querySelector("#flip-wrap");
-  const flipLeft = root.querySelector("#flip-left");
-  const flipRight = root.querySelector("#flip-right");
-  const flipFlap = root.querySelector("#flip-flap");
-  const flipCounter = root.querySelector("#flip-counter");
-  const flipHint = root.querySelector("#flip-drag-hint");
+  const desk = root.querySelector("#flip-desk");
+  const cover = root.querySelector("#flip-cover");
+  const stage = root.querySelector("#flip-stage");
+  const leaves = Array.from(stage.querySelectorAll(".flip-leaf"));
+  const frontShades = leaves.map((l) => l.querySelector(".flip-face-front .flip-shade"));
+  const backShades = leaves.map((l) => l.querySelector(".flip-face-back .flip-shade"));
+  const castLeft = root.querySelector("#fc-left");
+  const castRight = root.querySelector("#fc-right");
+  const counter = root.querySelector("#flip-counter");
+  const statusEl = root.querySelector("#flip-status");
+  const soundBtn = root.querySelector("#flip-sound-btn");
+  const expandBtn = root.querySelector("#flip-expand-btn");
 
-  function renderSpread() {
-    const s = SPREADS[spreadIdx];
-    flipCounter.textContent = `Spread ${spreadIdx + 1} / ${SPREADS.length}`;
-    flipLeft.innerHTML = `
-      <div>
-        <span class="st-card-meta">${s.chapter}</span>
-        <h4 style="margin-top:.2rem;font-size:.96rem;font-weight:700;">${s.title}</h4>
-      </div>
-      <div class="flip-photo-frame"><img src="${s.leftImg}" alt="${s.title}" loading="lazy" /></div>
-      <span class="st-card-meta">p. ${spreadIdx * 2 + 11}</span>
-    `;
-    flipRight.innerHTML = `
-      <div class="flip-polaroid">
-        <img src="${s.rightImg}" alt="${s.caption}" loading="lazy" />
-        <div class="flip-cap">${s.caption}</div>
-      </div>
-      <p style="font-size:.8rem;line-height:1.55;">${s.note}</p>
-      <span class="st-card-meta" style="align-self:flex-end;">p. ${spreadIdx * 2 + 12}</span>
-    `;
-  }
-
-  let wrapRect = null;
-  let dragging = false;
-  let curlTimer = 0;
-
-  function applyCurl(px, py) {
-    if (!wrapRect || document.hidden) return;
-    const hw = Math.max(120, wrapRect.width * 0.5);
-    const hh = Math.max(140, wrapRect.height);
-    let dx = px - hw - hw;
-    let dy = py - hh;
-    const dist = Math.hypot(dx, dy);
-    if (dist < 2) { resetCurl(); return; }
-    const maxD = hw * 1.9;
-    if (dist > maxD) { dx = (dx / dist) * maxD; dy = (dy / dist) * maxD; }
-    const nx = dx / Math.hypot(dx, dy);
-    const ny = dy / Math.hypot(dx, dy);
-    const mid = { x: hw + dx * 0.5, y: hh + dy * 0.5 };
-    const box = [{ x: 0, y: 0 }, { x: hw, y: 0 }, { x: hw, y: hh }, { x: 0, y: hh }];
-    const front = clipHalfPlane(box, mid, { x: nx, y: ny }, false);
-    const flap = clipHalfPlane(box, mid, { x: nx, y: ny }, true);
-    flipRight.style.clipPath = `polygon(${front.map((p) => `${p.x.toFixed(1)}px ${p.y.toFixed(1)}px`).join(",")})`;
-    const d = 2 * (mid.x * nx + mid.y * ny);
-    const a = 1 - 2 * nx * nx;
-    const b = -2 * nx * ny;
-    const c = 1 - 2 * ny * ny;
-    flipFlap.style.opacity = "1";
-    flipFlap.style.clipPath = `polygon(${flap.map((p) => `${p.x.toFixed(1)}px ${p.y.toFixed(1)}px`).join(",")})`;
-    flipFlap.style.transform = `matrix(${a.toFixed(3)},${b.toFixed(3)},${b.toFixed(3)},${c.toFixed(3)},${(d * nx).toFixed(1)},${(d * ny).toFixed(1)})`;
-    flipHint.textContent = `Fold ${(Math.min(1, dist / (hw * 1.5)) * 100).toFixed(0)}%`;
-  }
-
-  function resetCurl() {
-    flipRight.style.clipPath = "";
-    flipFlap.style.opacity = "0";
-    flipFlap.style.transform = "";
-    flipHint.textContent = "Drag lower-right corner";
-  }
-
-  flipWrap.addEventListener("pointerdown", (e) => {
-    wrapRect = flipWrap.getBoundingClientRect();
-    if (e.clientX - wrapRect.left < wrapRect.width * 0.45) return;
-    dragging = true;
-    applyCurl(e.clientX - wrapRect.left, e.clientY - wrapRect.top);
-  });
-  flipWrap.addEventListener("pointermove", (e) => {
-    if (dragging && wrapRect) applyCurl(e.clientX - wrapRect.left, e.clientY - wrapRect.top);
-  });
-  window.addEventListener("pointerup", (e) => {
-    if (!dragging || !wrapRect) return;
-    const dx = wrapRect.left + wrapRect.width - e.clientX;
-    dragging = false;
-    resetCurl();
-    if (dx > wrapRect.width * 0.34) { spreadIdx = (spreadIdx + 1) % SPREADS.length; renderSpread(); }
+  const modal = createBookReaderModal({
+    deskEl: desk,
+    coverEl: cover,
+    onPrev: () => goTo(targetPage - 1, true),
+    onNext: () => goTo(targetPage + 1, true),
+    getStatus: () => `صفحة ${targetPage + 1} من ${SPREADS.length}`,
   });
 
-  function triggerTurn(dir) {
-    wrapRect = flipWrap.getBoundingClientRect();
-    if (!wrapRect.width) return;
-    let p = 0.08;
-    window.clearInterval(curlTimer);
-    curlTimer = window.setInterval(() => {
-      if (document.hidden) return;
-      p += 0.14;
-      if (p >= 1) {
-        window.clearInterval(curlTimer);
-        resetCurl();
-        spreadIdx = (spreadIdx + dir + SPREADS.length) % SPREADS.length;
-        renderSpread();
-        return;
+  function paint() {
+    let maxL = 0;
+    let maxR = 0;
+    for (let i = 0; i < leafCount; i++) {
+      const p = f[i];
+      leaves[i].style.transform = `rotateY(${(180 * p).toFixed(2)}deg)`;
+      leaves[i].style.zIndex = String(p < 0.5 ? 20 + (leafCount - i) * 2 : 20 + i * 2 + 1);
+      const lift = Math.sin(p * Math.PI);
+      frontShades[i].style.opacity = (lift * 0.26).toFixed(3);
+      backShades[i].style.opacity = (lift * 0.26).toFixed(3);
+      if (p > 0.01 && p < 0.5) maxL = Math.max(maxL, lift);
+      if (p >= 0.5 && p < 0.99) maxR = Math.max(maxR, lift);
+    }
+    castLeft.style.opacity = (maxL * 0.36).toFixed(3);
+    castRight.style.opacity = (maxR * 0.36).toFixed(3);
+    counter.textContent = `${targetPage + 1} / ${SPREADS.length}`;
+    statusEl.textContent = `صفحة ${targetPage + 1} من ${SPREADS.length}`;
+    modal.syncStatus();
+  }
+
+  function goalFor(i) {
+    const base = i < targetPage ? 1 : 0;
+    if (reduced) return base;
+    if (hoverSide === "left" && i === targetPage) return 0.075;
+    if (hoverSide === "right" && i === targetPage - 1) return 0.925;
+    return base;
+  }
+
+  function tick(now) {
+    raf = 0;
+    if (document.hidden) return;
+    const dt = Math.min(0.032, Math.max(0.001, (now - lastT) / 1000));
+    lastT = now;
+    const h = dt * 0.5;
+    for (let s = 0; s < 2; s++) {
+      for (let i = 0; i < leafCount; i++) {
+        if (i === dragIdx) continue;
+        const g = goalFor(i);
+        v[i] += ((g - f[i]) * 210 - v[i] * 22) * h;
+        f[i] = Math.max(0, Math.min(1, f[i] + v[i] * h));
       }
-      applyCurl(wrapRect.width * (1 - p * 0.85), wrapRect.height * (1 - p * 0.32));
-    }, 18);
+      for (let i = 1; i < leafCount; i++) {
+        if (f[i] > f[i - 1]) { f[i] = f[i - 1]; v[i] = Math.min(v[i], v[i - 1]); }
+      }
+    }
+    paint();
+    const busy = dragIdx >= 0 || f.some((p, i) => Math.abs(p - goalFor(i)) > 0.001 || Math.abs(v[i]) > 0.008);
+    if (busy) raf = requestAnimationFrame(tick);
+    else { for (let i = 0; i < leafCount; i++) { f[i] = goalFor(i); v[i] = 0; } paint(); }
   }
 
-  root.querySelector("#flip-prev").addEventListener("click", () => triggerTurn(-1));
-  root.querySelector("#flip-next").addEventListener("click", () => triggerTurn(1));
-  renderSpread();
-  return (idx) => { spreadIdx = Math.abs(idx) % SPREADS.length; renderSpread(); };
+  function kick() { if (!raf && !document.hidden) { lastT = performance.now(); raf = requestAnimationFrame(tick); } }
+
+  function goTo(page, playSfx = true) {
+    const clamped = Math.max(0, Math.min(leafCount, page));
+    if (clamped !== targetPage && playSfx && soundOn) audio.playRustle(1);
+    targetPage = clamped;
+    if (reduced) { for (let i = 0; i < leafCount; i++) f[i] = i < targetPage ? 1 : 0; paint(); return; }
+    kick();
+  }
+
+  stage.addEventListener("pointerdown", (e) => {
+    if (e.button !== 0) return;
+    stageRect = stage.getBoundingClientRect();
+    downX = e.clientX;
+    moved = false;
+    const u = ((e.clientX - stageRect.left) / Math.max(1, stageRect.width)) * 2 - 1;
+    dragSide = u < 0 ? "left" : "right";
+    grabU = u;
+  });
+
+  stage.addEventListener("pointermove", (e) => {
+    if (stageRect && downX && e.buttons === 1) {
+      if (!moved && Math.abs(e.clientX - downX) > 6) {
+        moved = true;
+        try { stage.setPointerCapture(e.pointerId); } catch {}
+        dragIdx = dragSide === "left" ? (targetPage < leafCount ? targetPage : -1) : (targetPage > 0 ? targetPage - 1 : -1);
+        hoverSide = "";
+      }
+      if (dragIdx >= 0) {
+        const u = ((e.clientX - stageRect.left) / Math.max(1, stageRect.width)) * 2 - 1;
+        const c = Math.max(-1, Math.min(1, u - grabU + (dragSide === "left" ? -1 : 1)));
+        const nextF = Math.acos(-c) / Math.PI;
+        v[dragIdx] = (nextF - f[dragIdx]) * 40;
+        f[dragIdx] = nextF;
+        kick();
+      }
+      return;
+    }
+    if (e.pointerType !== "mouse" || reduced) return;
+    const r = stage.getBoundingClientRect();
+    const rel = (e.clientX - r.left) / Math.max(1, r.width);
+    const nextH = rel < 0.24 ? "left" : rel > 0.76 ? "right" : "";
+    if (nextH !== hoverSide) { hoverSide = nextH; kick(); }
+  });
+
+  const endDrag = (e) => {
+    if (dragIdx >= 0) {
+      try { if (stage.hasPointerCapture(e.pointerId)) stage.releasePointerCapture(e.pointerId); } catch {}
+      const idx = dragIdx;
+      const prog = f[idx];
+      const vel = v[idx];
+      dragIdx = -1;
+      if (dragSide === "left" && (prog > 0.28 || vel > 1.4)) goTo(idx + 1, true);
+      else if (dragSide === "right" && (prog < 0.72 || vel < -1.4)) goTo(idx, true);
+      else kick();
+    } else if (stageRect && downX && !moved) {
+      goTo(dragSide === "left" ? targetPage + 1 : targetPage - 1, true);
+    }
+    downX = 0;
+  };
+
+  stage.addEventListener("pointerup", endDrag);
+  stage.addEventListener("pointercancel", endDrag);
+  stage.addEventListener("pointerleave", () => { if (hoverSide) { hoverSide = ""; kick(); } });
+  stage.addEventListener("keydown", (e) => {
+    if (e.key === "ArrowLeft") { e.preventDefault(); goTo(targetPage + 1, true); }
+    else if (e.key === "ArrowRight") { e.preventDefault(); goTo(targetPage - 1, true); }
+  });
+
+  soundBtn.addEventListener("click", () => {
+    soundOn = !soundOn;
+    soundBtn.setAttribute("aria-pressed", String(soundOn));
+    soundBtn.textContent = soundOn ? "الصوت: مفعّل" : "الصوت: مكتوم";
+  });
+  expandBtn.addEventListener("click", () => modal.openModal(mediaIcons, expandBtn));
+  root.querySelector("#flip-prev").addEventListener("click", () => goTo(targetPage - 1, true));
+  root.querySelector("#flip-next").addEventListener("click", () => goTo(targetPage + 1, true));
+
+  loadShowcaseIcons().then(({ media }) => {
+    mediaIcons = media || {};
+    if (mediaIcons.expand) expandBtn.innerHTML = svgMarkup(mediaIcons.expand, 16, "gw-stroke-ico");
+  });
+
+  paint();
+  return (idx) => goTo(Math.abs(idx) % SPREADS.length, true);
 }

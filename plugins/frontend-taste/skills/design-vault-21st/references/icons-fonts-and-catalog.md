@@ -6,17 +6,23 @@ Verified directly from `https://21st.dev/community/icons`, `/community/themes/ed
 
 Verified directly from `https://21st.dev/community/icons` (**29,107 icons** across **Phosphor, Tabler, Hugeicons, Remix, Lucide, Heroicons, Material Line** + **Solar Bold-Duotone** for Apple/Glass sidebars).
 
-### Mandatory Zero-Primitive-Icon Law (CRITICAL)
-- **STRICTLY BAN hand-typed 1–2 path geometric guesses** (e.g. raw `<circle><line/>`, `<rect><path d="M8 12h8"/>`, crude triangles) for sidebars, docks, toolbars, buttons, or dashboards. Hand-typed guesses look amateurish and destroy product polish.
-- **ALWAYS query real curated SVG paths from the bundled offline vault (`data/icons-vault.json` — `1,556` real SVGs across 8 families)** or install the official React/Iconify library (`lucide-react`, `@phosphor-icons/react`, `@hugeicons/react`, `@tabler/icons-react`, `@iconify/react`):
+### Mandatory Anti-Primitive & Anti-AI-Cliché Icon Governance (CRITICAL)
+- **STRICTLY BAN hand-typed 1–2 path geometric guesses** (e.g. raw `<circle><line/>`, `<rect><path d="M8 12h8"/>`, crude triangles) for sidebars, docks, toolbars, buttons, or dashboards.
+- **STRICTLY BAN repetitive AI-Slop Icon Clichés:** Never stamp **4-square Bento/Dashboard grid icons (`widget-5`, `LayoutGrid`)**, **Sparkles / Magic Wand / Stars** (`sparkles`, `magic-stick`), **Rocket**, **Lightning/Zap**, **Brain**, **Robot**, or **raw Emoji** as reflexive generic feature or sidebar icons. Every icon MUST depict the specific literal object or action of that domain (`aperture` for Optics, `droplets` for Liquid Glass, `book-open-text` for Books, `pen-tool` for Pens, `folder-closed` for Archive, `shirt` for Apparel, `credit-card` for Checkout, `key-round` for Auth, `languages` for RTL). If no literal icon earns its place, omit the icon and let typography speak.
+- **Brand-Matched Library Selection Playbook (Never Force One Set Everywhere):**
+  - Sharp `0–2px` architectural corners → **Remix Line** (square terminals, 90° interiors)
+  - Rounded / pill modern UI → **Lucide `2px`** or **Hugeicons** (rounded caps & joins)
+  - Light display typography (`<= 300`) → **Phosphor Light (`1.125px`)**
+  - Bold display typography (`>= 700`) → **Phosphor Bold (`2.25px`)** or **Solar Bold-Duotone**
+  - Medium editorial type (`400–500`) → **Heroicons Outline (`1.5px`)** or **Tabler (`1.75px`)**
+  - Micro icons (`<= 14px`) & tinted status badges → **Filled style** (thin strokes look wiry below `16px`)
+- **Optical Unity & Grid Discipline:** Use **one** icon family and **one** consistent effective stroke (`strokeWidth × renderedPx / viewBoxWidth`) per screen; keep icon containers `flex: none` in even pixel boxes (`16/20/24px`); optically nudge triangular play buttons `+1px` right.
+- **ALWAYS pull verified SVGs from the bundled offline vault (`data/icons-vault.json` — `1,564` real SVGs across 8 families)** or install the official React/Iconify library:
   ```bash
-  python scripts/theme_vault.py --icons --icon-search "book" --family solar --svg
-  python scripts/theme_vault.py --icons --icon-search "folder" --family lucide --svg
+  python scripts/theme_vault.py --icons --icon-search "book" --family lucide --svg
   python scripts/theme_vault.py --icons --icon-search "calendar" --family ph --svg
+  python scripts/theme_vault.py --icons --icon-search "folder" --family hugeicons --svg
   ```
-- **Sidebar & Liquid Glass Dock Pairing Rule:**
-  - For **Liquid Glass Sidebars & Docks**: use **Solar Bold-Duotone** (`solar:*-bold-duotone` — layered `opacity="0.5"` translucent fill + crisp primary body that optically echoes frosted glass!) OR **Phosphor Duotone** / **Lucide `1.75px` rounded** — never bare single-line box primitives.
-  - For **Dense Editorial / Dev Tools**: use **Lucide** (`1.5px–1.75px`) or **Tabler** (`1.75px`) or **Heroicons** (`1.5px`).
 
 Total indexed on `21st.dev/community/icons`: **29,107 icons** (**2,542 animated on hover**), exportable as **React**, **SVG**, **Vue**, and **React Native** with floating toolbar sizes (`16`, `20`, `24`, `28`, `32`, `48`, `64` px), stroke control (`1`, `1.5`, `2`, `2.5` + `Keep width absolute`), and style toggles (`Outlined`, `Filled`, `Duotone`).
 
@@ -89,3 +95,7 @@ URL pattern: `https://21st.dev/community/components/s/<slug>`
 
 ### Notable Indexed Open-Source Ecosystems (`187` libraries + `602` shadcn directory entries)
 `shadcn/ui`, `Aceternity UI`, `Magic UI`, `Origin UI`, `Geist`, `Kokonut UI`, `8bitcn`, `Kibo UI`, `ReUI`, `HextaUI`, plus **138** indexed open-source reference apps (`/community/apps`: Excalidraw, Immich, Hoppscotch, AFFiNE, Memos, Plane, Jellyfin, Twenty).
+
+### Media & Transport Icon Discipline (Apple HIG / SF-Symbols Standard)
+- **Zero Text/Unicode Transport Glyphs:** Strictly ban ASCII `-15` / `+15` or Unicode dingbats (`▶`, `❚❚`, `⏮`, `⏭`) in audio/video players. Pull rounded filled vector silhouettes from `icons-vault.json` (`1,571` SVGs): `ph:play-fill`, `ph:pause-fill`, `ph:rewind-fill`, `ph:fast-forward-fill`, `ph:speaker-high-fill`, `ph:speaker-slash-fill`, paired with `lucide:maximize-2` and `lucide:x` for lightbox zoom/dismiss.
+- **Centroid-Checked Optical Play Alignment (Never Double-Shift!):** Compute the triangle's visual centroid `(2 * x_left + x_tip) / 3` against `viewBoxWidth / 2`. Only apply a small right nudge (`~1–2%` of width) when a play icon's bounding box is symmetrically centered (`x_left + x_tip == vbW`). **Never double-shift icon libraries like Phosphor (`ph:play-fill` spans `x: 64..240` inside `0..256`, already right-shifted inside its `viewBox`)** — adding extra CSS `translateX` on top pushes the triangle visibly off-center to the right.

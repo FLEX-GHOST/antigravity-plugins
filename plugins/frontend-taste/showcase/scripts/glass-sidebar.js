@@ -38,11 +38,10 @@ export function mountGlassSidebar(aside, mobileTrigger) {
     </div>
   `;
 
-  loadShowcaseIcons().then(({ solarNav, lucideNav }) => {
+  loadShowcaseIcons().then(({ nav }) => {
     aside.querySelectorAll(".gs-ico-slot").forEach((slot) => {
-      const id = slot.dataset.ico;
-      const ic = solarNav[id] || lucideNav[id];
-      if (ic) slot.innerHTML = svgMarkup(ic, 20, "gs-duotone-svg");
+      const ic = nav?.[slot.dataset.ico];
+      if (ic) slot.innerHTML = svgMarkup(ic, 19, "gs-nav-svg");
     });
   });
 

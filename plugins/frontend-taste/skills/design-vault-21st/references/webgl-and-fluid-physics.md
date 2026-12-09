@@ -1,6 +1,6 @@
 # WebGL Shaders, Real-Time Fluid Physics & Physical Realism Standards
 
-Zero-dependency WebGL/Canvas shaders, coupled multi-body rail physics, procedural fBm optical backing canvases, and dual-shader liquid-glass checkout blueprints verified through live REA runtime dissection (`product-rail-gallery`, `glass-folder-cards`, `liquid-glass-checkout`) and MIT `ham7a311/Vitrine`.
+Zero-dependency WebGL/Canvas shaders, coupled multi-body rail physics, procedural fBm optical backing canvases, and dual-shader liquid-glass checkout blueprints verified through live component inspection (`product-rail-gallery`, `glass-folder-cards`, `liquid-glass-checkout`) and MIT `ham7a311/Vitrine`.
 
 ---
 
@@ -91,7 +91,7 @@ Extracted verbatim from `@gughigug/liquid-glass-checkout`:
 
 ## 6. WebGL Metaball Navbar & Multi-Pass Sobel-Bevel Glass Shaders
 
-Extracted verbatim via `REA` from `@gughigug/liquid-glass-navbar` and `@kedhareswer/glass-headline-hero`:
+Extracted from `@gughigug/liquid-glass-navbar` and `@kedhareswer/glass-headline-hero`:
 
 1. **2D SDF Metaball & Ripple Navbar Fragment Math (`@gughigug/liquid-glass-navbar`):**
    - Blend capsule pill `sdRB(p - uPill.xy - h, h, h.y)` and 6 moving velocity-stretched capsule droplets `sdCap(p, uBlob[i], uSy[i])` via quadratic polynomial smooth-minimum:

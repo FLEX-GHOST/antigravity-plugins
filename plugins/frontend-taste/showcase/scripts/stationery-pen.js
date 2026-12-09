@@ -111,7 +111,7 @@ export function mountPenStudio(root) {
   root.innerHTML = `
     <div class="st-card-head">
       <div>
-        <h3 class="st-card-title">REA Cursive Fountain Pen &amp; Ink</h3>
+        <h3 class="st-card-title">Cursive Fountain Pen &amp; Ink Studio</h3>
         <p class="st-card-meta">94 real calligraphy strokes · Tapered barrel + lift cast shadow</p>
       </div>
       <div style="display:flex;gap:.4rem;align-items:center;">
