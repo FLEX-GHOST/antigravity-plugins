@@ -229,3 +229,60 @@ When building a pure-CSS wallet selector without WebGL water shaders, keep DOM o
 ## Recipe 7 — Accessible Auth Hierarchy & Native `[hidden]` Safety
 
 Anchor auth forms on clean flat surfaces (`#FFFFFF` / `#F4F4F5` light or matte `#101114` dark) with translucent shadow-ring borders (`[hidden] { display: none !important; }`), explicit `<label htmlFor>` above every field, 6-slot OTP auto-advance & paste distribution, solid `bg-primary text-primary-foreground` submit CTA, and outline OAuth buttons.
+
+---
+
+## Recipe 8 — Adaptive Glass Material Engine & Color-Mix Swatches
+
+Extracted from `@troyjlorents-gh/adjustable-glass-dashboard` + `@automate_flows/liquid-glass-expandable-sidebar`. Supports `Clear`, `Frosted`, and `Solid` presets plus live slider overrides without JS per-frame recalculation:
+
+```css
+.kg-surface {
+  --kg-blur: 14px;
+  --kg-opacity: 0.42;
+  --kg-sat: 1.5;
+  --kg-edge: 0.78;
+  --kg-tint: oklch(0.98 0.01 240);
+  position: relative;
+  background:
+    linear-gradient(180deg, color-mix(in srgb, #ffffff calc(var(--kg-edge) * 20%), transparent), transparent 46%),
+    color-mix(in srgb, var(--kg-tint) calc(var(--kg-opacity) * 100%), transparent);
+  backdrop-filter: blur(var(--kg-blur)) saturate(var(--kg-sat)) brightness(1.04);
+  -webkit-backdrop-filter: blur(var(--kg-blur)) saturate(var(--kg-sat)) brightness(1.04);
+  box-shadow:
+    inset 0 1px 0 color-mix(in srgb, #ffffff calc(var(--kg-edge) * 92%), transparent),
+    inset 0 -1px 0 color-mix(in srgb, #ffffff calc(var(--kg-edge) * 30%), transparent),
+    inset 0 0 0 1px color-mix(in srgb, #ffffff calc(var(--kg-edge) * 28%), transparent),
+    0 20px 44px -22px oklch(0.14 0.02 250 / 0.36);
+}
+@media (prefers-reduced-transparency: reduce) {
+  .kg-surface { --kg-opacity: 0.94; --kg-blur: 0px; }
+}
+```
+
+---
+
+## Recipe 9 — Zero-Lag Squash-Stretch Magnifier Tab Bar (`evenodd` Cutout + Chromatic Rim)
+
+Derived from `@pedro21062014/liquid-glass-tab-bar` (`0` SVG `url(#...)` filters!):
+- Keep two stacked identical grid rows inside the pill container:
+  1. Base monochrome row punctured dynamically via `clipPath = 'path(evenodd, "M -120 -120 H ... Z M left top H right A ... Z")'`.
+  2. Lifted moving pill (`translate3d` only, `opacity` fades in when pressed/dragging) containing a second accent-tinted grid stretched smoothly by `1 + 0.16 * lift` centered on the pill center `U`, plus two `mask-composite: exclude` border rings (white specular bezel + left-cyan/right-amber prism dispersion `rgba(56,189,248,0.55) -> transparent -> rgba(251,146,60,0.45)`).
+- Damped spring integrator: `k = dragging ? 540 : 280`, `d = dragging ? 31 : 20.5`, resting velocity deformation `velNorm = min(1, |vx| / 1150)`, `scaleX = 1 + velNorm * 0.28 * lift`, `scaleY = 1 - velNorm * 0.14 * lift`, stopping `rAF` immediately once `|targetX - x| < 0.06`.
+
+---
+
+## Recipe 10 — Expandable Frosted Sidebar & Sliding Highlight Pill
+
+Derived from `@deepraj21/glass-sidebar` & `@automate_flows/liquid-glass-expandable-sidebar`:
+- Rail toggles smoothly between collapsed (`64px`, icon-only with `title` tooltips) and expanded (`240px`, labels + badge counts + footer account pill) via `transition: width 360ms cubic-bezier(0.32, 0.72, 0, 1)`.
+- Track the `[aria-current="page"]` item offsets ONCE on active change or `ResizeObserver`, and animate a behind-text glass selection capsule with `transform: translate3d(0, Ypx, 0)` using overshoot spring `cubic-bezier(0.34, 1.25, 0.64, 1)` (never animate `top` inside `rAF`).
+
+---
+
+## Recipe 11 — Glass Ecosystem Widgets (Player, Weather Mosaic, Calendar & Drag Toggle)
+
+1. **Glass Music Player (`@deepraj21`):** Compact album art shrinks gently when paused (`scale(0.9)` <-> `1`, `500ms cubic-bezier(0.34, 1.56, 0.64, 1)`), accessible `role="slider"` scrubber track expands `6px -> 10px` on pointer hover with `ArrowLeft/ArrowRight` `5%` step keys, tabular `0:48` / `-2:30` counters, and tactile `active: scale(0.85)` transport controls.
+2. **Liquid Weather Mosaic (`@uilayout.contact`):** Combine a 2-column grid (6-hour horizontal forecast header span, large `tabular-nums` current temperature, live time + location pill with high-contrast scrim, and 5-day high/low strip) over a clean editorial gradient/photo plate with `>= 4.5:1` foreground text legibility.
+3. **Opaline Glass Calendar (`@deepraj21`):** Render a 7x6 `role="grid"` calendar matrix with Prev/Next month transitions (`opaline-slide-in 320ms cubic-bezier(0.22, 1, 0.36, 1)`), keyboard arrow navigation (`Left/Right/Up/Down/PageUp/PageDown`), crimson indicator on Today, and a compositor-animated glass lens circle tracking the selected day.
+4. **Drag-Scrubbed Theme Toggle (`@pedro21062014`):** `88×38px` switch pill supporting both click toggle and horizontal pointer-drag scrub (`setPointerCapture`), lifting the thumb lens (`scale(1.24, 1.3)`), smoothly interpolating track luminance along `[0, 1]`, and cross-fading Sun/Moon glyphs (`rotate(90deg)`).

@@ -1,4 +1,8 @@
 import { mountFlutedGlass } from "./fluted-glass.js";
+import { mountGlassSidebar } from "./glass-sidebar.js";
+import { mountGlassWorkbench } from "./glass-workbench.js";
+import { mountGlassWidgets } from "./glass-widgets.js";
+import { mountBooksStationery } from "./stationery.js";
 import { mountFolders } from "./folders.js";
 import { mountRail } from "./rail.js";
 import { mountCheckout } from "./checkout.js";
@@ -41,38 +45,58 @@ function syncTelemetry() {
   window.dispatchEvent(new CustomEvent("kova-theme-change", { detail: { isDark, theme: activeTheme } }));
 }
 
-function initLiquidGlassButton() {
-  const btn = document.getElementById("hero-glass-btn");
-  if (!btn) return;
-  let rect = null;
-  let btnRaf = 0;
-  let mx = "30%";
-  let my = "0%";
-  btn.addEventListener("pointerenter", () => { rect = btn.getBoundingClientRect(); });
-  btn.addEventListener("pointermove", (e) => {
-    const r = rect || btn.getBoundingClientRect();
-    mx = `${(((e.clientX - r.left) / r.width) * 100).toFixed(1)}%`;
-    my = `${(((e.clientY - r.top) / r.height) * 100).toFixed(1)}%`;
-    if (!btnRaf) {
-      btnRaf = requestAnimationFrame(() => {
-        btnRaf = 0;
-        btn.style.setProperty("--mx", mx);
-        btn.style.setProperty("--my", my);
-      });
-    }
+function initLiquidButtons() {
+  document.querySelectorAll(".lg-btn").forEach((btn) => {
+    let rect = null;
+    let btnRaf = 0;
+    let mx = "30%";
+    let my = "0%";
+    btn.addEventListener("pointerenter", () => { rect = btn.getBoundingClientRect(); });
+    btn.addEventListener("pointermove", (e) => {
+      const r = rect || btn.getBoundingClientRect();
+      mx = `${(((e.clientX - r.left) / r.width) * 100).toFixed(1)}%`;
+      my = `${(((e.clientY - r.top) / r.height) * 100).toFixed(1)}%`;
+      if (!btnRaf) {
+        btnRaf = requestAnimationFrame(() => {
+          btnRaf = 0;
+          btn.style.setProperty("--mx", mx);
+          btn.style.setProperty("--my", my);
+        });
+      }
+    });
+    btn.addEventListener("pointerleave", () => {
+      rect = null;
+      if (btnRaf) { cancelAnimationFrame(btnRaf); btnRaf = 0; }
+    });
+    btn.addEventListener("pointerdown", () => {
+      btn.classList.remove("lg-btn--squish");
+      void btn.offsetWidth;
+      btn.classList.add("lg-btn--squish");
+    });
+    btn.addEventListener("animationend", () => btn.classList.remove("lg-btn--squish"));
   });
-  btn.addEventListener("pointerleave", () => {
-    rect = null;
-    if (btnRaf) { cancelAnimationFrame(btnRaf); btnRaf = 0; }
+  document.getElementById("hero-glass-btn")?.addEventListener("click", () => {
+    document.getElementById("glass-suite")?.scrollIntoView({ behavior: "smooth" });
   });
-  btn.addEventListener("pointerdown", () => {
-    btn.classList.remove("lg-btn--squish");
-    void btn.offsetWidth;
-    btn.classList.add("lg-btn--squish");
-  });
-  btn.addEventListener("animationend", () => btn.classList.remove("lg-btn--squish"));
-  btn.addEventListener("click", () => {
-    document.getElementById("archive")?.scrollIntoView({ behavior: "smooth" });
+}
+
+function initHeroSpecimenModes() {
+  const btns = Array.from(document.querySelectorAll("[data-gl-mode]"));
+  const code = document.getElementById("specimen-code");
+  const title = document.getElementById("specimen-title");
+  const meta = [
+    ["WEBGL · 28 REEDS", "Fluted Glass Optics"],
+    ["WEBGL · SOBEL BEVEL", "Prism Bevel Dome"],
+    ["WEBGL · CAUSTIC FIELD", "Sculpted Water Wave"],
+  ];
+  btns.forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const idx = Number(btn.dataset.glMode) || 0;
+      flutedCtrl?.setMode?.(idx);
+      btns.forEach((b) => b.setAttribute("aria-pressed", String(b === btn)));
+      if (code) code.textContent = meta[idx][0];
+      if (title) title.textContent = meta[idx][1];
+    });
   });
 }
 
@@ -113,14 +137,20 @@ async function initThemeVault() {
     document.documentElement.classList.toggle("dark");
     syncTelemetry();
   });
+  window.addEventListener("kova-external-dark", syncTelemetry);
 
   syncTelemetry();
 }
 
 flutedCtrl = mountFlutedGlass(document.getElementById("fluted-canvas"));
-initLiquidGlassButton();
+initLiquidButtons();
+initHeroSpecimenModes();
 initAnchorScroll();
 initThemeVault();
+mountGlassSidebar(document.getElementById("glass-sidebar"), document.getElementById("sidebar-mobile-trigger"));
+mountGlassWorkbench(document.getElementById("glass-workbench-root"), document.getElementById("glass-suite-shell"));
+mountGlassWidgets(document.getElementById("glass-widgets-root"));
+mountBooksStationery(document.getElementById("stationery-root"));
 mountFolders(document.getElementById("folder-grid"));
 mountRail(document.getElementById("rail-root"), document.getElementById("rail-modal-root"));
 mountCheckout(document.getElementById("checkout-root"));

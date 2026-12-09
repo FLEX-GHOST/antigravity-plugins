@@ -77,28 +77,37 @@
 }
 
 .segmented {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(0, 1fr));
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
   padding: 4px;
   border-radius: 999px;
   border: 1px solid var(--border);
   background: var(--muted);
+}
+
+.auth-root .segmented {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
   margin-bottom: 1.2rem;
 }
 
 .seg-btn {
-  height: 34px;
-  padding: 0 0.65rem;
+  height: 32px;
+  padding: 0 0.72rem;
   border: 0;
   border-radius: 999px;
   background: transparent;
   color: var(--muted-foreground);
-  font: 600 0.79rem/1 "Plus Jakarta Sans", system-ui, sans-serif;
+  font: 600 0.78rem/1 "Plus Jakarta Sans", system-ui, sans-serif;
+  white-space: nowrap;
   cursor: pointer;
   transition: background-color 180ms ease, color 180ms ease;
 }
 
-.seg-btn[aria-checked="true"] {
+.seg-btn[aria-checked="true"],
+.seg-btn[aria-pressed="true"] {
   background: var(--card);
   color: var(--foreground);
   box-shadow: 0 1px 4px oklch(0 0 0 / 0.14);

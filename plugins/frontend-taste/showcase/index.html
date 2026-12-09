@@ -18,21 +18,22 @@
   <link rel="stylesheet" href="styles/checkout-card.css" />
   <link rel="stylesheet" href="styles/checkout-panel.css" />
   <link rel="stylesheet" href="styles/fandeck-auth.css" />
+  <link rel="stylesheet" href="styles/glass-sidebar.css" />
+  <link rel="stylesheet" href="styles/glass-suite.css" />
+  <link rel="stylesheet" href="styles/glass-widgets.css" />
+  <link rel="stylesheet" href="styles/stationery.css" />
+  <link rel="stylesheet" href="styles/stationery-flip.css" />
+  <link rel="stylesheet" href="styles/stationery-desk.css" />
   <link rel="stylesheet" href="styles/lab-dock.css" />
 </head>
 <body>
   <header class="topbar">
     <div class="container topbar-inner">
-      <a class="brand" href="#hero" aria-label="KOVA Studio home">
-        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-          <rect x="3" y="3" width="18" height="18" rx="4" />
-          <path d="M8 16V8" />
-          <path d="M16 8l-6 4 6 4" />
-        </svg>
-        <span>KOVA Studio</span>
-      </a>
+      <a class="brand" href="#hero" aria-label="KOVA Studio home"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="4" /><path d="M8 16V8" /><path d="M16 8l-6 4 6 4" /></svg><span>KOVA Studio</span></a>
       <nav class="nav-links" aria-label="Primary sections">
-        <a href="#archive">Glass Folders</a>
+        <a href="#glass-suite">Glass Suite</a>
+        <a href="#stationery">Books &amp; Pens</a>
+        <a href="#archive">Folders</a>
         <a href="#rail">Apparel Rail</a>
         <a href="#checkout">WebGL Checkout</a>
         <a href="#systems">FanDeck &amp; OTP</a>
@@ -42,16 +43,10 @@
         <label class="sr-only" for="theme-select">Select from 47 OKLCH themes</label>
         <span class="select-shell">
           <span id="theme-select-label" class="select-label" aria-hidden="true">21st Platform</span>
-          <select id="theme-select" class="theme-select" aria-label="Select from 47 OKLCH themes">
-            <option value="21st-platform">21st Platform</option>
-          </select>
-          <svg class="select-caret" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <path d="m6 9 6 6 6-6" />
-          </svg>
+          <select id="theme-select" class="theme-select" aria-label="Select from 47 OKLCH themes"><option value="21st-platform">21st Platform</option></select>
+          <svg class="select-caret" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg>
         </span>
-        <button id="mode-toggle" type="button" class="icon-btn" aria-pressed="false" aria-label="Toggle dark and light mode">
-          <span id="mode-label">Light</span>
-        </button>
+        <button id="mode-toggle" type="button" class="icon-btn" aria-pressed="false" aria-label="Toggle dark and light mode"><span id="mode-label">Light</span></button>
       </div>
     </div>
   </header>
@@ -67,18 +62,11 @@
           </p>
           <div class="hero-actions">
             <button id="hero-glass-btn" type="button" class="lg-btn">
-              <span class="lg-btn__lens" aria-hidden="true"></span>
-              <span class="lg-btn__rim" aria-hidden="true"></span>
-              <span class="lg-btn__label">
-                <span>Inspect Glass Folders</span>
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                  <path d="M7 17L17 7" />
-                  <path d="M8 7h9v9" />
-                </svg>
-              </span>
+              <span class="lg-btn__lens" aria-hidden="true"></span><span class="lg-btn__rim" aria-hidden="true"></span>
+              <span class="lg-btn__label"><span>Inspect Glass Suite</span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17L17 7" /><path d="M8 7h9v9" /></svg></span>
             </button>
-            <a class="btn-secondary" href="#rail">Handle the clothing rail</a>
-            <a class="btn-secondary" href="#checkout">Try WebGL checkout</a>
+            <a id="hero-clear-btn" class="lg-btn" data-variant="clear" href="#stationery"><span class="lg-btn__lens" aria-hidden="true"></span><span class="lg-btn__rim" aria-hidden="true"></span><span class="lg-btn__label">Books &amp; Stationery</span></a>
+            <a class="btn-secondary" href="#rail">Clothing rail</a>
           </div>
         </div>
 
@@ -86,9 +74,16 @@
           <div class="specimen-stage">
             <canvas id="fluted-canvas" class="fluted-canvas" width="540" height="360" aria-hidden="true"></canvas>
             <div class="specimen-overlay">
-              <span class="specimen-code">WEBGL · 28 REEDS</span>
-              <strong>Fluted Glass Optics</strong>
-              <span class="specimen-meta">Move pointer across reeds for cylindrical RGB refraction</span>
+              <div class="specimen-info">
+                <span class="specimen-code" id="specimen-code">WEBGL · 28 REEDS</span>
+                <strong id="specimen-title">Fluted Glass Optics</strong>
+                <span class="specimen-meta">Switch optics mode or move pointer across glass</span>
+              </div>
+              <div class="specimen-modes" role="group" aria-label="Hero glass shader mode">
+                <button type="button" class="specimen-mode-btn" data-gl-mode="0" aria-pressed="true">Reeds</button>
+                <button type="button" class="specimen-mode-btn" data-gl-mode="1" aria-pressed="false">Prism</button>
+                <button type="button" class="specimen-mode-btn" data-gl-mode="2" aria-pressed="false">Wave</button>
+              </div>
             </div>
           </div>
           <div class="swatch-strip" aria-label="Active OKLCH theme swatches">
@@ -122,11 +117,36 @@
       </div>
     </section>
 
+    <section id="glass-suite" class="section">
+      <div class="container">
+        <div class="section-head">
+          <p class="section-index">01 / Adaptive Liquid Glass Suite &amp; Ecosystem Widgets</p>
+          <h2>Live material refraction, color tints, weather, music, and calendar.</h2>
+          <p class="section-sub">Switch between Clear, Frosted, and Solid surfaces or blend optical tints using color-mix(), driving the treasury analytics panel, weather card, audio player, calendar grid, drag theme switch, and floating sidebar together.</p>
+        </div>
+        <div id="glass-suite-shell" class="glass-suite-shell" data-tint="neutral">
+          <div id="glass-workbench-root" class="kg-card gw-workbench"></div>
+          <div id="glass-widgets-root" class="glass-widgets-stage"></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="stationery" class="section">
+      <div class="container">
+        <div class="section-head">
+          <p class="section-index">02 / Books, Fountain Pens &amp; Stationery Atelier</p>
+          <h2>Pull-out 3D bookshelves, page-curl journals, and live ink calligraphy.</h2>
+          <p class="section-sub">Inspect thick cloth spines with neighbor-displacement kinematics, drag any journal corner along a Householder half-plane fold, trace tangent fountain nibs, mark cotton paper, tear dated pad sheets, and configure writing editions.</p>
+        </div>
+        <div id="stationery-root"></div>
+      </div>
+    </section>
+
     <section id="archive" class="section section-desk">
       <div class="dot-desk" aria-hidden="true"></div>
       <div class="container">
         <div class="section-head">
-          <p class="section-index">01 / Sculpted Optical Glass Folders</p>
+          <p class="section-index">03 / Sculpted Optical Glass Folders</p>
           <h2>Domain-warped silk optics behind beveled milk glass.</h2>
           <p class="section-sub">Three folder archetypes built with continuous 340×272 SVG silhouettes, vertical specular rim strokes, and progressive fBm canvas artwork bleeding through 22px frosted glass. Hover to tilt, click to fan, press + to drop a file in, or open the ··· menu.</p>
         </div>
@@ -137,7 +157,7 @@
     <section id="rail" class="section section-rail">
       <div class="container">
         <div class="section-head">
-          <p class="section-index">02 / Coupled 2-Substep Studio Apparel Rail</p>
+          <p class="section-index">04 / Coupled 2-Substep Studio Apparel Rail</p>
           <h2>A clothing rail you can physically brush and shove.</h2>
           <p class="section-sub">Brush along the brushed-steel rod, drag any hanger sideways to push neighbors down the rail, or step with Left and Right arrow keys. Click any piece to lift it along a FLIP arc into a 360° drag-spin studio inspector.</p>
         </div>
@@ -149,7 +169,7 @@
       <div class="container">
         <div class="section-head checkout-head">
           <div>
-            <p class="section-index">03 / Dual-WebGL Liquid Glass Checkout &amp; Wallet</p>
+            <p class="section-index">05 / Dual-WebGL Liquid Glass Checkout &amp; Wallet</p>
             <h2>Caustic water card and metaball liquid focus lens.</h2>
             <p class="section-sub">Move your pointer across the 3D card to slosh live WebGL caustics, click to send ripples, focus CVC to flip onto the magnetic back, and watch the smooth-minimum liquid lens flow across form fields into the Pay pill.</p>
           </div>
@@ -165,14 +185,14 @@
     <section id="systems" class="section section-systems">
       <div class="container systems-grid">
         <article class="panel-card">
-          <p class="section-index">04 / FanDeck 3D Arc Cards</p>
+          <p class="section-index">06 / FanDeck 3D Arc Cards</p>
           <h2>Curved physical card fanning without layout shift.</h2>
           <p class="section-sub">Hover or click any studio plate to fan the arc and promote the active card forward while rear plates settle along calibrated angular offsets.</p>
           <div id="fandeck-root" class="fandeck-root"></div>
         </article>
 
         <article class="panel-card">
-          <p class="section-index">05 / Password, Magic Link &amp; 6-Digit OTP Auth</p>
+          <p class="section-index">07 / Password, Magic Link &amp; 6-Digit OTP Auth</p>
           <h2>Three sign-in modes with native hidden enforcement.</h2>
           <p class="section-sub">Explicit labels above every input, native paste &amp; auto-advance across 6 OTP slots, solid primary submission, and clean outline OAuth controls.</p>
           <div id="auth-root" class="auth-root"></div>
@@ -183,14 +203,14 @@
     <section id="craft-lab" class="section section-lab">
       <div class="container systems-grid">
         <article class="panel-card">
-          <p class="section-index">06 / SVG Path-Draw Icon Vault (17,579 Icons)</p>
+          <p class="section-index">08 / SVG Path-Draw Icon Vault (17,579 Icons)</p>
           <h2>Live stroke discipline and hover path-draw physics.</h2>
           <p class="section-sub">Hover any 24×24 vector glyph to trigger pathLength="1" draw animation and drag the stroke-width slider to test optical legibility across weights.</p>
           <div id="icon-lab-root" class="icon-lab-root"></div>
         </article>
 
         <article class="panel-card">
-          <p class="section-index">07 / Arabic RTL &amp; Bidi Engineering</p>
+          <p class="section-index">09 / Arabic RTL &amp; Bidi Engineering</p>
           <h2>Zero letter-spacing cursive integrity and logical spacing.</h2>
           <p class="section-sub">Strict W3C bidirectional typography using IBM Plex Sans Arabic, logical inline rules, 1.75 body leading, and isolated &lt;bdi&gt; numerals and code tokens.</p>
           <div id="rtl-lab-root" class="rtl-lab-root"></div>
@@ -206,7 +226,9 @@
     </div>
   </footer>
 
-  <nav id="glass-dock" class="glass-dock" aria-label="Quick navigation dock"></nav>
+  <button id="sidebar-mobile-trigger" type="button" class="gs-mobile-trigger" aria-expanded="false" aria-controls="glass-sidebar">Glass Rail</button>
+  <aside id="glass-sidebar" class="glass-sidebar" aria-label="Expandable liquid glass sidebar"></aside>
+  <nav id="glass-dock" class="glass-dock" aria-label="Squash-stretch liquid navigation dock"></nav>
   <div id="rail-modal-root"></div>
 
   <script type="module" src="scripts/main.js"></script>

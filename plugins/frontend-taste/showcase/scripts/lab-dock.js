@@ -1,21 +1,14 @@
-const ICONS = [
-  { name: "Layers", body: `<path pathLength="1" d="M12 2 2 7l10 5 10-5-10-5Z"/><path pathLength="1" d="m2 17 10 5 10-5"/><path pathLength="1" d="m2 12 10 5 10-5"/>` },
-  { name: "Compass", body: `<circle pathLength="1" cx="12" cy="12" r="9"/><path pathLength="1" d="m16.2 7.8-2.1 6.3-6.3 2.1 2.1-6.3 6.3-2.1Z"/>` },
-  { name: "Shield", body: `<path pathLength="1" d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10Z"/><path pathLength="1" d="m9 12 2 2 4-4"/>` },
-  { name: "Sliders", body: `<path pathLength="1" d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M2 14h4M10 8h4M18 16h4"/>` },
-  { name: "Folder", body: `<path pathLength="1" d="M3 6a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6Z"/>` },
-  { name: "Lock", body: `<rect pathLength="1" x="5" y="11" width="14" height="10" rx="2"/><path pathLength="1" d="M8 11V7a4 4 0 0 1 8 0v4"/>` },
-  { name: "Card", body: `<rect pathLength="1" x="2" y="5" width="20" height="14" rx="2"/><path pathLength="1" d="M2 10h20"/>` },
-  { name: "Spark", body: `<path pathLength="1" d="M13 2 3 14h8l-1 8 10-12h-8l1-8Z"/>` },
-];
+import { loadShowcaseIcons, svgMarkup } from "./icon-loader.js";
 
 const DOCK_LINKS = [
-  { href: "#hero", label: "Optics", icon: `<circle cx="12" cy="12" r="9"/><path d="M12 3v18"/>` },
-  { href: "#archive", label: "Folders", icon: `<path d="M3 6a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6Z"/>` },
-  { href: "#rail", label: "Rail", icon: `<path d="M3 7h18M12 7v3l7 5H5l7-5"/>` },
-  { href: "#checkout", label: "Checkout", icon: `<rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20"/>` },
-  { href: "#systems", label: "FanDeck", icon: `<rect x="5" y="4" width="14" height="16" rx="2"/><path d="M9 8h6"/>` },
-  { href: "#craft-lab", label: "RTL Lab", icon: `<path d="M4 6h16M4 12h12M4 18h8"/>` },
+  { id: "hero", href: "#hero", label: "Optics" },
+  { id: "glass-suite", href: "#glass-suite", label: "Suite" },
+  { id: "stationery", href: "#stationery", label: "Books" },
+  { id: "archive", href: "#archive", label: "Folders" },
+  { id: "rail", href: "#rail", label: "Rail" },
+  { id: "checkout", href: "#checkout", label: "Checkout" },
+  { id: "systems", href: "#systems", label: "FanDeck" },
+  { id: "craft-lab", href: "#craft-lab", label: "RTL Lab" },
 ];
 
 export function mountLabAndDock(iconRoot, rtlRoot, dockRoot) {
@@ -25,23 +18,52 @@ export function mountLabAndDock(iconRoot, rtlRoot, dockRoot) {
 }
 
 function mountIconLab(root) {
+  let pack = "solar";
+  let packs = { lucideLab: [], solarLab: [] };
   root.innerHTML = `
     <div class="stroke-bar">
-      <label for="icon-stroke-range">Stroke width</label>
+      <div class="segmented" role="group" aria-label="Icon family">
+        <button type="button" class="seg-btn" data-ic-pack="solar" aria-pressed="true">Solar Duotone</button>
+        <button type="button" class="seg-btn" data-ic-pack="lucide" aria-pressed="false">Lucide Stroke</button>
+      </div>
+      <label class="sr-only" for="icon-stroke-range">Stroke width</label>
       <input id="icon-stroke-range" type="range" min="1.2" max="2.5" step="0.05" value="1.75" />
       <span id="icon-stroke-val">1.75px</span>
     </div>
-    <div class="icon-grid">
-      ${ICONS.map((ic) => `<button type="button" class="icon-tile" aria-label="${ic.name} icon"><svg viewBox="0 0 24 24" aria-hidden="true">${ic.body}</svg><span>${ic.name}</span></button>`).join("")}
-    </div>
+    <div class="icon-grid" id="icon-vault-grid"></div>
   `;
   const range = root.querySelector("#icon-stroke-range");
   const val = root.querySelector("#icon-stroke-val");
-  const grid = root.querySelector(".icon-grid");
+  const grid = root.querySelector("#icon-vault-grid");
+
+  function renderGrid() {
+    const list = pack === "solar" ? packs.solarLab : packs.lucideLab;
+    grid.dataset.pack = pack;
+    grid.innerHTML = list.map((ic) => `
+      <button type="button" class="icon-tile" aria-label="${ic.label} (${ic.id})">
+        ${svgMarkup(ic, 24, pack === "solar" ? "icon-duotone" : "icon-stroke-svg")}
+        <span>${ic.label}</span>
+      </button>
+    `).join("");
+  }
+
+  root.querySelectorAll("[data-ic-pack]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      pack = btn.dataset.icPack;
+      root.querySelectorAll("[data-ic-pack]").forEach((b) => b.setAttribute("aria-pressed", String(b === btn)));
+      renderGrid();
+    });
+  });
+
   range.addEventListener("input", () => {
     root.style.setProperty("--icon-stroke", range.value);
     grid.style.setProperty("--icon-stroke", range.value);
     val.textContent = `${Number(range.value).toFixed(2)}px`;
+  });
+
+  loadShowcaseIcons().then((data) => {
+    packs = data;
+    renderGrid();
   });
 }
 
@@ -57,52 +79,149 @@ function mountRtlLab(root) {
       </p>
       <div class="rtl-rows">
         <div class="rtl-row"><span>ثيمات الألوان المعايرة</span><bdi>47 OKLCH</bdi></div>
-        <div class="rtl-row"><span>مدقق الواجهات الآلي</span><bdi>22 Rules · 0 Findings</bdi></div>
-        <div class="rtl-row"><span>تباين النصوص الزجاجية</span><bdi>WCAG 4.5:1</bdi></div>
+        <div class="rtl-row"><span>خزنة الأيقونات الحقيقية (8 مكتبات)</span><bdi>1,556 SVGs</bdi></div>
+        <div class="rtl-row"><span>فحص جودة الواجهات الآلي</span><bdi>27 Rules · 0 Errors</bdi></div>
       </div>
     </div>
   `;
 }
 
 function mountDock(dock) {
-  dock.innerHTML = DOCK_LINKS.map((item) => `
-    <a class="dock-item" href="${item.href}" aria-label="Jump to ${item.label}">
-      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${item.icon}</svg>
-      <span>${item.label}</span>
-    </a>
-  `).join("");
+  const rowHtml = (asSpan) => DOCK_LINKS.map((item) => {
+    const tag = asSpan ? "span" : "a";
+    const attrs = asSpan ? `class="dock-item" data-id="${item.id}"` : `class="dock-item" href="${item.href}" data-id="${item.id}"`;
+    return `<${tag} ${attrs}><span class="dock-ico-slot" data-ico="${item.id}"></span><span>${item.label}</span></${tag}>`;
+  }).join("");
 
-  const items = Array.from(dock.querySelectorAll(".dock-item"));
-  let centers = [];
-  let dockRaf = 0;
-  let lastX = 0;
+  dock.innerHTML = `
+    <div class="dock-row-base">${rowHtml(false)}</div>
+    <div class="dock-lens-box" aria-hidden="true">
+      <div class="dock-row-lens">${rowHtml(true)}</div>
+      <span class="dock-lens-rim"></span>
+    </div>
+  `;
 
-  function measureDock() {
-    centers = items.map((el) => {
-      const r = el.getBoundingClientRect();
-      return r.left + r.width / 2;
+  loadShowcaseIcons().then(({ solarNav, lucideNav }) => {
+    dock.querySelectorAll(".dock-ico-slot").forEach((slot) => {
+      const id = slot.dataset.ico;
+      const ic = solarNav[id] || lucideNav[id];
+      if (ic) slot.innerHTML = svgMarkup(ic, 20, "dock-duotone-svg");
     });
+  });
+
+  const baseRow = dock.querySelector(".dock-row-base");
+  const lensBox = dock.querySelector(".dock-lens-box");
+  const lensRow = dock.querySelector(".dock-row-lens");
+  const phys = { x: 0, targetX: 0, vx: 0, lift: 0, targetLift: 0, vLift: 0, dragging: false, w: 0, h: 58, slot: 84 };
+  let raf = 0;
+  let lastT = 0;
+  let dockRect = null;
+  let downX = 0;
+  let didDrag = false;
+
+  function applyLens() {
+    if (!phys.w) return;
+    const speed = Math.abs(phys.vx);
+    const sx = 1 + Math.min(0.24, speed / 950) + phys.lift * 0.08;
+    const sy = 1 - Math.min(0.14, speed / 1500) + phys.lift * 0.06;
+    const lw = Math.min(phys.slot * 1.18, 108) * sx;
+    const lh = Math.max(44, phys.h - 8) * sy;
+    const lx = Math.max(4, Math.min(phys.w - lw - 4, phys.x - lw * 0.5));
+    const ly = (phys.h - lh) * 0.5;
+    lensBox.style.width = `${lw.toFixed(1)}px`;
+    lensBox.style.height = `${lh.toFixed(1)}px`;
+    lensBox.style.transform = `translate3d(${lx.toFixed(1)}px, ${ly.toFixed(1)}px, 0)`;
+    const zoom = 1.07 + phys.lift * 0.04;
+    lensRow.style.width = `${phys.w.toFixed(1)}px`;
+    lensRow.style.height = `${phys.h.toFixed(1)}px`;
+    const ox = -lx * zoom - (lw * (zoom - 1)) * 0.5;
+    const oy = -ly * zoom - (lh * (zoom - 1)) * 0.5;
+    lensRow.style.transform = `translate3d(${ox.toFixed(1)}px, ${oy.toFixed(1)}px, 0) scale(${zoom.toFixed(3)})`;
   }
 
-  function applyDock() {
-    dockRaf = 0;
-    items.forEach((el, idx) => {
-      const d = lastX - (centers[idx] ?? lastX);
-      const scale = 1 + 0.24 * Math.exp(-(d * d) / 4800);
-      el.style.setProperty("--dock-s", scale.toFixed(3));
-    });
+  function step(now) {
+    raf = 0;
+    if (document.hidden) return;
+    const dt = Math.min(0.032, Math.max(0.001, (now - lastT) / 1000));
+    lastT = now;
+    const k = phys.dragging ? 540 : 280;
+    const d = phys.dragging ? 31 : 20.5;
+    phys.vx += ((phys.targetX - phys.x) * k - phys.vx * d) * dt;
+    phys.x += phys.vx * dt;
+    phys.vLift += ((phys.targetLift - phys.lift) * 320 - phys.vLift * 22) * dt;
+    phys.lift = Math.max(0, phys.lift + phys.vLift * dt);
+    applyLens();
+    const moving = Math.abs(phys.targetX - phys.x) > 0.25 || Math.abs(phys.vx) > 0.5 || Math.abs(phys.targetLift - phys.lift) > 0.01;
+    if (phys.dragging || moving) raf = requestAnimationFrame(step);
   }
 
-  new ResizeObserver(() => requestAnimationFrame(measureDock)).observe(dock);
-  dock.addEventListener("pointerenter", measureDock);
+  function kick() {
+    if (!raf && !document.hidden) {
+      lastT = performance.now();
+      raf = requestAnimationFrame(step);
+    }
+  }
+
+  function selectIdx(idx, pulse = false) {
+    const clamped = Math.max(0, Math.min(DOCK_LINKS.length - 1, idx));
+    phys.targetX = 6 + (clamped + 0.5) * phys.slot;
+    if (pulse) {
+      phys.targetLift = 0.85;
+      window.setTimeout(() => { phys.targetLift = 0; kick(); }, 180);
+    }
+    kick();
+  }
+
+  function syncDockSize() {
+    const r = dock.getBoundingClientRect();
+    dockRect = r;
+    phys.w = r.width;
+    phys.h = r.height || 58;
+    phys.slot = Math.max(20, phys.w - 12) / DOCK_LINKS.length;
+    if (!phys.x) phys.x = phys.targetX = 6 + 0.5 * phys.slot;
+    applyLens();
+  }
+
+  new ResizeObserver(syncDockSize).observe(dock);
+  baseRow.addEventListener("click", (e) => {
+    if (didDrag) { e.preventDefault(); return; }
+    const link = e.target.closest(".dock-item");
+    if (!link) return;
+    const idx = DOCK_LINKS.findIndex((d) => d.id === link.dataset.id);
+    if (idx >= 0) selectIdx(idx, true);
+  });
+  dock.addEventListener("pointerdown", (e) => {
+    if (e.button !== 0) return;
+    dockRect = dock.getBoundingClientRect();
+    downX = e.clientX;
+    didDrag = false;
+    phys.dragging = true;
+    phys.targetLift = 1;
+    kick();
+  });
   dock.addEventListener("pointermove", (e) => {
-    if (e.pointerType === "touch") return;
-    if (!centers.length) measureDock();
-    lastX = e.clientX;
-    if (!dockRaf) dockRaf = requestAnimationFrame(applyDock);
+    if (!phys.dragging) return;
+    if (Math.abs(e.clientX - downX) > 6) didDrag = true;
+    if (didDrag && dockRect) {
+      phys.targetX = Math.max(6 + phys.slot * 0.5, Math.min(phys.w - 6 - phys.slot * 0.5, e.clientX - dockRect.left));
+    }
   });
-  dock.addEventListener("pointerleave", () => {
-    if (dockRaf) { cancelAnimationFrame(dockRaf); dockRaf = 0; }
-    items.forEach((el) => el.style.setProperty("--dock-s", "1"));
+  const endDrag = () => {
+    if (!phys.dragging) return;
+    phys.dragging = false;
+    phys.targetLift = 0;
+    const idx = Math.round((phys.targetX - 6) / Math.max(1, phys.slot) - 0.5);
+    selectIdx(idx, false);
+    if (didDrag) {
+      document.getElementById(DOCK_LINKS[Math.max(0, Math.min(DOCK_LINKS.length - 1, idx))].id)?.scrollIntoView({ behavior: "smooth" });
+    }
+  };
+  window.addEventListener("pointerup", endDrag);
+  dock.addEventListener("pointercancel", endDrag);
+  window.addEventListener("kova-section-change", (e) => {
+    if (phys.dragging) return;
+    const idx = DOCK_LINKS.findIndex((d) => d.id === e.detail);
+    if (idx >= 0) selectIdx(idx, false);
   });
+  syncDockSize();
 }

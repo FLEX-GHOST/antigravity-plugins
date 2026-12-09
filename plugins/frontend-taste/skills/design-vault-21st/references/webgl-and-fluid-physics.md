@@ -86,3 +86,25 @@ Extracted verbatim from `@gughigug/liquid-glass-checkout`:
 
 - **FlutedGlass (bounded specimen only):** Fullscreen triangle, `dpr <= 1.25`, auto-pause via `IntersectionObserver` + `document.hidden`, static frame under `prefers-reduced-motion: reduce`.
 - **Studio Cutouts:** Always use `OpenCV GrabCut` + morphological close + largest-component contour fill + feather (`MinFilter` / `GaussianBlur`), inspect on a dual `#F4F4F5` / `#121316` zoom sheet, and reject any frayed cuff/sleeve edge before shipping.
+
+---
+
+## 6. WebGL Metaball Navbar & Multi-Pass Sobel-Bevel Glass Shaders
+
+Extracted verbatim via `REA` from `@gughigug/liquid-glass-navbar` and `@kedhareswer/glass-headline-hero`:
+
+1. **2D SDF Metaball & Ripple Navbar Fragment Math (`@gughigug/liquid-glass-navbar`):**
+   - Blend capsule pill `sdRB(p - uPill.xy - h, h, h.y)` and 6 moving velocity-stretched capsule droplets `sdCap(p, uBlob[i], uSy[i])` via quadratic polynomial smooth-minimum:
+     ```glsl
+     float smin(float a, float b, float k) {
+       float h = clamp(0.5 + 0.5 * (b - a) / k, 0.0, 1.0);
+       return mix(b, a, h) - k * h * (1.0 - h);
+     }
+     ```
+   - Layer up to 6 expanding pointer ripples `uRip[i]` (`sin(x * 0.3) * exp(-x * x / 700.0) * exp(-R.z * 1.7)`) + ambient sine waves over a convex lens height profile `lens(d, w) = sqrt(1.0 - (1.0 - clamp(-d / w, 0.0, 1.0))^2)`.
+2. **Multi-Pass WebGL Sobel-Bevel Prism Shader (`@kedhareswer/glass-headline-hero`):**
+   - Pipeline (`<= 1` WebGL context per hero viewport, adaptive octave drop on frame drops, full sleep via `IntersectionObserver` + `document.hidden`):
+     - **Pass 1 (`field`):** Domain-warped 5-octave `fbm` mixing 5 calibrated palette stops (`smoothstep` thresholds inside `[0.25, 0.9]` so bands stay vibrant).
+     - **Pass 2 (`blur` × 4):** Separable Gaussian heightmap smoothing (`radius` & `radius * 3.0`) storing sharp edge bevel (`R`) + dome body (`B`).
+     - **Pass 3 (`glass`):** Combine `edge * 0.8 + dome * 0.45`, sample **2-texel wide Sobel gradient** (`dx = vec2(u_htexel.x * 2.0, 0.0)` — prevents bilinear texel-boundary dot grids), compute dual Blinn-Phong lobes (`pin = pow(facing, 160.0)` + `sheen = pow(facing, 24.0)` + `rim = pow(1.0 - n.z, 2.0)` + `studio = smoothstep(-0.7, 0.7, n.y)`), and apply RGB per-channel chromatic dispersion `-n.xy * 0.05 * vec2(1.0 / u_aspect, 1.0)`.
+   - Never run `getBoundingClientRect()` inside `rAF` and never exceed `dpr = 1.25` when driving live shaders.

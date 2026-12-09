@@ -5,6 +5,7 @@ import sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 THEMES_PATH = os.path.join(ROOT, "data", "themes.json")
+ICONS_VAULT_PATH = os.path.join(ROOT, "data", "icons-vault.json")
 
 COLOR_TOKENS = [
     "--background",
@@ -287,14 +288,45 @@ def render_icons(animated_only, style_filter):
     return "\n".join(rows) if rows else "No matching icon sets."
 
 
+def search_icon_vault(query, family, emit_svg, limit):
+    if not os.path.isfile(ICONS_VAULT_PATH):
+        return "Icon vault data/icons-vault.json not found."
+    with open(ICONS_VAULT_PATH, "r", encoding="utf-8") as fh:
+        vault = json.load(fh)
+    terms = [t.strip().lower() for t in (query or "").split() if t.strip()]
+    fam = (family or "").strip().lower()
+    hits = []
+    for ic in vault.get("icons", []):
+        if fam and ic["family"] != fam:
+            continue
+        hay = f"{ic['family']} {ic['name']}".lower()
+        if all(t in hay for t in terms):
+            hits.append(ic)
+            if len(hits) >= limit:
+                break
+    if not hits:
+        return f"No bundled icons matched query='{query}' family='{family}' (total vault: {vault['meta']['total']})."
+    out = [f"Matched {len(hits)} real SVG icons (vault total: {vault['meta']['total']} across {len(vault['meta']['families'])} families):"]
+    for ic in hits:
+        if emit_svg:
+            out.append(f"[{ic['id']}] <svg viewBox=\"{ic['vb']}\" width=\"24\" height=\"24\" fill=\"none\" aria-hidden=\"true\">{ic['body']}</svg>")
+        else:
+            out.append(f"  {ic['id']:42s} viewBox={ic['vb']}")
+    return "\n".join(out)
+
+
 def main():
-    parser = argparse.ArgumentParser(description="Query and export 21st.dev OKLCH themes, fonts, and icon specs.")
+    parser = argparse.ArgumentParser(description="Query and export 21st.dev OKLCH themes, fonts, and 1,556 real verified SVG icons.")
     parser.add_argument("--list", action="store_true", help="List all verified Light+Dark OKLCH themes")
     parser.add_argument("--presets", action="store_true", help="List all 100 built-in theme editor preset names")
     parser.add_argument("--search", type=str, help="Search themes by vibe, color, font, or domain")
     parser.add_argument("--export", type=str, help="Export a theme by slug")
     parser.add_argument("--format", choices=["v4", "raw", "json"], default="v4", help="Export output format")
-    parser.add_argument("--icons", action="store_true", help="List verified open-source icon sets")
+    parser.add_argument("--icons", action="store_true", help="List verified open-source icon sets or query offline SVG icon vault")
+    parser.add_argument("--icon-search", type=str, help="Search 1,556 bundled real SVG icons by keyword (e.g. 'book', 'sidebar', 'wallet')")
+    parser.add_argument("--family", type=str, help="Filter icon vault by family (lucide, ph, tabler, hugeicons, heroicons, ri, solar, line-md)")
+    parser.add_argument("--svg", action="store_true", help="Output complete copy-ready <svg> markup for matched icons")
+    parser.add_argument("--limit", type=int, default=12, help="Max icon matches to return (default 12)")
     parser.add_argument("--animated", action="store_true", help="Filter icon sets with hover-animated variants")
     parser.add_argument("--style", choices=["stroke", "fill", "duotone"], help="Filter icon sets by geometry style")
     parser.add_argument("--fonts", action="store_true", help="List verified theme editor font families")
@@ -312,6 +344,10 @@ def main():
         presets = data["editor_builtin_presets"]
         print(f"Total built-in presets: {len(presets)}")
         print(", ".join(presets))
+        return 0
+
+    if args.icon_search is not None or (args.icons and args.family):
+        print(search_icon_vault(args.icon_search or "", args.family, args.svg, args.limit))
         return 0
 
     if args.search:

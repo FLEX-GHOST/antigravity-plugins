@@ -85,3 +85,9 @@ Synthesized from 7 inspected components (`Auth Section 1`, `AuthFuse`, `Sign Up 
 | **Full-Page Glass Portfolio** | `@larsen66/templates/glass-portfolio` (`245`) | Pure `#ffffff` canvas with ring of refractive WebGL spheres framing a delicate script/serif title + floating dark capsule bottom dock + 2-column CV/work rows |
 | **Linear-Style AI CRM** | `@larsen66/templates/ai-crm-dashboard` (`195`) | `#ffffff` / `#fafafa` sidebar, `1px` `#e5e7eb` dividers, 5-column Kanban pipeline (`Qualification -> Discovery -> Proposal -> Negotiation -> Won`), compact metric chips, inline `@mention` AI drawer |
 | **Warm Clinical-Luxury Studio** | `@larsen66/templates/dental-studio` (`136`) | Pure white canvas, sunlit ceramic photography, sharp rectangular dark CTA (no pill gimmick), muted secondary text link; cadence: `Hero -> Treatments -> Team -> Reviews -> Pricing -> FAQs -> Contact Dialog` |
+
+---
+
+## 5. Books, Fountain Pens & Stationery Stores
+
+For bookstore shelves, interactive page-flip spread viewers, tangent-tracking ink signature pens, inline highlighter/circle annotations, torn desk pads, and physical stationery commerce cards, load [`editorial-books-and-stationery.md`](editorial-books-and-stationery.md).

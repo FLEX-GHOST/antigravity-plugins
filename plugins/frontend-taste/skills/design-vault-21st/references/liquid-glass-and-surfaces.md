@@ -165,3 +165,66 @@ Inspired by `@gughigug/liquid-glass-checkout` (`911` bookmarks, `#DCEBF5` sky ba
 | **Print Artwork** | `Bloom Field`, `Silk Blend`, `Layered Tide` | Bounded peeking print cards inside frosted glass folders (never full-page hero aura) |
 | **Editorial Bands** | `Axis Blend`, `Ribbon Field`, `Repeat Bands` | Bounded album/poster/card media when explicitly art-directed |
 | **Technical Pattern** | `Pulse Bars`, `Dither Grid` | Retro/hardware micro-panels when paired with explicit monochrome terminal identity |
+
+---
+
+## 7. Adjustable Glass Material & Adaptive Color-Mix Engine (23 REA-Verified Bundles)
+
+Synthesized via `REA` runtime dissection from `@troyjlorents-gh/adjustable-glass-dashboard`, `@automateflows/liquid-glass-dashboard-v2`, `@automate_flows/liquid-glass-expandable-sidebar`, `@jahed/apple-tahoe-liquid-glass-button`, and `@pedro21062014/liquid-glass-button`:
+
+### A. Continuous Material Controls (`--glass-*` / `--gw-*` / `--gn-*` Tokens)
+Drive every bounded glass panel, sidebar, and dock from a shared token API rather than hardcoding scattered opacity values:
+- `--g-blur`: `0px..24px` (default Frosted `14px`–`18px`, Clear `6px`–`10px`, Solid `0px` opaque fallback) — remember **<= 14px** on static surfaces, **0px** on sticky full-width chrome!
+- `--g-opacity`: `0.08..0.95` (Clear `0.14`, Frosted `0.42`, Solid `0.92`)
+- `--g-sat`: `1.0..1.9` (`saturate(var(--g-sat))` — enriches underlying print/photography colors without neon glow)
+- `--g-edge`: `0.0..1.0` specular bevel intensity
+- `--g-tint`: adaptive chromatic hue blended via CSS Color Level 4 `color-mix()` rather than muddy gray overlays.
+
+```css
+.glass-adaptive {
+  background:
+    linear-gradient(
+      180deg,
+      color-mix(in srgb, var(--g-light, #ffffff) calc(var(--g-edge, 0.75) * 16%), transparent),
+      transparent 44%,
+      color-mix(in srgb, var(--g-light, #ffffff) calc(var(--g-edge, 0.75) * 6%), transparent)
+    ),
+    color-mix(in srgb, var(--g-tint, var(--surface-card)) calc(var(--g-opacity, 0.42) * 100%), transparent);
+  backdrop-filter: blur(var(--g-blur, 14px)) saturate(var(--g-sat, 1.5)) brightness(1.04);
+  -webkit-backdrop-filter: blur(var(--g-blur, 14px)) saturate(var(--g-sat, 1.5)) brightness(1.04);
+  box-shadow:
+    inset 0 1px 1px color-mix(in srgb, var(--g-light, #ffffff) calc(var(--g-edge, 0.75) * 90%), transparent),
+    inset 0 -1px 1px color-mix(in srgb, var(--g-light, #ffffff) calc(var(--g-edge, 0.75) * 28%), transparent),
+    inset 0 0 0 1px color-mix(in srgb, var(--g-light, #ffffff) calc(var(--g-edge, 0.75) * 26%), transparent),
+    0 18px 44px -22px color-mix(in oklch, var(--g-shadow, #0b1622) 48%, transparent);
+}
+```
+
+### B. Verified OKLCH / Light-Dark Chromatic Glass Palettes
+Never tint glass blindly with raw purple/neon; pair architectural neutral grounds with calibrated optical tints:
+1. **Sage Linen & Emerald Dark (`@troyjlorents-gh`):**
+   - Light base `--tint: #eadbc7` / `#f1ede5` -> accent `--brand: #274b39`, positive `--pos: #cadcc688`, ink `#17291b`.
+   - Dark base `--tint: #15261b` -> accent `#d8ebd7`, positive `#91d5b024`.
+2. **Atlas Spruce & Coral/Mint Telemetry (`@automateflows/dashboard-v2`):**
+   - Light ground `#cfe5f8` / `#f2f8fd`, ink `#0e1f2a`, frosted `--glass: rgba(255,255,255,0.42)`, `--edge-hi: rgba(255,255,255,0.95)`, series `#257de0`, `#f47230`, `#00b894`, `#f2a600`.
+   - Dark ground `#0b1622`, frosted `--glass: rgba(16,30,28,0.38)`, `--edge-hi: rgba(255,255,255,0.32)`, coral `#ff8d6e`, mint `#6fe3c6`.
+3. **Opaline Crystal (`@deepraj21`):**
+   - Light tint `oklch(100% 0 0 / 0.14)` (Clear) / `0.42` (Frosted), highlight `oklch(100% 0 0 / 0.62)`, foreground `oklch(18% 0.004 286)`.
+   - Dark tint `oklch(20% 0.004 286 / 0.22)` (Clear) / `0.50` (Frosted), highlight `oklch(100% 0 0 / 0.16)`, active date/tab lens `oklch(0.62 0.19 255 / 0.85)`.
+4. **Tahoe Chromatic Rim Fringe (`@pedro21062014`):**
+   - Subtle horizontal prism dispersion without `<feDisplacementMap>`: overlay a `mask-composite: exclude` border ring with `linear-gradient(90deg, rgba(56,189,248,0.55) 0%, transparent 18%, transparent 82%, rgba(251,146,60,0.45) 100%)`!
+
+---
+
+## 8. Glass UI Archetypes Catalogue (Bottom Bars, Sidebars, Heroes & Widgets)
+
+| Archetype | Verified Reference Pattern | Chromium-Safe Production Mechanics |
+| :--- | :--- | :--- |
+| **Squash-Stretch Bottom Tab Bar** | `@pedro21062014/liquid-glass-tab-bar` | 2nd-order damped spring (`k=280/d=20.5` rest, `k=540/d=31` drag), velocity deformation (`scaleX = 1 + velNorm * 0.28 * lift`, `scaleY = 1 - velNorm * 0.14 * lift`), **`clipPath: path(evenodd, ...)` lens hole** punching out monochrome icons beneath a duplicated `1.16x`-magnified accent icon layer + cyan/amber chromatic rim |
+| **Notched & WebGL Water Navbar** | `@gughigug/liquid-glass-navbar`, `@automateflows/liquid-glass-notched-dock` | Either a single-canvas 2D SDF metaball shader (`smin` + ripples + caustics) OR a cubic-Bézier SVG top rim + glow path opening cleanly beneath a floating circular active pill |
+| **Expandable Glass Sidebar** | `@automate_flows/liquid-glass-expandable-sidebar`, `@deepraj21/glass-sidebar` | Collapsible width transition (`60px <-> 240px`, `400ms cubic-bezier(0.32, 0.72, 0, 1)`), spring-tracked active highlight pill (`cubic-bezier(0.34, 1.25, 0.64, 1)`), collapsible section labels, badge counters, and keyboard-accessible toggle |
+| **Refractive Glass Hero** | `@kedhareswer/glass-headline-hero`, `@gughigug/liquid-sculpture-hero`, `@themeocean/animated-3d-perspective-hero` | Architectural stage + pointer-lit directional specular rim (or bounded demand-driven WebGL Sobel-bevel prism pass that sleeps when hidden/offscreen), **zero radial AI glow clouds or full-page grids** |
+| **Glass Music Player** | `@deepraj21/glass-player` | `rounded-[32px]` frosted frame, `scale-90` <-> `scale-100` bounce artwork (`cubic-bezier(0.34, 1.56, 0.64, 1)`), pointer-captured accessible `role="slider"` scrub bar widening on hover (`h-1.5 -> h-2.5`), `tabular-nums` elapsed/remaining timer (`0:48` / `-2:30`), `active:scale-85` transport buttons |
+| **Liquid Weather Mosaic** | `@uilayout.contact/liquid-weather-glass` | 2-col asymmetric bento over atmospheric scenery: hourly forecast strip (`col-span-2`), large `tabular-nums` temp card + condition meta, live clock + pill location badge (`bg-black/10`), and 5-day high/low forecast list with semantic sun/cloud/rain strokes |
+| **Glass Calendar & Date Picker** | `@deepraj21/glass-date-picker` | Trigger pill opening an opaline-spring popover (`[opaline-glass-in 360ms cubic-bezier(0.34,1.35,0.64,1)]`), `role="grid"` 42-day matrix (`7×6`), **sliding accent glass pill** glinting behind the selected day (`transition: left, top 500ms cubic-bezier(0.34, 1.3, 0.64, 1)`), today crimson indicator, and full arrow/`PageUp`/`PageDown` keyboard support |
+| **Liquid Glass Button & Theme Toggle** | `@jahed/apple-tahoe-liquid-glass-button`, `@pedro21062014/liquid-glass-button`, `liquid-glass-theme-toggle` | `Clear` / `Frosted` / `Tinted` modes, cursor-tracking radial specular gleam (`--mx`, `--my`), `lg-squish` click feedback, and drag-scrubbed binary switch pill (`scale(1.24, 1.3)` lens lift during active drag) |

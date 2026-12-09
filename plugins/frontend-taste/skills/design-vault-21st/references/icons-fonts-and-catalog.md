@@ -2,9 +2,23 @@
 
 Verified directly from `https://21st.dev/community/icons`, `/community/themes/editor`, `/community/libraries`, and the main catalog sidebar/footer (`2026-12-08`).
 
-## 1. All 11 Open-Source Icon Libraries (`/community/icons`)
+## 1. All Open-Source Icon Libraries & Offline Real SVG Vault (`29,107` Live / `1,556` Bundled Offline)
 
-Total indexed: **17,579 icons** (**2,111 animated on hover**), exportable as **React**, **SVG**, **Vue**, and **React Native** with floating toolbar sizes (`16`, `20`, `24`, `28`, `32`, `48`, `64` px), stroke control (`1`, `1.5`, `2`, `2.5` + `Keep width absolute`), and style toggles (`Outlined`, `Filled`, `Duotone`).
+Verified directly from `https://21st.dev/community/icons` (**29,107 icons** across **Phosphor, Tabler, Hugeicons, Remix, Lucide, Heroicons, Material Line** + **Solar Bold-Duotone** for Apple/Glass sidebars).
+
+### Mandatory Zero-Primitive-Icon Law (CRITICAL)
+- **STRICTLY BAN hand-typed 1–2 path geometric guesses** (e.g. raw `<circle><line/>`, `<rect><path d="M8 12h8"/>`, crude triangles) for sidebars, docks, toolbars, buttons, or dashboards. Hand-typed guesses look amateurish and destroy product polish.
+- **ALWAYS query real curated SVG paths from the bundled offline vault (`data/icons-vault.json` — `1,556` real SVGs across 8 families)** or install the official React/Iconify library (`lucide-react`, `@phosphor-icons/react`, `@hugeicons/react`, `@tabler/icons-react`, `@iconify/react`):
+  ```bash
+  python scripts/theme_vault.py --icons --icon-search "book" --family solar --svg
+  python scripts/theme_vault.py --icons --icon-search "folder" --family lucide --svg
+  python scripts/theme_vault.py --icons --icon-search "calendar" --family ph --svg
+  ```
+- **Sidebar & Liquid Glass Dock Pairing Rule:**
+  - For **Liquid Glass Sidebars & Docks**: use **Solar Bold-Duotone** (`solar:*-bold-duotone` — layered `opacity="0.5"` translucent fill + crisp primary body that optically echoes frosted glass!) OR **Phosphor Duotone** / **Lucide `1.75px` rounded** — never bare single-line box primitives.
+  - For **Dense Editorial / Dev Tools**: use **Lucide** (`1.5px–1.75px`) or **Tabler** (`1.75px`) or **Heroicons** (`1.5px`).
+
+Total indexed on `21st.dev/community/icons`: **29,107 icons** (**2,542 animated on hover**), exportable as **React**, **SVG**, **Vue**, and **React Native** with floating toolbar sizes (`16`, `20`, `24`, `28`, `32`, `48`, `64` px), stroke control (`1`, `1.5`, `2`, `2.5` + `Keep width absolute`), and style toggles (`Outlined`, `Filled`, `Duotone`).
 
 | # | Library | Maker | Catalog / Browseable | License | `viewBox` | Geometry / Default Stroke | Animated | When to Pick |
 | :- | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
