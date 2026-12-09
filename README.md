@@ -19,6 +19,60 @@
 
 ---
 
+## 0. التثبيت التلقائي عبر الذكاء الاصطناعي (Copy-Paste AI Install Prompts)
+
+انسخ أحد البرومبتات التالية وأرسله مباشرة إلى **Google Antigravity** (أو أي وكيل ذكاء اصطناعي يمتلك صلاحية تشغيل الأوامر) ليتولّى تنزيل الحزمة وتثبيتها والتحقق منها بالكامل نيابةً عنك على **Windows** أو **Linux** أو **macOS**.
+
+### الخيار أ — تثبيت الحزمة الكاملة (جميع الـ 9 بلوقنات تلقائياً)
+
+```text
+قم بتثبيت حزمة إضافات Antigravity Plugins Suite كاملةً من المستودع الرسمي:
+https://github.com/FLEX-GHOST/antigravity-plugins.git
+
+نفّذ الخطوات التالية بالترتيب وبدقة دون اختصار:
+1. تحقّق من نظام التشغيل الحالي والأدوات المطلوبة (`git`, `node`, `npm`، و`uvx` على Linux/macOS أو إن وُجد على Windows). إذا كانت أداة أساسية مفقودة فأخبرني بوضوح قبل المتابعة.
+2. إذا لم يكن المستودع موجوداً محلياً، استنسخه إلى مجلد نظيف (مثل `~/antigravity-plugins`) عبر `git clone https://github.com/FLEX-GHOST/antigravity-plugins.git`. وإذا كان موجوداً مسبقاً فحدّثه عبر `git pull origin main --rebase`.
+3. اسألني سؤالاً مختصراً واحداً فقط: هل أريد إدخال مفاتيح API الاختيارية (`EXA_API_KEY`, `CONTEXT7_API_KEY`, `SNYK_TOKEN`) في `keys/keys.json` أم المتابعة بدون مفاتيح؟ (لا تطبع أي مفتاح في السجل ولا ترفعه إلى Git أبداً، وفعّل `git update-index --skip-worktree keys/keys.json`).
+4. شغّل سكربت التثبيت الأصلي المناسب لنظامي من داخل مجلد المستودع:
+   - على Windows (PowerShell): `.\install.ps1`
+   - على Linux / macOS: `chmod +x install.sh && ./install.sh`
+5. بعد انتهاء التثبيت، تحقّق عملياً وأعطني تقريراً مختصراً يثبت:
+   - وجود مجلدات البلوقنات التسعة كاملة داخل `~/.gemini/config/plugins/` (`context7`, `exa`, `frontend-taste`, `golang`, `rea`, `rust`, `serena`, `snyk`, `telegram-bot-api`).
+   - وجود `69` مهارة داخل `~/.gemini/config/plugins/frontend-taste/skills/`.
+   - نظافة المجلد العام `~/.gemini/config/skills/` (يجب أن يحتوي على `0` مهارات حرة غير معزولة).
+   - صلاحية ملفات `mcp_config.json` المولّدة للبلوقنات التي تعتمد على MCP.
+6. أخبرني عند الانتهاء بإعادة تحميل نافذة Antigravity عبر `Ctrl + R` لتفعيل الإضافات.
+```
+
+### الخيار ب — تثبيت بلوقن محدّد فقط (Selective Install)
+
+استبدل `frontend-taste` بالبلوقن أو البلوقنات التي تريدها من القائمة:
+`frontend-taste` | `rust` | `golang` | `telegram-bot-api` | `rea` | `exa` | `context7` | `snyk` | `serena`
+
+```text
+أريد تثبيت البلوقن التالي فقط: [frontend-taste] (يمكنك كتابة أكثر من اسم مفصول بفاصلة)
+من المستودع الرسمي: https://github.com/FLEX-GHOST/antigravity-plugins.git
+
+نفّذ الآتي بدقة:
+1. استنسخ المستودع إلى مجلد مؤقت أو محلي (`~/antigravity-plugins`) أو حدّثه إن كان موجوداً.
+2. انسخ مجلد البلوقن المطلوب فقط من `plugins/<name>` كمرآة نظيفة إلى `~/.gemini/config/plugins/<name>` دون المساس ببقية الإضافات المثبّتة ودون نسخ أي ملف إلى `~/.gemini/config/skills/`.
+3. إذا كان البلوقن المطلوب يعتمد على MCP (`context7`, `exa`, `rea`, `snyk`, `serena`)، ثبّت حزمة التشغيل الخاصة به فقط (حسب ما هو معرّف في `install.ps1` / `install.sh`) وولّد له `mcp_config.json` بمسارات جهازي الفعلية؛ أما البلوقنات المستقلة (`frontend-taste`, `rust`, `golang`, `telegram-bot-api`) فلا تحتاج أي حزم npm أو مفاتيح API.
+4. تحقّق عملياً من وجود `plugin.json` و`rules/AGENTS.md` ومجلد `skills/` داخل `~/.gemini/config/plugins/<name>` ثم اطلب مني إعادة تحميل Antigravity عبر `Ctrl + R`.
+```
+
+### الخيار ج — تحديث البلوقنات المثبّتة مع حماية المفاتيح (Instant AI Update)
+
+```text
+حدّث حزمة Antigravity Plugins Suite المثبّتة عندي من https://github.com/FLEX-GHOST/antigravity-plugins.git مع الحفاظ التام على مفاتيحي في `keys/keys.json` وملفات `mcp_config.json`:
+1. حدّد مجلد المستودع المحلي (أو استنسخه إن لم يوجد) وتأكد من عدم مسح أو طباعة أي مفتاح سري.
+2. شغّل سكربت التحديث المناسب لنظامي:
+   - على Windows (PowerShell): `.\update.ps1`
+   - على Linux / macOS: `chmod +x update.sh && ./update.sh`
+3. تحقّق بعد التحديث من تطابق ملفات البلوقنات التسعة في `~/.gemini/config/plugins/` ومن عدد المهارات (`69` في `frontend-taste`) ثم أعطني ملخصاً بالتحديثات واطلب مني ضغط `Ctrl + R`.
+```
+
+---
+
 ## 1. المعمارية العامة للحزمة (Architecture Overview)
 
 صُممت هذه الحزمة لتوفير بيئة عمل متكاملة ذات كفاءة عالية ومحمية بالكامل لبيئة **Google Antigravity**، مع الالتزام الصارم بمبدأين أساسيين:
@@ -47,7 +101,7 @@
 الحزمة الشاملة لهندسة المواقع، الشعارات والمخططات المتجهية (SVG)، الفن التوليدي، 3D/WebGL، الحركة، اختبارات الجودة، والمعمارية النظيفة. تضم **69 مهارة معزولة ومحدّثة** من مستودعاتها الرسمية ومن حزمة `21st.dev` الرسمية (`MIT`, موثّقة بـ SHA-256) ومنهجية **القضاء الكامل على طيف الـ AI (`Zero-AI-Aura`)** وميزانية **أداء `60/120fps` في Chromium** المدعومة ببحث Exa مع أدوات فحص وتصدير ورندر وبحث محلية جاهزة (`theme_vault.py` لـ **47 ثيم OKLCH** + 11 مكتبة أيقونات + 122 خطًا، **`ui_review.py`** بـ **27 قاعدة** مراجعة واجهات ومكافحة طيف الـ AI وأداء المتصفح مع `--fix`، `svg-lint.mjs`، `icon_lint.py`، `svg_cli.py` برندر Chrome تلقائي، `svg_audit.py`، `search.py` لـ 40 ملف بيانات، وسكربتات `impeccable` و`tasteskill 2.5.1`)، موزّعة على 7 محاور تقنية:
 
 * **الذوق البصري ومكافحة AI Slop (10 مهارات):**  
-  `design-taste-frontend` (`v2.5.1`), `design-vault-21st` (`v2.4.0`: منهجية Zero-AI-Aura + ميزانية أداء `60/120fps` + معماريات Dual-WebGL Checkout وfBm Glass Folders وفيزياء 1D Apparel Rail ثلاثية الزوايا الموثقة بـ REA + 47 ثيم OKLCH + 9 مهارات `21st.dev` MIT رسمية + `ui_review.py` 27 قاعدة + 17,579 أيقونة), `impeccable` (`v4.13.1`), `high-end-visual-design`, `frontend-design`, `apple-design`, `emil-design-eng`, `visual-design-foundations`, `theme-factory`, `unslop`.
+  `design-taste-frontend` (`v2.5.1`), `design-vault-21st` (`v2.5.0`: منهجية Zero-AI-Aura + ميزانية أداء `60/120fps` المحدّثة بـ 12 قاعدة Chromium + معماريات Dual-WebGL Checkout والمجلدات الزجاجية SVG/fBm وسكة الملابس ثلاثية الزوايا بـ 60fps بلا تقطيع + مكتبة الكتب 3D وعلبة الأقلام + ويدجتات Liquid Glass + 47 ثيم OKLCH + 9 مهارات `21st.dev` MIT رسمية + `ui_review.py` 27 قاعدة + 17,579 أيقونة), `impeccable` (`v4.13.1`), `high-end-visual-design`, `frontend-design`, `apple-design`, `emil-design-eng`, `visual-design-foundations`, `theme-factory`, `unslop`.
 * **الحركة والفيزياء وGSAP و3D/WebGL (14 مهارة):**  
   `animate`, `review-animations`, `improve-animations`, `find-animation-opportunities`, `animation-vocabulary`, `animation-performance`, `choreograph`, `gestures`, `ask-sonner`, `gsap-core`, `gsap-react`, `gsap-scrolltrigger`, `gsap-plugins`, `threejs-webgl` (تدمج 13 دليلاً لـ Three.js / R3F / GLSL).
 * **الـ SVG والمخططات والهوية والفن التوليدي (12 مهارة):**  
@@ -61,7 +115,7 @@
 * **حوكمة الأكواد والمعمارية الموديلار (10 مهارات):**  
   `anti-sycophancy`, `deslop`, `verification-before-completion`, `simplify`, `grill-me`, `executing-plans`, `improve-codebase-architecture`, `guarding-architecture`, `architecture-patterns`, `api-and-interface-design`.
 
-* **موقع العرض التطبيقي المضمّن (`plugins/frontend-taste/showcase/`):** نموذج **KOVA Studio** حي متكامل يضم Hero FlutedGlass و47 ثيم OKLCH والمجلدات الزجاجية `fBm` وسكة الملابس ثلاثية الزوايا وبوابة الدفع السائلة Dual-WebGL & Wallet Stack، ويُشغَّل محلياً عبر `python -m http.server 4173 --directory plugins/frontend-taste/showcase`.
+* **موقع العرض التطبيقي المضمّن (`plugins/frontend-taste/showcase/`):** نموذج **KOVA Studio** حي متكامل يضم Hero WebGL بـ 6 أوضاع و47 ثيم OKLCH ومجموعة Liquid Glass (تقويم، ساعة، طقس حي، مشغّل صوت بمقياس صوت مرن ومكبر QuickLook) ومكتبة دوستويفسكي 3D مع كتاب تقليب ثلاثي الأبعاد وعلبة الأقلام والمجلدات الزجاجية `SVG/fBm` وسكة الملابس ثلاثية الزوايا وبوابة الدفع السائلة Dual-WebGL & Wallet Stack، ويُشغَّل محلياً عبر `python -m http.server 4173 --directory plugins/frontend-taste/showcase`.
 
 ### 2. REA — Reverse Engineer Anything (`v7.0.0`)
 منظومة الهندسة العكسية الاحترافية (**274 أداة MCP** و5 مهارات متزامنة مع `morluto/rea@rea-agents-7.0.0`). تدعم تفكيك وتحليل ملفات الـ Native الثنائية (PE, ELF, Mach-O) عبر Ghidra (مع تعريف تواقيع الدوال والـ structs) و**Hex-Rays IDA MCP** و**Kuna x86-64 PE** وRizin وCutter وGDB وFrida، إضافةً إلى استخراج Firmware/Packages دون اتصال (Apple Image4, Qualcomm MBN, UBI, DTBO, 8051, ARM M-profile, RISC-V `ilp32f`, `.pkg`, `.deb`, `.vsix`, OCI, ISO 9660, UnityFS LZMA)، فحص YARA، سجلات Kubernetes/auditd/systemd، تطبيقات الويب وElectron (`structure-only` وExpo Router)، تطبيقات Android (`jadx-headless-mcp 0.8.0` / ADB / APKTool / JEB)، و`mitmdump 12.3.1` وحزم PCAP.
