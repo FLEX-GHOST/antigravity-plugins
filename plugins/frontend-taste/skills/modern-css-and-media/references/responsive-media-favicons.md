@@ -70,6 +70,7 @@ Avoid bloated 25-file legacy favicon generators. Ship exactly **6 files** at the
 ```
 
 ### Adaptive Light/Dark SVG Favicon
+**NEVER use `stroke="currentColor"` or transparent black outlines inside an external `<link rel="icon" type="image/svg+xml">` favicon** — outside inline DOM inheritance, `currentColor` resolves to `#000000` black and vanishes on dark browser tabs! Either render a solid high-contrast geometric emblem tile (`fill="#2563EB"` + pure white mark, verified via `logo-design/scripts/svg_audit.py`) OR include an explicit `@media (prefers-color-scheme: dark)` rule inside `<style>`:
 ```xml
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
   <style>

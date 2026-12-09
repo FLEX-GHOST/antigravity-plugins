@@ -137,8 +137,10 @@ function mountDock(dock) {
       liftTimer = window.setTimeout(() => { if (!s.dragging) { s.targetLift = 0; kick(); } }, 210);
     }
     if (shouldScroll) {
-      scrollLockUntil = performance.now() + 950;
-      document.getElementById(DOCK_LINKS[next].id)?.scrollIntoView({ behavior: "smooth" });
+      scrollLockUntil = performance.now() + 1100;
+      const targetId = DOCK_LINKS[next].id;
+      window.dispatchEvent(new CustomEvent("kova-nav-jump", { detail: targetId }));
+      document.getElementById(targetId)?.scrollIntoView({ behavior: reduced ? "auto" : "smooth", block: "start" });
     }
     kick();
   }
@@ -189,6 +191,13 @@ function mountDock(dock) {
   dock.addEventListener("keydown", (e) => {
     if (e.key === "ArrowRight") { e.preventDefault(); commitTab((s.active + 1) % DOCK_LINKS.length, true, true); }
     else if (e.key === "ArrowLeft") { e.preventDefault(); commitTab((s.active - 1 + DOCK_LINKS.length) % DOCK_LINKS.length, true, true); }
+  });
+
+  window.addEventListener("kova-nav-jump", (e) => {
+    const idx = DOCK_LINKS.findIndex((d) => d.id === e.detail);
+    if (idx < 0) return;
+    scrollLockUntil = performance.now() + 1100;
+    if (idx !== s.active) commitTab(idx, false, false);
   });
 
   window.addEventListener("kova-section-change", (e) => {

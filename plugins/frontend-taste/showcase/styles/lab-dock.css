@@ -72,11 +72,15 @@
 
 .icon-tile svg { width: 24px; height: 24px; }
 .icon-tile .icon-stroke-svg, .icon-tile .icon-stroke-svg * { stroke: currentColor; stroke-width: var(--icon-stroke); stroke-linecap: round; stroke-linejoin: round; }
-.icon-tile .icon-stroke-svg :is(path, circle, rect, line, polyline) { stroke-dasharray: 1; stroke-dashoffset: 0; }
-.icon-tile:hover .icon-stroke-svg :is(path, circle, rect, line, polyline) { animation: draw-glyph 420ms cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+.icon-tile .icon-stroke-svg :is(path, circle, rect, line, polyline) { stroke-dasharray: 1.04; stroke-dashoffset: 0; }
+.icon-tile[data-drawing="true"] .icon-stroke-svg :is(path, circle, rect, line, polyline) { animation: draw-glyph 980ms cubic-bezier(0.37, 0, 0.25, 1) both; }
+.icon-tile[data-drawing="true"] .icon-stroke-svg :is(path, circle, rect, line, polyline):nth-child(2) { animation-delay: 110ms; }
+.icon-tile[data-drawing="true"] .icon-stroke-svg :is(path, circle, rect, line, polyline):nth-child(3) { animation-delay: 210ms; }
+.icon-tile .icon-duotone { transition: transform 420ms cubic-bezier(0.22, 1, 0.36, 1); }
+.icon-tile[data-drawing="true"] .icon-duotone { transform: scale(1.1); }
 
 @keyframes draw-glyph {
-  0% { stroke-dashoffset: 1; }
+  0% { stroke-dashoffset: 1.04; }
   100% { stroke-dashoffset: 0; }
 }
 

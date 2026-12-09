@@ -23,16 +23,26 @@ export function mountIconLab(root) {
   const val = root.querySelector("#icon-stroke-val");
   const grid = root.querySelector("#icon-vault-grid");
 
+  function triggerDraw(tile) {
+    if (tile.dataset.drawing === "true") return;
+    tile.dataset.drawing = "true";
+    window.setTimeout(() => { tile.dataset.drawing = "false"; }, 1180);
+  }
+
   function renderGrid() {
     const map = { lucide: packs.lucideLab, phosphor: packs.phosphorLab, tabler: packs.tablerLab, huge: packs.hugeLab };
     const list = map[pack] || [];
     const isStroke = pack !== "phosphor";
     grid.innerHTML = list.map((ic) => `
-      <button type="button" class="icon-tile" aria-label="${ic.label} (${ic.id})">
+      <button type="button" class="icon-tile" data-drawing="false" aria-label="${ic.label} (${ic.id})">
         ${svgMarkup(ic, 23, isStroke ? "icon-stroke-svg" : "icon-duotone")}
         <span>${ic.label}</span>
       </button>
     `).join("");
+    grid.querySelectorAll(".icon-tile").forEach((tile) => {
+      tile.addEventListener("pointerenter", () => triggerDraw(tile));
+      tile.addEventListener("click", () => { tile.dataset.drawing = "false"; void tile.offsetWidth; triggerDraw(tile); });
+    });
   }
 
   root.querySelectorAll("[data-ic-pack]").forEach((btn) => {

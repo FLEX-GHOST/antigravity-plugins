@@ -76,7 +76,6 @@ export function mountGlassWidgets(root) {
           <div id="p-title" class="gw-track-title">أنساك</div>
           <div id="p-artist" class="gw-sub-light">سيد فاقد الموسوي</div>
         </div>
-        <button id="p-mute" type="button" class="gw-glass-ctl gw-ctl-sm" data-muted="false" aria-label="Mute or unmute audio"></button>
       </div>
       <div class="gw-scrub-zone">
         <div id="p-scrub" class="gw-scrub" role="slider" tabindex="0" data-scrubbing="false" aria-label="Track progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
@@ -94,6 +93,14 @@ export function mountGlassWidgets(root) {
         <button id="p-prev" type="button" class="gw-glass-ctl gw-ctl-skip" data-dir="left" aria-label="Rewind 15 seconds" title="-15s"></button>
         <button id="p-play" type="button" class="gw-glass-ctl gw-ctl-main" aria-label="Play"></button>
         <button id="p-next" type="button" class="gw-glass-ctl gw-ctl-skip" data-dir="right" aria-label="Forward 15 seconds" title="+15s"></button>
+      </div>
+      <div id="p-vol-row" class="gw-vol-row" dir="ltr">
+        <button id="p-mute" type="button" class="gw-vol-btn" data-level="high" data-muted="false" aria-label="Mute audio"></button>
+        <div id="p-vol" class="gw-vol-scrub" role="slider" tabindex="0" data-dragging="false" aria-label="Volume" aria-valuemin="0" aria-valuemax="100" aria-valuenow="80">
+          <div id="p-vol-track" class="gw-vol-track"><div id="p-vol-fill" class="gw-vol-fill"></div></div>
+          <span id="p-vol-thumb" class="gw-vol-thumb" aria-hidden="true"></span>
+        </div>
+        <span id="p-vol-pct" class="gw-vol-pct" aria-hidden="true">80%</span>
       </div>
     </article>
 

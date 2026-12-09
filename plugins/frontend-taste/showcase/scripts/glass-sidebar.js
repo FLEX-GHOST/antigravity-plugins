@@ -49,15 +49,66 @@ export function mountGlassSidebar(aside, mobileTrigger) {
   const pill = aside.querySelector(".gs-pill");
   const links = Array.from(aside.querySelectorAll(".gs-item"));
   const modeBtns = Array.from(aside.querySelectorAll(".gs-mode-btn"));
+  const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const order = NAV_ITEMS.map((i) => i.id);
+  const visibleSet = new Set();
+  let slotTops = links.map((_, idx) => idx * 41);
+  let activeId = order[0];
+  let locked = false;
+  let lockAbort = null;
+  let lockTimer = 0;
 
-  function setActive(sectionId) {
-    let activeIdx = 0;
-    links.forEach((link, idx) => {
-      const hit = link.dataset.section === sectionId;
-      link.setAttribute("aria-current", hit ? "page" : "false");
-      if (hit) activeIdx = idx;
-    });
-    if (pill) pill.style.transform = `translate3d(0, ${activeIdx * 41}px, 0)`;
+  function cacheSlots() {
+    slotTops = links.map((link, idx) => link.offsetTop || idx * 41);
+    const idx = Math.max(0, order.indexOf(activeId));
+    if (pill) pill.style.transform = `translate3d(0, ${slotTops[idx]}px, 0)`;
+  }
+
+  function setActive(sectionId, broadcast = false) {
+    const idx = order.indexOf(sectionId);
+    if (idx < 0) return;
+    activeId = sectionId;
+    links.forEach((link, i) => link.setAttribute("aria-current", i === idx ? "page" : "false"));
+    if (pill) pill.style.transform = `translate3d(0, ${slotTops[idx]}px, 0)`;
+    if (broadcast) window.dispatchEvent(new CustomEvent("kova-section-change", { detail: sectionId }));
+  }
+
+  function resolveVisible() {
+    if (window.scrollY <= 24) return order[0];
+    if (window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 28) return order[order.length - 1];
+    for (let i = order.length - 1; i >= 0; i--) {
+      if (visibleSet.has(order[i])) return order[i];
+    }
+    return activeId;
+  }
+
+  function lockUntilScrollEnd(targetId) {
+    if (lockAbort) lockAbort.abort();
+    window.clearTimeout(lockTimer);
+    locked = true;
+    setActive(targetId, false);
+    lockAbort = new AbortController();
+    const { signal } = lockAbort;
+    const release = () => {
+      if (!locked) return;
+      locked = false;
+      window.clearTimeout(lockTimer);
+      lockAbort?.abort();
+      lockAbort = null;
+    };
+    if ("onscrollend" in window) window.addEventListener("scrollend", release, { once: true, signal });
+    window.addEventListener("wheel", release, { once: true, passive: true, signal });
+    window.addEventListener("touchstart", release, { once: true, passive: true, signal });
+    lockTimer = window.setTimeout(release, 1100);
+  }
+
+  function jumpToSection(sectionId) {
+    const target = document.getElementById(sectionId);
+    if (!target) return;
+    lockUntilScrollEnd(sectionId);
+    window.dispatchEvent(new CustomEvent("kova-nav-jump", { detail: sectionId }));
+    target.scrollIntoView({ behavior: reduced ? "auto" : "smooth", block: "start" });
+    if (history.replaceState) history.replaceState(null, "", `#${sectionId}`);
   }
 
   toggleBtn?.addEventListener("click", () => {
@@ -79,13 +130,27 @@ export function mountGlassSidebar(aside, mobileTrigger) {
   });
 
   links.forEach((link) => {
-    link.addEventListener("click", () => {
-      setActive(link.dataset.section);
+    link.addEventListener("click", (e) => {
+      e.preventDefault();
+      jumpToSection(link.dataset.section);
       if (window.innerWidth <= 1359) {
         aside.dataset.mobileOpen = "false";
         mobileTrigger?.setAttribute("aria-expanded", "false");
       }
     });
+  });
+
+  document.querySelectorAll('.nav-links a[href^="#"]').forEach((topLink) => {
+    topLink.addEventListener("click", (e) => {
+      const id = topLink.getAttribute("href")?.slice(1);
+      if (!id || !order.includes(id)) return;
+      e.preventDefault();
+      jumpToSection(id);
+    });
+  });
+
+  window.addEventListener("kova-nav-jump", (e) => {
+    if (e.detail && e.detail !== activeId) lockUntilScrollEnd(e.detail);
   });
 
   modeBtns.forEach((btn) => {
@@ -96,7 +161,7 @@ export function mountGlassSidebar(aside, mobileTrigger) {
 
   window.addEventListener("kova-glass-style", (e) => {
     const { preset, blur, opacity, sat, edge, tint } = e.detail;
-    aside.style.setProperty("--kg-blur", `${blur}px`);
+    aside.style.setProperty("--kg-blur", `${Math.min(12, blur)}px`);
     aside.style.setProperty("--kg-opacity", String(opacity));
     aside.style.setProperty("--kg-sat", String(sat));
     aside.style.setProperty("--kg-edge", String(edge));
@@ -104,17 +169,20 @@ export function mountGlassSidebar(aside, mobileTrigger) {
     modeBtns.forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.preset === preset)));
   });
 
-  const sections = NAV_ITEMS.map((i) => document.getElementById(i.id)).filter(Boolean);
+  const sections = order.map((id) => document.getElementById(id)).filter(Boolean);
   if (sections.length && "IntersectionObserver" in window) {
     const io = new IntersectionObserver((entries) => {
-      const visible = entries
-        .filter((e) => e.isIntersecting)
-        .sort((a, b) => b.intersectionRatio - a.intersectionRatio)[0];
-      if (visible) {
-        setActive(visible.target.id);
-        window.dispatchEvent(new CustomEvent("kova-section-change", { detail: visible.target.id }));
-      }
-    }, { rootMargin: "-22% 0px -48% 0px", threshold: [0.15, 0.4, 0.7] });
+      entries.forEach((entry) => {
+        if (entry.isIntersecting) visibleSet.add(entry.target.id);
+        else visibleSet.delete(entry.target.id);
+      });
+      if (locked) return;
+      const next = resolveVisible();
+      if (next !== activeId) setActive(next, true);
+    }, { rootMargin: "-88px 0px -62% 0px", threshold: 0 });
     sections.forEach((s) => io.observe(s));
   }
+
+  new ResizeObserver(cacheSlots).observe(aside);
+  cacheSlots();
 }

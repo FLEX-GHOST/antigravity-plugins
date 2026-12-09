@@ -308,10 +308,11 @@ def search_icon_vault(query, family, emit_svg, limit):
         return f"No bundled icons matched query='{query}' family='{family}' (total vault: {vault['meta']['total']})."
     out = [f"Matched {len(hits)} real SVG icons (vault total: {vault['meta']['total']} across {len(vault['meta']['families'])} families):"]
     for ic in hits:
+        vb = ic.get("vb") or ic.get("viewBox", "0 0 24 24")
         if emit_svg:
-            out.append(f"[{ic['id']}] <svg viewBox=\"{ic['vb']}\" width=\"24\" height=\"24\" fill=\"none\" aria-hidden=\"true\">{ic['body']}</svg>")
+            out.append(f"[{ic['id']}] <svg viewBox=\"{vb}\" width=\"24\" height=\"24\" fill=\"none\" aria-hidden=\"true\">{ic['body']}</svg>")
         else:
-            out.append(f"  {ic['id']:42s} viewBox={ic['vb']}")
+            out.append(f"  {ic['id']:42s} viewBox={vb}")
     return "\n".join(out)
 
 

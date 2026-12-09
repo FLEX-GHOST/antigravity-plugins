@@ -1,4 +1,5 @@
 import { mountFlutedGlass } from "./fluted-glass.js";
+import { HERO_MODES } from "./fluted-shaders.js";
 import { mountGlassSidebar } from "./glass-sidebar.js";
 import { mountGlassWorkbench } from "./glass-workbench.js";
 import { mountGlassWidgets } from "./glass-widgets.js";
@@ -25,7 +26,7 @@ function applyThemeTokens(theme, isDark) {
   html.dataset.theme = theme.slug;
 }
 
-function syncTelemetry() {
+function syncTelemetry(fromUserTheme = false) {
   const html = document.documentElement;
   const isDark = html.classList.contains("dark");
   if (activeTheme) applyThemeTokens(activeTheme, isDark);
@@ -41,7 +42,10 @@ function syncTelemetry() {
   if (radiusEl) radiusEl.textContent = radius;
   if (modeLabel) modeLabel.textContent = isDark ? "Dark" : "Light";
   if (modeBtn) modeBtn.setAttribute("aria-pressed", String(isDark));
-  flutedCtrl?.syncTheme(isDark);
+  flutedCtrl?.syncTheme(isDark, fromUserTheme);
+  if (fromUserTheme) {
+    document.querySelectorAll("[data-gl-pal]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.glPal === "theme")));
+  }
   window.dispatchEvent(new CustomEvent("kova-theme-change", { detail: { isDark, theme: activeTheme } }));
 }
 
@@ -82,20 +86,23 @@ function initLiquidButtons() {
 
 function initHeroSpecimenModes() {
   const btns = Array.from(document.querySelectorAll("[data-gl-mode]"));
+  const palBtns = Array.from(document.querySelectorAll("[data-gl-pal]"));
   const code = document.getElementById("specimen-code");
   const title = document.getElementById("specimen-title");
-  const meta = [
-    ["WEBGL · 28 REEDS", "Fluted Glass Optics"],
-    ["WEBGL · SOBEL BEVEL", "Prism Bevel Dome"],
-    ["WEBGL · CAUSTIC FIELD", "Sculpted Water Wave"],
-  ];
   btns.forEach((btn) => {
     btn.addEventListener("click", () => {
       const idx = Number(btn.dataset.glMode) || 0;
+      const spec = HERO_MODES[idx] || HERO_MODES[0];
       flutedCtrl?.setMode?.(idx);
       btns.forEach((b) => b.setAttribute("aria-pressed", String(b === btn)));
-      if (code) code.textContent = meta[idx][0];
-      if (title) title.textContent = meta[idx][1];
+      if (code) code.textContent = spec.code;
+      if (title) title.textContent = spec.title;
+    });
+  });
+  palBtns.forEach((btn) => {
+    btn.addEventListener("click", () => {
+      flutedCtrl?.setPalette?.(btn.dataset.glPal);
+      palBtns.forEach((b) => b.setAttribute("aria-pressed", String(b === btn)));
     });
   });
 }
@@ -130,14 +137,14 @@ async function initThemeVault() {
 
   select?.addEventListener("change", () => {
     activeTheme = allThemes.find((t) => t.slug === select.value) || activeTheme;
-    syncTelemetry();
+    syncTelemetry(true);
   });
 
   toggle?.addEventListener("click", () => {
     document.documentElement.classList.toggle("dark");
-    syncTelemetry();
+    syncTelemetry(false);
   });
-  window.addEventListener("kova-external-dark", syncTelemetry);
+  window.addEventListener("kova-external-dark", () => syncTelemetry(false));
 
   syncTelemetry();
 }

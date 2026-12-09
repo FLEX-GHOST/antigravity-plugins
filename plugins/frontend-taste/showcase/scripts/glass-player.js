@@ -1,5 +1,6 @@
 import { svgMarkup } from "./icon-loader.js";
 import { openCoverLightbox } from "./glass-lightbox.js";
+import { bindGlassVolume } from "./glass-volume.js";
 
 function fmtTime(sec) {
   if (!Number.isFinite(sec) || sec < 0) return "0:00";
@@ -22,7 +23,7 @@ export function bindGlassPlayer(card) {
   const prevBtn = card.querySelector("#p-prev");
   const playBtn = card.querySelector("#p-play");
   const nextBtn = card.querySelector("#p-next");
-  const muteBtn = card.querySelector("#p-mute");
+  const volCtrl = bindGlassVolume(card, audio);
 
   let icons = {};
   let iconsMounted = false;
@@ -45,10 +46,7 @@ export function bindGlassPlayer(card) {
       <span class="gw-morph-layer gw-morph-play">${svgMarkup(icons.play, 20, "gw-media-svg")}</span>
       <span class="gw-morph-layer gw-morph-pause">${svgMarkup(icons.pause, 21, "gw-media-svg")}</span>
     `;
-    muteBtn.innerHTML = `
-      <span class="gw-morph-layer gw-morph-vol-on">${svgMarkup(icons.volOn, 16, "gw-media-svg")}</span>
-      <span class="gw-morph-layer gw-morph-vol-off">${svgMarkup(icons.volOff, 16, "gw-media-svg")}</span>
-    `;
+    volCtrl.setIcons(icons);
     if (expandSlot && icons.expand) expandSlot.innerHTML = svgMarkup(icons.expand, 14, "gw-stroke-ico");
   }
 
@@ -80,8 +78,7 @@ export function bindGlassPlayer(card) {
     card.dataset.playing = String(isPlaying);
     playBtn.setAttribute("aria-pressed", String(isPlaying));
     playBtn.setAttribute("aria-label", isPlaying ? "Pause" : "Play");
-    muteBtn.dataset.muted = String(audio.muted);
-    muteBtn.setAttribute("aria-pressed", String(audio.muted));
+    volCtrl.sync();
     if (!scrubbing && performance.now() >= seekGuardUntil) {
       paintProgress((audio.currentTime || 0) / getDur());
     }
@@ -125,7 +122,6 @@ export function bindGlassPlayer(card) {
   });
   prevBtn.addEventListener("click", () => { pulseBtn(prevBtn, "nudge"); commitSeek((audio.currentTime || 0) - 15); });
   nextBtn.addEventListener("click", () => { pulseBtn(nextBtn, "nudge"); commitSeek((audio.currentTime || 0) + 15); });
-  muteBtn.addEventListener("click", () => { audio.muted = !audio.muted; syncUI(); });
 
   scrub.addEventListener("pointerdown", (e) => {
     if (e.button !== 0 && e.pointerType === "mouse") return;
