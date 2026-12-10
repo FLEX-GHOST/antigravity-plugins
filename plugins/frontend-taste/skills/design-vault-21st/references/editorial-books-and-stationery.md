@@ -12,7 +12,7 @@ Deep architectural blueprints synthesized from 17 production book, shelf, page-f
   - Active book expands to `coverWidth = Math.round(height * 0.68)` + `openGap` on both sides, pushing neighbors outward along X without layout thrashing.
 - Keyboard + ARIA invariants:
   - Support `ArrowLeft` / `ArrowRight` navigation across books and `Escape` to return the active book to its spine slot.
-  - Pair visual pull-out with `aria-expanded` on book buttons and optional user-gated WebAudio strike synthesis (wood + paper thud only after user gesture).
+  - Pair visual pull-out with `aria-expanded` on book buttons. **NEVER trigger audio on book-spine hover (`pointerenter`) and NEVER synthesize fake `createOscillator` bloops or raw `Math.random()` white-noise page-flip static!** Keep hovering 100% silent, and for intentional pull/shelve/page-turn commits use real onset-trimmed multi-take CC0 microphone foley (`AudioBuffer`, `>= 55ms` anti-stack cooldown, `±3–5%` playbackRate variance, quiet gain, explicit mute toggle).
 
 ### B. Spine-to-Cover 3D Hinge & Hardcover Box (`@ncdai/chanhdai-bookshelf`, `@shugar/book`, `@aloksivastava1025`)
 - **Two-face shelf hinge:** Place `<div class="book-spine">` (`inset: 0`, `writing-mode: vertical-rl` serif title, darken overlay when open) and `<div class="book-cover">` (`left: 100%; transform-origin: left center; transform: rotateY(90deg); inert` when closed). Clicking/activating pivots the parent `rotateY(-90deg)` + `translateY(-10px)` smoothly (`cubic-bezier(0.22, 1, 0.36, 1)`).

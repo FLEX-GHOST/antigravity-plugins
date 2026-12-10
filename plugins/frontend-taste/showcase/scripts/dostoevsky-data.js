@@ -1,3 +1,4 @@
+import { playFoley, warmFoley } from "./foley-audio.js";
 import { NOVELS_A } from "./dostoevsky-novels-a.js";
 import { NOVELS_B } from "./dostoevsky-novels-b.js";
 
@@ -8,39 +9,12 @@ export function getNovelById(id) {
 }
 
 export function createPageAudio() {
-  let ctx = null;
-  function playRustle(vel = 1) {
-    try {
-      const AC = window.AudioContext || window.webkitAudioContext;
-      if (!AC) return;
-      ctx = ctx || new AC();
-      if (ctx.state === "suspended") ctx.resume();
-      const dur = 0.24;
-      const len = Math.floor(ctx.sampleRate * dur);
-      const buf = ctx.createBuffer(1, len, ctx.sampleRate);
-      const ch = buf.getChannelData(0);
-      let smooth = 0.5;
-      for (let i = 0; i < len; i++) {
-        if (i % 120 === 0) smooth = 0.35 + Math.random() * 0.65;
-        const env = Math.sin((i / len) * Math.PI) * Math.pow(1 - i / len, 0.45);
-        ch[i] = (Math.random() * 2 - 1) * env * smooth * 0.42;
-      }
-      const src = ctx.createBufferSource();
-      src.buffer = buf;
-      const filt = ctx.createBiquadFilter();
-      filt.type = "bandpass";
-      filt.Q.value = 1.25;
-      const t = ctx.currentTime + 0.005;
-      filt.frequency.setValueAtTime(1650 + Math.min(500, vel * 220), t);
-      filt.frequency.exponentialRampToValueAtTime(540, t + dur);
-      const g = ctx.createGain();
-      g.gain.setValueAtTime(0.28, t);
-      g.gain.exponentialRampToValueAtTime(0.004, t + dur);
-      src.connect(filt).connect(g).connect(ctx.destination);
-      src.start(t);
-    } catch {}
-  }
-  return { playRustle };
+  return {
+    playRustle(vel = 1) {
+      warmFoley(["page-1", "page-2", "page-3"]);
+      playFoley("page", vel);
+    },
+  };
 }
 
 export function rightFaceHtml(s, bookTitle = "الجريمة والعقاب") {

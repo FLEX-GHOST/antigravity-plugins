@@ -1,3 +1,5 @@
+import { playFoley } from "./foley-audio.js";
+
 const IRAQ_PENS = [
   { id: "deli-blue", brand: "Deli", model: "Delight G118-12C Gel", tip: "0.5mm Needle", pack: "12 Colors Acrylic", ink: "oklch(0.47 0.21 258)", cap: "oklch(0.55 0.2 256)", body: "oklch(0.95 0.01 240)", label: "oklch(0.28 0.08 258)", width: 2.4, alpha: 0.96 },
   { id: "deli-red", brand: "Deli", model: "Delight G118 Crimson", tip: "0.5mm Needle", pack: "12 Colors Acrylic", ink: "oklch(0.54 0.23 25)", cap: "oklch(0.6 0.22 25)", body: "oklch(0.96 0.01 25)", label: "oklch(0.35 0.12 25)", width: 2.4, alpha: 0.96 },
@@ -11,32 +13,9 @@ const IRAQ_PENS = [
   { id: "faber", brand: "Faber-Castell", model: "Grip 2011 Matte", tip: "0.7mm Ballpoint", pack: "Ergonomic Edition", ink: "oklch(0.48 0.16 55)", cap: "oklch(0.44 0.12 55)", body: "oklch(0.54 0.13 55)", label: "oklch(0.96 0.01 85)", width: 2.8, alpha: 0.94 },
 ];
 
-function clickAudio() {
-  let ctx = null;
-  return () => {
-    try {
-      const AC = window.AudioContext || window.webkitAudioContext;
-      if (!AC) return;
-      ctx = ctx || new AC();
-      if (ctx.state === "suspended") ctx.resume();
-      const t = ctx.currentTime + 0.004;
-      const osc = ctx.createOscillator();
-      const gain = ctx.createGain();
-      osc.type = "sine";
-      osc.frequency.setValueAtTime(1400, t);
-      osc.frequency.exponentialRampToValueAtTime(420, t + 0.035);
-      gain.gain.setValueAtTime(0.08, t);
-      gain.gain.exponentialRampToValueAtTime(0.001, t + 0.04);
-      osc.connect(gain).connect(ctx.destination);
-      osc.start(t);
-      osc.stop(t + 0.045);
-    } catch {}
-  };
-}
-
 export function mountPenCase3D(root) {
   let activeId = IRAQ_PENS[0].id;
-  const playClick = clickAudio();
+  const playClick = () => playFoley("pen-click");
 
   root.innerHTML = `
     <article class="st-card">

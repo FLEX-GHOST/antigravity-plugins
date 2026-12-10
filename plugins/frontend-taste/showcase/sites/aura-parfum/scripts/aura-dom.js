@@ -140,27 +140,4 @@ export function renderBagDrawer(bagBtn, drawer, bag, giftWrap, dict) {
     : `<p class="aura-bag-empty">${dict.bagEmpty}</p>`;
 }
 
-export function playMistWhisper() {
-  try {
-    const AC = window.AudioContext || window.webkitAudioContext;
-    if (!AC) return;
-    const ctx = new AC();
-    const len = Math.floor(ctx.sampleRate * 0.22);
-    const buf = ctx.createBuffer(1, len, ctx.sampleRate);
-    const ch = buf.getChannelData(0);
-    for (let i = 0; i < len; i += 1) {
-      const env = Math.sin((i / len) * Math.PI) * Math.pow(1 - i / len, 1.45);
-      ch[i] = (Math.random() * 2 - 1) * env * 0.14;
-    }
-    const src = ctx.createBufferSource();
-    src.buffer = buf;
-    const flt = ctx.createBiquadFilter();
-    flt.type = "highpass";
-    flt.frequency.value = 2800;
-    src.connect(flt);
-    flt.connect(ctx.destination);
-    src.start();
-    src.onended = () => ctx.close();
-  } catch {
-  }
-}
+export function playMistWhisper() {}

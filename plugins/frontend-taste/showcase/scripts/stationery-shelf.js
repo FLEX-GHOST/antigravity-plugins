@@ -1,31 +1,5 @@
 import { DOSTOEVSKY_NOVELS } from "./dostoevsky-data.js";
-
-function createShelfAudio() {
-  let ctx = null;
-  function play(kind) {
-    try {
-      const AC = window.AudioContext || window.webkitAudioContext;
-      if (!AC) return;
-      ctx = ctx || new AC();
-      if (ctx.state === "suspended") ctx.resume();
-      const t = ctx.currentTime + 0.004;
-      const osc = ctx.createOscillator();
-      const gain = ctx.createGain();
-      osc.type = "triangle";
-      const f0 = kind === "pull" ? 195 : kind === "tap" ? 420 : 140;
-      const f1 = kind === "pull" ? 96 : kind === "tap" ? 260 : 66;
-      const dur = kind === "tap" ? 0.032 : 0.075;
-      osc.frequency.setValueAtTime(f0, t);
-      osc.frequency.exponentialRampToValueAtTime(f1, t + dur);
-      gain.gain.setValueAtTime(kind === "tap" ? 0.035 : 0.08, t);
-      gain.gain.exponentialRampToValueAtTime(0.001, t + dur + 0.008);
-      osc.connect(gain).connect(ctx.destination);
-      osc.start(t);
-      osc.stop(t + dur + 0.015);
-    } catch {}
-  }
-  return { play };
-}
+import { playFoley, warmFoley } from "./foley-audio.js";
 
 function layoutShelf(books, activeIdx, coverW, gap, openGap) {
   const slots = [];
@@ -51,7 +25,6 @@ export function mountBookshelf(root, onOpenNovel) {
   let didDrag = false;
   let downX = 0;
   let startPan = 0;
-  const audio = createShelfAudio();
 
   root.innerHTML = `
     <div class="st-card-head">
@@ -130,7 +103,10 @@ export function mountBookshelf(root, onOpenNovel) {
       btn.dataset.reading = String(btn.dataset.id === readingId);
     });
     applyTrackTransform(false);
-    if (!silent && soundOn) audio.play(activeIdx >= 0 ? "pull" : "push");
+    if (!silent && soundOn) {
+      warmFoley(["book-pull", "book-shelve"]);
+      playFoley(activeIdx >= 0 ? "book-pull" : "book-shelve");
+    }
     const book = DOSTOEVSKY_NOVELS[activeIdx];
     closeBtn.disabled = !book;
     closeBtn.textContent = book ? "Shelve" : "Shelved";
@@ -143,9 +119,6 @@ export function mountBookshelf(root, onOpenNovel) {
   }
 
   bookBtns.forEach((btn) => {
-    btn.addEventListener("pointerenter", (e) => {
-      if (e.pointerType === "mouse" && soundOn && btn.dataset.id !== activeId) audio.play("tap");
-    });
     btn.addEventListener("click", () => {
       if (didDrag) { didDrag = false; return; }
       activeId = activeId === btn.dataset.id ? null : btn.dataset.id;

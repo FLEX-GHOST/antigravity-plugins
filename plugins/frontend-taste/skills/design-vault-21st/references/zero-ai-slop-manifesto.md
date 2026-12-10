@@ -29,6 +29,10 @@ Banning purple + Inter caused models to converge on a **second statistical clich
 - **Reflex Cream + Terracotta:** Automatically painting every light page `#FAF7F2` cream with `#D97757` terracotta regardless of domain. Rotate intentionally across cool gallery plaster (`#F4F4F5` / `#EDECE8`), pure crisp white (`#FFFFFF`), slate/stone studio neutrals, or domain-authentic palettes.
 - **Single Italic Serif Word in a Sans H1:** `"Interfaces built to be <em>handled</em>, not scrolled past"` — the canonical 2025–2026 AI hero gimmick. Pick ONE unified typographic voice per heading (or pair serif + sans structurally across headline vs. prose, not one token italic word for fake editorial flair).
 - **Shouting Tracked All-Caps Mono Eyebrows (`·`):** Tiny `10–11px` uppercase `letter-spacing: 0.2em` labels (`01 · LIVE PHYSICS · 47 THEMES`) stamped above every H1/H2 repeating what the heading already says. Use sentence-case muted labels or clean numeric indices (`01`) only when they add real navigational clarity.
+- **Audio AI Slop (Synthetic Oscillator Beeps, Raw White-Noise Fizz & Hover Sound Spam — Exa-verified):**
+  - **STRICTLY BAN hover audio (`pointerenter` / `mouseenter` / `mouseover` sound cues):** Moving a mouse across bookshelves, menus, or lists must be **silent** — cues that can fire twice in one second destroy perceived craft.
+  - **STRICTLY BAN `createOscillator()` triangle/sine frequency-sweep "bloop/pew" beeps AND single-filter raw `Math.random()` white-noise hiss** to fake paper rustles, book pulls, sprays, or mechanical clicks — they instantly read as cheap AI placeholder audio.
+  - **Production Standard:** Default to **intentional silence** unless physical sound adds genuine tactile craft; when sound is warranted (e.g. real book page-turns, hardcover pull/shelve, mechanical clicks), bundle **real microphone-recorded CC0 foley clips** (`onset-trimmed`, `-18..-22 LUFS`, multi-take non-repeating selection per Josh Comeau's multi-sampling rule, `±3–5%` playbackRate micro-variation, `>= 50ms` anti-stack cooldown), trigger **ONLY on intentional physical commits**, and always ship a visible mute toggle.
 
 ---
 
