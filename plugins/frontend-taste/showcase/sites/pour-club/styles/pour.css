@@ -98,9 +98,9 @@ body[data-scrolled="true"] .pc-nav { background: oklch(0.968 0.012 86 / 0.96); b
 .pc-order-pill { background: var(--pc-ink); color: oklch(0.98 0.005 90); }
 .pc-back { border: 1px solid var(--pc-line); background: oklch(1 0 0 / 0.65); color: var(--pc-ink); }
 
-.pc-hero { position: relative; min-height: 100dvh; background: var(--pc-bg); display: flex; flex-direction: column; justify-content: flex-end; padding: 84px 0 38px; overflow: hidden; transition: background-color 480ms ease; }
+.pc-hero { position: relative; min-height: 100dvh; container-type: inline-size; background: var(--pc-bg); display: flex; flex-direction: column; justify-content: flex-end; padding: 84px 0 38px; overflow: hidden; transition: background-color 480ms ease; }
 .pc-fx-canvas { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 2; pointer-events: none; }
-.pc-wm { position: absolute; inset-inline: 0; top: 44%; transform: translate3d(0, -50%, 0); text-align: center; font-family: var(--font-display); font-size: clamp(3.6rem, 11.4vw, 11.2rem); font-weight: 800; letter-spacing: 0.01em; line-height: 0.88; color: var(--pc-wm); z-index: 1; pointer-events: none; user-select: none; white-space: nowrap; will-change: transform; transition: color 420ms ease, transform 360ms cubic-bezier(0.22, 1, 0.36, 1); }
+.pc-wm { position: absolute; inset-inline: 0; top: 44%; transform: translate3d(0, -50%, 0); padding-inline: 3cqi; text-align: center; font-family: var(--font-display); font-size: clamp(2.1rem, 11.4cqi, 10.2rem); font-weight: 800; letter-spacing: 0.01em; line-height: 0.88; color: var(--pc-wm); z-index: 1; pointer-events: none; user-select: none; white-space: nowrap; will-change: transform; transition: color 420ms ease, transform 360ms cubic-bezier(0.22, 1, 0.36, 1); }
 
 .pc-cup-wrap { position: absolute; inset: 0; display: grid; place-items: center; z-index: 3; pointer-events: none; padding-top: 24px; }
 .pc-cup-img { height: min(76dvh, 660px); width: auto; max-width: 82vw; object-fit: contain; will-change: transform; animation: pc-float 5.2s ease-in-out infinite alternate; transition: transform 320ms cubic-bezier(0.22, 1, 0.36, 1); }
@@ -130,7 +130,7 @@ body[data-scrolled="true"] .pc-nav { background: oklch(0.968 0.012 86 / 0.96); b
   .pc-links { display: none; }
   .pc-order-pill, .pc-back { height: 32px; padding: 0 0.68rem; font-size: 0.7rem; }
   .pc-hero { padding-top: 76px; }
-  .pc-wm { top: 29%; font-size: clamp(2.8rem, 13.5vw, 5.4rem); }
+  .pc-wm { top: 29%; font-size: clamp(1.9rem, 11.4cqi, 4.4rem); }
   .pc-cup-wrap { align-items: start; padding-top: 66px; }
   .pc-cup-img { height: 39dvh; }
   .pc-hero-ui { flex-direction: column; align-items: flex-start; gap: 1.1rem; padding-top: 41dvh; }

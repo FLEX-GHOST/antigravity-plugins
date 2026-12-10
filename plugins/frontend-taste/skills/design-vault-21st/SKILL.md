@@ -1,10 +1,10 @@
 ---
 name: design-vault-21st
 description: Design vault with 47 OKLCH Tailwind v4 themes, 27-rule ui_review.py, Zero-AI-Aura & 60/120fps WebGL/blur budgets, 21st.dev recipes (Liquid Glass, 3D folders, auth UI), 17,579 icons, and 122 fonts.
-version: 2.6.0
+version: 2.7.0
 license: MIT
 ---
-# 21st.dev Design Intelligence, Official Workflows & Component Vault (`v2.6.0`)
+# 21st.dev Design Intelligence, Official Workflows & Component Vault (`v2.7.0`)
 
 Verified design tokens, **9 official SHA-256-verified MIT `21st.dev` workflow skills** (`21st-design-runtime v1.1.1`), **47 complete Light+Dark OKLCH themes**, **6 runnable React 19 + CSS recipes**, an **Exa-verified Zero-AI-Aura Manifesto**, a **60/120 FPS Chromium Rendering & WebGL Budget**, and **2 offline zero-dependency Python CLIs** (`theme_vault.py` & 27-rule `ui_review.py`). See [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md) for full MIT / Apache-2.0 attribution.
 

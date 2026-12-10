@@ -22,8 +22,8 @@
 .pc-card[data-tone="roasted-hojicha"] { background: oklch(0.915 0.026 68); }
 .pc-card[data-tone="dark-mocha"] { background: oklch(0.89 0.024 44); }
 
-.pc-card-visual { position: relative; height: 270px; display: grid; place-items: center; overflow: hidden; padding: 0.75rem; }
-.pc-card-wm { position: absolute; inset-inline: 0; top: 48%; transform: translateY(-50%); text-align: center; font-family: var(--font-display); font-size: 3.1rem; font-weight: 800; color: oklch(0.2 0.02 80 / 0.09); pointer-events: none; white-space: nowrap; }
+.pc-card-visual { position: relative; height: 270px; container-type: inline-size; display: grid; place-items: center; overflow: hidden; padding: 0.75rem; }
+.pc-card-wm { position: absolute; inset-inline: 0; top: 48%; transform: translateY(-50%); padding-inline: 3cqi; text-align: center; font-family: var(--font-display); font-size: clamp(1.1rem, 11.8cqi, 1.95rem); font-weight: 800; letter-spacing: 0.01em; line-height: 1; color: oklch(0.2 0.02 80 / 0.09); pointer-events: none; white-space: nowrap; }
 .pc-card-visual img { position: relative; z-index: 2; height: 235px; width: auto; object-fit: contain; transition: transform 320ms cubic-bezier(0.22, 1, 0.36, 1); }
 .pc-card:hover .pc-card-visual img { transform: translateY(-6px) scale(1.04); }
 

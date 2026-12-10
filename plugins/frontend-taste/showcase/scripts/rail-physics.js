@@ -1,124 +1,136 @@
-export const REST_TURN = 76;
-export const ASPECT = 480 / 744;
-export const GAP_RATIO = 0.04;
+const REDUCED = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-export function clamp(v, lo, hi) {
-  return Math.max(lo, Math.min(hi, v));
+export function triggerRailCurtain(canvas, host, colors, onPeak) {
+  if (!canvas || !host || REDUCED) { onPeak?.(); return; }
+  const ctx = canvas.getContext("2d");
+  if (!ctx) { onPeak?.(); return; }
+
+  const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+  const w = Math.max(320, host.clientWidth);
+  const h = Math.max(320, host.clientHeight);
+  canvas.width = Math.round(w * dpr);
+  canvas.height = Math.round(h * dpr);
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+  const cols = 8;
+  const colW = w / cols + 2;
+  const dur = 480;
+  let start = 0;
+  let swapped = false;
+
+  function draw(now) {
+    if (!start) start = now;
+    const p = Math.min(1, (now - start) / dur);
+    ctx.clearRect(0, 0, w, h);
+
+    if (p >= 0.44 && !swapped) {
+      swapped = true;
+      onPeak?.();
+    }
+
+    for (let i = 0; i < cols; i += 1) {
+      const delay = (i / cols) * 0.16;
+      const u = Math.max(0, Math.min(1, (p - delay) / 0.84));
+      const openIn = u < 0.5 ? 1 - Math.pow(1 - u * 2, 3) : 1;
+      const openOut = u < 0.5 ? 0 : Math.pow((u - 0.5) * 2, 2.4);
+      const yTop = h * openOut;
+      const rectH = h * openIn - yTop;
+      if (rectH <= 0.5) continue;
+      ctx.fillStyle = colors[i % colors.length];
+      ctx.fillRect(Math.floor(i * (w / cols)), yTop, Math.ceil(colW), rectH);
+    }
+
+    if (p < 1) requestAnimationFrame(draw);
+    else ctx.clearRect(0, 0, w, h);
+  }
+
+  requestAnimationFrame(draw);
 }
 
-export function footprint(h, turn, sideWidth = 0.26) {
-  const t = clamp(1 - turn / REST_TURN, 0, 1);
-  const u = t * t * (3 - 2 * t);
-  return h * ASPECT * (sideWidth + (0.94 - sideWidth) * u);
-}
+export function createRailEngine(onFrame) {
+  let scroll = 0;
+  let target = 0;
+  let vel = 0;
+  let minScroll = 0;
+  let maxScroll = 0;
+  let swing = 0;
+  let vswing = 0;
+  let raf = 0;
+  let lastT = 0;
+  let dragging = false;
+  let visible = true;
 
-export function createRailSim(count) {
+  const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
+
+  function step(now) {
+    raf = 0;
+    if (!visible || document.hidden) { lastT = 0; return; }
+    const dt = lastT ? Math.min(0.034, (now - lastT) / 1000) : 1 / 60;
+    lastT = now;
+
+    const prevV = vel;
+    if (!dragging) {
+      const clampedT = clamp(target, minScroll, maxScroll);
+      target += (clampedT - target) * Math.min(1, dt * 12);
+      vel += ((target - scroll) * 95 - vel * 15.5) * dt;
+      scroll += vel * dt;
+    }
+
+    const ax = clamp((vel - prevV) / Math.max(0.008, dt), -4800, 4800);
+    vswing += (-26 * swing - 3.6 * vswing - ax * 0.0028) * dt;
+    swing = clamp(swing + vswing * dt, -11, 11);
+
+    onFrame(scroll, swing);
+
+    const moving = dragging || Math.abs(target - scroll) > 0.35 || Math.abs(vel) > 0.8 || Math.abs(swing) > 0.06 || Math.abs(vswing) > 0.14;
+    if (moving) raf = requestAnimationFrame(step);
+    else {
+      scroll = clamp(target, minScroll, maxScroll);
+      vel = 0;
+      swing = 0;
+      vswing = 0;
+      onFrame(scroll, 0);
+      lastT = 0;
+    }
+  }
+
+  function wake() {
+    if (REDUCED) { scroll = clamp(target, minScroll, maxScroll); onFrame(scroll, 0); return; }
+    if (!raf && visible && !document.hidden) raf = requestAnimationFrame(step);
+  }
+
   return {
-    x: new Float64Array(count),
-    vx: new Float64Array(count),
-    tx: new Float64Array(count),
-    turn: new Float64Array(count).fill(REST_TURN),
-    vturn: new Float64Array(count),
-    tturn: new Float64Array(count).fill(REST_TURN),
-    swing: new Float64Array(count),
-    vswing: new Float64Array(count),
-    tag: new Float64Array(count),
-    vtag: new Float64Array(count),
-    drag: -1,
-    grab: 0,
-    free: 0,
-    last: 0,
-    raf: 0,
+    setVisible(v) {
+      visible = v;
+      if (!v && raf) { cancelAnimationFrame(raf); raf = 0; lastT = 0; }
+      else if (v) wake();
+    },
+    setBounds(lo, hi) {
+      minScroll = lo;
+      maxScroll = Math.max(lo, hi);
+      target = clamp(target, minScroll, maxScroll);
+      scroll = clamp(scroll, minScroll, maxScroll);
+      onFrame(scroll, swing);
+    },
+    startDrag() { dragging = true; vel = 0; wake(); },
+    dragBy(dx, dtSec) {
+      const raw = scroll - dx;
+      const damp = raw < minScroll || raw > maxScroll ? 0.34 : 1;
+      scroll -= dx * damp;
+      target = scroll;
+      vel = clamp((-dx * damp) / Math.max(0.008, dtSec), -2600, 2600);
+      onFrame(scroll, swing);
+      wake();
+    },
+    endDrag() {
+      dragging = false;
+      target = clamp(scroll + vel * 0.18, minScroll, maxScroll);
+      wake();
+    },
+    nudge(delta) { target = clamp(target + delta, minScroll, maxScroll); wake(); },
+    scrollTo(x) { target = clamp(x, minScroll, maxScroll); wake(); },
+    getScroll() { return scroll; },
+    getBounds() { return [minScroll, maxScroll]; },
+    kick(impulse) { vswing += impulse; wake(); },
   };
-}
-
-export function computeRailTargets(sideWidths, stageW, itemH, active, carousel) {
-  const widths = sideWidths.map((sw, i) => footprint(itemH, i === active ? 0 : REST_TURN, sw) + itemH * GAP_RATIO);
-  if (carousel) {
-    const focus = active ?? 0;
-    const out = new Array(widths.length).fill(0);
-    out[focus] = stageW / 2;
-    for (let i = focus + 1; i < widths.length; i += 1) out[i] = out[i - 1] + (widths[i - 1] + widths[i]) / 2;
-    for (let i = focus - 1; i >= 0; i -= 1) out[i] = out[i + 1] - (widths[i + 1] + widths[i]) / 2;
-    return out;
-  }
-  const total = widths.reduce((a, b) => a + b, 0);
-  let cursor = (stageW - total) / 2;
-  return widths.map((w) => {
-    const cx = cursor + w / 2;
-    cursor += w;
-    return cx;
-  });
-}
-
-export function stepRailPhysics(sim, sideWidths, stageW, itemH, carousel, now) {
-  const count = sideWidths.length;
-  const dtFull = sim.last ? Math.min(0.034, (now - sim.last) / 1000) : 1 / 60;
-  sim.last = now;
-  const dt = dtFull / 2;
-
-  for (let sub = 0; sub < 2; sub += 1) {
-    for (let i = 0; i < count; i += 1) {
-      const vx0 = sim.vx[i];
-      if (i !== sim.drag) {
-        const free = now > sim.free;
-        const k = free ? 130 : 0;
-        const d = free ? 2 * Math.sqrt(130) * 0.86 : 3.2;
-        sim.vx[i] = vx0 + (-k * (sim.x[i] - sim.tx[i]) - d * vx0) * dt;
-        sim.x[i] += sim.vx[i] * dt;
-      }
-      const ax = (sim.vx[i] - vx0) / dt;
-      const at = -150 * (sim.turn[i] - sim.tturn[i]) - 2 * Math.sqrt(150) * 0.78 * sim.vturn[i];
-      sim.vturn[i] += at * dt;
-      sim.turn[i] += sim.vturn[i] * dt;
-
-      const as = -24 * sim.swing[i] - 2.85 * sim.vswing[i] - clamp(ax, -6000, 6000) * 0.0042;
-      sim.vswing[i] += as * dt;
-      sim.swing[i] = clamp(sim.swing[i] + sim.vswing[i] * dt, -12, 12);
-
-      const atag = -46 * (sim.tag[i] - sim.swing[i] * 0.6) - 4.2 * sim.vtag[i] - sim.vswing[i] * 0.85;
-      sim.vtag[i] += atag * dt;
-      sim.tag[i] = clamp(sim.tag[i] + sim.vtag[i] * dt, -28, 28);
-    }
-
-    for (let pass = 0; pass < 2; pass += 1) {
-      for (let i = 0; i < count - 1; i += 1) {
-        const overlap = (footprint(itemH, sim.turn[i], sideWidths[i]) + footprint(itemH, sim.turn[i + 1], sideWidths[i + 1])) / 2 + itemH * 0.012 - (sim.x[i + 1] - sim.x[i]);
-        if (overlap <= 0) continue;
-        if (i === sim.drag) sim.x[i + 1] += overlap;
-        else if (i + 1 === sim.drag) sim.x[i] -= overlap;
-        else { sim.x[i] -= overlap / 2; sim.x[i + 1] += overlap / 2; }
-        if (sim.vx[i] > sim.vx[i + 1]) {
-          const avg = (sim.vx[i] + sim.vx[i + 1]) / 2;
-          if (i !== sim.drag) sim.vx[i] = avg;
-          if (i + 1 !== sim.drag) sim.vx[i + 1] = avg;
-        }
-      }
-    }
-
-    if (!carousel && count > 0) {
-      const pad = itemH * 0.06;
-      const minX = pad + footprint(itemH, sim.turn[0], sideWidths[0]) / 2;
-      const maxX = stageW - pad - footprint(itemH, sim.turn[count - 1], sideWidths[count - 1]) / 2;
-      if (sim.x[0] < minX) { sim.x[0] = minX; sim.vx[0] = Math.abs(sim.vx[0]) * 0.3; }
-      if (sim.x[count - 1] > maxX) { sim.x[count - 1] = maxX; sim.vx[count - 1] = -Math.abs(sim.vx[count - 1]) * 0.3; }
-    }
-  }
-
-  for (let i = 0; i < count; i += 1) {
-    if (Math.abs(sim.vx[i]) > 0.5 || Math.abs(sim.x[i] - sim.tx[i]) > 0.3 || Math.abs(sim.turn[i] - sim.tturn[i]) > 0.1 || Math.abs(sim.vturn[i]) > 0.12 || Math.abs(sim.swing[i]) > 0.05 || Math.abs(sim.vswing[i]) > 0.15 || Math.abs(sim.tag[i]) > 0.08) {
-      return true;
-    }
-  }
-  for (let i = 0; i < count; i += 1) {
-    sim.x[i] = sim.tx[i];
-    sim.vx[i] = 0;
-    sim.turn[i] = sim.tturn[i];
-    sim.vturn[i] = 0;
-    sim.swing[i] = 0;
-    sim.vswing[i] = 0;
-    sim.tag[i] = 0;
-    sim.vtag[i] = 0;
-  }
-  return false;
 }
