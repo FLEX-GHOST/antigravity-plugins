@@ -4,8 +4,7 @@ function buildVaporSprites(rgb, isLight) {
   const sprites = [];
   for (let s = 0; s < 4; s += 1) {
     const c = document.createElement("canvas");
-    c.width = 128;
-    c.height = 128;
+    c.width = 128; c.height = 128;
     const g = c.getContext("2d");
     const cx = 64, cy = 64;
     for (let k = 0; k < 15; k += 1) {
@@ -131,6 +130,11 @@ export function createAuraMist(canvas, host) {
     ctx.lineTo(0, 1);
     ctx.closePath();
     ctx.fill();
+    const core = ctx.createRadialGradient(0, 0, 0, 0, 0, 12);
+    core.addColorStop(0, `rgba(255, 255, 255, ${(0.88 * p).toFixed(3)})`);
+    core.addColorStop(1, "rgba(255, 255, 255, 0)");
+    ctx.fillStyle = core;
+    ctx.beginPath(); ctx.arc(0, 0, 12, 0, Math.PI * 2); ctx.fill();
     ctx.restore();
   }
 
@@ -238,10 +242,7 @@ export function createAuraMist(canvas, host) {
       if (!raf) raf = requestAnimationFrame(step);
     },
     clear() {
-      emitters.length = 0;
-      clouds.length = 0;
-      streaks.length = 0;
-      glints.length = 0;
+      emitters.length = 0; clouds.length = 0; streaks.length = 0; glints.length = 0;
       ctx.clearRect(0, 0, w, h);
     },
   };

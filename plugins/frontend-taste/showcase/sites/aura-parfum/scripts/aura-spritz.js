@@ -116,7 +116,7 @@ export function createAuraSpritz({ stageEl, hitEl, bodyEl, capEl, atomizerEl, at
     const sr = stageEl.getBoundingClientRect();
     const ar = atomizerEl.getBoundingClientRect();
     const xRatio = capDir < 0 ? 0.655 : 0.345;
-    return { x: ar.left + ar.width * xRatio - sr.left, y: ar.top + ar.height * 0.44 - sr.top };
+    return { x: ar.left + ar.width * xRatio - sr.left, y: ar.top + ar.height * 0.455 - sr.top };
   }
 
   function firePress(world, onSpray) {
@@ -138,6 +138,7 @@ export function createAuraSpritz({ stageEl, hitEl, bodyEl, capEl, atomizerEl, at
 
   function trigger(world, onSpray) {
     prime();
+    clearTimeout(capSoundTimer);
     if (!uncapped) {
       uncapped = true;
       opening = true;

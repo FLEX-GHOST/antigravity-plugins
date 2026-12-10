@@ -212,7 +212,7 @@ if (!REDUCED) {
     fx.setCursor(lx, ly);
     bgCurr.style.transform = `translate3d(${(-nx * 9).toFixed(1)}px, ${(-ny * 5).toFixed(1)}px, 0) scale(1.03)`;
     wmEl.style.transform = `translate3d(${(-nx * 18).toFixed(1)}px, calc(-50% + ${(-ny * 8).toFixed(1)}px), 0)`;
-    bottleHit.style.transform = `translate3d(${(nx * 12).toFixed(1)}px, ${(ny * 6).toFixed(1)}px, 0) rotateY(${(nx * 4.5).toFixed(2)}deg) rotateX(${(-ny * 2.8).toFixed(2)}deg)`;
+    bottleHit.style.transform = `translate3d(${(nx * 10).toFixed(1)}px, ${(ny * 5).toFixed(1)}px, 0)`;
   }, { passive: true });
   stage.addEventListener("pointerleave", () => {
     fx.setCursor(-9999, -9999);
