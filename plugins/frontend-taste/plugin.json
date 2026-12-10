@@ -1,8 +1,8 @@
 {
   "name": "frontend-taste",
   "displayName": "Frontend Taste",
-  "version": "3.5.0",
-  "description": "Production Frontend, SVG, Visual Art & Web Architecture Suite: 69 verified isolated skills with built-in Node/Python linters, Exa-verified Zero-AI-Aura Manifesto & 60/120fps Chromium Rendering Budget, offline 27-rule UI/anti-slop/performance reviewer (ui_review.py), 47 Light+Dark OKLCH Tailwind v4 themes (theme_vault.py), 9 SHA-256 verified MIT 21st.dev workflow skills, verified WebGL/fluid physics & 3-angle product-rail realism standards, runnable React 19 recipes, 11 icon sets (17,579 icons), 122 fonts, SVG logos/diagrams/icons/animation, Three.js/WebGL (13 manuals), GSAP + ScrollTrigger + DrawSVG/MorphSVG, Baseline 2024–2026 CSS, Arabic RTL typography, shadcn/ui, Tailwind v4, Core Web Vitals, SEO, accessibility, Playwright visual QA, and Clean Architecture.",
+  "version": "3.6.0",
+  "description": "Production Frontend, SVG, Visual Art & Web Architecture Suite: 68 verified isolated skills with fast offline Node/Python linters (zero Playwright/headless browser bloat), Exa-verified Zero-AI-Aura Manifesto & 60/120fps Chromium Rendering Budget, offline 27-rule UI/anti-slop/performance reviewer (ui_review.py), 47 Light+Dark OKLCH Tailwind v4 themes (theme_vault.py), 9 SHA-256 verified MIT 21st.dev workflow skills, verified WebGL/fluid physics & 3-angle product-rail realism standards, runnable React 19 recipes, 11 icon sets (17,579 icons), 122 fonts, SVG logos/diagrams/icons/animation, Three.js/WebGL (13 manuals), GSAP + ScrollTrigger + DrawSVG/MorphSVG, Baseline 2024–2026 CSS, Arabic RTL typography, shadcn/ui, Tailwind v4, Core Web Vitals, SEO, accessibility, and Clean Architecture.",
   "logo": "assets/logo.svg",
   "suggestedPrompts": [
     "Design and build a production landing page with a verified OKLCH theme, tactile interactions, and zero AI slop",

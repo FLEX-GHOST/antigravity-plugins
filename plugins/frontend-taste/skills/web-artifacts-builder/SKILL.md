@@ -63,11 +63,9 @@ This creates `bundle.html` - a self-contained artifact with all JavaScript, CSS,
 
 Finally, share the bundled HTML file in conversation with the user so they can view it as an artifact.
 
-### Step 5: Testing/Visualizing the Artifact (Optional)
+### Step 5: Static Verification
 
-Note: This is a completely optional step. Only perform if necessary or requested.
-
-To test/visualize the artifact, use available tools (including other Skills or built-in tools like Playwright or Puppeteer). In general, avoid testing the artifact upfront as it adds latency between the request and when the finished artifact can be seen. Test later, after presenting the artifact, if requested or if issues arise.
+Verify the generated bundle builds cleanly with zero syntax/bundler errors and hand `bundle.html` directly to the user so they can preview it immediately without headless browser latency.
 
 ## Reference
 

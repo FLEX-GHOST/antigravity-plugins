@@ -6,13 +6,13 @@
 
 <p align="center">
   <strong>حزمة إضافات متكاملة لمنصة Google Antigravity</strong><br>
-  9 إضافات إنتاجية رسمية &bull; 323 أداة MCP برمجية &bull; 100 مهارة معزولة وموثّقة &bull; 155 قاعدة فحص ثابت
+  9 إضافات إنتاجية رسمية &bull; 323 أداة MCP برمجية &bull; 99 مهارة معزولة وموثّقة &bull; 155 قاعدة فحص ثابت
 </p>
 
 <p align="center">
   <img src="https://img.shields.io/badge/Platform-Antigravity%202.0%2B-blue?style=flat-square" alt="Antigravity 2.0+" />
   <img src="https://img.shields.io/badge/Plugins-9%20Active-emerald?style=flat-square" alt="9 Plugins" />
-  <img src="https://img.shields.io/badge/Skills-100%20Verified-purple?style=flat-square" alt="100 Skills" />
+  <img src="https://img.shields.io/badge/Skills-99%20Verified-purple?style=flat-square" alt="99 Skills" />
   <img src="https://img.shields.io/badge/SVG%20%26%20UI-Built--in%20Linters-orange?style=flat-square" alt="Built-in Linters" />
   <img src="https://img.shields.io/badge/OS-Windows%20%7C%20Linux%20%7C%20macOS-lightgrey?style=flat-square" alt="Cross Platform" />
 </p>
@@ -38,7 +38,7 @@ https://github.com/FLEX-GHOST/antigravity-plugins.git
    - على Linux / macOS: `chmod +x install.sh && ./install.sh`
 5. بعد انتهاء التثبيت، تحقّق عملياً وأعطني تقريراً مختصراً يثبت:
    - وجود مجلدات البلوقنات التسعة كاملة داخل `~/.gemini/config/plugins/` (`context7`, `exa`, `frontend-taste`, `golang`, `rea`, `rust`, `serena`, `snyk`, `telegram-bot-api`).
-   - وجود `69` مهارة داخل `~/.gemini/config/plugins/frontend-taste/skills/`.
+   - وجود `68` مهارة داخل `~/.gemini/config/plugins/frontend-taste/skills/`.
    - نظافة المجلد العام `~/.gemini/config/skills/` (يجب أن يحتوي على `0` مهارات حرة غير معزولة).
    - صلاحية ملفات `mcp_config.json` المولّدة للبلوقنات التي تعتمد على MCP.
 6. أخبرني عند الانتهاء بإعادة تحميل نافذة Antigravity عبر `Ctrl + R` لتفعيل الإضافات.
@@ -68,7 +68,7 @@ https://github.com/FLEX-GHOST/antigravity-plugins.git
 2. شغّل سكربت التحديث المناسب لنظامي:
    - على Windows (PowerShell): `.\update.ps1`
    - على Linux / macOS: `chmod +x update.sh && ./update.sh`
-3. تحقّق بعد التحديث من تطابق ملفات البلوقنات التسعة في `~/.gemini/config/plugins/` ومن عدد المهارات (`69` في `frontend-taste`) ثم أعطني ملخصاً بالتحديثات واطلب مني ضغط `Ctrl + R`.
+3. تحقّق بعد التحديث من تطابق ملفات البلوقنات التسعة في `~/.gemini/config/plugins/` ومن عدد المهارات (`68` في `frontend-taste`) ثم أعطني ملخصاً بالتحديثات واطلب مني ضغط `Ctrl + R`.
 ```
 
 ---
@@ -83,7 +83,7 @@ https://github.com/FLEX-GHOST/antigravity-plugins.git
 
 | الملحق | الإصدار | محرك التشغيل | عدد المهارات | عدد الأدوات | نموذج المصادقة | الغرض الأساسي |
 |---|---|---|---|---|---|---|
-| **Frontend Taste** | `v3.5.0` | Native Directive + CLI Linters | 69 | — | بدون مفاتيح | هندسة المواقع بلا طيف AI (`Zero-AI-Aura`) وأداء `60/120fps`، 47 ثيم OKLCH + `21st.dev` (`ui_review.py` 27 قاعدة) + WebGL/Fluid Physics، SVG، GSAP وRTL |
+| **Frontend Taste** | `v3.6.0` | Native Directive + Offline Linters | 68 | — | بدون مفاتيح | هندسة المواقع بلا طيف AI (`Zero-AI-Aura`) وأداء `60/120fps`، 47 ثيم OKLCH + `21st.dev` (`ui_review.py` 27 قاعدة) + WebGL/Fluid Physics، SVG، GSAP وRTL (بلا Playwright) |
 | **REA** | `v7.0.0` | Node.js / REA Core | 5 | 274 | بيئة محلية | الهندسة العكسية الشاملة (Ghidra/IDA MCP/Kuna/Frida/Firmware/YARA/Web) |
 | **Exa Search** | `v3.5.1` | Node.js / Exa MCP | 5 | 3 | API Key | البحث الدلالي الذكي واستخراج المحتوى ووكيل البحث العميق |
 | **Snyk Security** | `v2.1.0` *(CLI `1.1309.1`)* | Node.js / Snyk CLI | 1 | 14 | Token | فحص الثغرات (SAST/SCA/SBOM/AIBOM/IaC/Containers/Secrets) |
@@ -97,8 +97,8 @@ https://github.com/FLEX-GHOST/antigravity-plugins.git
 
 ## 2. تفصيل الملحقات (Plugins Breakdown)
 
-### 1. Frontend Taste & UI/UX Suite (`v3.5.0`)
-الحزمة الشاملة لهندسة المواقع، الشعارات والمخططات المتجهية (SVG)، الفن التوليدي، 3D/WebGL، الحركة، اختبارات الجودة، والمعمارية النظيفة. تضم **69 مهارة معزولة ومحدّثة** من مستودعاتها الرسمية ومن حزمة `21st.dev` الرسمية (`MIT`, موثّقة بـ SHA-256) ومنهجية **القضاء الكامل على طيف الـ AI (`Zero-AI-Aura`)** وميزانية **أداء `60/120fps` في Chromium** المدعومة ببحث Exa مع أدوات فحص وتصدير ورندر وبحث محلية جاهزة (`theme_vault.py` لـ **47 ثيم OKLCH** + 11 مكتبة أيقونات + 122 خطًا، **`ui_review.py`** بـ **27 قاعدة** مراجعة واجهات ومكافحة طيف الـ AI وأداء المتصفح مع `--fix`، `svg-lint.mjs`، `icon_lint.py`، `svg_cli.py` برندر Chrome تلقائي، `svg_audit.py`، `search.py` لـ 40 ملف بيانات، وسكربتات `impeccable` و`tasteskill 2.5.1`)، موزّعة على 7 محاور تقنية:
+### 1. Frontend Taste & UI/UX Suite (`v3.6.0`)
+الحزمة الشاملة لهندسة المواقع، الشعارات والمخططات المتجهية (SVG)، الفن التوليدي، 3D/WebGL، الحركة، فحص الجودة الثابت (بدون Playwright أو متصفحات خلفية بطيئة)، والمعمارية النظيفة. تضم **68 مهارة معزولة ومحدّثة** من مستودعاتها الرسمية ومن حزمة `21st.dev` الرسمية (`MIT`, موثّقة بـ SHA-256) ومنهجية **القضاء الكامل على طيف الـ AI (`Zero-AI-Aura`)** وميزانية **أداء `60/120fps` في Chromium** المدعومة ببحث Exa مع أدوات فحص وتصدير وبحث محلية فورية (`theme_vault.py` لـ **47 ثيم OKLCH** + 11 مكتبة أيقونات + 122 خطًا، **`ui_review.py`** بـ **27 قاعدة** مراجعة واجهات ومكافحة طيف الـ AI وأداء المتصفح مع `--fix`، `svg-lint.mjs`، `icon_lint.py`، `svg_cli.py`، `svg_audit.py`، `search.py` لـ 40 ملف بيانات، وسكربتات `impeccable` و`tasteskill 2.5.1`)، موزّعة على 7 محاور تقنية:
 
 * **الذوق البصري ومكافحة AI Slop (10 مهارات):**  
   `design-taste-frontend` (`v2.5.1`), `design-vault-21st` (`v2.5.0`: منهجية Zero-AI-Aura + ميزانية أداء `60/120fps` المحدّثة بـ 12 قاعدة Chromium + معماريات Dual-WebGL Checkout والمجلدات الزجاجية SVG/fBm وسكة الملابس ثلاثية الزوايا بـ 60fps بلا تقطيع + مكتبة الكتب 3D وعلبة الأقلام + ويدجتات Liquid Glass + 47 ثيم OKLCH + 9 مهارات `21st.dev` MIT رسمية + `ui_review.py` 27 قاعدة + 17,579 أيقونة), `impeccable` (`v4.13.1`), `high-end-visual-design`, `frontend-design`, `apple-design`, `emil-design-eng`, `visual-design-foundations`, `theme-factory`, `unslop`.
@@ -110,8 +110,8 @@ https://github.com/FLEX-GHOST/antigravity-plugins.git
   `vercel-react-best-practices`, `vercel-react-view-transitions`, `vercel-optimize`, `composition-patterns`, `modern-css-and-media` (Baseline 2024–2026 + AVIF/WebP + Favicon + W3C Arabic RTL).
 * **أنظمة الواجهات وبناء التطبيقات (8 مهارات):**  
   `ui-ux-pro-max` (40 قاعدة بيانات + `search.py`), `frontend-ui-engineering`, `shadcn`, `tailwind-design-system`, `pick-ui-library`, `prototype`, `web-artifacts-builder`, `design-mobile-apps`.
-* **الأداء وإمكانية الوصول والـ SEO واختبار المتصفح (10 مهارات):**  
-  `core-web-vitals`, `performance`, `fix-layout-shift`, `accessibility`, `seo`, `best-practices`, `web-quality-audit`, `web-design-guidelines`, `break-ui`, `webapp-testing` (Playwright).
+* **الأداء وإمكانية الوصول والـ SEO وفحص الكود (9 مهارات):**  
+  `core-web-vitals`, `performance`, `fix-layout-shift`, `accessibility`, `seo`, `best-practices`, `web-quality-audit`, `web-design-guidelines`, `break-ui`.
 * **حوكمة الأكواد والمعمارية الموديلار (10 مهارات):**  
   `anti-sycophancy`, `deslop`, `verification-before-completion`, `simplify`, `grill-me`, `executing-plans`, `improve-codebase-architecture`, `guarding-architecture`, `architecture-patterns`, `api-and-interface-design`.
 

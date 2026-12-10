@@ -2,9 +2,9 @@
   <img src="assets/logo.svg" width="68" height="68" alt="Frontend Taste Plugin Logo" />
 </p>
 
-# Frontend Taste (`v3.5.0`)
+# Frontend Taste (`v3.6.0`)
 
-A production-grade frontend, SVG, visual identity, 3D/WebGL, motion, QA, and modular architecture plugin for **Google Antigravity**. Bundles **69 verified, fully isolated skills** synced to official upstream repositories and empirical live UI inspection (zero broken cross-skill links, zero stubs, zero global scope pollution) alongside working Node.js and Python linters, OKLCH theme exporters, renderers, and searchable design databases.
+A production-grade frontend, SVG, visual identity, 3D/WebGL, motion, QA, and modular architecture plugin for **Google Antigravity**. Bundles **68 verified, fully isolated skills** synced to official upstream repositories and empirical live UI inspection (zero broken cross-skill links, zero stubs, zero global scope pollution, zero Playwright/headless browser bloat) alongside working Node.js and Python linters, OKLCH theme exporters, renderers, and searchable design databases.
 
 ---
 
@@ -19,12 +19,12 @@ A production-grade frontend, SVG, visual identity, 3D/WebGL, motion, QA, and mod
 | **`svg_cli.py`** | `skills/svg-precision-skill/scripts/svg_cli.py` | Spec-driven deterministic SVG builder, validator, and PNG renderer (with automatic headless Chrome/Edge fallback) |
 | **`svg_audit.py` / `render_png.py`** | `skills/logo-design/scripts/` | Brand-mark complexity/angle audit, 16px–512px PNG renderer, concept sheets, and 1,400+ SVG logo library search |
 | **`search.py` / `design_system.py`** | `skills/ui-ux-pro-max/scripts/` | Offline search across 40 validated CSV datasets (styles, palettes, font pairings, UX guidelines, icons, charts, stacks) |
-| **`impeccable` / `impeccable.cmd`** | `skills/impeccable/scripts/` | Context loader, live browser DOM inspector, and design command runner (`v4.13.1`) |
-| **`start.mjs` / `gate.mjs` / `consistency.mjs`** | `skills/design-taste-frontend/scripts/` | 10 Node.js scripts for `tasteskill 2.5.1` layout dealing, copy linting, photo fetching, performance & finish gates |
+| **`impeccable` / `impeccable.cmd`** | `skills/impeccable/scripts/` | Context loader, static CLI detector, and design command runner (`v4.13.1`) |
+| **`start.mjs` / `copy-lint.mjs`** | `skills/design-taste-frontend/scripts/` | Offline Node.js scripts for `tasteskill 2.5.1` layout dealing, copy linting, icon scanning & photo fetching |
 
 ---
 
-## Complete Skill Inventory (69 Isolated Skills)
+## Complete Skill Inventory (68 Isolated Skills)
 
 ### Layer A — Visual Taste, Brand Identity & Anti-Slop (10)
 | Skill | Upstream Source | Role |
@@ -95,19 +95,18 @@ A production-grade frontend, SVG, visual identity, 3D/WebGL, motion, QA, and mod
 | `web-artifacts-builder` | `anthropics/skills` | Multi-component React + Tailwind + shadcn HTML artifact builder with init/bundle scripts |
 | `design-mobile-apps` | `designed-by-ai/skills` | Mobile app screen design and touch-first React Native / HTML patterns |
 
-### Layer F — Performance, Accessibility, SEO & Browser QA (10)
+### Layer F — Performance, Accessibility, SEO & Code QA (9)
 | Skill | Upstream Source | Role |
 | :--- | :--- | :--- |
 | `core-web-vitals` | `addyosmani/web-quality-skills` | Field & lab optimization for LCP, INP, and CLS |
 | `performance` | `addyosmani/web-quality-skills` | End-to-end web loading, runtime profiling, RUM, and asset budgets |
-| `fix-layout-shift` | `emilkowalski/skills` | Root-cause diagnosis and elimination of cumulative layout shifts |
+| `fix-layout-shift` | `emilkowalski/skills` | Root-cause static diagnosis and elimination of cumulative layout shifts |
 | `accessibility` | `addyosmani/web-quality-skills` | WCAG 2.2 compliance, ARIA APG, focus traps, keyboard and screen-reader audits |
 | `seo` | `addyosmani/web-quality-skills` | Technical SEO, OpenGraph, JSON-LD structured data, sitemaps, and crawlability |
 | `best-practices` | `addyosmani/web-quality-skills` | Security headers, HTTPS, CSP, clean console, modern APIs, and image hygiene |
-| `web-quality-audit` | `addyosmani/web-quality-skills` | Unified Lighthouse & web quality auditing gate |
+| `web-quality-audit` | `addyosmani/web-quality-skills` | Unified web quality auditing checklist |
 | `web-design-guidelines` | `vercel-labs/agent-skills` | Web Interface Guidelines review for UX, touch targets, and contrast |
 | `break-ui` | `emilkowalski/skills` | Adversarial UI stress-testing with worst-case data (`CATALOG.md`) |
-| `webapp-testing` | `anthropics/skills` | Playwright automated functional & visual verification of running web apps |
 
 ### Layer G — Engineering Truth, Governance & Modular Architecture (10)
 | Skill | Upstream Source | Role |
@@ -137,4 +136,4 @@ python -m http.server 4173 --bind 127.0.0.1 --directory plugins/frontend-taste/s
 
 ## Scope Isolation
 
-All **69 skills** reside exclusively under `plugins/frontend-taste/skills/` (never duplicated into `~/.gemini/config/skills/`), guaranteeing clean uninstall/toggle lifecycles and zero cross-plugin name collisions.
+All **68 skills** reside exclusively under `plugins/frontend-taste/skills/` (never duplicated into `~/.gemini/config/skills/`), guaranteeing clean uninstall/toggle lifecycles and zero cross-plugin name collisions.
