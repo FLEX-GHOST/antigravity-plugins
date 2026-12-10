@@ -1,10 +1,10 @@
 ---
 name: design-vault-21st
 description: Design vault with 47 OKLCH Tailwind v4 themes, 27-rule ui_review.py, Zero-AI-Aura & 60/120fps WebGL/blur budgets, 21st.dev recipes (Liquid Glass, 3D folders, auth UI), 17,579 icons, and 122 fonts.
-version: 2.4.0
+version: 2.6.0
 license: MIT
 ---
-# 21st.dev Design Intelligence, Official Workflows & Component Vault (`v2.4.0`)
+# 21st.dev Design Intelligence, Official Workflows & Component Vault (`v2.6.0`)
 
 Verified design tokens, **9 official SHA-256-verified MIT `21st.dev` workflow skills** (`21st-design-runtime v1.1.1`), **47 complete Light+Dark OKLCH themes**, **6 runnable React 19 + CSS recipes**, an **Exa-verified Zero-AI-Aura Manifesto**, a **60/120 FPS Chromium Rendering & WebGL Budget**, and **2 offline zero-dependency Python CLIs** (`theme_vault.py` & 27-rule `ui_review.py`). See [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md) for full MIT / Apache-2.0 attribution.
 
@@ -15,7 +15,8 @@ Load only the reference matching your active task:
 | Task | File | Contents |
 | :--- | :--- | :--- |
 | **Zero-AI-Aura Manifesto (Exa-verified)** | [`references/zero-ai-slop-manifesto.md`](references/zero-ai-slop-manifesto.md) | Wave-1 & Wave-2 AI tell eradication (no radial hero glow, no faint dark grid, no neon shadows, no gradient text, no shouting eyebrows, no reflex cream+terracotta), Echo UI single-key-light physics, Jakub Krehel shadow-ring edges, `[hidden]` CSS guard |
-| **60/120 FPS Rendering & WebGL Budget (Exa-verified)** | [`references/rendering-60fps-budget.md`](references/rendering-60fps-budget.md) | Bans `backdrop-filter: url(#svg)` (Chromium `#404285923`), scroll-chrome blur stacking, WebGL-over-blur sync bubbles, `getBoundingClientRect()` in `rAF`, and perpetual idle `rAF`; enforces `<= 2` active WebGL contexts, demand-driven sleep, hoisted typed arrays, and `content-visibility: auto` |
+| **60/120 FPS Rendering & WebGL Budget (Exa-verified)** | [`references/rendering-60fps-budget.md`](references/rendering-60fps-budget.md) | 12 Chromium/Blink jank killers: bans `backdrop-filter: url(#svg)` (`#404285923`), `backdrop-filter` + `clip-path: path(...)` inside 3D containers (`#40241108`), `width`/CSS-var mutations in `rAF`, unpromoted moving children (`RasterTask` storms), live static `<canvas>` layers, `box-shadow` transitions, `void offsetWidth`, and idle `translate3d` bloat |
+| **Sensory Multi-World Sites & 240 Hz Physics Auth** | [`references/sensory-worlds-and-physics-auth.md`](references/sensory-worlds-and-physics-auth.md) | Full-bleed editorial sensory world architecture (beverage, haute parfumerie, culinary elliptical 2.5D conveyor + scroll-scrubbed layer assembly + interactive customizers) and 240 Hz rigid-body Falling Password collision/flick/checkmark auth physics |
 | **47 Light+Dark OKLCH themes & Tailwind v4** | [`references/themes-oklch.md`](references/themes-oklch.md) | 17 live `21st.dev` OKLCH themes + 30 `tweakcn` Apache-2.0 presets (`ΔL/ΔC = 0.0000`), `@theme inline` bridge, portability rule, 100 editor preset index |
 | **WebGL shaders, fluid physics & physical realism** | [`references/webgl-and-fluid-physics.md`](references/webgl-and-fluid-physics.md) | Production blueprints: coupled 2-substep 1D apparel rail collision + FLIP 360° spin modal, continuous `340×272` Bézier glass folders + progressive fBm optical canvas + SVG specular rims, dual-shader WebGL Liquid Checkout, SDF Metaball Navbar & Sobel-Bevel Prism Hero shaders, MIT `FlutedGlass` |
 | **Runnable React 19 + CSS recipes** | [`references/component-recipes.md`](references/component-recipes.md) | Copy-ready code: `LiquidGlassButton` + Toggle, Adaptive Material Workbench, Squash-Stretch `evenodd` Tab Bar, Expandable Sidebar, Weather/Music/Calendar suite, `GlassFolderCard`, `useRailPhysics`, `FanDeckCard`, fixed-DOM `CardWallet`, `AuthPanel` |

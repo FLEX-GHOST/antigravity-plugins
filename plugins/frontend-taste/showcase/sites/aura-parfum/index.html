@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>AURA — Haute Parfumerie · Six Sensory Worlds</title>
+  <link rel="icon" type="image/svg+xml" href="../../assets/kova-mark.svg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;0,700;1,400;1,600&family=JetBrains+Mono:wght@400;500&family=Outfit:wght@300;400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles/aura.css" />
+  <link rel="stylesheet" href="styles/aura-sections.css" />
+</head>
+<body data-world="rose-noir">
+  <canvas id="aura-veil-canvas" class="aura-veil-canvas" aria-hidden="true"></canvas>
+
+  <header class="aura-nav">
+    <div class="aura-wrap aura-nav-in">
+      <a class="aura-brand" href="#aura-stage">AURA</a>
+      <nav class="aura-nav-links" aria-label="AURA navigation">
+        <a href="#aura-stage">The House</a>
+        <a href="#pyramid">Notes</a>
+        <a href="#collection">Collection</a>
+        <a href="#matcher">Discover</a>
+      </nav>
+      <div class="aura-nav-right">
+        <button type="button" class="aura-bag-btn" id="aura-bag-btn">BAG (0)</button>
+        <a class="aura-back" href="../../index.html#worlds">← KOVA</a>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <section id="aura-stage" class="aura-hero" aria-label="Full-bleed interactive fragrance world showcase">
+      <img id="aura-wide-bg" class="aura-wide-bg" src="assets/rose-noir-wide.webp" alt="Rose Noir atmospheric scene" width="1600" height="900" decoding="async" />
+      <div id="aura-wm" class="aura-wm" aria-hidden="true">ROSE NOIR</div>
+      <div class="aura-fg-wrap" aria-hidden="true">
+        <img id="aura-fg-bottle" class="aura-fg-bottle" src="assets/rose-noir-fg.webp" alt="AURA Rose Noir luxury perfume flacon" width="675" height="900" decoding="async" />
+      </div>
+      <canvas id="aura-fx-canvas" class="aura-fx-canvas" aria-hidden="true"></canvas>
+
+      <div class="aura-wrap aura-hud-grid">
+        <div class="aura-copy" id="aura-copy">
+          <p class="aura-kicker" id="aura-kicker">FRAGRANCE 01 · FLORAL</p>
+          <h1 class="aura-title" id="aura-title">Rose Noir</h1>
+          <p class="aura-poetic" id="aura-poetic">The essence of desire.</p>
+          <p class="aura-desc" id="aura-desc"></p>
+          <div class="aura-note-tags" id="aura-note-tags"></div>
+          <a class="aura-cta-link" href="#pyramid">Discover The Scent</a>
+        </div>
+
+        <div aria-hidden="true"></div>
+
+        <aside class="aura-right-hud" id="aura-right-hud" aria-label="Active fragrance olfactory profile and ordering">
+          <span class="aura-hud-conc" id="aura-hud-conc">Extrait de Parfum · 32%</span>
+          <div class="aura-hud-notes" id="aura-hud-notes"></div>
+          <div class="aura-buy-row">
+            <div class="aura-sizes" role="group" aria-label="Bottle volume">
+              <button type="button" class="aura-size-btn" data-ml="50" aria-pressed="false">50ML</button>
+              <button type="button" class="aura-size-btn" data-ml="100" aria-pressed="true">100ML</button>
+            </div>
+            <span class="aura-price" id="aura-price">$265</span>
+          </div>
+          <button type="button" class="aura-add-btn" id="aura-add-btn">Add To Bag</button>
+          <p class="aura-toast" id="aura-toast" aria-live="polite"></p>
+        </aside>
+      </div>
+
+      <div class="aura-wrap aura-bottom-bar">
+        <span class="aura-scroll-hint">Scroll or swipe to explore</span>
+        <div class="aura-pager" aria-label="Fragrance world switcher">
+          <button type="button" class="aura-arrow" id="aura-prev" aria-label="Previous fragrance">‹</button>
+          <div class="aura-dots" id="aura-dots" role="tablist" aria-label="Fragrance worlds"></div>
+          <button type="button" class="aura-arrow" id="aura-next" aria-label="Next fragrance">›</button>
+        </div>
+        <span class="aura-counter" id="aura-counter">01 / 06</span>
+      </div>
+    </section>
+
+    <section id="pyramid" class="aura-sec">
+      <div class="aura-wrap">
+        <div class="aura-sec-head">
+          <p class="aura-kicker">OLFACTORY ARCHITECTURE</p>
+          <h2>Three temporal accords, composed in Grasse.</h2>
+        </div>
+        <div class="aura-pyramid-grid" id="aura-pyramid-grid"></div>
+      </div>
+    </section>
+
+    <section id="collection" class="aura-sec">
+      <div class="aura-wrap">
+        <div class="aura-sec-head">
+          <p class="aura-kicker">THE SIX-WORLD ATELIER</p>
+          <h2>Every bottle opens a distinct atmosphere.</h2>
+        </div>
+        <div class="aura-gallery-grid" id="aura-gallery-grid"></div>
+      </div>
+    </section>
+
+    <section id="matcher" class="aura-sec">
+      <div class="aura-wrap aura-matcher">
+        <div>
+          <p class="aura-kicker">BESPOKE CONSULTATION</p>
+          <h2>Find your signature atmosphere.</h2>
+          <div class="aura-group">
+            <span class="aura-lbl">Atmosphere</span>
+            <div class="aura-pills" id="aura-moods" role="radiogroup" aria-label="Preferred atmosphere"></div>
+          </div>
+          <div class="aura-group">
+            <span class="aura-lbl">Concentration</span>
+            <div class="aura-pills" id="aura-intensities" role="radiogroup" aria-label="Preferred concentration"></div>
+          </div>
+        </div>
+        <div class="aura-match-card">
+          <span class="aura-kicker">RECOMMENDED WORLD</span>
+          <h3 id="aura-match-name">Rose Noir</h3>
+          <p id="aura-match-desc"></p>
+          <button type="button" class="aura-add-btn" id="aura-match-go">Enter This World</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="aura-foot">
+    <div class="aura-wrap aura-foot-in">
+      <span>AURA HAUTE PARFUMERIE · GRASSE &amp; PARIS</span>
+      <a href="../../index.html#worlds">Return to KOVA Showcase</a>
+    </div>
+  </footer>
+
+  <script type="module" src="scripts/aura-app.js"></script>
+</body>
+</html>

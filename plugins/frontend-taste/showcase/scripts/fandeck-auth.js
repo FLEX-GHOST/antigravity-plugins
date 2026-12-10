@@ -1,3 +1,5 @@
+import { mountFallingPassword } from "./falling-password.js";
+
 const DECK_PLATES = [
   { id: "p1", code: "PLATE 01", title: "Refractive Optics", note: "Isolated z-index: 0 lens layer with 4.5:1 foreground contrast scrim.", tone: "cobalt" },
   { id: "p2", code: "PLATE 02", title: "Single Key Light", note: "145° upper-left directional lighting with zero floating AI halos.", tone: "terracotta" },
@@ -53,26 +55,19 @@ function mountDeck(root) {
 }
 
 function mountAuth(root) {
-  let mode = "password";
-  let showPw = false;
+  let mode = "falling";
 
   root.innerHTML = `
     <div class="segmented" role="radiogroup" aria-label="Authentication method">
-      <button type="button" id="auth-tab-pw" class="seg-btn" role="radio" aria-checked="true">Password</button>
+      <button type="button" id="auth-tab-falling" class="seg-btn" role="radio" aria-checked="true">Falling Physics</button>
       <button type="button" id="auth-tab-magic" class="seg-btn" role="radio" aria-checked="false">Magic Link</button>
       <button type="button" id="auth-tab-otp" class="seg-btn" role="radio" aria-checked="false">6-Digit OTP</button>
     </div>
-    <form id="kova-auth-form" class="auth-form" novalidate>
+    <div id="auth-falling-wrap"></div>
+    <form id="kova-auth-form" class="auth-form" novalidate hidden>
       <div class="field">
         <label for="auth-email">Work email</label>
         <input id="auth-email" name="email" type="email" autocomplete="email" placeholder="alex@kova.studio" required />
-      </div>
-      <div id="auth-pw-wrap" class="field">
-        <label for="auth-password">Password</label>
-        <div class="field-input-row">
-          <input id="auth-password" name="password" type="password" autocomplete="current-password" placeholder="Enter password" />
-          <button type="button" id="pw-toggle" class="pw-toggle" aria-pressed="false" aria-label="Show password">Show</button>
-        </div>
       </div>
       <div id="auth-otp-wrap" class="field" hidden>
         <label for="otp-0">One-time verification code</label>
@@ -80,35 +75,32 @@ function mountAuth(root) {
           ${Array.from({ length: 6 }, (_, i) => `<input id="otp-${i}" class="otp-slot" inputmode="numeric" maxlength="6" autocomplete="${i === 0 ? "one-time-code" : "off"}" aria-label="Digit ${i + 1}" />`).join("")}
         </div>
       </div>
-      <button type="submit" id="auth-submit" class="btn-primary">Sign in with password</button>
+      <button type="submit" id="auth-submit" class="btn-primary">Send one-time magic link</button>
+      <p id="auth-status" class="auth-status" aria-live="polite"></p>
     </form>
-    <div class="oauth-divider"><span>or continue with</span></div>
-    <div class="oauth-grid">
-      <button type="button" class="btn-outline" data-oauth="Google">Google</button>
-      <button type="button" class="btn-outline" data-oauth="GitHub">GitHub</button>
-    </div>
-    <p id="auth-status" class="auth-status" aria-live="polite"></p>
   `;
 
   const tabs = {
-    password: root.querySelector("#auth-tab-pw"),
+    falling: root.querySelector("#auth-tab-falling"),
     magic: root.querySelector("#auth-tab-magic"),
     otp: root.querySelector("#auth-tab-otp"),
   };
-  const pwWrap = root.querySelector("#auth-pw-wrap");
+  const fallingWrap = root.querySelector("#auth-falling-wrap");
+  const formEl = root.querySelector("#kova-auth-form");
   const otpWrap = root.querySelector("#auth-otp-wrap");
   const otpInputs = Array.from(root.querySelectorAll(".otp-slot"));
-  const pwInput = root.querySelector("#auth-password");
-  const pwToggle = root.querySelector("#pw-toggle");
   const submitBtn = root.querySelector("#auth-submit");
   const status = root.querySelector("#auth-status");
+
+  mountFallingPassword(fallingWrap);
 
   function setMode(next) {
     mode = next;
     Object.entries(tabs).forEach(([k, btn]) => btn.setAttribute("aria-checked", String(k === mode)));
-    pwWrap.hidden = mode !== "password";
+    fallingWrap.hidden = mode !== "falling";
+    formEl.hidden = mode === "falling";
     otpWrap.hidden = mode !== "otp";
-    submitBtn.textContent = mode === "password" ? "Sign in with password" : mode === "magic" ? "Send one-time magic link" : "Verify 6-digit code";
+    submitBtn.textContent = mode === "magic" ? "Send one-time magic link" : "Verify 6-digit code";
     status.textContent = "";
   }
 
@@ -118,14 +110,10 @@ function mountAuth(root) {
     slot.addEventListener("input", () => {
       const digits = slot.value.replace(/\D/g, "");
       if (!digits) { slot.value = ""; return; }
-      digits.slice(0, otpInputs.length - idx).split("").forEach((ch, offset) => {
-        otpInputs[idx + offset].value = ch;
-      });
+      digits.slice(0, otpInputs.length - idx).split("").forEach((ch, offset) => { otpInputs[idx + offset].value = ch; });
       otpInputs[Math.min(idx + digits.length, otpInputs.length - 1)].focus();
     });
-    slot.addEventListener("keydown", (e) => {
-      if (e.key === "Backspace" && !slot.value && idx > 0) otpInputs[idx - 1].focus();
-    });
+    slot.addEventListener("keydown", (e) => { if (e.key === "Backspace" && !slot.value && idx > 0) otpInputs[idx - 1].focus(); });
     slot.addEventListener("paste", (e) => {
       const digits = (e.clipboardData?.getData("text") || "").replace(/\D/g, "").slice(0, 6);
       if (!digits) return;
@@ -135,14 +123,7 @@ function mountAuth(root) {
     });
   });
 
-  pwToggle.addEventListener("click", () => {
-    showPw = !showPw;
-    pwInput.type = showPw ? "text" : "password";
-    pwToggle.textContent = showPw ? "Hide" : "Show";
-    pwToggle.setAttribute("aria-pressed", String(showPw));
-  });
-
-  root.querySelector("#kova-auth-form").addEventListener("submit", (e) => {
+  formEl.addEventListener("submit", (e) => {
     e.preventDefault();
     const email = root.querySelector("#auth-email").value.trim();
     if (!email || !email.includes("@")) { status.textContent = "Enter a valid work email first."; return; }
@@ -151,10 +132,6 @@ function mountAuth(root) {
       status.textContent = code.length === 6 ? `Verified OTP ${code} for ${email} (demo).` : "Enter all 6 digits to verify OTP.";
       return;
     }
-    status.textContent = mode === "password" ? `Authenticated ${email} via password flow (demo).` : `Sent magic link to ${email} (demo).`;
-  });
-
-  root.querySelectorAll("[data-oauth]").forEach((btn) => {
-    btn.addEventListener("click", () => { status.textContent = `OAuth redirect prepared for ${btn.dataset.oauth} (demo).`; });
+    status.textContent = `Sent magic link to ${email} (demo).`;
   });
 }

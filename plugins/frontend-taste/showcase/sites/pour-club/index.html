@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>THE POUR CLUB — Two Rituals. Eight Worlds.</title>
+  <link rel="icon" type="image/svg+xml" href="../../assets/kova-mark.svg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Syne:wght@700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles/pour.css" />
+  <link rel="stylesheet" href="styles/pour-sections.css" />
+</head>
+<body data-drink="classic-matcha">
+  <canvas id="pc-splash-canvas" class="pc-splash-canvas" aria-hidden="true"></canvas>
+
+  <header class="pc-nav">
+    <div class="pc-wrap pc-nav-in">
+      <a class="pc-brand" href="#pc-stage">THE POUR CLUB</a>
+      <nav class="pc-links" aria-label="The Pour Club sections">
+        <a href="#matcha-menu">Matcha</a>
+        <a href="#coffee-menu">Coffee</a>
+        <a href="#builder">Build a Pour</a>
+      </nav>
+      <div class="pc-nav-right">
+        <a class="pc-order-pill" href="#builder">Order Now</a>
+        <a class="pc-back" href="../../index.html#worlds">← KOVA</a>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <section id="pc-stage" class="pc-hero" aria-label="Interactive pouring beverage hero">
+      <div id="pc-wm" class="pc-wm" aria-hidden="true">MATCHA</div>
+      <canvas id="pc-fx-canvas" class="pc-fx-canvas" aria-hidden="true"></canvas>
+      <div id="pc-cup-wrap" class="pc-cup-wrap">
+        <img id="pc-cup-img" class="pc-cup-img" src="assets/classic-matcha-cut.webp" alt="Classic Matcha iced drink" width="840" height="1120" decoding="async" />
+      </div>
+
+      <div class="pc-wrap pc-hero-ui">
+        <div class="pc-copy" id="pc-copy">
+          <p class="pc-col-lbl" id="pc-col-lbl">Matcha Collection</p>
+          <h1 class="pc-title" id="pc-title">Classic Matcha</h1>
+          <p class="pc-tagline" id="pc-tagline">CEREMONIAL · UJI, KYOTO</p>
+          <p class="pc-desc" id="pc-desc"></p>
+          <div class="pc-tags" id="pc-tags"></div>
+          <a class="pc-cta-btn" href="#matcha-menu">Explore Drink</a>
+        </div>
+
+        <div class="pc-side-ctl">
+          <div class="pc-counter-box" aria-live="polite">
+            <span class="pc-num-big" id="pc-num-big">01</span>
+            <span class="pc-num-tot" id="pc-num-tot">/ 08</span>
+          </div>
+          <div class="pc-arrows">
+            <button type="button" class="pc-arrow" id="pc-prev" aria-label="Previous drink">‹</button>
+            <button type="button" class="pc-arrow" id="pc-next" aria-label="Next drink">›</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="pc-statement">
+      <div class="pc-wrap">
+        <h2 class="pc-big-head">GOOD MOOD.<em>GREAT POUR.</em></h2>
+        <div class="pc-stmt-row">
+          <p class="pc-stmt-copy">Eight signature drinks across two Japanese-inspired daily rituals. Stone-ground ceremonial Kyoto matcha whisked at 78°C and washed Ethiopian espresso pulled at 93°C.</p>
+          <a class="pc-cta-btn" href="#builder">Customize Yours</a>
+        </div>
+      </div>
+    </section>
+
+    <section id="matcha-menu" class="pc-menu-sec">
+      <div class="pc-wrap">
+        <div class="pc-row-head">
+          <h2>MATCHA</h2>
+          <span class="pc-row-rule" aria-hidden="true"></span>
+          <span class="pc-row-tag">01 — 04 · First Harvest Uji</span>
+        </div>
+        <div class="pc-grid-4" id="pc-matcha-grid"></div>
+      </div>
+    </section>
+
+    <section id="coffee-menu" class="pc-menu-sec">
+      <div class="pc-wrap">
+        <div class="pc-row-head">
+          <h2>COFFEE</h2>
+          <span class="pc-row-rule" aria-hidden="true"></span>
+          <span class="pc-row-tag">05 — 08 · Single-Origin Roast</span>
+        </div>
+        <div class="pc-grid-4" id="pc-coffee-grid"></div>
+      </div>
+    </section>
+
+    <section id="builder" class="pc-builder-sec">
+      <div class="pc-wrap pc-builder-grid">
+        <div>
+          <span class="pc-row-tag">LIVE POUR CUSTOMIZER</span>
+          <h2>Compose your cup layer by layer.</h2>
+          <div class="pc-opt-group"><span class="pc-opt-lbl">Base Ritual</span><div class="pc-pills" id="b-base" role="radiogroup" aria-label="Base ritual"></div></div>
+          <div class="pc-opt-group"><span class="pc-opt-lbl">Milk &amp; Cream</span><div class="pc-pills" id="b-milk" role="radiogroup" aria-label="Milk choice"></div></div>
+          <div class="pc-opt-group"><span class="pc-opt-lbl">Ice Density</span><div class="pc-pills" id="b-ice" role="radiogroup" aria-label="Ice density"></div></div>
+          <div class="pc-opt-group"><span class="pc-opt-lbl">Sweetness</span><div class="pc-pills" id="b-sweet" role="radiogroup" aria-label="Sweetness"></div></div>
+        </div>
+        <div class="pc-cup-card">
+          <div class="pc-glass-sim" aria-hidden="true">
+            <span class="pc-stream" id="cup-stream"></span>
+            <div class="pc-ice-cubes" id="cup-ice"><span></span><span></span><span></span></div>
+            <div class="pc-layer" id="cup-base"></div>
+            <div class="pc-layer" id="cup-milk"></div>
+          </div>
+          <h3 id="b-title">Oat Silk Ceremonial Matcha</h3>
+          <p class="pc-desc" id="b-summary"></p>
+          <button type="button" class="pc-cta-btn" id="b-order-btn">Queue Custom Pour</button>
+          <p class="pc-confirm" id="b-confirm" aria-live="polite"></p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="pc-foot">
+    <div class="pc-wrap pc-foot-in">
+      <span>THE POUR CLUB · TWO RITUALS. EIGHT WORLDS.</span>
+      <a href="../../index.html#worlds">Return to KOVA Showcase</a>
+    </div>
+  </footer>
+
+  <script type="module" src="scripts/pour-app.js"></script>
+</body>
+</html>

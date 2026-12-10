@@ -9,6 +9,7 @@ import { mountRail } from "./rail.js";
 import { mountCheckout } from "./checkout.js";
 import { mountFanDeckAndAuth } from "./fandeck-auth.js";
 import { mountLabAndDock } from "./lab-dock.js";
+import { mountWorldsHub } from "./worlds-hub.js";
 
 let allThemes = [];
 let activeTheme = null;
@@ -149,7 +150,8 @@ async function initThemeVault() {
   syncTelemetry();
 }
 
-flutedCtrl = mountFlutedGlass(document.getElementById("fluted-canvas"));
+mountFlutedGlass && (flutedCtrl = mountFlutedGlass(document.getElementById("fluted-canvas")));
+mountWorldsHub(document.getElementById("worlds-hub-root"));
 initLiquidButtons();
 initHeroSpecimenModes();
 initAnchorScroll();

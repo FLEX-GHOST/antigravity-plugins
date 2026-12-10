@@ -19,6 +19,8 @@
   <link rel="stylesheet" href="styles/checkout-card.css" />
   <link rel="stylesheet" href="styles/checkout-panel.css" />
   <link rel="stylesheet" href="styles/fandeck-auth.css" />
+  <link rel="stylesheet" href="styles/falling-password.css" />
+  <link rel="stylesheet" href="styles/worlds-hub.css" />
   <link rel="stylesheet" href="styles/glass-sidebar.css" />
   <link rel="stylesheet" href="styles/glass-suite.css" />
   <link rel="stylesheet" href="styles/glass-widgets.css" />
@@ -34,13 +36,13 @@
     <div class="container topbar-inner">
       <a class="brand" href="#hero" aria-label="KOVA Studio home"><img class="brand-mark" src="assets/kova-mark.svg" width="26" height="26" alt="" aria-hidden="true" /><span>KOVA Studio</span></a>
       <nav class="nav-links" aria-label="Primary sections">
+        <a href="#worlds">Sub-Sites</a>
         <a href="#glass-suite">Glass Suite</a>
         <a href="#stationery">Books &amp; Pens</a>
         <a href="#archive">Folders</a>
-        <a href="#rail">Apparel Rail</a>
-        <a href="#checkout">WebGL Checkout</a>
-        <a href="#systems">FanDeck &amp; OTP</a>
-        <a href="#craft-lab">Icons &amp; RTL</a>
+        <a href="#rail">Rail</a>
+        <a href="#checkout">Checkout</a>
+        <a href="#systems">Physics Auth</a>
       </nav>
       <div class="theme-bar" role="group" aria-label="Live 47 OKLCH theme switcher">
         <label class="sr-only" for="theme-select">Select from 47 OKLCH themes</label>
@@ -105,23 +107,22 @@
 
       <div class="container">
         <dl class="metric-strip" aria-label="Active system telemetry">
-          <div>
-            <dt>OKLCH Vault (47)</dt>
-            <dd id="metric-theme">21st Cobalt · Light</dd>
-          </div>
-          <div>
-            <dt>Corner Radius</dt>
-            <dd id="metric-radius">0.5rem</dd>
-          </div>
-          <div>
-            <dt>Lighting Model</dt>
-            <dd>145° Single Key · Zero Glow</dd>
-          </div>
-          <div>
-            <dt>UI Review Gate</dt>
-            <dd>27 Rules · 0 Findings</dd>
-          </div>
+          <div><dt>OKLCH Vault (47)</dt><dd id="metric-theme">21st Cobalt · Light</dd></div>
+          <div><dt>Corner Radius</dt><dd id="metric-radius">0.5rem</dd></div>
+          <div><dt>Full Sub-Sites</dt><dd>AURA · Pour Club · Sushi</dd></div>
+          <div><dt>UI Review Gate</dt><dd>27 Rules · 0 Findings</dd></div>
         </dl>
+      </div>
+    </section>
+
+    <section id="worlds" class="section">
+      <div class="container">
+        <div class="section-head">
+          <p class="section-index">00 / Full Standalone Sub-Sites (Sensory Product Worlds)</p>
+          <h2>Three complete multi-world sites built inside the showcase.</h2>
+          <p class="section-sub">Launch any standalone full-screen experience below — haute parfumerie, matcha &amp; espresso pouring rituals, and an elliptical Japanese sushi conveyor — each engineered for locked 60fps.</p>
+        </div>
+        <div id="worlds-hub-root"></div>
       </div>
     </section>
 
@@ -200,9 +201,9 @@
         </article>
 
         <article class="panel-card">
-          <p class="section-index">07 / Password, Magic Link &amp; 6-Digit OTP Auth</p>
-          <h2>Three sign-in modes with native hidden enforcement.</h2>
-          <p class="section-sub">Explicit labels above every input, native paste &amp; auto-advance across 6 OTP slots, solid primary submission, and clean outline OAuth controls.</p>
+          <p class="section-index">07 / 240 Hz Falling Password, Magic Link &amp; 6-Digit OTP</p>
+          <h2>Rigid-body gravity dots, flick collisions, and checkmark morph.</h2>
+          <p class="section-sub">Enter any wrong password to watch the dots spill and bounce off the Sign in &amp; OAuth buttons (flick them with your cursor!), or enter kova2026 to pull them into a checkmark.</p>
           <div id="auth-root" class="auth-root"></div>
         </article>
       </div>

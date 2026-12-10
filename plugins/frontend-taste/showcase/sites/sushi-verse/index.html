@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>SUSHI VERSE — The Art of Japanese Cuisine</title>
+  <link rel="icon" type="image/svg+xml" href="../../assets/kova-mark.svg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Noto+Serif+JP:wght@400;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles/sushi.css" />
+</head>
+<body data-dish="salmon-sensation">
+  <header class="sv-nav">
+    <div class="sv-wrap sv-nav-in">
+      <a class="sv-brand" href="#conveyor"><span class="sv-sun" aria-hidden="true"></span><span>SUSHI VERSE</span></a>
+      <nav class="sv-links" aria-label="Sushi Verse sections">
+        <a href="#conveyor">Conveyor</a>
+        <a href="#assembly">Layer Craft</a>
+        <a href="#composer">Build a Roll</a>
+        <a href="#collection">Six Dishes</a>
+      </nav>
+      <a class="sv-back" href="../../index.html#worlds">← KOVA Studio</a>
+    </div>
+  </header>
+
+  <canvas id="sv-sweep" class="sv-sweep-canvas" aria-hidden="true"></canvas>
+  <main>
+    <section id="conveyor" class="sv-hero" aria-label="Elliptical rotating sushi conveyor">
+      <canvas id="sv-ambient" class="sv-ambient-canvas" aria-hidden="true"></canvas>
+      <div class="sv-rising-sun" aria-hidden="true"></div>
+      <div class="sv-wrap sv-hero-in">
+        <div class="sv-hero-top">
+          <p class="sv-kicker" id="sv-kicker">WORLD 01 / 06 · EVERY BITE. A DIFFERENT WORLD.</p>
+          <h1 class="sv-title" id="sv-title">Salmon Sensation</h1>
+          <p class="sv-desc" id="sv-desc"></p>
+        </div>
+
+        <div class="sv-stage" id="sv-stage" role="group" aria-label="Drag or click any ceramic plate to rotate conveyor">
+          <div class="sv-track-ring" aria-hidden="true"></div>
+          <div class="sv-chopsticks" id="sv-chopsticks" data-lift="false" aria-hidden="true">
+            <span class="sv-stick sv-stick-a"></span>
+            <span class="sv-stick sv-stick-b"></span>
+          </div>
+          <div class="sv-plates" id="sv-plates"></div>
+        </div>
+
+        <div class="sv-hero-bar">
+          <div class="sv-ing-list" id="sv-ings"></div>
+          <div class="sv-actions">
+            <button type="button" class="sv-btn-gold" id="sv-lift-btn">Chopstick Lift</button>
+            <button type="button" class="sv-btn-ghost" id="sv-prev" aria-label="Previous plate">←</button>
+            <span class="sv-counter" id="sv-counter">01 / 06</span>
+            <button type="button" class="sv-btn-ghost" id="sv-next" aria-label="Next plate">→</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="assembly" class="sv-sec">
+      <div class="sv-wrap sv-asm-grid">
+        <div>
+          <p class="sv-kicker">01 · PRECISION IN EVERY LAYER</p>
+          <h2>Scrub to assemble five artisanal strata.</h2>
+          <p class="sv-desc">Move the scrub bar forward to compose each nigiri layer in exact order, or backward to separate the craft.</p>
+          <div class="sv-scrub-row">
+            <label for="sv-scrub-range" class="sv-scrub-lbl">Assembly progress</label>
+            <input id="sv-scrub-range" class="sv-range" type="range" min="0" max="100" value="35" />
+            <span class="sv-counter" id="sv-scrub-val">35%</span>
+          </div>
+          <ol class="sv-steps" id="sv-steps"></ol>
+        </div>
+        <div class="sv-asm-stage" id="sv-asm-stage" aria-hidden="true">
+          <div class="sv-asm-layer sv-l-scallion" data-layer="4"><span>Scallions &amp; Nikiri</span></div>
+          <div class="sv-asm-layer sv-l-sesame" data-layer="3"><span>Toasted Sesame</span></div>
+          <div class="sv-asm-layer sv-l-fish" data-layer="2"><span>Seared Atlantic Salmon</span></div>
+          <div class="sv-asm-layer sv-l-wasabi" data-layer="1"><span>Fresh Shizuoka Wasabi</span></div>
+          <div class="sv-asm-layer sv-l-rice" data-layer="0"><span>Warm Koshihikari Shari</span></div>
+          <div class="sv-ceramic-base"></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="composer" class="sv-sec">
+      <div class="sv-wrap sv-comp-grid">
+        <div>
+          <p class="sv-kicker">02 · BUILD YOUR OWN SUSHI</p>
+          <h2>Compose a custom omakase roll.</h2>
+          <div class="sv-opt-wrap"><span class="sv-opt-lbl">Rice Base</span><div class="sv-pills" id="c-rice" role="radiogroup" aria-label="Rice base"></div></div>
+          <div class="sv-opt-wrap"><span class="sv-opt-lbl">Outer Wrap</span><div class="sv-pills" id="c-wrap" role="radiogroup" aria-label="Outer wrap"></div></div>
+          <div class="sv-opt-wrap"><span class="sv-opt-lbl">Centerpiece</span><div class="sv-pills" id="c-fish" role="radiogroup" aria-label="Centerpiece"></div></div>
+          <div class="sv-opt-wrap"><span class="sv-opt-lbl">Finish &amp; Glaze</span><div class="sv-pills" id="c-sauce" role="radiogroup" aria-label="Finish glaze"></div></div>
+        </div>
+        <div class="sv-roll-card">
+          <div class="sv-maki-plate" aria-hidden="true">
+            <div class="sv-maki-ring" id="maki-wrap">
+              <div class="sv-maki-rice" id="maki-rice">
+                <div class="sv-maki-core" id="maki-fish"></div>
+                <span class="sv-maki-glaze" id="maki-sauce"></span>
+              </div>
+            </div>
+          </div>
+          <h3 class="sv-roll-title" id="sv-roll-title">Koshihikari Torched Salmon Maki</h3>
+          <p class="sv-desc" id="sv-roll-note"></p>
+          <button type="button" class="sv-btn-gold" id="sv-serve-btn">Plate Custom Roll</button>
+          <p class="sv-serve-msg" id="sv-serve-msg" aria-live="polite"></p>
+        </div>
+      </div>
+    </section>
+
+    <section id="collection" class="sv-sec">
+      <div class="sv-wrap">
+        <div class="sv-sec-head">
+          <p class="sv-kicker">03 · SIX DISHES. ONE EXTRAORDINARY EXPERIENCE.</p>
+          <h2>The Chef’s Six-World Collection.</h2>
+        </div>
+        <div class="sv-dish-grid" id="sv-dish-grid"></div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="sv-foot">
+    <div class="sv-wrap sv-foot-in">
+      <span>SUSHI VERSE · THE ART OF JAPANESE CUISINE</span>
+      <a href="../../index.html#worlds">Return to KOVA Showcase</a>
+    </div>
+  </footer>
+
+  <script type="module" src="scripts/sushi-app.js"></script>
+</body>
+</html>
