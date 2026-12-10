@@ -1,4 +1,5 @@
 import { mountFallingPassword } from "./falling-password.js";
+import { mountOrbitalOtp } from "./otp-orbital.js";
 
 const DECK_PLATES = [
   { id: "p1", code: "PLATE 01", title: "Refractive Optics", note: "Isolated z-index: 0 lens layer with 4.5:1 foreground contrast scrim.", tone: "cobalt" },
@@ -69,12 +70,7 @@ function mountAuth(root) {
         <label for="auth-email">Work email</label>
         <input id="auth-email" name="email" type="email" autocomplete="email" placeholder="alex@kova.studio" required />
       </div>
-      <div id="auth-otp-wrap" class="field" hidden>
-        <label for="otp-0">One-time verification code</label>
-        <div class="otp-row">
-          ${Array.from({ length: 6 }, (_, i) => `<input id="otp-${i}" class="otp-slot" inputmode="numeric" maxlength="6" autocomplete="${i === 0 ? "one-time-code" : "off"}" aria-label="Digit ${i + 1}" />`).join("")}
-        </div>
-      </div>
+      <div id="auth-otp-wrap" class="field" hidden></div>
       <button type="submit" id="auth-submit" class="btn-primary">Send one-time magic link</button>
       <p id="auth-status" class="auth-status" aria-live="polite"></p>
     </form>
@@ -88,11 +84,14 @@ function mountAuth(root) {
   const fallingWrap = root.querySelector("#auth-falling-wrap");
   const formEl = root.querySelector("#kova-auth-form");
   const otpWrap = root.querySelector("#auth-otp-wrap");
-  const otpInputs = Array.from(root.querySelectorAll(".otp-slot"));
   const submitBtn = root.querySelector("#auth-submit");
   const status = root.querySelector("#auth-status");
 
   mountFallingPassword(fallingWrap);
+  const otpCtrl = mountOrbitalOtp(otpWrap, (st, msg) => {
+    status.textContent = msg || "";
+    submitBtn.textContent = st === "success" ? "Verified" : st === "orbit" ? "Verifying…" : "Verify 6-digit code";
+  });
 
   function setMode(next) {
     mode = next;
@@ -102,36 +101,20 @@ function mountAuth(root) {
     otpWrap.hidden = mode !== "otp";
     submitBtn.textContent = mode === "magic" ? "Send one-time magic link" : "Verify 6-digit code";
     status.textContent = "";
+    if (mode === "otp") otpCtrl.reset(true);
   }
 
   Object.entries(tabs).forEach(([k, btn]) => btn.addEventListener("click", () => setMode(k)));
 
-  otpInputs.forEach((slot, idx) => {
-    slot.addEventListener("input", () => {
-      const digits = slot.value.replace(/\D/g, "");
-      if (!digits) { slot.value = ""; return; }
-      digits.slice(0, otpInputs.length - idx).split("").forEach((ch, offset) => { otpInputs[idx + offset].value = ch; });
-      otpInputs[Math.min(idx + digits.length, otpInputs.length - 1)].focus();
-    });
-    slot.addEventListener("keydown", (e) => { if (e.key === "Backspace" && !slot.value && idx > 0) otpInputs[idx - 1].focus(); });
-    slot.addEventListener("paste", (e) => {
-      const digits = (e.clipboardData?.getData("text") || "").replace(/\D/g, "").slice(0, 6);
-      if (!digits) return;
-      e.preventDefault();
-      digits.split("").forEach((ch, j) => { if (otpInputs[j]) otpInputs[j].value = ch; });
-      otpInputs[Math.min(digits.length, 5)].focus();
-    });
-  });
-
   formEl.addEventListener("submit", (e) => {
     e.preventDefault();
-    const email = root.querySelector("#auth-email").value.trim();
-    if (!email || !email.includes("@")) { status.textContent = "Enter a valid work email first."; return; }
+    const email = root.querySelector("#auth-email").value.trim() || "alex@kova.studio";
     if (mode === "otp") {
-      const code = otpInputs.map((i) => i.value).join("");
-      status.textContent = code.length === 6 ? `Verified OTP ${code} for ${email} (demo).` : "Enter all 6 digits to verify OTP.";
+      if (otpCtrl.getCode().length < 6) { status.textContent = "Enter all 6 digits or click Autofill 482910."; return; }
+      otpCtrl.verifyCurrent();
       return;
     }
+    if (!email.includes("@")) { status.textContent = "Enter a valid work email first."; return; }
     status.textContent = `Sent magic link to ${email} (demo).`;
   });
 }
