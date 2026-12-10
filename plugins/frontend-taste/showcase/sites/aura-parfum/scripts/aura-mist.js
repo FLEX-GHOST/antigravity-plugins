@@ -10,7 +10,7 @@ function buildVaporSprites(rgb, isLight) {
     const cx = 64, cy = 64;
     for (let k = 0; k < 15; k += 1) {
       const a = (k / 15) * Math.PI * 2 + s * 1.13 + (k % 3) * 0.41;
-      const dist = (k === 0 ? 0 : 7 + ((k * 17 + s * 11) % 24));
+      const dist = k === 0 ? 0 : 7 + ((k * 17 + s * 11) % 24);
       const lx = cx + Math.cos(a) * dist;
       const ly = cy + Math.sin(a) * dist * 0.84;
       const r = 20 + ((k * 13 + s * 7) % 24);
@@ -31,17 +31,12 @@ function buildVaporSprites(rgb, isLight) {
 }
 
 export function createAuraMist(canvas, host) {
-  if (!canvas || !host || REDUCED) {
-    return { spritz() {}, clear() {} };
-  }
+  if (!canvas || !host || REDUCED) return { spritz() {}, clear() {} };
   const ctx = canvas.getContext("2d");
   if (!ctx) return { spritz() {}, clear() {} };
 
   let w = 0, h = 0, raf = 0, lastT = 0, clock = 0;
-  const emitters = [];
-  const clouds = [];
-  const streaks = [];
-  const glints = [];
+  const emitters = [], clouds = [], streaks = [], glints = [];
   const spriteCache = new Map();
 
   function resize() {
@@ -59,56 +54,66 @@ export function createAuraMist(canvas, host) {
     return spriteCache.get(key);
   }
 
+  function trimPool(arr, max) {
+    if (arr.length > max) arr.splice(0, arr.length - max);
+  }
+
   function emitSlice(em, dt) {
     const t = 1 - em.rem / em.dur;
     const pressure = Math.sin(Math.min(1, t) * Math.PI);
     const sprites = getSprites(em.rgb, em.isLight);
-    const nStreaks = Math.max(5, Math.round((12 + pressure * 14) * (dt * 60)));
+
+    const nStreaks = Math.max(4, Math.round((11 + pressure * 13) * (dt * 60)));
     for (let i = 0; i < nStreaks; i += 1) {
-      const spread = (Math.random() - 0.5) * 0.44;
-      const ang = em.baseAng + spread;
-      const spd = (560 + Math.random() * 580) * (0.65 + 0.45 * pressure);
-      const life = 0.14 + Math.random() * 0.22;
+      const ang = em.baseAng + (Math.random() - 0.5) * 0.4;
+      const spd = (580 + Math.random() * 540) * (0.68 + 0.42 * pressure);
+      const life = 0.14 + Math.random() * 0.2;
       streaks.push({
         x: em.x + Math.cos(ang) * 2, y: em.y + Math.sin(ang) * 2, px: em.x, py: em.y,
-        vx: Math.cos(ang) * spd, vy: Math.sin(ang) * spd, w: 0.65 + Math.random() * 0.95,
+        vx: Math.cos(ang) * spd, vy: Math.sin(ang) * spd, w: 0.65 + Math.random() * 0.9,
         rgb: i % 3 === 0 ? em.rgb : "255, 253, 250", life, maxLife: life,
       });
     }
 
-    const nClouds = Math.max(2, Math.round((3.4 + pressure * 3.8) * (dt * 60)));
+    const nClouds = Math.max(2, Math.round((3.2 + pressure * 3.4) * (dt * 60)));
     for (let i = 0; i < nClouds; i += 1) {
-      const ang = em.baseAng + (Math.random() - 0.5) * 0.64;
-      const spd = (320 + Math.random() * 440) * (0.65 + 0.45 * pressure);
-      const life = 1.25 + Math.random() * 1.15;
+      const ang = em.baseAng + (Math.random() - 0.5) * 0.52;
+      const spd = (340 + Math.random() * 420) * (0.68 + 0.42 * pressure);
+      const life = 1.2 + Math.random() * 1.05;
       clouds.push({
         sprite: sprites[Math.floor(Math.random() * sprites.length)],
         x: em.x + Math.cos(ang) * (6 + Math.random() * 14), y: em.y + Math.sin(ang) * (6 + Math.random() * 14),
-        vx: Math.cos(ang) * spd, vy: Math.sin(ang) * spd, size: 24 + Math.random() * 24, grow: 64 + Math.random() * 68,
-        rot: Math.random() * Math.PI * 2, vr: (Math.random() - 0.5) * 1.4,
-        alpha: (em.isLight ? 0.58 : 0.48) + Math.random() * 0.22, isLight: em.isLight, life, maxLife: life,
+        vx: Math.cos(ang) * spd, vy: Math.sin(ang) * spd, dir: em.dir, seed: Math.random() * 6.28,
+        size: 24 + Math.random() * 22, grow: 62 + Math.random() * 64,
+        rot: Math.random() * Math.PI * 2, vr: (Math.random() - 0.5) * 1.35,
+        alpha: (em.isLight ? 0.58 : 0.46) + Math.random() * 0.2, isLight: em.isLight, life, maxLife: life,
       });
     }
 
-    const nGlints = Math.max(4, Math.round((8 + pressure * 10) * (dt * 60)));
+    const nGlints = Math.max(4, Math.round((7 + pressure * 9) * (dt * 60)));
     for (let i = 0; i < nGlints; i += 1) {
-      const ang = em.baseAng + (Math.random() - 0.5) * 0.68;
-      const spd = 290 + Math.random() * 520;
-      const life = 0.85 + Math.random() * 1.35;
+      const ang = em.baseAng + (Math.random() - 0.5) * 0.54;
+      const spd = 310 + Math.random() * 480;
+      const life = 0.85 + Math.random() * 1.25;
       glints.push({
-        x: em.x + Math.cos(ang) * 4, y: em.y + Math.sin(ang) * 4, vx: Math.cos(ang) * spd, vy: Math.sin(ang) * spd,
-        r: 0.65 + Math.random() * 1.35, phase: Math.random() * Math.PI * 2,
+        x: em.x + Math.cos(ang) * 4, y: em.y + Math.sin(ang) * 4,
+        vx: Math.cos(ang) * spd, vy: Math.sin(ang) * spd, dir: em.dir, seed: Math.random() * 6.28,
+        r: 0.65 + Math.random() * 1.3, phase: Math.random() * Math.PI * 2,
         rgb: em.isLight ? (i % 2 === 0 ? "178, 130, 52" : "255, 255, 255") : (i % 2 === 0 ? "255, 253, 248" : em.rgb),
         life, maxLife: life,
       });
     }
+
+    trimPool(streaks, 260);
+    trimPool(clouds, 145);
+    trimPool(glints, 240);
   }
 
   function drawNozzleCone(em) {
     const t = 1 - em.rem / em.dur;
     const p = Math.sin(Math.min(1, t) * Math.PI);
     const len = 115 + p * 125;
-    const spread = 0.26 + t * 0.08;
+    const spread = 0.25 + t * 0.07;
     ctx.save();
     ctx.globalCompositeOperation = em.isLight ? "source-over" : "screen";
     ctx.translate(em.x, em.y);
@@ -145,15 +150,17 @@ export function createAuraMist(canvas, host) {
       if (em.rem <= 0) emitters.splice(i, 1);
     }
 
-    const dragCloud = Math.exp(-dt * 3.85);
+    const dragCloud = Math.exp(-dt * 3.6);
     for (let i = clouds.length - 1; i >= 0; i -= 1) {
       const p = clouds[i];
       p.life -= dt;
       if (p.life <= 0) { clouds.splice(i, 1); continue; }
-      const nx = p.x * 0.0064 + clock * 0.52;
-      const ny = p.y * 0.0064 - clock * 0.34;
-      p.vx = p.vx * dragCloud + Math.cos(ny * 2.1 + Math.sin(nx * 1.5)) * 52 * dt;
-      p.vy = p.vy * dragCloud + (-Math.sin(nx * 2.1 + Math.cos(ny * 1.4)) * 44 - 24) * dt;
+      const waveX = Math.sin(p.y * 0.014 + clock * 1.4 + p.seed) * 18;
+      const waveY = Math.cos(p.x * 0.013 + clock * 1.2 + p.seed) * 16;
+      p.vx = p.vx * dragCloud + p.dir * (36 + waveX) * dt;
+      p.vy = p.vy * dragCloud + (-38 + waveY) * dt;
+      if (p.vx * p.dir < 12) p.vx = p.dir * 12;
+      if (p.vy > -8) p.vy = -8;
       p.x += p.vx * dt;
       p.y += p.vy * dt;
       p.rot += p.vr * dt;
@@ -170,7 +177,7 @@ export function createAuraMist(canvas, host) {
       ctx.restore();
     }
 
-    const dragStreak = Math.exp(-dt * 6.4);
+    const dragStreak = Math.exp(-dt * 6.2);
     ctx.lineCap = "round";
     for (let i = streaks.length - 1; i >= 0; i -= 1) {
       const s = streaks[i];
@@ -191,15 +198,17 @@ export function createAuraMist(canvas, host) {
       ctx.stroke();
     }
 
-    const dragGlint = Math.exp(-dt * 4.3);
+    const dragGlint = Math.exp(-dt * 4.1);
     for (let i = glints.length - 1; i >= 0; i -= 1) {
       const d = glints[i];
       d.life -= dt;
       if (d.life <= 0) { glints.splice(i, 1); continue; }
-      const nx = d.x * 0.0072 + clock * 0.6;
-      const ny = d.y * 0.0072 - clock * 0.3;
-      d.vx = d.vx * dragGlint + Math.cos(ny * 2.2) * 34 * dt;
-      d.vy = d.vy * dragGlint + (-Math.sin(nx * 2.2) * 28 - 10) * dt;
+      const wX = Math.sin(d.y * 0.015 + clock * 1.5 + d.seed) * 14;
+      const wY = Math.cos(d.x * 0.014 + clock * 1.3 + d.seed) * 12;
+      d.vx = d.vx * dragGlint + d.dir * (26 + wX) * dt;
+      d.vy = d.vy * dragGlint + (-26 + wY) * dt;
+      if (d.vx * d.dir < 8) d.vx = d.dir * 8;
+      if (d.vy > -6) d.vy = -6;
       d.x += d.vx * dt;
       d.y += d.vy * dt;
       const a = Math.pow(Math.max(0, d.life / d.maxLife), 0.9);
@@ -222,8 +231,10 @@ export function createAuraMist(canvas, host) {
 
   return {
     spritz(ox, oy, rgb, sprayDir, isLight) {
-      const baseAng = sprayDir < 0 ? -Math.PI * 0.87 : -Math.PI * 0.13;
-      emitters.push({ x: ox, y: oy, rgb, baseAng, isLight, rem: 0.23, dur: 0.23 });
+      const dir = sprayDir < 0 ? -1 : 1;
+      const baseAng = dir < 0 ? -Math.PI * 0.82 : -Math.PI * 0.18;
+      emitters.push({ x: ox, y: oy, rgb, dir, baseAng, isLight, rem: 0.22, dur: 0.22 });
+      trimPool(emitters, 3);
       if (!raf) raf = requestAnimationFrame(step);
     },
     clear() {

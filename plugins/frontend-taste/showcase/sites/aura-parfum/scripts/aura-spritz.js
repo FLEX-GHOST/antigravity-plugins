@@ -11,6 +11,7 @@ export function createAuraSpritz({ stageEl, hitEl, bodyEl, capEl, atomizerEl, at
   let lastTake = -1;
   let lastSprayAt = 0;
   let uncapped = false;
+  let opening = false;
   let sprayTimer = 0;
   let pressTimer = 0;
   let recapTimer = 0;
@@ -111,21 +112,27 @@ export function createAuraSpritz({ stageEl, hitEl, bodyEl, capEl, atomizerEl, at
     }, 2200);
   }
 
-  function measureOrifice() {
+  function measureOrifice(capDir) {
     const sr = stageEl.getBoundingClientRect();
-    const or = orificeEl.getBoundingClientRect();
-    return { x: or.left + or.width * 0.5 - sr.left, y: or.top + or.height * 0.5 - sr.top };
+    const ar = atomizerEl.getBoundingClientRect();
+    const xRatio = capDir < 0 ? 0.655 : 0.345;
+    return { x: ar.left + ar.width * xRatio - sr.left, y: ar.top + ar.height * 0.44 - sr.top };
   }
 
   function firePress(world, onSpray) {
     clearTimeout(pressTimer);
-    const pos = measureOrifice();
-    hitEl.dataset.pressing = "true";
+    const pos = measureOrifice(world.nozzle.capDir);
+    if (hitEl.dataset.pressing === "true") {
+      hitEl.dataset.pressing = "false";
+      requestAnimationFrame(() => { hitEl.dataset.pressing = "true"; });
+    } else {
+      hitEl.dataset.pressing = "true";
+    }
     playRealSpritz();
-    onSpray(pos.x, pos.y + 5, world.mistRgb, -world.nozzle.capDir, Boolean(world.nozzle.light));
+    onSpray(pos.x, pos.y, world.mistRgb, -world.nozzle.capDir, Boolean(world.nozzle.light));
     pressTimer = setTimeout(() => {
       hitEl.dataset.pressing = "false";
-    }, 220);
+    }, 185);
     scheduleRecap();
   }
 
@@ -133,11 +140,15 @@ export function createAuraSpritz({ stageEl, hitEl, bodyEl, capEl, atomizerEl, at
     prime();
     if (!uncapped) {
       uncapped = true;
+      opening = true;
       hitEl.dataset.uncapped = "true";
       playClip(CAP_OFF_URL, 0.52, 0.025);
       clearTimeout(sprayTimer);
-      sprayTimer = setTimeout(() => firePress(world, onSpray), 320);
-    } else {
+      sprayTimer = setTimeout(() => {
+        opening = false;
+        firePress(world, onSpray);
+      }, 320);
+    } else if (!opening) {
       firePress(world, onSpray);
     }
   }
@@ -145,6 +156,7 @@ export function createAuraSpritz({ stageEl, hitEl, bodyEl, capEl, atomizerEl, at
   function cancel() {
     clearTimers();
     uncapped = false;
+    opening = false;
     hitEl.dataset.uncapped = "false";
     hitEl.dataset.pressing = "false";
   }
