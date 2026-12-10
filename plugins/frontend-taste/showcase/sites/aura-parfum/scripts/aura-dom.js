@@ -12,6 +12,7 @@ export function applyChrome(lang, dict, worlds, active, vol, catFilter, matchSta
   $("aura-back-txt").textContent = dict.backKova;
   $("aura-lang-btn").textContent = lang === "ar" ? "EN" : "عربي";
   $("aura-discover-btn").textContent = dict.discover;
+  $("aura-spritz-txt").textContent = dict.spritzBtn;
   $("aura-add-btn").textContent = dict.addBag;
   $("aura-scroll-hint").textContent = dict.scrollHint;
   $("aura-bottle-hit").setAttribute("aria-label", dict.spritzLbl);
@@ -146,5 +147,3 @@ export function renderBagDrawer(bagBtn, drawer, bag, giftWrap, dict) {
       `).join("")
     : `<p class="aura-bag-empty">${dict.bagEmpty}</p>`;
 }
-
-export function playMistWhisper() {}

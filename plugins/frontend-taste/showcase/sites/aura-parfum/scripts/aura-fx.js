@@ -3,15 +3,9 @@ const REDUCED = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 function makeAmbientPool(n) {
   return Array.from({ length: n }, (_, i) => ({
     x: i % 2 === 0 ? 0.06 + ((i * 23) % 28) / 100 : 0.66 + ((i * 29) % 28) / 100,
-    y: ((i * 41 + 13) % 100) / 100,
-    ox: 0,
-    oy: 0,
-    vx: (((i * 17) % 9) - 4) * 2.2,
-    vy: 5 + (i % 5) * 2.6,
-    size: 3.5 + (i % 5) * 2.1,
-    rot: (i * 0.91) % (Math.PI * 2),
-    vr: ((i % 2) * 2 - 1) * (0.32 + (i % 3) * 0.14),
-    phase: i * 1.17,
+    y: ((i * 41 + 13) % 100) / 100, ox: 0, oy: 0,
+    vx: (((i * 17) % 9) - 4) * 2.2, vy: 5 + (i % 5) * 2.6, size: 3.5 + (i % 5) * 2.1,
+    rot: (i * 0.91) % (Math.PI * 2), vr: ((i % 2) * 2 - 1) * (0.32 + (i % 3) * 0.14), phase: i * 1.17,
   }));
 }
 
@@ -29,11 +23,8 @@ export function createAuraAtmosphere(canvas, host) {
   const ctx = canvas.getContext("2d");
   if (!ctx) return { setKind() {}, setCursor() {}, disperse() {}, spritz() {} };
 
-  let w = 0, h = 0, raf = 0, lastT = 0, clock = 0, visible = false, kind = "oudsmoke";
-  let curX = -9999, curY = -9999;
-  const ambient = makeAmbientPool(18);
-  const bursts = [];
-  const blooms = [];
+  let w = 0, h = 0, raf = 0, lastT = 0, clock = 0, visible = false, kind = "oudsmoke", curX = -9999, curY = -9999;
+  const ambient = makeAmbientPool(18), bursts = [], blooms = [], jets = [];
 
   function resize() {
     const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
@@ -103,6 +94,28 @@ export function createAuraAtmosphere(canvas, host) {
     }
   }
 
+  function drawJetCone(j, t) {
+    const len = 24 + t * 185;
+    const spread = 0.24 + t * 0.16;
+    const a = Math.sin(t * Math.PI) * 0.44;
+    ctx.save();
+    ctx.translate(j.x, j.y);
+    ctx.rotate(j.ang);
+    const g = ctx.createLinearGradient(0, 0, len, 0);
+    g.addColorStop(0, `rgba(255, 255, 255, ${(a * 1.15).toFixed(3)})`);
+    g.addColorStop(0.28, `rgba(${j.rgb}, ${(a * 0.78).toFixed(3)})`);
+    g.addColorStop(1, `rgba(${j.rgb}, 0)`);
+    ctx.fillStyle = g;
+    ctx.beginPath();
+    ctx.moveTo(0, -1.5);
+    ctx.lineTo(len, -len * Math.tan(spread));
+    ctx.arc(0, 0, len, -spread, spread);
+    ctx.lineTo(0, 1.5);
+    ctx.closePath();
+    ctx.fill();
+    ctx.restore();
+  }
+
   function step(now) {
     raf = 0;
     if (!visible || document.hidden) { lastT = 0; return; }
@@ -126,6 +139,13 @@ export function createAuraAtmosphere(canvas, host) {
       g.addColorStop(1, `rgba(${b.rgb}, 0)`);
       ctx.fillStyle = g;
       ctx.fillRect(0, 0, w, h);
+    }
+
+    for (let i = jets.length - 1; i >= 0; i -= 1) {
+      const j = jets[i];
+      j.life -= dt;
+      if (j.life <= 0) { jets.splice(i, 1); continue; }
+      drawJetCone(j, 1 - j.life / j.maxLife);
     }
 
     for (let i = 0; i < ambient.length; i += 1) {
@@ -157,13 +177,22 @@ export function createAuraAtmosphere(canvas, host) {
       b.life -= dt;
       if (b.life <= 0) { bursts.splice(i, 1); continue; }
       b.vx *= b.drag;
-      b.vy *= b.drag;
+      b.vy = b.vy * b.drag + (b.lift || 0) * dt;
       b.x += b.vx * dt;
       b.y += b.vy * dt;
       b.rot += b.vr * dt;
-      const a = Math.max(0, Math.pow(b.life / b.maxLife, 0.72));
-      if (b.isMist) fillDot(ctx, b.x, b.y, b.size * (1.7 - a * 0.7), `rgba(${b.rgb}, ${(a * 0.56).toFixed(3)})`);
-      else drawElement(b.kind, b.x, b.y, b.size, b.rot, clock * 1.8 + b.phase, i, a);
+      const a = Math.max(0, Math.pow(b.life / b.maxLife, 0.78));
+      if (b.isVapor) {
+        const r = b.size * (2.6 - a * 1.45);
+        const g = ctx.createRadialGradient(b.x, b.y, 0, b.x, b.y, r);
+        g.addColorStop(0, `rgba(${b.rgb}, ${(a * 0.24).toFixed(3)})`);
+        g.addColorStop(1, `rgba(${b.rgb}, 0)`);
+        fillDot(ctx, b.x, b.y, r, g);
+      } else if (b.isMist) {
+        fillDot(ctx, b.x, b.y, b.size * (1.35 - a * 0.35), `rgba(${b.rgb}, ${(a * 0.72).toFixed(3)})`);
+      } else {
+        drawElement(b.kind, b.x, b.y, b.size, b.rot, clock * 1.8 + b.phase, i, a);
+      }
     }
     raf = requestAnimationFrame(step);
   }
@@ -188,13 +217,23 @@ export function createAuraAtmosphere(canvas, host) {
       }
       wake();
     },
-    spritz(rgb) {
-      const ox = w * 0.5, oy = h * 0.23;
-      for (let i = 0; i < 38; i += 1) {
-        const ang = (Math.random() - 0.5) * Math.PI * 1.25 - Math.PI / 2;
-        const spd = 95 + Math.random() * 250;
-        const maxLife = 0.68 + Math.random() * 0.52;
-        bursts.push({ isMist: true, rgb, x: ox, y: oy, vx: Math.cos(ang) * spd, vy: Math.sin(ang) * spd * 0.7, size: 2 + Math.random() * 4.5, rot: 0, vr: 0, phase: 0, drag: 0.94, life: maxLife, maxLife });
+    spritz(ox, oy, rgb, sprayDir = -1) {
+      const sx = Number.isFinite(ox) ? ox : w * 0.5;
+      const sy = Number.isFinite(oy) ? oy : h * 0.23;
+      const baseAng = sprayDir < 0 ? -Math.PI * 0.78 : -Math.PI * 0.22;
+      jets.push({ x: sx, y: sy, ang: baseAng, rgb, life: 0.21, maxLife: 0.21 });
+      for (let i = 0; i < 54; i += 1) {
+        const ang = baseAng + (Math.random() - 0.5) * 0.58;
+        const spd = 240 + Math.random() * 440;
+        const maxLife = 0.55 + Math.random() * 0.65;
+        const useWhite = i % 3 === 0 ? "255, 255, 255" : rgb;
+        bursts.push({ isMist: true, isVapor: false, rgb: useWhite, x: sx + Math.cos(ang) * 4, y: sy + Math.sin(ang) * 4, vx: Math.cos(ang) * spd, vy: Math.sin(ang) * spd, lift: -26, size: 0.95 + Math.random() * 1.9, rot: 0, vr: 0, phase: 0, drag: 0.905, life: maxLife, maxLife });
+      }
+      for (let i = 0; i < 24; i += 1) {
+        const ang = baseAng + (Math.random() - 0.5) * 0.64;
+        const spd = 140 + Math.random() * 270;
+        const maxLife = 0.85 + Math.random() * 0.75;
+        bursts.push({ isMist: false, isVapor: true, rgb, x: sx + Math.cos(ang) * 14, y: sy + Math.sin(ang) * 14, vx: Math.cos(ang) * spd, vy: Math.sin(ang) * spd, lift: -18, size: 11 + Math.random() * 16, rot: 0, vr: 0, phase: 0, drag: 0.918, life: maxLife, maxLife });
       }
       wake();
     },

@@ -1,7 +1,8 @@
 import { AURA_WORLDS } from "./aura-data.js";
-import { applyChrome, playMistWhisper, renderBagDrawer, renderGallery, renderWorldText } from "./aura-dom.js";
+import { applyChrome, renderBagDrawer, renderGallery, renderWorldText } from "./aura-dom.js";
 import { createAuraAtmosphere } from "./aura-fx.js";
 import { I18N } from "./aura-i18n.js";
+import { createAuraSpritz } from "./aura-spritz.js";
 
 const REDUCED = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 const EASE = "cubic-bezier(0.22, 1, 0.36, 1)";
@@ -12,24 +13,26 @@ let busy = false, wheelLock = 0, heroRect = null, activeAnims = [];
 const bag = [];
 const matchState = { mood: "royal", intensity: "extrait" };
 
-const stage = $("aura-stage");
-const bgPrev = $("aura-bg-prev");
-const bgCurr = $("aura-bg-curr");
-const bottlePrev = $("aura-bottle-prev");
-const bottleCurr = $("aura-bottle-curr");
-const bottleHit = $("aura-bottle-hit");
-const wmEl = $("aura-wm");
-const copyBox = $("aura-copy");
-const rightHud = $("aura-right-hud");
-const bagDrawer = $("aura-bag-drawer");
+const stage = $("aura-stage"), bgPrev = $("aura-bg-prev"), bgCurr = $("aura-bg-curr");
+const bottlePrev = $("aura-bottle-prev"), flaconRig = $("aura-flacon-rig"), bottleHit = $("aura-bottle-hit");
+const wmEl = $("aura-wm"), copyBox = $("aura-copy"), rightHud = $("aura-right-hud"), bagDrawer = $("aura-bag-drawer");
 const fx = createAuraAtmosphere($("aura-fx-canvas"), stage);
+const spritzCtrl = createAuraSpritz({
+  stageEl: stage, hitEl: bottleHit, bodyEl: $("aura-body-curr"),
+  capEl: $("aura-cap-curr"), atomizerEl: $("aura-atomizer"), orificeEl: $("aura-orifice-anchor"),
+});
+
+function fireSpritz() {
+  spritzCtrl.trigger(AURA_WORLDS[active], (ox, oy, rgb, dir) => fx.spritz(ox, oy, rgb, dir));
+}
 
 function preloadNeighbors(idx) {
   const n = AURA_WORLDS.length;
   [-1, 1].forEach((step) => {
     const w = AURA_WORLDS[(idx + step + n) % n];
     new Image().src = w.bg;
-    new Image().src = w.bottle;
+    new Image().src = w.body;
+    new Image().src = w.cap;
   });
 }
 
@@ -45,11 +48,11 @@ function syncMatcher() {
 
 function mountWorldImmediate(idx) {
   const w = AURA_WORLDS[idx];
+  spritzCtrl.cancel();
   document.body.dataset.world = w.id;
   fx.setKind(w.fx);
   bgCurr.src = w.bg;
-  bottleCurr.src = w.bottle;
-  bottleCurr.alt = w[lang].name;
+  spritzCtrl.applyWorld(w, lang);
   wmEl.textContent = w[lang].wm;
   renderWorldText(w, idx, AURA_WORLDS.length, lang, vol, I18N[lang]);
   preloadNeighbors(idx);
@@ -60,6 +63,7 @@ function goWorld(nextIdx, explicitDir) {
   const target = ((nextIdx % n) + n) % n;
   if (target === active || busy) return;
   busy = true;
+  spritzCtrl.cancel();
 
   const prevWorld = AURA_WORLDS[active];
   const nextWorld = AURA_WORLDS[target];
@@ -73,8 +77,7 @@ function goWorld(nextIdx, explicitDir) {
   bgPrev.src = prevWorld.bg;
   bottlePrev.src = prevWorld.bottle;
   bgCurr.src = nextWorld.bg;
-  bottleCurr.src = nextWorld.bottle;
-  bottleCurr.alt = nextWorld[lang].name;
+  spritzCtrl.applyWorld(nextWorld, lang);
   document.body.dataset.world = nextWorld.id;
   fx.setKind(nextWorld.fx);
   wmEl.textContent = nextWorld[lang].wm;
@@ -89,7 +92,7 @@ function goWorld(nextIdx, explicitDir) {
       { opacity: 1, transform: "translate3d(0, 0, 0) scale(1) rotate(0deg)" },
       { opacity: 0, transform: `translate3d(${-visualDir * 135}px, -18px, 0) scale(0.84) rotate(${-visualDir * 6}deg)` },
     ], { duration: 540, easing: "cubic-bezier(0.32, 0, 0.67, 0)", fill: "forwards" }),
-    bottleCurr.animate([
+    flaconRig.animate([
       { opacity: 0, transform: `translate3d(${visualDir * 135}px, 22px, 0) scale(0.88) rotate(${visualDir * 5}deg)` },
       { opacity: 1, transform: "translate3d(0, 0, 0) scale(1) rotate(0deg)" },
     ], { duration: 780, easing: EASE }),
@@ -104,12 +107,8 @@ function goWorld(nextIdx, explicitDir) {
   ];
 
   Array.from(copyBox.children).forEach((el, k) => {
-    activeAnims.push(el.animate([
-      { opacity: 0, transform: "translate3d(0, 14px, 0)" },
-      { opacity: 1, transform: "translate3d(0, 0, 0)" },
-    ], { duration: 520, delay: 60 + k * 45, easing: EASE, fill: "backwards" }));
+    activeAnims.push(el.animate([{ opacity: 0, transform: "translate3d(0, 14px, 0)" }, { opacity: 1, transform: "translate3d(0, 0, 0)" }], { duration: 520, delay: 60 + k * 45, easing: EASE, fill: "backwards" }));
   });
-
   setTimeout(() => { busy = false; }, 680);
 }
 
@@ -123,7 +122,10 @@ $("aura-lang-btn").addEventListener("click", () => {
 $("aura-dots").addEventListener("click", (e) => { const b = e.target.closest("[data-idx]"); if (b) goWorld(Number(b.dataset.idx)); });
 $("aura-prev").addEventListener("click", () => goWorld(active - 1, -1));
 $("aura-next").addEventListener("click", () => goWorld(active + 1, 1));
-bottleHit.addEventListener("click", () => { fx.spritz(AURA_WORLDS[active].mistRgb); playMistWhisper(); });
+bottleHit.addEventListener("pointerdown", () => spritzCtrl.prime());
+bottleHit.addEventListener("click", fireSpritz);
+$("aura-spritz-btn").addEventListener("pointerdown", () => spritzCtrl.prime());
+$("aura-spritz-btn").addEventListener("click", fireSpritz);
 
 document.querySelectorAll(".aura-size-btn").forEach((btn) => {
   btn.addEventListener("click", () => {
@@ -151,7 +153,7 @@ $("aura-add-btn").addEventListener("click", () => {
   $("aura-bag-status").textContent = "";
   renderBagDrawer($("aura-bag-btn"), bagDrawer, bag, giftWrap, d);
   $("aura-toast").textContent = d.addedMsg(w[lang].name, d.volLabels[vol], `$${price}`);
-  fx.spritz(w.mistRgb);
+  fireSpritz();
   openBagDrawer();
 });
 

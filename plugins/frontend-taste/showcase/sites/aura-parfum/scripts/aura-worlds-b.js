@@ -11,7 +11,10 @@ export const AURA_WORLDS_B = [
     prices: { 12: 135, 50: 180, 100: 250 },
     bg: "assets/vanilla-silk-bg.webp",
     bottle: "assets/vanilla-silk-bottle.webp",
+    body: "assets/vanilla-silk-body.webp",
+    cap: "assets/vanilla-silk-cap.webp",
     card: "assets/vanilla-silk-card.webp",
+    nozzle: { x: 50.61, y: 37.66, w: 7.8, capDir: -1, tone: "champagne" },
     mistRgb: "212, 178, 122",
     ar: {
       family: "غورماند حريري",
@@ -54,7 +57,10 @@ export const AURA_WORLDS_B = [
     prices: { 12: 140, 50: 190, 100: 260 },
     bg: "assets/wild-forest-bg.webp",
     bottle: "assets/wild-forest-bottle.webp",
+    body: "assets/wild-forest-body.webp",
+    cap: "assets/wild-forest-cap.webp",
     card: "assets/wild-forest-card.webp",
+    nozzle: { x: 48.66, y: 24.15, w: 9.76, capDir: 1, tone: "copper" },
     mistRgb: "164, 214, 132",
     ar: {
       family: "خشبي · عشبي",
@@ -97,7 +103,10 @@ export const AURA_WORLDS_B = [
     prices: { 12: 155, 50: 205, 100: 285 },
     bg: "assets/midnight-bg.webp",
     bottle: "assets/midnight-bottle.webp",
+    body: "assets/midnight-body.webp",
+    cap: "assets/midnight-cap.webp",
     card: "assets/midnight-card.webp",
+    nozzle: { x: 52.07, y: 35.53, w: 9.27, capDir: -1, tone: "onyx" },
     mistRgb: "194, 152, 244",
     ar: {
       family: "شرقي ليلي",
@@ -140,7 +149,10 @@ export const AURA_WORLDS_B = [
     prices: { 12: 160, 50: 215, 100: 295 },
     bg: "assets/white-saffron-bg.webp",
     bottle: "assets/white-saffron-bottle.webp",
+    body: "assets/white-saffron-body.webp",
+    cap: "assets/white-saffron-cap.webp",
     card: "assets/white-saffron-card.webp",
+    nozzle: { x: 50.61, y: 37.66, w: 7.8, capDir: -1, tone: "gold" },
     mistRgb: "224, 174, 88",
     ar: {
       family: "زعفران مشرق · مسك",
