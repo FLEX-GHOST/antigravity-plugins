@@ -134,3 +134,59 @@ export function createRailEngine(onFrame) {
     kick(impulse) { vswing += impulse; wake(); },
   };
 }
+
+export function bindRailGestures(stage, engine, hooks) {
+  let ptr = { down: false, id: -1, x: 0, lastX: 0, lastT: 0, moved: false };
+  let spin = { down: false, id: -1, x: 0, startDeg: 0, deg: 0 };
+
+  stage.addEventListener("pointerdown", (e) => {
+    if (e.button !== 0 || e.target.closest(".rail-detail, .rail-bag-drawer")) return;
+    if (hooks.getMode() === "detail") {
+      if (!e.target.closest(".rail-garment-btn")) return;
+      const cur = hooks.getDeg();
+      spin = { down: true, id: e.pointerId, x: e.clientX, startDeg: cur, deg: cur };
+      stage.setPointerCapture(e.pointerId);
+      return;
+    }
+    ptr = { down: true, id: e.pointerId, x: e.clientX, lastX: e.clientX, lastT: performance.now(), moved: false };
+  });
+
+  stage.addEventListener("pointermove", (e) => {
+    if (spin.down && e.pointerId === spin.id) {
+      spin.deg = spin.startDeg + (e.clientX - spin.x) * 0.65;
+      hooks.onSpin(spin.deg);
+      return;
+    }
+    if (!ptr.down || e.pointerId !== ptr.id || hooks.getMode() !== "rack") return;
+    const now = performance.now();
+    if (!ptr.moved && Math.abs(e.clientX - ptr.x) > 7) {
+      ptr.moved = true;
+      stage.setPointerCapture(e.pointerId);
+      engine.startDrag();
+    }
+    if (ptr.moved) {
+      engine.dragBy(e.clientX - ptr.lastX, (now - ptr.lastT) / 1000);
+      ptr.lastX = e.clientX;
+      ptr.lastT = now;
+    }
+  });
+
+  const finish = (e) => {
+    if (spin.down && e.pointerId === spin.id) {
+      spin.down = false;
+      if (stage.hasPointerCapture(e.pointerId)) stage.releasePointerCapture(e.pointerId);
+      const norm = ((spin.deg % 360) + 360) % 360;
+      hooks.onSnapSide(norm > 90 && norm < 270 ? "back" : "front");
+      return;
+    }
+    if (!ptr.down || e.pointerId !== ptr.id) return;
+    const moved = ptr.moved;
+    ptr.down = false;
+    if (stage.hasPointerCapture(e.pointerId)) stage.releasePointerCapture(e.pointerId);
+    if (moved) { engine.endDrag(); setTimeout(() => { ptr.moved = false; }, 40); }
+  };
+
+  stage.addEventListener("pointerup", finish);
+  stage.addEventListener("pointercancel", finish);
+  return { wasMoved: () => ptr.moved };
+}
