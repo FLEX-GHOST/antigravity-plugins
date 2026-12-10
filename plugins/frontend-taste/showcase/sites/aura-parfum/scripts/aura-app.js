@@ -133,17 +133,33 @@ document.querySelectorAll(".aura-size-btn").forEach((btn) => {
   });
 });
 
+function openBagDrawer() {
+  const wasHidden = bagDrawer.hidden;
+  bagDrawer.hidden = false;
+  if (wasHidden && !REDUCED) {
+    const sx = lang === "ar" ? -24 : 24;
+    bagDrawer.animate([
+      { opacity: 0, transform: `translate3d(${sx}px, -6px, 0) scale(0.97)` },
+      { opacity: 1, transform: "translate3d(0, 0, 0) scale(1)" },
+    ], { duration: 280, easing: EASE });
+  }
+}
+
 $("aura-add-btn").addEventListener("click", () => {
   const w = AURA_WORLDS[active], d = I18N[lang], price = w.prices[vol];
   bag.push({ id: w.id, name: w[lang].name, vol: d.volLabels[vol], price, card: w.card });
+  $("aura-bag-status").textContent = "";
   renderBagDrawer($("aura-bag-btn"), bagDrawer, bag, giftWrap, d);
   $("aura-toast").textContent = d.addedMsg(w[lang].name, d.volLabels[vol], `$${price}`);
   fx.spritz(w.mistRgb);
-  playMistWhisper();
+  openBagDrawer();
 });
 
-$("aura-bag-btn").addEventListener("click", () => { bagDrawer.hidden = !bagDrawer.hidden; });
+$("aura-bag-btn").addEventListener("click", () => { if (bagDrawer.hidden) openBagDrawer(); else bagDrawer.hidden = true; });
 $("aura-bag-close").addEventListener("click", () => { bagDrawer.hidden = true; });
+document.addEventListener("pointerdown", (e) => {
+  if (!bagDrawer.hidden && !e.target.closest("#aura-bag-drawer, #aura-bag-btn, #aura-add-btn")) bagDrawer.hidden = true;
+});
 $("aura-gift-chk").addEventListener("change", (e) => { giftWrap = e.target.checked; renderBagDrawer($("aura-bag-btn"), bagDrawer, bag, giftWrap, I18N[lang]); });
 $("aura-bag-list").addEventListener("click", (e) => {
   const b = e.target.closest("[data-rm]");
