@@ -135,16 +135,54 @@ export function createRailEngine(onFrame) {
   };
 }
 
+export function createSpinSpring(onAngle) {
+  let cur = 0, target = 0, vel = 0, raf = 0, lastT = 0;
+
+  function step(now) {
+    raf = 0;
+    const dt = lastT ? Math.min(0.034, (now - lastT) / 1000) : 1 / 60;
+    lastT = now;
+    vel += ((target - cur) * 190 - vel * 24) * dt;
+    cur += vel * dt;
+    if (Math.abs(target - cur) < 0.08 && Math.abs(vel) < 0.25) {
+      cur = target;
+      vel = 0;
+      lastT = 0;
+      onAngle(cur);
+      return;
+    }
+    onAngle(cur);
+    raf = requestAnimationFrame(step);
+  }
+
+  return {
+    jump(deg) {
+      if (raf) { cancelAnimationFrame(raf); raf = 0; }
+      cur = target = deg;
+      vel = 0;
+      lastT = 0;
+      onAngle(cur);
+    },
+    springTo(deg) {
+      target = deg;
+      if (REDUCED) { this.jump(deg); return; }
+      if (!raf) { lastT = 0; raf = requestAnimationFrame(step); }
+    },
+    getAngle() { return cur; },
+    stop() { if (raf) { cancelAnimationFrame(raf); raf = 0; } lastT = 0; vel = 0; },
+  };
+}
+
 export function bindRailGestures(stage, engine, hooks) {
   let ptr = { down: false, id: -1, x: 0, lastX: 0, lastT: 0, moved: false };
-  let spin = { down: false, id: -1, x: 0, startDeg: 0, deg: 0 };
+  let spin = { down: false, id: -1, x: 0, startDeg: 0, deg: 0, moved: false };
 
   stage.addEventListener("pointerdown", (e) => {
     if (e.button !== 0 || e.target.closest(".rail-detail, .rail-bag-drawer")) return;
     if (hooks.getMode() === "detail") {
       if (!e.target.closest(".rail-garment-btn")) return;
       const cur = hooks.getDeg();
-      spin = { down: true, id: e.pointerId, x: e.clientX, startDeg: cur, deg: cur };
+      spin = { down: true, id: e.pointerId, x: e.clientX, startDeg: cur, deg: cur, moved: false };
       stage.setPointerCapture(e.pointerId);
       return;
     }
@@ -153,7 +191,8 @@ export function bindRailGestures(stage, engine, hooks) {
 
   stage.addEventListener("pointermove", (e) => {
     if (spin.down && e.pointerId === spin.id) {
-      spin.deg = spin.startDeg + (e.clientX - spin.x) * 0.65;
+      if (Math.abs(e.clientX - spin.x) > 5) spin.moved = true;
+      spin.deg = spin.startDeg + (e.clientX - spin.x) * 0.72;
       hooks.onSpin(spin.deg);
       return;
     }
@@ -173,10 +212,15 @@ export function bindRailGestures(stage, engine, hooks) {
 
   const finish = (e) => {
     if (spin.down && e.pointerId === spin.id) {
+      const dragged = spin.moved;
       spin.down = false;
       if (stage.hasPointerCapture(e.pointerId)) stage.releasePointerCapture(e.pointerId);
-      const norm = ((spin.deg % 360) + 360) % 360;
-      hooks.onSnapSide(norm > 90 && norm < 270 ? "back" : "front");
+      if (dragged) {
+        const snapped = Math.round(spin.deg / 180) * 180;
+        const side = Math.abs(Math.round(snapped / 180)) % 2 === 1 ? "back" : "front";
+        hooks.onSnapSide(side, snapped);
+        setTimeout(() => { spin.moved = false; }, 40);
+      }
       return;
     }
     if (!ptr.down || e.pointerId !== ptr.id) return;
@@ -188,5 +232,5 @@ export function bindRailGestures(stage, engine, hooks) {
 
   stage.addEventListener("pointerup", finish);
   stage.addEventListener("pointercancel", finish);
-  return { wasMoved: () => ptr.moved };
+  return { wasMoved: () => ptr.moved || spin.moved };
 }

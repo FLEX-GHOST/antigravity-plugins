@@ -1,7 +1,7 @@
 import { GARMENTS } from "./garments-data.js";
 import { getRemainingStock, getSizeSpec } from "./garment-sizing.js";
-import { createGarmentNode, createRailChrome, renderBagView, renderDetailView, updateSizeSpecUI } from "./rail-dom.js";
-import { bindRailGestures, createRailEngine, triggerRailCurtain } from "./rail-physics.js";
+import { createGarmentNode, createRailChrome, renderBagView, renderDetailView, renderNodeAngle, resetNodeSpin, updateSizeSpecUI } from "./rail-dom.js";
+import { bindRailGestures, createRailEngine, createSpinSpring, triggerRailCurtain } from "./rail-physics.js";
 
 const REDUCED = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
@@ -10,8 +10,12 @@ export function mountRail(root) {
   const { curtain, filters, bagBtn, stage, wm, track, detail, bagDrawer, progFill } = createRailChrome(root);
 
   let mode = "rack", activeCat = "all", list = [...GARMENTS], activeIdx = 0;
-  let detailSide = "front", spinDeg = 0, selectedSize = "M", unit = "cm", busy = false;
+  let detailSide = "front", selectedSize = "M", unit = "cm", busy = false;
   let stageW = 1100, slotW = 240, slotH = 360, bag = [], nodes = [];
+
+  const spinSpring = createSpinSpring((deg) => {
+    if (mode === "detail" && nodes[activeIdx]) renderNodeAngle(nodes[activeIdx], deg);
+  });
 
   const engine = createRailEngine((scroll, swing) => {
     if (mode !== "rack") return;
@@ -26,9 +30,9 @@ export function mountRail(root) {
 
   const gestures = bindRailGestures(stage, engine, {
     getMode: () => mode,
-    getDeg: () => spinDeg,
-    onSpin: (deg) => { spinDeg = deg; applySpinDeg(deg); },
-    onSnapSide: (side) => setSide(side),
+    getDeg: () => spinSpring.getAngle(),
+    onSpin: (deg) => spinSpring.jump(deg),
+    onSnapSide: (side, targetDeg) => setSide(side, targetDeg),
   });
 
   function buildNodes() {
@@ -86,17 +90,15 @@ export function mountRail(root) {
     });
   }
 
-  function applySpinDeg(deg) {
-    const n = nodes[activeIdx];
-    if (!n) return;
-    n.flipper.style.transform = `rotateY(${deg.toFixed(1)}deg)`;
-    n.flipper.dataset.facing = Math.cos((deg * Math.PI) / 180) < 0 ? "back" : "front";
-  }
-
-  function setSide(next) {
+  function setSide(next, explicitDeg) {
     detailSide = next;
-    spinDeg = next === "back" ? 180 : 0;
-    applySpinDeg(spinDeg);
+    const cur = spinSpring.getAngle();
+    let target = explicitDeg;
+    if (target === undefined) {
+      const base = Math.round(cur / 360) * 360;
+      target = next === "back" ? base + 180 : base;
+    }
+    spinSpring.springTo(target);
     detail.querySelector(".rail-side-front").setAttribute("aria-pressed", String(next === "front"));
     detail.querySelector(".rail-side-back").setAttribute("aria-pressed", String(next === "back"));
   }
@@ -112,9 +114,13 @@ export function mountRail(root) {
       root.dataset.piece = g.id;
       detail.hidden = false;
       renderDetailView(detail, wm, g, list.length, selectedSize, unit, bag);
-      nodes.forEach((n) => { n.flipper.style.transform = ""; delete n.flipper.dataset.facing; });
+      nodes.forEach(resetNodeSpin);
+      nodes[activeIdx].flipper.dataset.spin = "js";
       positionHero();
-      setSide("front");
+      detailSide = "front";
+      spinSpring.jump(0);
+      detail.querySelector(".rail-side-front").setAttribute("aria-pressed", "true");
+      detail.querySelector(".rail-side-back").setAttribute("aria-pressed", "false");
       if (!REDUCED) {
         const yOff = stageW < 840 ? "0px" : "-50%";
         detail.animate([
@@ -129,6 +135,7 @@ export function mountRail(root) {
   function exitDetail() {
     if (mode !== "detail" || busy) return;
     busy = true;
+    spinSpring.stop();
     const pal = root.dataset.studio === "dark" ? ["#1c1d22", "#262830", "#141519"] : ["#efede8", "#e2dfd8", "#f6f5f0"];
     triggerRailCurtain(curtain, root, pal, () => {
       mode = "rack";
@@ -136,7 +143,7 @@ export function mountRail(root) {
       delete root.dataset.piece;
       detail.hidden = true;
       wm.textContent = "THEORY";
-      nodes.forEach((n) => { n.flipper.style.transform = ""; delete n.flipper.dataset.facing; n.el.dataset.role = "rack"; });
+      nodes.forEach((n) => { resetNodeSpin(n); n.el.dataset.role = "rack"; });
       layout();
       engine.kick(14);
     });
@@ -153,7 +160,6 @@ export function mountRail(root) {
   detail.querySelector(".rail-d-next").addEventListener("click", () => enterDetail((activeIdx + 1) % list.length));
   detail.querySelector(".rail-side-front").addEventListener("click", () => setSide("front"));
   detail.querySelector(".rail-side-back").addEventListener("click", () => setSide("back"));
-
   detail.querySelector(".rail-sizes").addEventListener("click", (e) => {
     const b = e.target.closest("[data-sz]");
     if (!b) return;
@@ -161,14 +167,12 @@ export function mountRail(root) {
     updateSizeSpecUI(detail, list[activeIdx], selectedSize, unit, bag);
     positionHero();
   });
-
   detail.querySelector(".rail-unit-seg").addEventListener("click", (e) => {
     const b = e.target.closest("[data-unit]");
     if (!b) return;
     unit = b.dataset.unit;
     updateSizeSpecUI(detail, list[activeIdx], selectedSize, unit, bag);
   });
-
   detail.querySelector(".rail-d-add").addEventListener("click", () => {
     const g = list[activeIdx];
     if (getRemainingStock(g.id, selectedSize, bag) <= 0) return;
@@ -183,30 +187,20 @@ export function mountRail(root) {
   bagDrawer.querySelector(".rail-bag-close").addEventListener("click", () => { bagDrawer.hidden = true; bagBtn.setAttribute("aria-expanded", "false"); });
   bagDrawer.querySelector(".rail-bag-list").addEventListener("click", (e) => {
     const inc = e.target.closest("[data-inc]"), dec = e.target.closest("[data-dec]");
-    if (inc) {
-      const it = bag[Number(inc.dataset.inc)];
-      if (it && getRemainingStock(it.id, it.size, bag) > 0) it.qty += 1;
-      syncBagAndDetail();
-    } else if (dec) {
-      const idx = Number(dec.dataset.dec);
-      if (bag[idx].qty > 1) bag[idx].qty -= 1;
-      else bag.splice(idx, 1);
-      syncBagAndDetail();
-    }
+    if (inc) { const it = bag[Number(inc.dataset.inc)]; if (it && getRemainingStock(it.id, it.size, bag) > 0) it.qty += 1; syncBagAndDetail(); }
+    else if (dec) { const idx = Number(dec.dataset.dec); if (bag[idx].qty > 1) bag[idx].qty -= 1; else bag.splice(idx, 1); syncBagAndDetail(); }
   });
-
   filters.addEventListener("click", (e) => {
     const b = e.target.closest("[data-cat]");
     if (!b) return;
     activeCat = b.dataset.cat;
     filters.querySelectorAll(".rail-filter").forEach((x) => x.setAttribute("aria-pressed", String(x === b)));
     list = activeCat === "all" ? [...GARMENTS] : GARMENTS.filter((g) => g.cat === activeCat);
-    if (mode === "detail") { mode = "rack"; root.dataset.mode = "rack"; delete root.dataset.piece; detail.hidden = true; wm.textContent = "THEORY"; }
+    if (mode === "detail") { spinSpring.stop(); mode = "rack"; root.dataset.mode = "rack"; delete root.dataset.piece; detail.hidden = true; wm.textContent = "THEORY"; }
     buildNodes();
     engine.scrollTo(0);
     engine.kick(14);
   });
-
   window.addEventListener("keydown", (e) => {
     if (mode !== "detail") return;
     if (e.key === "Escape") exitDetail();

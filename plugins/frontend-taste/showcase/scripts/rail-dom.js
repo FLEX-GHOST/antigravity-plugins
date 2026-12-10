@@ -115,9 +115,13 @@ export function createGarmentNode(g, idx, track, onSelect) {
   const el = document.createElement("article");
   el.className = "rail-item";
   el.dataset.idx = String(idx);
+  const sideMarkup = g.sideImg
+    ? `<img class="rail-side-view" src="${g.sideImg}" alt="" width="645" height="1000" decoding="async" draggable="false" aria-hidden="true" />`
+    : "";
   el.innerHTML = `
     <div class="rail-sway">
       <button type="button" class="rail-garment-btn" aria-label="Inspect ${g.name}, ${g.tag}">
+        ${sideMarkup}
         <span class="rail-flipper">
           <img class="rail-face rail-front" src="${g.img}" alt="${g.name} front" width="645" height="1000" decoding="async" draggable="false" />
           <img class="rail-face rail-back" src="${g.backImg}" alt="${g.name} back" width="645" height="1000" decoding="async" draggable="false" />
@@ -132,9 +136,12 @@ export function createGarmentNode(g, idx, track, onSelect) {
   const sway = el.querySelector(".rail-sway");
   const btn = el.querySelector(".rail-garment-btn");
   const flipper = el.querySelector(".rail-flipper");
+  const front = el.querySelector(".rail-front");
+  const back = el.querySelector(".rail-back");
+  const side = el.querySelector(".rail-side-view");
   btn.addEventListener("click", () => onSelect(idx));
   track.append(el);
-  return { el, sway, btn, flipper, data: g, baseLeft: 0 };
+  return { el, sway, btn, flipper, front, back, side, data: g, baseLeft: 0 };
 }
 
 export function renderDetailView(detail, wm, g, total, selectedSize, unit, bag) {
@@ -176,6 +183,48 @@ export function updateSizeSpecUI(detail, g, selectedSize, unit, bag) {
   const addBtn = detail.querySelector(".rail-d-add");
   addBtn.disabled = left <= 0;
   addBtn.textContent = left > 0 ? `Add Size ${selectedSize} to Bag — ${g.tag}` : `All ${selectedSize} Stock in Bag`;
+}
+
+export function resetNodeSpin(n) {
+  delete n.flipper.dataset.spin;
+  n.flipper.style.transform = "";
+  n.front.style.opacity = "";
+  n.front.style.visibility = "";
+  n.back.style.opacity = "";
+  n.back.style.visibility = "";
+  if (n.side) { n.side.style.opacity = "0"; n.side.style.visibility = "hidden"; n.side.style.transform = ""; }
+}
+
+export function renderNodeAngle(n, deg) {
+  const rad = (deg * Math.PI) / 180;
+  const cosA = Math.cos(rad);
+  const sinA = Math.sin(rad);
+  const absCos = Math.abs(cosA);
+  const isBack = cosA < 0;
+
+  if (n.side) {
+    const faceOp = Math.max(0, Math.min(1, (absCos - 0.14) / 0.3));
+    const sideOp = Math.max(0, Math.min(1, 1 - (absCos - 0.08) / 0.36));
+    n.flipper.style.transform = `rotateY(${deg.toFixed(2)}deg)`;
+    n.front.style.opacity = isBack ? "0" : faceOp.toFixed(3);
+    n.back.style.opacity = isBack ? faceOp.toFixed(3) : "0";
+    n.front.style.visibility = !isBack && faceOp > 0.01 ? "visible" : "hidden";
+    n.back.style.visibility = isBack && faceOp > 0.01 ? "visible" : "hidden";
+    n.side.style.opacity = sideOp.toFixed(3);
+    n.side.style.visibility = sideOp > 0.01 ? "visible" : "hidden";
+    const sDir = sinA >= 0 ? 1 : -1;
+    n.side.style.transform = `scaleX(${(sDir * (0.86 + 0.14 * Math.abs(sinA))).toFixed(3)})`;
+    return;
+  }
+
+  const tiltDeg = (Math.acos(Math.max(0.24, absCos)) * 180) / Math.PI;
+  const sDir = sinA >= 0 ? 1 : -1;
+  const visDeg = isBack ? 180 - sDir * tiltDeg : sDir * tiltDeg;
+  n.flipper.style.transform = `rotateY(${visDeg.toFixed(2)}deg)`;
+  n.front.style.opacity = isBack ? "0" : "1";
+  n.back.style.opacity = isBack ? "1" : "0";
+  n.front.style.visibility = isBack ? "hidden" : "visible";
+  n.back.style.visibility = isBack ? "visible" : "hidden";
 }
 
 export function renderBagView(bagBtn, bagDrawer, bag) {
