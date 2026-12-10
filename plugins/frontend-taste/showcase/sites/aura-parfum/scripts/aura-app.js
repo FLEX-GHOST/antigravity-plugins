@@ -2,6 +2,7 @@ import { AURA_WORLDS } from "./aura-data.js";
 import { applyChrome, renderBagDrawer, renderGallery, renderWorldText } from "./aura-dom.js";
 import { createAuraAtmosphere } from "./aura-fx.js";
 import { I18N } from "./aura-i18n.js";
+import { createAuraMist } from "./aura-mist.js";
 import { createAuraSpritz } from "./aura-spritz.js";
 
 const REDUCED = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -17,13 +18,14 @@ const stage = $("aura-stage"), bgPrev = $("aura-bg-prev"), bgCurr = $("aura-bg-c
 const bottlePrev = $("aura-bottle-prev"), flaconRig = $("aura-flacon-rig"), bottleHit = $("aura-bottle-hit");
 const wmEl = $("aura-wm"), copyBox = $("aura-copy"), rightHud = $("aura-right-hud"), bagDrawer = $("aura-bag-drawer");
 const fx = createAuraAtmosphere($("aura-fx-canvas"), stage);
+const mist = createAuraMist($("aura-mist-canvas"), stage);
 const spritzCtrl = createAuraSpritz({
-  stageEl: stage, hitEl: bottleHit, bodyEl: $("aura-body-curr"),
-  capEl: $("aura-cap-curr"), atomizerEl: $("aura-atomizer"), orificeEl: $("aura-orifice-anchor"),
+  stageEl: stage, hitEl: bottleHit, bodyEl: $("aura-body-curr"), capEl: $("aura-cap-curr"),
+  atomizerEl: $("aura-atomizer"), atomizerImg: $("aura-atomizer-img"), orificeEl: $("aura-orifice-anchor"),
 });
 
 function fireSpritz() {
-  spritzCtrl.trigger(AURA_WORLDS[active], (ox, oy, rgb, dir) => fx.spritz(ox, oy, rgb, dir));
+  spritzCtrl.trigger(AURA_WORLDS[active], (ox, oy, rgb, dir, isLight) => mist.spritz(ox, oy, rgb, dir, isLight));
 }
 
 function preloadNeighbors(idx) {
@@ -33,6 +35,7 @@ function preloadNeighbors(idx) {
     new Image().src = w.bg;
     new Image().src = w.body;
     new Image().src = w.cap;
+    new Image().src = w.atomizer;
   });
 }
 
@@ -49,6 +52,7 @@ function syncMatcher() {
 function mountWorldImmediate(idx) {
   const w = AURA_WORLDS[idx];
   spritzCtrl.cancel();
+  mist.clear();
   document.body.dataset.world = w.id;
   fx.setKind(w.fx);
   bgCurr.src = w.bg;
@@ -64,6 +68,7 @@ function goWorld(nextIdx, explicitDir) {
   if (target === active || busy) return;
   busy = true;
   spritzCtrl.cancel();
+  mist.clear();
 
   const prevWorld = AURA_WORLDS[active];
   const nextWorld = AURA_WORLDS[target];

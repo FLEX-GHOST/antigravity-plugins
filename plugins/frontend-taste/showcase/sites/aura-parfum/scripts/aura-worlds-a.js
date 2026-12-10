@@ -13,8 +13,9 @@ export const AURA_WORLDS_A = [
     bottle: "assets/sheikh-zayed-bottle.webp",
     body: "assets/sheikh-zayed-body.webp",
     cap: "assets/sheikh-zayed-cap.webp",
+    atomizer: "assets/sheikh-zayed-atomizer.webp",
     card: "assets/sheikh-zayed-card.webp",
-    nozzle: { x: 48.54, y: 16.38, w: 9.51, capDir: 1, tone: "gold" },
+    nozzle: { x: 50, y: 17.45, w: 13.17, capDir: 1, light: false },
     mistRgb: "238, 194, 112",
     ar: {
       family: "عود ملكي · شرقي",
@@ -59,8 +60,9 @@ export const AURA_WORLDS_A = [
     bottle: "assets/rose-noir-bottle.webp",
     body: "assets/rose-noir-body.webp",
     cap: "assets/rose-noir-cap.webp",
+    atomizer: "assets/rose-noir-atomizer.webp",
     card: "assets/rose-noir-card.webp",
-    nozzle: { x: 59.02, y: 26.38, w: 10.24, capDir: 1, tone: "gold" },
+    nozzle: { x: 50, y: 28.19, w: 13.9, capDir: 1, light: false },
     mistRgb: "232, 118, 142",
     ar: {
       family: "زهري مخملي",
@@ -105,8 +107,9 @@ export const AURA_WORLDS_A = [
     bottle: "assets/taif-royal-bottle.webp",
     body: "assets/taif-royal-body.webp",
     cap: "assets/taif-royal-cap.webp",
+    atomizer: "assets/taif-royal-atomizer.webp",
     card: "assets/taif-royal-card.webp",
-    nozzle: { x: 61.22, y: 22.55, w: 9.51, capDir: 1, tone: "rosegold" },
+    nozzle: { x: 50, y: 27.98, w: 13.9, capDir: 1, light: false },
     mistRgb: "242, 166, 182",
     ar: {
       family: "ورد طائفي · شرقي",
@@ -151,8 +154,9 @@ export const AURA_WORLDS_A = [
     bottle: "assets/ocean-blue-bottle.webp",
     body: "assets/ocean-blue-body.webp",
     cap: "assets/ocean-blue-cap.webp",
+    atomizer: "assets/ocean-blue-atomizer.webp",
     card: "assets/ocean-blue-card.webp",
-    nozzle: { x: 52.68, y: 27.45, w: 9.02, capDir: 1, tone: "silver" },
+    nozzle: { x: 52.68, y: 29.04, w: 12.2, capDir: 1, light: false },
     mistRgb: "148, 218, 255",
     ar: {
       family: "مائي · حمضي نقي",

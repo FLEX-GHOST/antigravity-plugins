@@ -39,51 +39,20 @@
 
       <div class="aura-flacon-stage" id="aura-flacon-stage">
         <img id="aura-bottle-prev" class="aura-bottle aura-bottle-prev" src="assets/sheikh-zayed-bottle.webp" alt="" width="820" height="940" aria-hidden="true" />
-        <button type="button" id="aura-bottle-hit" class="aura-bottle-hit" aria-label="رشّ نفحة العطر" data-uncapped="false" data-pressing="false" data-tone="gold">
+        <button type="button" id="aura-bottle-hit" class="aura-bottle-hit" aria-label="رشّ نفحة العطر" data-uncapped="false" data-pressing="false">
           <span class="aura-flacon-rig" id="aura-flacon-rig">
-            <img id="aura-body-curr" class="aura-rig-img aura-body-curr" src="assets/sheikh-zayed-body.webp" alt="عطر الشيخ زايد" width="820" height="940" decoding="async" />
             <span class="aura-atomizer" id="aura-atomizer" aria-hidden="true">
-              <svg class="aura-nozzle-svg" viewBox="0 0 88 94" width="88" height="94" fill="none">
-                <defs>
-                  <linearGradient id="az-cyl" x1="0" y1="0" x2="1" y2="0">
-                    <stop offset="0%" stop-color="var(--az-lo)"/>
-                    <stop offset="24%" stop-color="var(--az-hi)"/>
-                    <stop offset="46%" stop-color="var(--az-mid)"/>
-                    <stop offset="76%" stop-color="var(--az-lo)"/>
-                    <stop offset="90%" stop-color="var(--az-rim)"/>
-                    <stop offset="100%" stop-color="var(--az-lo)"/>
-                  </linearGradient>
-                  <linearGradient id="az-top" x1="0" y1="0" x2="1" y2="1">
-                    <stop offset="0%" stop-color="var(--az-hi)"/>
-                    <stop offset="55%" stop-color="var(--az-mid)"/>
-                    <stop offset="100%" stop-color="var(--az-lo)"/>
-                  </linearGradient>
-                </defs>
-                <g class="az-ferrule">
-                  <ellipse cx="44" cy="87" rx="35" ry="5" fill="rgba(0,0,0,0.42)"/>
-                  <rect x="10" y="69" width="68" height="17" rx="4" fill="url(#az-cyl)"/>
-                  <rect x="10" y="69" width="68" height="2" fill="rgba(255,255,255,0.42)"/>
-                  <rect x="10" y="79" width="68" height="1.4" fill="rgba(0,0,0,0.28)"/>
-                  <ellipse cx="44" cy="69" rx="22" ry="3.2" fill="rgba(0,0,0,0.52)"/>
-                </g>
-                <rect class="az-stem" x="34" y="54" width="20" height="17" fill="url(#az-cyl)"/>
-                <g class="az-head">
-                  <rect x="15" y="15" width="58" height="44" rx="5" fill="url(#az-cyl)"/>
-                  <ellipse cx="44" cy="15" rx="29" ry="4.6" fill="url(#az-top)"/>
-                  <path d="M16 17.5Q44 21.5 72 17.5" stroke="rgba(255,255,255,0.48)" stroke-width="1.2"/>
-                  <path d="M16 56.5Q44 59.5 72 56.5" stroke="rgba(0,0,0,0.34)" stroke-width="1.4"/>
-                  <circle cx="27" cy="36" r="8.2" fill="rgba(0,0,0,0.5)" stroke="var(--az-hi)" stroke-width="1.1"/>
-                  <circle cx="27" cy="36" r="5.3" fill="var(--az-bush)"/>
-                  <circle cx="27" cy="36" r="2.35" fill="#09090b"/>
-                </g>
-              </svg>
-              <span class="aura-orifice-anchor" id="aura-orifice-anchor"></span>
-              <span class="aura-jet-flash" aria-hidden="true"></span>
+              <span class="aura-atomizer-mover">
+                <img id="aura-atomizer-img" class="aura-atomizer-img" src="assets/sheikh-zayed-atomizer.webp" alt="" width="200" height="220" decoding="async" />
+                <span class="aura-orifice-anchor" id="aura-orifice-anchor"></span>
+              </span>
             </span>
+            <img id="aura-body-curr" class="aura-rig-img aura-body-curr" src="assets/sheikh-zayed-body.webp" alt="عطر الشيخ زايد" width="820" height="940" decoding="async" />
             <img id="aura-cap-curr" class="aura-rig-img aura-cap-curr" src="assets/sheikh-zayed-cap.webp" alt="" width="820" height="940" decoding="async" aria-hidden="true" />
           </span>
         </button>
       </div>
+      <canvas id="aura-mist-canvas" class="aura-mist-canvas" aria-hidden="true"></canvas>
 
       <div class="aura-wrap aura-hud-grid">
         <div class="aura-copy" id="aura-copy">

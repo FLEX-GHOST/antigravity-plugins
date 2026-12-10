@@ -6,7 +6,7 @@ const SPRITZ_URLS = [
 const CAP_OFF_URL = "assets/sfx/cap-off.mp3";
 const CAP_ON_URL = "assets/sfx/cap-on.mp3";
 
-export function createAuraSpritz({ stageEl, hitEl, bodyEl, capEl, atomizerEl, orificeEl }) {
+export function createAuraSpritz({ stageEl, hitEl, bodyEl, capEl, atomizerEl, atomizerImg, orificeEl }) {
   let ctx = null;
   let lastTake = -1;
   let lastSprayAt = 0;
@@ -72,7 +72,7 @@ export function createAuraSpritz({ stageEl, hitEl, bodyEl, capEl, atomizerEl, or
     let idx = Math.floor(Math.random() * SPRITZ_URLS.length);
     if (idx === lastTake) idx = (idx + 1) % SPRITZ_URLS.length;
     lastTake = idx;
-    playClip(SPRITZ_URLS[idx], 0.9, 0.035);
+    playClip(SPRITZ_URLS[idx], 0.92, 0.035);
   }
 
   function prime() {
@@ -86,7 +86,7 @@ export function createAuraSpritz({ stageEl, hitEl, bodyEl, capEl, atomizerEl, or
     bodyEl.src = world.body;
     bodyEl.alt = world[lang].name;
     capEl.src = world.cap;
-    hitEl.dataset.tone = nz.tone;
+    atomizerImg.src = world.atomizer;
     hitEl.style.setProperty("--cap-dir", String(nz.capDir));
     hitEl.style.setProperty("--nz-x", `${nz.x}%`);
     hitEl.style.setProperty("--nz-y", `${nz.y}%`);
@@ -108,22 +108,24 @@ export function createAuraSpritz({ stageEl, hitEl, bodyEl, capEl, atomizerEl, or
       hitEl.dataset.uncapped = "false";
       hitEl.dataset.pressing = "false";
       capSoundTimer = setTimeout(() => playClip(CAP_ON_URL, 0.48, 0.02), 240);
-    }, 1950);
+    }, 2200);
+  }
+
+  function measureOrifice() {
+    const sr = stageEl.getBoundingClientRect();
+    const or = orificeEl.getBoundingClientRect();
+    return { x: or.left + or.width * 0.5 - sr.left, y: or.top + or.height * 0.5 - sr.top };
   }
 
   function firePress(world, onSpray) {
     clearTimeout(pressTimer);
+    const pos = measureOrifice();
     hitEl.dataset.pressing = "true";
     playRealSpritz();
-    const sr = stageEl.getBoundingClientRect();
-    const or = orificeEl.getBoundingClientRect();
-    const ox = or.left + or.width * 0.5 - sr.left;
-    const oy = or.top + or.height * 0.5 - sr.top;
-    const sprayDir = -world.nozzle.capDir;
-    onSpray(ox, oy, world.mistRgb, sprayDir);
+    onSpray(pos.x, pos.y + 5, world.mistRgb, -world.nozzle.capDir, Boolean(world.nozzle.light));
     pressTimer = setTimeout(() => {
       hitEl.dataset.pressing = "false";
-    }, 155);
+    }, 220);
     scheduleRecap();
   }
 
@@ -134,7 +136,7 @@ export function createAuraSpritz({ stageEl, hitEl, bodyEl, capEl, atomizerEl, or
       hitEl.dataset.uncapped = "true";
       playClip(CAP_OFF_URL, 0.52, 0.025);
       clearTimeout(sprayTimer);
-      sprayTimer = setTimeout(() => firePress(world, onSpray), 310);
+      sprayTimer = setTimeout(() => firePress(world, onSpray), 320);
     } else {
       firePress(world, onSpray);
     }
