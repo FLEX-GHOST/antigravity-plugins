@@ -147,7 +147,7 @@ function openBagDrawer() {
 
 $("aura-add-btn").addEventListener("click", () => {
   const w = AURA_WORLDS[active], d = I18N[lang], price = w.prices[vol];
-  bag.push({ id: w.id, name: w[lang].name, vol: d.volLabels[vol], price, card: w.card });
+  bag.push({ id: w.id, name: w[lang].name, vol: d.volLabels[vol], price, bottle: w.bottle, card: w.card });
   $("aura-bag-status").textContent = "";
   renderBagDrawer($("aura-bag-btn"), bagDrawer, bag, giftWrap, d);
   $("aura-toast").textContent = d.addedMsg(w[lang].name, d.volLabels[vol], `$${price}`);

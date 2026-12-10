@@ -91,19 +91,26 @@ export function renderWorldText(world, idx, total, lang, vol, dict) {
   document.querySelectorAll(".aura-dot").forEach((d, k) => d.setAttribute("aria-selected", String(k === idx)));
 }
 
-export function renderGallery(box, worlds, lang, cat, dict) {
+export function renderGallery(box, worlds, lang, cat) {
   const list = cat === "all" ? worlds : worlds.filter((w) => w.cat === cat);
   box.innerHTML = list.map((w) => {
     const idx = worlds.indexOf(w);
     const c = w[lang];
     return `
-      <button type="button" class="aura-gal-card" data-world-idx="${idx}">
-        <img src="${w.card}" alt="${c.name}" width="720" height="960" loading="lazy" decoding="async" />
+      <button type="button" class="aura-gal-card" data-world-idx="${idx}" data-card="${w.id}">
+        <div class="aura-gal-stage">
+          <span class="aura-gal-num" aria-hidden="true">${w.num}</span>
+          <span class="aura-gal-wm" aria-hidden="true">${c.wm}</span>
+          <img class="aura-gal-bottle" src="${w.bottle}" alt="${c.name}" width="820" height="940" loading="lazy" decoding="async" />
+        </div>
         <div class="aura-gal-meta">
-          <span class="aura-gal-fam">${w.num} · ${c.family}</span>
+          <div class="aura-gal-top">
+            <span class="aura-gal-fam">${c.family}</span>
+            <span class="aura-gal-price">$${w.prices[100]}</span>
+          </div>
           <strong>${c.name}</strong>
           <p>${c.poetic}</p>
-          <span class="aura-gal-price">${dict.cardPrice(`$${w.prices[100]}`)}</span>
+          <span class="aura-gal-conc">${c.conc}</span>
         </div>
       </button>
     `;
@@ -132,7 +139,7 @@ export function renderBagDrawer(bagBtn, drawer, bag, giftWrap, dict) {
   list.innerHTML = bag.length
     ? bag.map((it, i) => `
         <div class="aura-bag-row">
-          <img src="${it.card}" alt="${it.name}" width="44" height="58" />
+          <span class="aura-bag-thumb" data-card="${it.id}"><img src="${it.bottle || it.card}" alt="${it.name}" width="44" height="58" /></span>
           <div class="aura-bag-info"><strong>${it.name}</strong><span>${it.vol} · $${it.price}</span></div>
           <button type="button" class="aura-bag-rm" data-rm="${i}" aria-label="Remove">${xSvg}</button>
         </div>
