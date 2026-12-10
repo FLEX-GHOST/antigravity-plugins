@@ -1,12 +1,12 @@
 const SUB_SITES = [
   {
     href: "sites/aura-parfum/index.html",
-    badge: "6 Fragrance Worlds",
-    kicker: "Haute Parfumerie · Standalone Sub-Site",
-    title: "AURA — Luxury Fragrance House",
-    desc: "Six full-bleed atmospheric worlds (Rose Noir, Ocean Blue, Vanilla Silk, Wild Forest, Midnight, Golden Oud) with live petals, sunbeams, silk & smoke physics, chromatic mist transitions, and 3-column olfactory HUD.",
-    img: "sites/aura-parfum/assets/rose-noir.webp",
-    alt: "AURA Rose Noir full-bleed ruby crystal perfume atmosphere",
+    badge: "8 Royal Worlds · AR / EN",
+    kicker: "Haute Parfumerie · Bilingual Sub-Site",
+    title: "AURA — دار العطور الملكية",
+    desc: "Eight bilingual Arabic-first sensory fragrance worlds led by Sheikh Zayed Royal Oud, Royal Taif Rose, Rose Noir, and White Saffron — frameless 3-column cinema HUD, live volumetric oud smoke, Gaussian sunbeams, atomizer mist & bag drawer.",
+    img: "sites/aura-parfum/assets/sheikh-zayed-card.webp",
+    alt: "AURA Sheikh Zayed Royal Oud studio perfume flacon with glowing golden incense",
     cta: "Launch AURA",
   },
   {

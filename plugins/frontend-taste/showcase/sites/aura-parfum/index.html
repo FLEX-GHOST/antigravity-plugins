@@ -1,87 +1,100 @@
 <!doctype html>
-<html lang="en">
+<html lang="ar" dir="rtl">
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>AURA — Haute Parfumerie · Six Sensory Worlds</title>
+  <title>أورا — دار العطور الملكية · ثمانية عوالم حسّية</title>
   <link rel="icon" type="image/svg+xml" href="../../assets/kova-mark.svg" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;0,700;1,400;1,600&family=JetBrains+Mono:wght@400;500&family=Outfit:wght@300;400;500;600&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Amiri:ital,wght@0,400;0,700;1,400&family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,400;1,600&family=IBM+Plex+Sans+Arabic:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Outfit:wght@300;400;500;600&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="styles/aura.css" />
   <link rel="stylesheet" href="styles/aura-sections.css" />
 </head>
-<body data-world="rose-noir">
-  <canvas id="aura-veil-canvas" class="aura-veil-canvas" aria-hidden="true"></canvas>
-
+<body data-world="sheikh-zayed">
   <header class="aura-nav">
     <div class="aura-wrap aura-nav-in">
-      <a class="aura-brand" href="#aura-stage">AURA</a>
-      <nav class="aura-nav-links" aria-label="AURA navigation">
-        <a href="#aura-stage">The House</a>
-        <a href="#pyramid">Notes</a>
-        <a href="#collection">Collection</a>
-        <a href="#matcher">Discover</a>
+      <a class="aura-brand" href="#aura-stage"><strong id="aura-brand-txt">أورا</strong></a>
+      <nav class="aura-nav-links" aria-label="التنقل الرئيسي">
+        <a id="nav-house" href="#aura-stage">الدار</a>
+        <a id="nav-notes" href="#pyramid">الهرم العطري</a>
+        <a id="nav-col" href="#collection">العوالم</a>
+        <a id="nav-con" href="#matcher">المستشار</a>
       </nav>
       <div class="aura-nav-right">
-        <button type="button" class="aura-bag-btn" id="aura-bag-btn">BAG (0)</button>
-        <a class="aura-back" href="../../index.html#worlds">← KOVA</a>
+        <button type="button" class="aura-nav-ctl aura-lang-ctl" id="aura-lang-btn" aria-label="Switch language">EN</button>
+        <button type="button" class="aura-nav-ctl" id="aura-bag-btn">الحقيبة (0)</button>
+        <a class="aura-nav-ctl" id="aura-back-txt" href="../../index.html#worlds">KOVA</a>
       </div>
     </div>
   </header>
 
   <main>
-    <section id="aura-stage" class="aura-hero" aria-label="Full-bleed interactive fragrance world showcase">
-      <img id="aura-wide-bg" class="aura-wide-bg" src="assets/rose-noir-wide.webp" alt="Rose Noir atmospheric scene" width="1600" height="900" decoding="async" />
-      <div id="aura-wm" class="aura-wm" aria-hidden="true">ROSE NOIR</div>
-      <div class="aura-fg-wrap" aria-hidden="true">
-        <img id="aura-fg-bottle" class="aura-fg-bottle" src="assets/rose-noir-fg.webp" alt="AURA Rose Noir luxury perfume flacon" width="675" height="900" decoding="async" />
-      </div>
+    <section id="aura-stage" class="aura-hero" aria-label="معرض العطور التفاعلي">
+      <img id="aura-bg-prev" class="aura-bg aura-bg-prev" src="assets/sheikh-zayed-bg.webp" alt="" width="1600" height="900" aria-hidden="true" />
+      <img id="aura-bg-curr" class="aura-bg aura-bg-curr" src="assets/sheikh-zayed-bg.webp" alt="" width="1600" height="900" aria-hidden="true" />
+
+      <div id="aura-wm" class="aura-wm" aria-hidden="true">الشيخ زايد</div>
       <canvas id="aura-fx-canvas" class="aura-fx-canvas" aria-hidden="true"></canvas>
+
+      <div class="aura-flacon-stage" id="aura-flacon-stage">
+        <img id="aura-bottle-prev" class="aura-bottle aura-bottle-prev" src="assets/sheikh-zayed-bottle.webp" alt="" width="820" height="940" aria-hidden="true" />
+        <button type="button" id="aura-bottle-hit" class="aura-bottle-hit" aria-label="رشّ نفحة العطر">
+          <img id="aura-bottle-curr" class="aura-bottle aura-bottle-curr" src="assets/sheikh-zayed-bottle.webp" alt="عطر الشيخ زايد" width="820" height="940" decoding="async" />
+        </button>
+      </div>
 
       <div class="aura-wrap aura-hud-grid">
         <div class="aura-copy" id="aura-copy">
-          <p class="aura-kicker" id="aura-kicker">FRAGRANCE 01 · FLORAL</p>
-          <h1 class="aura-title" id="aura-title">Rose Noir</h1>
-          <p class="aura-poetic" id="aura-poetic">The essence of desire.</p>
+          <p class="aura-kicker" id="aura-kicker">01 / 08 · عود ملكي · شرقي</p>
+          <h1 class="aura-title" id="aura-title">الشيخ زايد</h1>
+          <p class="aura-poetic" id="aura-poetic">هيبة المجالس وكرم الأصالة الإماراتية.</p>
           <p class="aura-desc" id="aura-desc"></p>
-          <div class="aura-note-tags" id="aura-note-tags"></div>
-          <a class="aura-cta-link" href="#pyramid">Discover The Scent</a>
+          <p class="aura-inline-notes" id="aura-note-tags"></p>
+          <a class="aura-cta-link" id="aura-discover-btn" href="#pyramid">اكتشف العطر</a>
         </div>
 
         <div aria-hidden="true"></div>
 
-        <aside class="aura-right-hud" id="aura-right-hud" aria-label="Active fragrance olfactory profile and ordering">
-          <span class="aura-hud-conc" id="aura-hud-conc">Extrait de Parfum · 32%</span>
+        <aside class="aura-right-hud" id="aura-right-hud" aria-label="التركيبة العطرية والطلب">
+          <span class="aura-hud-conc" id="aura-hud-conc">إكستريت دو بارفان · ٣٨٪</span>
           <div class="aura-hud-notes" id="aura-hud-notes"></div>
           <div class="aura-buy-row">
-            <div class="aura-sizes" role="group" aria-label="Bottle volume">
-              <button type="button" class="aura-size-btn" data-ml="50" aria-pressed="false">50ML</button>
-              <button type="button" class="aura-size-btn" data-ml="100" aria-pressed="true">100ML</button>
+            <div class="aura-sizes" role="group" aria-label="حجم الزجاجة">
+              <button type="button" class="aura-size-btn" data-ml="12" aria-pressed="false">تولة</button>
+              <button type="button" class="aura-size-btn" data-ml="50" aria-pressed="false">٥٠ مل</button>
+              <button type="button" class="aura-size-btn" data-ml="100" aria-pressed="true">١٠٠ مل</button>
             </div>
-            <span class="aura-price" id="aura-price">$265</span>
+            <span class="aura-price" id="aura-price">$365</span>
           </div>
-          <button type="button" class="aura-add-btn" id="aura-add-btn">Add To Bag</button>
+          <button type="button" class="aura-add-btn" id="aura-add-btn">أضف إلى الحقيبة</button>
           <p class="aura-toast" id="aura-toast" aria-live="polite"></p>
         </aside>
       </div>
 
       <div class="aura-wrap aura-bottom-bar">
-        <span class="aura-scroll-hint">Scroll or swipe to explore</span>
-        <div class="aura-pager" aria-label="Fragrance world switcher">
-          <button type="button" class="aura-arrow" id="aura-prev" aria-label="Previous fragrance">‹</button>
-          <div class="aura-dots" id="aura-dots" role="tablist" aria-label="Fragrance worlds"></div>
-          <button type="button" class="aura-arrow" id="aura-next" aria-label="Next fragrance">›</button>
+        <span class="aura-active-lbl" id="aura-active-lbl">01 · الشيخ زايد</span>
+        <div class="aura-pager" aria-label="التنقل بين العطور">
+          <button type="button" class="aura-arrow" id="aura-prev" aria-label="العطر السابق">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>
+          </button>
+          <div class="aura-dots" id="aura-dots" role="tablist" aria-label="العوالم العطرية"></div>
+          <button type="button" class="aura-arrow" id="aura-next" aria-label="العطر التالي">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>
+          </button>
         </div>
-        <span class="aura-counter" id="aura-counter">01 / 06</span>
+        <span class="aura-scroll-hint" id="aura-scroll-hint">انقر الزجاجة لرشّ النفحة</span>
       </div>
     </section>
 
     <section id="pyramid" class="aura-sec">
       <div class="aura-wrap">
-        <div class="aura-sec-head">
-          <p class="aura-kicker">OLFACTORY ARCHITECTURE</p>
-          <h2>Three temporal accords, composed in Grasse.</h2>
+        <div class="aura-col-top">
+          <div class="aura-sec-head">
+            <p class="aura-kicker" id="aura-pyr-kicker">الهندسة العطرية · غراس وأبوظبي</p>
+            <h2 id="aura-pyr-title">ثلاث طبقات زمنية تتفتح على البشرة بانسجام ملكي.</h2>
+          </div>
+          <div class="aura-sec-tel" id="aura-telemetry"></div>
         </div>
         <div class="aura-pyramid-grid" id="aura-pyramid-grid"></div>
       </div>
@@ -89,9 +102,12 @@
 
     <section id="collection" class="aura-sec">
       <div class="aura-wrap">
-        <div class="aura-sec-head">
-          <p class="aura-kicker">THE SIX-WORLD ATELIER</p>
-          <h2>Every bottle opens a distinct atmosphere.</h2>
+        <div class="aura-col-top">
+          <div class="aura-sec-head">
+            <p class="aura-kicker" id="aura-col-kicker">مجموعة العوالم الثمانية</p>
+            <h2 id="aura-col-title">كل زجاجة تفتح لك عالماً حسّياً كاملاً.</h2>
+          </div>
+          <div class="aura-cat-bar" id="aura-cat-bar" role="group" aria-label="تصفية العطور"></div>
         </div>
         <div class="aura-gallery-grid" id="aura-gallery-grid"></div>
       </div>
@@ -100,31 +116,48 @@
     <section id="matcher" class="aura-sec">
       <div class="aura-wrap aura-matcher">
         <div>
-          <p class="aura-kicker">BESPOKE CONSULTATION</p>
-          <h2>Find your signature atmosphere.</h2>
+          <p class="aura-kicker" id="aura-con-kicker">مستشار العطور الملكي</p>
+          <h2 id="aura-con-title">اختر الأجواء لنرشّح لك توقيعك العطري.</h2>
           <div class="aura-group">
-            <span class="aura-lbl">Atmosphere</span>
-            <div class="aura-pills" id="aura-moods" role="radiogroup" aria-label="Preferred atmosphere"></div>
+            <span class="aura-lbl" id="aura-mood-lbl">الأجواء المفضّلة</span>
+            <div class="aura-pills" id="aura-moods" role="radiogroup" aria-label="الأجواء"></div>
           </div>
           <div class="aura-group">
-            <span class="aura-lbl">Concentration</span>
-            <div class="aura-pills" id="aura-intensities" role="radiogroup" aria-label="Preferred concentration"></div>
+            <span class="aura-lbl" id="aura-int-lbl">درجة التركيز والثبات</span>
+            <div class="aura-pills" id="aura-intensities" role="radiogroup" aria-label="التركيز"></div>
           </div>
         </div>
         <div class="aura-match-card">
-          <span class="aura-kicker">RECOMMENDED WORLD</span>
-          <h3 id="aura-match-name">Rose Noir</h3>
+          <span class="aura-kicker" id="aura-rec-kicker">العالم المرشّح لك</span>
+          <h3 id="aura-match-name">الشيخ زايد</h3>
           <p id="aura-match-desc"></p>
-          <button type="button" class="aura-add-btn" id="aura-match-go">Enter This World</button>
+          <button type="button" class="aura-add-btn" id="aura-match-go">ادخل هذا العالم</button>
         </div>
       </div>
     </section>
   </main>
 
+  <aside id="aura-bag-drawer" class="aura-bag-drawer" hidden aria-label="حقيبة التسوق">
+    <div class="aura-bag-head">
+      <span id="aura-bag-title">حقيبة دار أورا</span>
+      <button type="button" class="aura-bag-close" id="aura-bag-close" aria-label="إغلاق">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+      </button>
+    </div>
+    <div class="aura-bag-list" id="aura-bag-list"></div>
+    <label class="aura-gift-row">
+      <input type="checkbox" id="aura-gift-chk" />
+      <span id="aura-gift-lbl">إضافة صندوق هدية ملكي فاخر (+$15)</span>
+    </label>
+    <div class="aura-bag-foot"><span id="aura-bag-sub-lbl">المجموع</span><strong id="aura-bag-total">$0</strong></div>
+    <button type="button" class="aura-add-btn" id="aura-bag-order">تأكيد الطلب التجريبي</button>
+    <p class="aura-toast" id="aura-bag-status" aria-live="polite"></p>
+  </aside>
+
   <footer class="aura-foot">
     <div class="aura-wrap aura-foot-in">
-      <span>AURA HAUTE PARFUMERIE · GRASSE &amp; PARIS</span>
-      <a href="../../index.html#worlds">Return to KOVA Showcase</a>
+      <span id="aura-foot-copy">دار أورا للعطور الفاخرة · أبوظبي وباريس</span>
+      <a id="aura-foot-back" href="../../index.html#worlds">العودة إلى عرض KOVA</a>
     </div>
   </footer>
 

@@ -1,193 +1,201 @@
-import { AURA_FRAGRANCES, AURA_INTENSITIES, AURA_MOODS } from "./aura-data.js";
-import { createAuraAtmosphere, triggerAuraVeil } from "./aura-fx.js";
+import { AURA_WORLDS } from "./aura-data.js";
+import { applyChrome, playMistWhisper, renderBagDrawer, renderGallery, renderWorldText } from "./aura-dom.js";
+import { createAuraAtmosphere } from "./aura-fx.js";
+import { I18N } from "./aura-i18n.js";
 
 const REDUCED = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+const EASE = "cubic-bezier(0.22, 1, 0.36, 1)";
 const $ = (id) => document.getElementById(id);
 
-let active = 0;
-let sizeMl = 100;
-let bagCount = 0;
-let busy = false;
-let wheelLock = 0;
-let heroRect = null;
-const matchState = { mood: "velvet", intensity: "extrait" };
+let lang = "ar", active = 0, vol = 100, catFilter = "all", giftWrap = false;
+let busy = false, wheelLock = 0, heroRect = null, activeAnims = [];
+const bag = [];
+const matchState = { mood: "royal", intensity: "extrait" };
 
 const stage = $("aura-stage");
-const wideBg = $("aura-wide-bg");
-const fgBottle = $("aura-fg-bottle");
+const bgPrev = $("aura-bg-prev");
+const bgCurr = $("aura-bg-curr");
+const bottlePrev = $("aura-bottle-prev");
+const bottleCurr = $("aura-bottle-curr");
+const bottleHit = $("aura-bottle-hit");
 const wmEl = $("aura-wm");
 const copyBox = $("aura-copy");
 const rightHud = $("aura-right-hud");
-const veilCanvas = $("aura-veil-canvas");
+const bagDrawer = $("aura-bag-drawer");
 const fx = createAuraAtmosphere($("aura-fx-canvas"), stage);
 
-function renderWorld(idx, animate) {
-  const f = AURA_FRAGRANCES[idx];
-  document.body.dataset.world = f.id;
-  fx.setKind(f.fxKind);
-
-  wideBg.src = f.wideImg;
-  wideBg.alt = `${f.name} atmospheric scene`;
-  fgBottle.src = f.fgImg;
-  fgBottle.alt = `AURA ${f.name} luxury perfume flacon`;
-  wmEl.textContent = f.watermark;
-
-  $("aura-kicker").textContent = `FRAGRANCE ${f.index} · ${f.family}`;
-  $("aura-title").textContent = f.name;
-  $("aura-poetic").textContent = f.poetic;
-  $("aura-desc").textContent = f.desc;
-  $("aura-note-tags").innerHTML = f.notes.map((n) => `<span>${n}</span>`).join("");
-  $("aura-hud-conc").textContent = f.conc;
-  $("aura-price").textContent = f.prices[sizeMl];
-  $("aura-counter").textContent = `${f.index} / 0${AURA_FRAGRANCES.length}`;
-
-  $("aura-hud-notes").innerHTML = f.pyramid.map((n) => `
-    <div class="aura-hud-note">
-      <div class="aura-hud-note-top"><span>${n.tier}</span><strong>${n.title}</strong></div>
-      <div class="aura-bar"><i style="transform:scaleX(${(n.pct / 100).toFixed(2)})"></i></div>
-    </div>
-  `).join("");
-
-  $("aura-pyramid-grid").innerHTML = f.pyramid.map((n) => `
-    <article class="aura-note-card">
-      <div class="aura-note-top"><span>${n.tier} Accord</span><span>${n.time}</span></div>
-      <h3>${n.title}</h3>
-      <p>${n.detail}</p>
-      <div class="aura-bar"><i style="transform:scaleX(${(n.pct / 100).toFixed(2)})"></i></div>
-    </article>
-  `).join("");
-
-  document.querySelectorAll(".aura-dot").forEach((b, k) => {
-    b.setAttribute("aria-selected", String(k === idx));
+function preloadNeighbors(idx) {
+  const n = AURA_WORLDS.length;
+  [-1, 1].forEach((step) => {
+    const w = AURA_WORLDS[(idx + step + n) % n];
+    new Image().src = w.bg;
+    new Image().src = w.bottle;
   });
-
-  if (animate && !REDUCED) {
-    wideBg.animate([
-      { transform: "scale(1.07)" },
-      { transform: "scale(1.01)" },
-    ], { duration: 720, easing: "cubic-bezier(0.22, 1, 0.36, 1)" });
-    fgBottle.animate([
-      { transform: "translate3d(0, 26px, 0) scale(0.92)", opacity: 0.25 },
-      { transform: "translate3d(0, 0, 0) scale(1)", opacity: 1 },
-    ], { duration: 640, easing: "cubic-bezier(0.22, 1, 0.36, 1)" });
-    copyBox.animate([
-      { transform: "translate3d(0, 20px, 0)", opacity: 0 },
-      { transform: "translate3d(0, 0, 0)", opacity: 1 },
-    ], { duration: 520, easing: "cubic-bezier(0.22, 1, 0.36, 1)" });
-    rightHud.animate([
-      { transform: "translate3d(0, 16px, 0)", opacity: 0 },
-      { transform: "translate3d(0, 0, 0)", opacity: 1 },
-    ], { duration: 540, easing: "cubic-bezier(0.22, 1, 0.36, 1)" });
-  }
 }
 
-function goWorld(nextIdx) {
-  const n = AURA_FRAGRANCES.length;
+function syncMatcher() {
+  const hit = AURA_WORLDS.find((w) => w.mood === matchState.mood && w.intensity === matchState.intensity)
+    || AURA_WORLDS.find((w) => w.mood === matchState.mood)
+    || AURA_WORLDS[0];
+  const c = hit[lang];
+  $("aura-match-name").textContent = c.name;
+  $("aura-match-desc").textContent = `${c.conc} — ${c.desc}`;
+  $("aura-match-go").dataset.idx = String(AURA_WORLDS.indexOf(hit));
+}
+
+function mountWorldImmediate(idx) {
+  const w = AURA_WORLDS[idx];
+  document.body.dataset.world = w.id;
+  fx.setKind(w.fx);
+  bgCurr.src = w.bg;
+  bottleCurr.src = w.bottle;
+  bottleCurr.alt = w[lang].name;
+  wmEl.textContent = w[lang].wm;
+  renderWorldText(w, idx, AURA_WORLDS.length, lang, vol, I18N[lang]);
+  preloadNeighbors(idx);
+}
+
+function goWorld(nextIdx, explicitDir) {
+  const n = AURA_WORLDS.length;
   const target = ((nextIdx % n) + n) % n;
   if (target === active || busy) return;
   busy = true;
-  const f = AURA_FRAGRANCES[target];
-  triggerAuraVeil(veilCanvas, f.veil, () => {
-    active = target;
-    renderWorld(active, true);
+
+  const prevWorld = AURA_WORLDS[active];
+  const nextWorld = AURA_WORLDS[target];
+  const rawDir = explicitDir || (target > active ? 1 : -1);
+  const visualDir = lang === "ar" ? -rawDir : rawDir;
+  active = target;
+
+  if (REDUCED) { mountWorldImmediate(target); busy = false; return; }
+
+  fx.disperse(prevWorld.fx, prevWorld.mistRgb, visualDir);
+  bgPrev.src = prevWorld.bg;
+  bottlePrev.src = prevWorld.bottle;
+  bgCurr.src = nextWorld.bg;
+  bottleCurr.src = nextWorld.bottle;
+  bottleCurr.alt = nextWorld[lang].name;
+  document.body.dataset.world = nextWorld.id;
+  fx.setKind(nextWorld.fx);
+  wmEl.textContent = nextWorld[lang].wm;
+  renderWorldText(nextWorld, target, n, lang, vol, I18N[lang]);
+  preloadNeighbors(target);
+
+  activeAnims.forEach((a) => a.cancel());
+  activeAnims = [
+    bgPrev.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 720, easing: "ease-out", fill: "forwards" }),
+    bgCurr.animate([{ opacity: 0, transform: "scale(1.06)" }, { opacity: 1, transform: "scale(1.03)" }], { duration: 760, easing: EASE }),
+    bottlePrev.animate([
+      { opacity: 1, transform: "translate3d(0, 0, 0) scale(1) rotate(0deg)" },
+      { opacity: 0, transform: `translate3d(${-visualDir * 135}px, -18px, 0) scale(0.84) rotate(${-visualDir * 6}deg)` },
+    ], { duration: 540, easing: "cubic-bezier(0.32, 0, 0.67, 0)", fill: "forwards" }),
+    bottleCurr.animate([
+      { opacity: 0, transform: `translate3d(${visualDir * 135}px, 22px, 0) scale(0.88) rotate(${visualDir * 5}deg)` },
+      { opacity: 1, transform: "translate3d(0, 0, 0) scale(1) rotate(0deg)" },
+    ], { duration: 780, easing: EASE }),
+    wmEl.animate([
+      { opacity: 0, transform: `translate3d(${visualDir * 44}px, -50%, 0)` },
+      { opacity: 1, transform: "translate3d(0, -50%, 0)" },
+    ], { duration: 740, easing: EASE }),
+    rightHud.animate([
+      { opacity: 0, transform: "translate3d(0, 14px, 0)" },
+      { opacity: 1, transform: "translate3d(0, 0, 0)" },
+    ], { duration: 580, delay: 90, easing: EASE, fill: "backwards" }),
+  ];
+
+  Array.from(copyBox.children).forEach((el, k) => {
+    activeAnims.push(el.animate([
+      { opacity: 0, transform: "translate3d(0, 14px, 0)" },
+      { opacity: 1, transform: "translate3d(0, 0, 0)" },
+    ], { duration: 520, delay: 60 + k * 45, easing: EASE, fill: "backwards" }));
   });
-  setTimeout(() => { busy = false; }, REDUCED ? 80 : 660);
+
+  setTimeout(() => { busy = false; }, 680);
 }
 
-const dotsWrap = $("aura-dots");
-dotsWrap.innerHTML = AURA_FRAGRANCES.map((f, i) =>
-  `<button type="button" class="aura-dot" role="tab" aria-selected="${i === 0}" aria-label="${f.name}" data-idx="${i}"><span></span></button>`
-).join("");
-dotsWrap.addEventListener("click", (e) => {
-  const b = e.target.closest("[data-idx]");
-  if (b) goWorld(Number(b.dataset.idx));
+$("aura-lang-btn").addEventListener("click", () => {
+  lang = lang === "ar" ? "en" : "ar";
+  applyChrome(lang, I18N[lang], AURA_WORLDS, active, vol, catFilter, matchState, bag, giftWrap);
+  mountWorldImmediate(active);
+  syncMatcher();
 });
 
-$("aura-prev")?.addEventListener("click", () => goWorld(active - 1));
-$("aura-next")?.addEventListener("click", () => goWorld(active + 1));
+$("aura-dots").addEventListener("click", (e) => { const b = e.target.closest("[data-idx]"); if (b) goWorld(Number(b.dataset.idx)); });
+$("aura-prev").addEventListener("click", () => goWorld(active - 1, -1));
+$("aura-next").addEventListener("click", () => goWorld(active + 1, 1));
+bottleHit.addEventListener("click", () => { fx.spritz(AURA_WORLDS[active].mistRgb); playMistWhisper(); });
 
 document.querySelectorAll(".aura-size-btn").forEach((btn) => {
   btn.addEventListener("click", () => {
-    sizeMl = Number(btn.dataset.ml);
+    vol = Number(btn.dataset.ml);
     document.querySelectorAll(".aura-size-btn").forEach((b) => b.setAttribute("aria-pressed", String(b === btn)));
-    $("aura-price").textContent = AURA_FRAGRANCES[active].prices[sizeMl];
+    $("aura-price").textContent = `$${AURA_WORLDS[active].prices[vol]}`;
   });
 });
 
-$("aura-add-btn")?.addEventListener("click", () => {
-  bagCount += 1;
-  const f = AURA_FRAGRANCES[active];
-  $("aura-bag-btn").textContent = `BAG (${bagCount})`;
-  $("aura-toast").textContent = `Added ${f.name} ${sizeMl}ml (${f.prices[sizeMl]})`;
+$("aura-add-btn").addEventListener("click", () => {
+  const w = AURA_WORLDS[active], d = I18N[lang], price = w.prices[vol];
+  bag.push({ id: w.id, name: w[lang].name, vol: d.volLabels[vol], price, card: w.card });
+  renderBagDrawer($("aura-bag-btn"), bagDrawer, bag, giftWrap, d);
+  $("aura-toast").textContent = d.addedMsg(w[lang].name, d.volLabels[vol], `$${price}`);
+  fx.spritz(w.mistRgb);
+  playMistWhisper();
 });
 
-const gallery = $("aura-gallery-grid");
-gallery.innerHTML = AURA_FRAGRANCES.map((f, i) => `
-  <button type="button" class="aura-gal-card" data-world-idx="${i}">
-    <img src="${f.cardImg}" alt="AURA ${f.name}" width="840" height="1120" loading="lazy" decoding="async" />
-    <div class="aura-gal-meta">
-      <span class="aura-gal-fam">${f.index} · ${f.family}</span>
-      <strong>${f.name}</strong>
-      <p>${f.poetic}</p>
-      <span class="aura-gal-price">${f.prices[100]} · 100ml</span>
-    </div>
-  </button>
-`).join("");
-gallery.addEventListener("click", (e) => {
+$("aura-bag-btn").addEventListener("click", () => { bagDrawer.hidden = !bagDrawer.hidden; });
+$("aura-bag-close").addEventListener("click", () => { bagDrawer.hidden = true; });
+$("aura-gift-chk").addEventListener("change", (e) => { giftWrap = e.target.checked; renderBagDrawer($("aura-bag-btn"), bagDrawer, bag, giftWrap, I18N[lang]); });
+$("aura-bag-list").addEventListener("click", (e) => {
+  const b = e.target.closest("[data-rm]");
+  if (!b) return;
+  bag.splice(Number(b.dataset.rm), 1);
+  renderBagDrawer($("aura-bag-btn"), bagDrawer, bag, giftWrap, I18N[lang]);
+});
+$("aura-bag-order").addEventListener("click", () => { if (bag.length) $("aura-bag-status").textContent = I18N[lang].bagDone; });
+
+$("aura-cat-bar").addEventListener("click", (e) => {
+  const b = e.target.closest("[data-cat]");
+  if (!b) return;
+  catFilter = b.dataset.cat;
+  $("aura-cat-bar").querySelectorAll(".aura-cat-btn").forEach((x) => x.setAttribute("aria-pressed", String(x === b)));
+  renderGallery($("aura-gallery-grid"), AURA_WORLDS, lang, catFilter, I18N[lang]);
+});
+$("aura-gallery-grid").addEventListener("click", (e) => {
   const c = e.target.closest("[data-world-idx]");
   if (!c) return;
   goWorld(Number(c.dataset.worldIdx));
   stage.scrollIntoView({ behavior: "smooth" });
 });
 
-function syncMatcher() {
-  const hit = AURA_FRAGRANCES.find((f) => f.mood === matchState.mood && f.intensity === matchState.intensity)
-    || AURA_FRAGRANCES.find((f) => f.mood === matchState.mood)
-    || AURA_FRAGRANCES[0];
-  $("aura-match-name").textContent = hit.name;
-  $("aura-match-desc").textContent = `${hit.conc} — ${hit.desc}`;
-  $("aura-match-go").dataset.idx = String(AURA_FRAGRANCES.indexOf(hit));
-}
-
-function wirePills(id, items, key) {
-  const box = $(id);
-  box.innerHTML = items.map((x) =>
-    `<button type="button" class="aura-pill" role="radio" aria-checked="${x.id === matchState[key]}" data-val="${x.id}">${x.label}</button>`
-  ).join("");
-  box.addEventListener("click", (e) => {
+[["aura-moods", "mood"], ["aura-intensities", "intensity"]].forEach(([id, key]) => {
+  $(id).addEventListener("click", (e) => {
     const b = e.target.closest("[data-val]");
     if (!b) return;
     matchState[key] = b.dataset.val;
-    box.querySelectorAll(".aura-pill").forEach((p) => p.setAttribute("aria-checked", String(p === b)));
+    $(id).querySelectorAll(".aura-pill").forEach((p) => p.setAttribute("aria-checked", String(p === b)));
     syncMatcher();
   });
-}
-
-wirePills("aura-moods", AURA_MOODS, "mood");
-wirePills("aura-intensities", AURA_INTENSITIES, "intensity");
-$("aura-match-go")?.addEventListener("click", (e) => {
-  goWorld(Number(e.currentTarget.dataset.idx || 0));
-  stage.scrollIntoView({ behavior: "smooth" });
 });
+$("aura-match-go").addEventListener("click", (e) => { goWorld(Number(e.currentTarget.dataset.idx || 0)); stage.scrollIntoView({ behavior: "smooth" }); });
 
 if (!REDUCED) {
-  const refreshRect = () => { heroRect = stage.getBoundingClientRect(); };
-  new ResizeObserver(refreshRect).observe(stage);
-  refreshRect();
+  const refresh = () => { heroRect = stage.getBoundingClientRect(); };
+  new ResizeObserver(refresh).observe(stage);
+  refresh();
   stage.addEventListener("pointermove", (e) => {
     if (!heroRect || heroRect.width < 1) return;
-    const nx = ((e.clientX - heroRect.left) / heroRect.width - 0.5) * 2;
-    const ny = ((e.clientY - heroRect.top) / heroRect.height - 0.5) * 2;
-    fx.setPointer(nx, ny);
-    wideBg.style.transform = `translate3d(${(-nx * 10).toFixed(1)}px, ${(-ny * 6).toFixed(1)}px, 0) scale(1.035)`;
-    wmEl.style.transform = `translate3d(${(-nx * 20).toFixed(1)}px, ${(-ny * 10).toFixed(1)}px, 0)`;
-    fgBottle.style.transform = `translate3d(${(nx * 11).toFixed(1)}px, ${(ny * 7).toFixed(1)}px, 0)`;
+    const lx = e.clientX - heroRect.left, ly = e.clientY - heroRect.top;
+    const nx = (lx / heroRect.width - 0.5) * 2, ny = (ly / heroRect.height - 0.5) * 2;
+    fx.setCursor(lx, ly);
+    bgCurr.style.transform = `translate3d(${(-nx * 9).toFixed(1)}px, ${(-ny * 5).toFixed(1)}px, 0) scale(1.03)`;
+    wmEl.style.transform = `translate3d(${(-nx * 18).toFixed(1)}px, calc(-50% + ${(-ny * 8).toFixed(1)}px), 0)`;
+    bottleHit.style.transform = `translate3d(${(nx * 12).toFixed(1)}px, ${(ny * 6).toFixed(1)}px, 0) rotateY(${(nx * 4.5).toFixed(2)}deg) rotateX(${(-ny * 2.8).toFixed(2)}deg)`;
   }, { passive: true });
   stage.addEventListener("pointerleave", () => {
-    fx.setPointer(0, 0);
-    wideBg.style.transform = "translate3d(0, 0, 0) scale(1.02)";
-    wmEl.style.transform = "translate3d(0, 0, 0)";
-    fgBottle.style.transform = "translate3d(0, 0, 0)";
+    fx.setCursor(-9999, -9999);
+    bgCurr.style.transform = "translate3d(0, 0, 0) scale(1.03)";
+    wmEl.style.transform = "translate3d(0, -50%, 0)";
+    bottleHit.style.transform = "translate3d(0, 0, 0)";
   });
 }
 
@@ -195,24 +203,21 @@ let swipeX = 0;
 stage.addEventListener("pointerdown", (e) => { swipeX = e.clientX; });
 stage.addEventListener("pointerup", (e) => {
   const dx = e.clientX - swipeX;
-  if (Math.abs(dx) > 58) goWorld(active + (dx < 0 ? 1 : -1));
+  if (Math.abs(dx) > 58) goWorld(active + (dx < 0 ? 1 : -1), dx < 0 ? 1 : -1);
 });
-
 window.addEventListener("keydown", (e) => {
-  if (e.key === "ArrowRight") goWorld(active + 1);
-  else if (e.key === "ArrowLeft") goWorld(active - 1);
+  if (e.key === "Escape") bagDrawer.hidden = true;
+  else if (e.key === "ArrowRight") goWorld(active + (lang === "ar" ? -1 : 1), lang === "ar" ? -1 : 1);
+  else if (e.key === "ArrowLeft") goWorld(active + (lang === "ar" ? 1 : -1), lang === "ar" ? 1 : -1);
 });
-
 stage.addEventListener("wheel", (e) => {
   if (Math.abs(e.deltaX) > 36 && Date.now() - wheelLock > 720) {
     wheelLock = Date.now();
-    goWorld(active + (e.deltaX > 0 ? 1 : -1));
+    goWorld(active + (e.deltaX > 0 ? 1 : -1), e.deltaX > 0 ? 1 : -1);
   }
 }, { passive: true });
+window.addEventListener("scroll", () => { document.body.dataset.scrolled = String(window.scrollY > 40); }, { passive: true });
 
-window.addEventListener("scroll", () => {
-  document.body.dataset.scrolled = String(window.scrollY > 40);
-}, { passive: true });
-
-renderWorld(0, false);
+applyChrome(lang, I18N[lang], AURA_WORLDS, active, vol, catFilter, matchState, bag, giftWrap);
+mountWorldImmediate(0);
 syncMatcher();
