@@ -8,7 +8,7 @@ export function mountFallingPassword(container) {
   const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   const g = 2700, bounce = 0.42;
   let dots = [], nextId = 1, phase = "idle", reveal = false, peekTimer = 0, peekIdx = -1;
-  let raf = 0, lastT = 0, accum = 0, stillTime = 0, ptrPrev = null, geo = null;
+  let raf = 0, lastT = 0, accum = 0, stillTime = 0, ptrPrev = null, geo = null, okTimers = [];
 
   container.innerHTML = fallingPasswordMarkup(PASS_KEY, EYE_OFF);
 
@@ -45,7 +45,7 @@ export function mountFallingPassword(container) {
       const isPeek = !reveal && d.mode === "slot" && d.slot === peekIdx;
       d.el.dataset.peek = String(isPeek);
       d.el.dataset.leaving = String(d.leaving);
-      d.el.dataset.hidden = String((reveal && d.mode !== "free") || (d.mode === "join" && d.t >= 0.28));
+      d.el.dataset.hidden = String((reveal && d.mode !== "free") || (d.mode === "join" && d.t >= 0.22));
       d.charEl.textContent = isPeek ? val[d.slot] || "" : "";
       d.el.style.visibility = d.mode === "free" || insideField(d.x) ? "visible" : "hidden";
       const ex = d.mode === "free" && d.t >= 0 ? rem : 0;
@@ -70,12 +70,12 @@ export function mountFallingPassword(container) {
       d.t += dt;
       if (d.mode === "free" && d.t < 0) active = true;
       if (d.mode === "join") {
-        const u = Math.min(1, Math.max(0, d.t / 0.26));
+        const u = Math.min(1, Math.max(0, d.t / 0.24));
         const ease = u < 0.5 ? 4 * u * u * u : 1 - Math.pow(2 - 2 * u, 3) / 2;
         const [sx, sy] = slotAt(d.slot);
         d.x = sx + ((geo.field.left + geo.field.right) / 2 - sx) * ease;
         d.y = sy;
-        if (u < 1) active = true;
+        if (d.t < 0.32) active = true;
       }
       if (d.leaving) { d.leaveT = (d.leaveT || 0) + dt; active = true; }
     }
@@ -153,16 +153,24 @@ export function mountFallingPassword(container) {
       pwInput.type = "password";
       pwInput.dataset.masked = "true";
       pwInput.dataset.state = "right";
+      pwBox.dataset.verified = "true";
       errEl.textContent = "";
-      submitBtn.textContent = "Welcome back";
+      submitBtn.dataset.ok = "true";
+      submitBtn.textContent = "Verified";
       const maxS = Math.max(1, pwInput.value.length - 1);
       for (const d of dots) {
         if (d.mode === "free") d.leaving = true;
-        else { d.mode = "join"; d.t = -0.08 * (d.slot / maxS); }
+        else { d.mode = "join"; d.t = -0.06 * (d.slot / maxS); }
       }
       wake();
-      setTimeout(() => { checkEl.dataset.show = "true"; }, reduced ? 20 : 320);
-      setTimeout(() => { shell.dataset.unlocked = "true"; }, reduced ? 300 : 940);
+      okTimers.forEach(clearTimeout);
+      okTimers = [
+        setTimeout(() => {
+          dots.forEach((d) => { if (d.mode === "join") d.el.dataset.hidden = "true"; });
+          checkEl.dataset.show = "true";
+        }, reduced ? 20 : 250),
+        setTimeout(() => { shell.dataset.unlocked = "true"; }, reduced ? 320 : 1180),
+      ];
       return;
     }
     phase = "wrong";
@@ -191,11 +199,15 @@ export function mountFallingPassword(container) {
   });
 
   lockBtn.addEventListener("click", () => {
+    okTimers.forEach(clearTimeout);
+    okTimers = [];
     shell.dataset.unlocked = "false";
     phase = "idle";
     checkEl.dataset.show = "false";
+    pwBox.dataset.verified = "false";
     pwInput.value = "";
     pwInput.dataset.state = "idle";
+    submitBtn.dataset.ok = "false";
     submitBtn.textContent = "Sign in";
     dots.forEach((d) => d.el.remove());
     dots = [];

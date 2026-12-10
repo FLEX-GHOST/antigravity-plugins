@@ -59,7 +59,8 @@ export function fallingPasswordMarkup(passKey, eyeOff) {
               <input id="fp-pw" class="fp-pw-input" type="password" autocomplete="current-password" data-masked="true" data-state="idle" aria-describedby="fp-err" />
               <button type="button" id="fp-eye" class="fp-eye-btn" aria-label="Show password" aria-pressed="false">${eyeOff}</button>
               <span class="fp-check-wrap" id="fp-check" data-show="false" aria-hidden="true">
-                <span class="fp-check-badge"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path class="fp-check-path" d="M3.5 8.5l3 3 6-7"/></svg></span>
+                <span class="fp-check-ring"></span>
+                <span class="fp-check-badge"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path class="fp-check-path" pathLength="1" d="M3.4 8.4l3 3.1 6.2-6.8"/></svg></span>
               </span>
             </div>
             <p class="fp-error" id="fp-err" role="alert"></p>
