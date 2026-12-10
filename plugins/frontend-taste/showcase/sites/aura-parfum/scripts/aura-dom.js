@@ -51,7 +51,7 @@ export function applyChrome(lang, dict, worlds, active, vol, catFilter, matchSta
 
 export function renderWorldText(world, idx, total, lang, vol, dict) {
   const c = world[lang];
-  $("aura-kicker").textContent = `${world.num} / 0${total} · ${c.family}`;
+  $("aura-kicker").innerHTML = `<bdi dir="ltr">${world.num} / 0${total}</bdi> · ${c.family}`;
   $("aura-title").textContent = c.name;
   $("aura-poetic").textContent = c.poetic;
   $("aura-desc").textContent = c.desc;

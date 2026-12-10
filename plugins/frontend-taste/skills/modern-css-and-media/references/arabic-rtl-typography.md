@@ -28,8 +28,14 @@ Always author directional spacing, borders, offsets, and alignment using logical
 ## 3. Arabic Typography Rules (Zero Broken Ligatures)
 
 1. **`letter-spacing: 0` (MANDATORY):** Never apply positive or negative `letter-spacing` (`tracking-tight`, `tracking-wide`, `tracking-widest`) to Arabic text. Arabic is a contextual joining script; tracking splits connected letters apart. Also disable `text-transform: uppercase` assumptions (Arabic has no uppercase/lowercase distinction).
-2. **Generous Line-Height & Ascender Room:** Arabic glyphs feature tall ascenders, deep descenders, dots, and optional tashkeel (diacritics). Use `line-height: 1.65–1.85` for body copy and `1.25–1.40` for display headings (tight `leading-none` / `1.0` clips diacritics and dots).
-3. **Avoid Oblique / Fake Italics:** Avoid italicizing Arabic UI text; distinguish emphasis via font weight (`500`/`600`/`700`), color contrast, or surface markers.
+2. **Arabic Vertical Metrics & Zero-Collision Headroom Law (MANDATORY — NEVER Copy Latin `line-height: 1.0–1.15`!):**
+   - Calligraphic Arabic Naskh / Serif display fonts (`Amiri`, `Scheherazade`, `Aref Ruqaa`, `Noto Naskh Arabic`) have extreme vertical ink overhangs (`ascent ≈ +1.10em`, `descent ≈ -0.66em`, total ink box `~1.75em`). Setting Latin hero `line-height: 0.95–1.15` causes top **Hamza/Alif (`أ`, `إ`, `آ`)** to stab straight into eyebrows (`kicker`) above AND deep **sub-baseline bowls (`خ`, `ح`, `ج`, `ع`, `غ`, `ق`, `ي`, `ن`)** to collide directly over subtitles below!
+   - **Required Minimums for Arabic Script:**
+     - **Calligraphic Display Headings (`Amiri` / Naskh serif `h1`, `h2`, `h3`, brand marks, watermarks):** `line-height: 1.48–1.55` + `padding-block: 0.08em 0.14em` (keep tight `1.04–1.15` strictly scoped to `html[lang="en"]`!).
+     - **Modern Geometric Arabic Headings (`IBM Plex Sans Arabic`, `Cairo`, `Readex Pro`):** `line-height: 1.35–1.45`.
+     - **Body & Subtitles:** `line-height: 1.65–1.85`.
+     - **Vertical Sibling Separation:** Keep `>= 0.7rem` gap between an eyebrow (`kicker`) and an Arabic display heading, and `>= 0.35rem` gap below the heading's padded box before a subtitle.
+3. **Ban Synthetic Italics on Arabic Script:** Never apply `font-style: italic` to Arabic subtitles or quotes (`html[lang="ar"]` must stay `font-style: normal;` — scope `font-style: italic` strictly to `html[lang="en"]`); distinguish emphasis via font weight (`500`/`600`/`700`), color contrast, or surface markers.
 4. **Optical Size Pairing (Bilingual AR + EN):** Arabic x-height often appears ~5–10% smaller than Latin at the same `px` value. Use harmonious dual-script families with matched metrics:
    - **Modern SaaS / Technical:** `IBM Plex Sans Arabic` + `IBM Plex Sans` + `IBM Plex Mono`
    - **Bold Editorial / Landing Pages:** `Readex Pro` or `Cairo` + `Plus Jakarta Sans`
