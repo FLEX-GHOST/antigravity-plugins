@@ -25,7 +25,7 @@ const wearCtrl = mountWearAndMagnet({
   getState: () => ({ world: AURA_WORLDS[active], lang, dict: I18N[lang] }),
 });
 const fx = createAuraAtmosphere($("aura-fx-canvas"), stage);
-const optics = createAuraOptics({ stageEl: stage, flaconRig, bodyLitEl: $("aura-body-lit"), opticsEl: $("aura-bottle-optics"), causticCanvas: $("aura-caustic-canvas") });
+const optics = createAuraOptics({ stageEl: stage, bodyLitEl: $("aura-body-lit"), opticsEl: $("aura-bottle-optics") });
 const mist = createAuraMist($("aura-mist-canvas"), stage);
 const spritzCtrl = createAuraSpritz({
   stageEl: stage, hitEl: bottleHit, bodyEl: $("aura-body-curr"), capEl: $("aura-cap-curr"),
@@ -211,15 +211,11 @@ if (!REDUCED) {
     const nx = (lx / heroRect.width - 0.5) * 2, ny = (ly / heroRect.height - 0.5) * 2;
     fx.setCursor(lx, ly);
     optics.setCursor(nx, ny);
-    bgCurr.style.transform = `translate3d(${(-nx * 9).toFixed(1)}px, ${(-ny * 5).toFixed(1)}px, 0) scale(1.03)`;
-    wmEl.style.transform = `translate3d(${(-nx * 18).toFixed(1)}px, calc(-50% + ${(-ny * 8).toFixed(1)}px), 0)`;
-    bottleHit.style.transform = `translate3d(${(nx * 10).toFixed(1)}px, ${(ny * 5).toFixed(1)}px, 0)`;
+    bottleHit.style.transform = `translate3d(${(nx * 6).toFixed(1)}px, ${(ny * 3).toFixed(1)}px, 0)`;
   }, { passive: true });
   stage.addEventListener("pointerleave", () => {
     fx.setCursor(-9999, -9999);
     optics.setCursor(-0.34, -0.38);
-    bgCurr.style.transform = "translate3d(0, 0, 0) scale(1.03)";
-    wmEl.style.transform = "translate3d(0, -50%, 0)";
     bottleHit.style.transform = "translate3d(0, 0, 0)";
   });
 }

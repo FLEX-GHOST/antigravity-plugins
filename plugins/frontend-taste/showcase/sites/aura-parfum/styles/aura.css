@@ -85,24 +85,23 @@ html[lang="en"] .aura-brand strong { letter-spacing: 0.14em; font-size: 1.55rem;
 .aura-lang-ctl { font-family: var(--font-mono); padding: 0.34rem 0.72rem; border-radius: 999px; border: 1px solid var(--line); }
 
 .aura-hero { position: relative; min-height: 100dvh; container-type: inline-size; display: flex; flex-direction: column; justify-content: space-between; padding: 78px 0 24px; overflow: hidden; }
-.aura-bg { position: absolute; inset: -3%; width: 106%; height: 106%; object-fit: cover; object-position: center; z-index: 0; transform: scale(1.03); pointer-events: none; will-change: transform, opacity; transition: transform 460ms cubic-bezier(0.22, 1, 0.36, 1); }
+.aura-hero::before { content: ""; position: absolute; inset: 0; z-index: 1; pointer-events: none; background: linear-gradient(90deg, color-mix(in oklch, var(--bg) 62%, transparent) 0%, transparent 26%, transparent 74%, color-mix(in oklch, var(--bg) 62%, transparent) 100%), linear-gradient(180deg, color-mix(in oklch, var(--bg) 42%, transparent) 0%, transparent 18%, transparent 80%, color-mix(in oklch, var(--bg) 68%, transparent) 100%); }
+.aura-bg { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center; z-index: 0; pointer-events: none; transition: opacity 520ms ease; }
 .aura-bg-prev { opacity: 0; }
 .aura-bg-curr { opacity: 1; }
 
-.aura-wm { position: absolute; inset-inline: 0; top: 50%; transform: translate3d(0, -50%, 0); padding-inline: 3cqi; text-align: center; font-family: var(--font-display); font-size: clamp(2.1rem, 9.6cqi, 9rem); font-weight: 700; line-height: 1.45; color: var(--wm); z-index: 1; pointer-events: none; user-select: none; white-space: nowrap; will-change: transform, opacity; transition: transform 520ms cubic-bezier(0.22, 1, 0.36, 1); }
+.aura-wm { position: absolute; inset-inline: 0; top: 50%; transform: translate3d(0, -50%, 0); padding-inline: 3cqi; text-align: center; font-family: var(--font-display); font-size: clamp(2.1rem, 9.6cqi, 9rem); font-weight: 700; line-height: 1.45; color: var(--wm); z-index: 1; pointer-events: none; user-select: none; white-space: nowrap; }
 html[lang="en"] .aura-wm { letter-spacing: 0.06em; line-height: 0.95; }
 [data-sill] { position: relative; }
 .sl-bevel { position: absolute; inset: 0; border-radius: inherit; padding: 1px; pointer-events: none; background: linear-gradient(to bottom, oklch(1 0 0 / var(--rt, 0)), transparent 44%), linear-gradient(to left, oklch(1 0 0 / var(--rr, 0)), transparent 44%), linear-gradient(to top, oklch(1 0 0 / var(--rb, 0)), transparent 44%), linear-gradient(to right, oklch(1 0 0 / var(--rl, 0)), transparent 44%); -webkit-mask: linear-gradient(oklch(0 0 0) 0 0) content-box, linear-gradient(oklch(0 0 0) 0 0); -webkit-mask-composite: xor; mask: linear-gradient(oklch(0 0 0) 0 0) content-box exclude, linear-gradient(oklch(0 0 0) 0 0); }
 
-.aura-caustic-canvas { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 1; pointer-events: none; mix-blend-mode: screen; opacity: 0.48; -webkit-mask-image: linear-gradient(to bottom, transparent 4%, oklch(0 0 0) 24%, oklch(0 0 0) 76%, transparent 96%); mask-image: linear-gradient(to bottom, transparent 4%, oklch(0 0 0) 24%, oklch(0 0 0) 76%, transparent 96%); }
-body[data-world="vanilla-silk"] .aura-caustic-canvas, body[data-world="white-saffron"] .aura-caustic-canvas { opacity: 0.24; }
 .aura-fx-canvas { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 2; pointer-events: none; }
 .aura-mist-canvas { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 10; isolation: isolate; transform: translate3d(0, 0, 0); pointer-events: none; }
 
 .aura-flacon-stage { position: absolute; inset: 0; z-index: 3; isolation: isolate; display: grid; place-items: center; pointer-events: none; }
 .aura-bottle-hit { position: relative; padding: 0; border: 0; background: transparent; cursor: pointer; pointer-events: auto; display: grid; place-items: center; will-change: transform; transition: transform 420ms cubic-bezier(0.22, 1, 0.36, 1); --cap-dir: 1; }
-.aura-bottle-prev { position: absolute; height: min(74dvh, 640px); aspect-ratio: 820 / 940; width: auto; max-width: 82vw; object-fit: contain; opacity: 0; pointer-events: none; user-select: none; will-change: transform, opacity; filter: drop-shadow(0 24px 28px oklch(0 0 0 / 0.26)); }
-.aura-flacon-rig { position: relative; display: block; height: min(74dvh, 640px); aspect-ratio: 820 / 940; max-width: 82vw; pointer-events: none; user-select: none; will-change: transform, opacity; filter: drop-shadow(var(--sh-x, -4px) var(--sh-y, 22px) 26px oklch(0 0 0 / 0.28)); animation: aura-float 6s ease-in-out infinite; transition: transform 160ms cubic-bezier(0.22, 1, 0.36, 1); }
+.aura-bottle-prev { position: absolute; height: min(74dvh, 640px); aspect-ratio: 820 / 940; width: auto; max-width: 82vw; object-fit: contain; opacity: 0; pointer-events: none; user-select: none; }
+.aura-flacon-rig { position: relative; display: block; height: min(74dvh, 640px); aspect-ratio: 820 / 940; max-width: 82vw; pointer-events: none; user-select: none; }
 .aura-rig-img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: fill; pointer-events: none; user-select: none; }
 .aura-bottle-optics { position: absolute; inset: 0; z-index: 2; pointer-events: none; overflow: hidden; -webkit-mask-size: 100% 100%; mask-size: 100% 100%; -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat; }
 .aura-body-lit { z-index: 1; filter: brightness(1.3) saturate(1.36) contrast(1.04); mix-blend-mode: screen; opacity: 0.44; -webkit-mask-image: linear-gradient(var(--beam-ang, 112deg), transparent 16%, oklch(0 0 0) var(--beam-pos, 42%), transparent 84%); mask-image: linear-gradient(var(--beam-ang, 112deg), transparent 16%, oklch(0 0 0) var(--beam-pos, 42%), transparent 84%); }
@@ -117,10 +116,10 @@ body[data-world="vanilla-silk"] .aura-body-lit, body[data-world="white-saffron"]
 .aura-body-curr { z-index: 2; }
 .aura-cap-curr { z-index: 3; will-change: transform, filter; transform-origin: var(--nz-x, 50%) var(--nz-y, 24%); transform: translate3d(0, 0, 0) rotate(0deg); transition: transform 380ms cubic-bezier(0.22, 1, 0.36, 1), filter 320ms ease; }
 .aura-bottle-hit[data-uncapped="true"] .aura-atomizer { opacity: 1; }
-.aura-bottle-hit[data-uncapped="true"] .aura-cap-curr { transform: translate3d(calc(var(--cap-dir, 1) * 86px), -72px, 0) rotate(calc(var(--cap-dir, 1) * 18deg)); filter: drop-shadow(0 18px 22px oklch(0 0 0 / 0.36)); }
+.aura-bottle-hit[data-uncapped="true"] .aura-cap-curr { transform: translate3d(calc(var(--cap-dir, 1) * 86px), -72px, 0) rotate(calc(var(--cap-dir, 1) * 18deg)); }
 .aura-bottle-hit[data-pressing="true"] .aura-atomizer-mover { transform: translate3d(0, 11%, 0); transition-duration: 75ms; }
 .aura-bottle-hit[data-pressing="true"] .aura-flacon-rig { animation-play-state: paused; }
-@keyframes aura-float { 0%, 100% { transform: translate3d(0, 0, 0); } 50% { transform: translate3d(0, -8px, 0); } }
+
 @media (prefers-reduced-motion: reduce) { .aura-flacon-rig { animation: none; } .aura-cap-curr, .aura-atomizer, .aura-atomizer-mover { transition: none; } }
 
 .aura-hud-grid { position: relative; z-index: 15; flex: 1; display: grid; grid-template-columns: minmax(240px, 325px) 1fr minmax(230px, 285px); align-items: center; gap: 1.5rem; pointer-events: none; }

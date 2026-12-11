@@ -205,6 +205,22 @@ RULES = [
         "message": "Canvas/WebGL requestAnimationFrame loop lacks visibilitychange/document.hidden or IntersectionObserver pause; off-screen loops drain FPS and battery.",
         "applies_file": lambda text, path: os.path.splitext(path)[1].lower() in {".js", ".ts", ".jsx", ".tsx"} and "requestAnimationFrame(" in text and not re.search(r"visibilitychange|document\.hidden|IntersectionObserver", text),
     },
+    {
+        "id": "bento-fixed-row-clip",
+        "severity": "warning",
+        "category": "responsive",
+        "pattern": re.compile(r"grid-auto-rows\s*:\s*\d+(?:\.\d+)?(?:px|rem|em)\b", re.I),
+        "message": "Fixed grid-auto-rows pixel/rem track clips multi-line card/bento text and bleeds across spans; use minmax(<min>, auto) or auto.",
+        "applies": lambda line, path: os.path.splitext(path)[1].lower() in {".css", ".scss", ".html", ".tsx", ".jsx", ".vue", ".svelte"},
+    },
+    {
+        "id": "perf-animated-drop-shadow",
+        "severity": "warning",
+        "category": "performance",
+        "pattern": re.compile(r"filter\s*:\s*[^;\n]*drop-shadow\([^)]*var\(", re.I),
+        "message": "Dynamic var() inside filter: drop-shadow() invalidates Blink cull rects and forces saveLayer alpha blurs per frame; animate transform/opacity cleanly instead.",
+        "applies": lambda line, path: os.path.splitext(path)[1].lower() in {".css", ".scss", ".html", ".tsx", ".jsx", ".vue", ".svelte"},
+    },
 ]
 
 SUPPRESS_RE = re.compile(r"21st-review-disable-next-line\s+([a-z0-9-]+)(?:\s+--\s+(.+))?", re.I)
@@ -359,7 +375,7 @@ def review_paths(targets, apply_fix=False, cwd=None):
 
 
 def main():
-    parser = argparse.ArgumentParser(description="Deterministic offline UI reviewer (27 rules: MIT @21st-dev/cli + Zero-AI-Aura + 60/120fps Chromium checks).")
+    parser = argparse.ArgumentParser(description="Deterministic offline UI reviewer (29 rules: MIT @21st-dev/cli + Zero-AI-Aura + Bento/Shadow 60/120fps checks).")
     parser.add_argument("paths", nargs="*", default=["."], help="Files or directories to review")
     parser.add_argument("--fix", action="store_true", help="Apply safe deterministic autofixes")
     parser.add_argument("--strict", action="store_true", help="Exit nonzero on warnings as well as errors")

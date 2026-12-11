@@ -3,10 +3,12 @@ import { MORPH_SHAPES, mountMorphController, mountWebGIWatch } from "./unlocked-
 
 export function mountUnlockedLab(root) {
   if (!root) return;
+  const SPANS = ["wide", "tall", "std", "std", "wide", "std"];
+  const applyBentoSpans = (list) => list.map((b, i) => ({ ...b, span: SPANS[i] || "std" }));
   let islandIdx = 0;
   let drawerOpen = false;
   let ecoFilter = "all";
-  let bentoOrder = BENTO_ITEMS.map((item, idx) => ({ ...item, order: idx }));
+  let bentoOrder = applyBentoSpans(BENTO_ITEMS);
 
   root.className = "unlocked-deck";
   root.innerHTML = `
@@ -127,6 +129,7 @@ export function mountUnlockedLab(root) {
         if (hit > 0) {
           const [picked] = bentoOrder.splice(hit, 1);
           bentoOrder.unshift(picked);
+          bentoOrder = applyBentoSpans(bentoOrder);
           renderBento(true);
         }
       });
@@ -177,7 +180,7 @@ export function mountUnlockedLab(root) {
   });
   root.querySelector("#ul-pack-shuffle").addEventListener("click", () => {
     bentoOrder.push(bentoOrder.shift());
-    bentoOrder = bentoOrder.map((b, i) => ({ ...b, span: i === 0 || i === 4 ? "wide" : i === 1 ? "tall" : "std" }));
+    bentoOrder = applyBentoSpans(bentoOrder);
     renderBento(true);
   });
   root.querySelector("#ul-replay-split").addEventListener("click", () => {
