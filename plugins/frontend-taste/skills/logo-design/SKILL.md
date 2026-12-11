@@ -42,6 +42,7 @@ On Windows, `python3` is often the Microsoft Store stub; use `python` (or `py -3
 
 | Script | Use it to |
 |---|---|
+| `geo_construct.py` | Deterministic pure-Python geometry compiler (`squircle`, `superellipse`, `chain` bitangent belts, `lune` vesica/crescents, `fillet_poly`, `cornu` Euler-spiral curves, `ring_sector`) + Pillow PNG size-ladder proof (`--png`, `--ladder`) |
 | `concept_sheet.py` | One-image concept overview (large mark, lockup, true 64/32/16 px sizes, name, one-line idea, recommendation) — what you show at the checkpoint |
 | `search_library.py` | Find reference logos by `--type`, `--technique`, `--geometry`, `--subject`, `--industry`, `--color`, `--mood`…; `--summary` shows a category's conventions; `--format paths` gives files to read |
 | `svg_audit.py` | Check an SVG: live text, rasters, filters, colour count, gradients, strokes, near-miss angles, tiny details, centring, complexity vs. the library |
@@ -86,11 +87,10 @@ assumptions. Adjectives are the most valuable input — they become visual cues.
   geometry is built.
 - Keep it lean: one-liners are cheap, builds are expensive. Build only the three; don't polish ideas you'll drop.
 
-### Phase 4 — Build in SVG (black first)
-- Describe the construction in words first (primitives, radii, angles, grid unit), then write the SVG
-  (`references/svg-construction.md`). Canvas `viewBox="0 0 256 256"` for symbols; lockups keep height 256.
-- Solid black on white; no colour yet. Few anchors, arcs for circular geometry, exact angles (0/15/30/45/60/90°),
-  consistent stroke widths and radii, real holes (`fill-rule="evenodd"`) for negative space.
+### Phase 4 — Build in SVG (black first, mathematical geometry — ZERO coordinate hallucination)
+- Never hand-guess lumpy cubic Bézier coordinates or stack raw straight-edged polygon chunks onto rounded rectangles (`crude-polygonal-stack`). Write a declarative JSON spec for **`scripts/geo_construct.py`** so every curve derives from shared circle ratios (`1:2`, `1:√2`, `1:φ`), tangent-exact bitangent chains, Vesica Piscis intersections, $G^2$ Figma/Apple squircles, or Fresnel Cornu splines (`references/svg-construction.md`). Canvas `viewBox="0 0 256 256"` for symbols; lockups keep height 256.
+- Solid black on white; no colour yet. Real negative-space holes via `fill-rule="evenodd"`, exact angles (`0/15/30/45/60/90°`), horizontal bar thinning (`0.90–0.94×`), `1.5–3%` circular overshoot, and crotch ink-trap relief (`bone effect` elimination).
+- Render proof PNGs & `128 -> 64 -> 32 -> 16 px` ladders directly via Pillow (`python scripts/geo_construct.py spec.json --svg logo.svg --png look.png --ladder ladder.png`) — zero Chromium automation needed.
 - No `<text>` in finished marks — construct letterforms as paths. For exploration you may use `<text>` but flag it.
 - Save every meaningful iteration (`concept-a-v1.svg`, `-v2.svg`…) instead of overwriting — you'll want to compare.
 

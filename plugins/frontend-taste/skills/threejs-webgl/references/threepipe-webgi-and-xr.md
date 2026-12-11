@@ -91,6 +91,12 @@ Zero-dependency animated canvas shaders built by the Paper design team (`@paper-
 | **`phoria2`** | Dec 2026 | — (New lightweight OSS WebGL 2 lib) | **Open Source** plain ES modules, zero dependencies (`phoria2`, `phoria2/charts`, `phoria2/gltf`) | 3D business charts, glTF viewers, multi-tile dashboard views (`redraw-on-change` battery-friendly loop) |
 
 ### Anti-Trap License Check (Creative Tools That Are NOT Unrestricted Free)
-- **Unicorn Studio / Spline / Rive:** All retain paid plans (`$9–$20/mo`) to remove export branding/splash screens or unlock commercial self-hosted JSON export (`unicornstudio.js`). Use **Three.js + TSL**, **Paper Shaders (`Apache-2.0`)**, **Threepipe (`Apache-2.0` + `Free Forever`)**, or **`cables.gl` (`MIT`)** when shipping unrestricted client sites at `$0`.
+- **Unicorn Studio / Spline / Rive:** All retain paid plans (`$9–$20/mo`) to remove export branding/splash screens or unlock commercial self-hosted JSON export (`unicornstudio.js`). Use **Three.js + TSL**, **`TSLFX` (`MIT`)**, **Paper Shaders (`Apache-2.0`)**, **`Shaders` (`MIT` v4.0 engine/components)**, **`Vysmo` (`MIT`)**, **Threepipe (`Apache-2.0` + `Free Forever`)**, **`Canvas UI` (OSS)**, or **`cables.gl` (`MIT`)** when shipping unrestricted client sites at `$0`.
 - **Theatre.js:** `@theatre/core` is `Apache-2.0`, `@theatre/studio` dev editor is `AGPL-3.0-only` (never bundle Studio into production builds; note public `1.0` activity slowed in private branch — evaluate **GSAP 3.13** first for timelines).
 - **`lygia` Shader Library:** Uses **Prosperity Public License 3.0** (free for non-commercial work + 30-day commercial trial, then requires commercial license) — **do not treat `lygia` as MIT in client apps**.
+
+---
+
+## 4. Composable WebGPU (`TSLFX`, `Shaders`, `Vysmo`) & Optical Caustics Physics (`2025–2026`)
+- **`TSLFX` (`github.com/verekia/tslfx`, `MIT`) & Three.js WebGPU `castShadowNode`:** Composable TSL shader nodes (`pipe`, `blendAlpha`, SDF shapes, easing) for `WebGPURenderer`; for refractive glass caustics, project refracted R/G/B UVs (`refract(-viewDir, normalView, 1 / ior)` + chromatic offset `normalView.z.pow(-0.9) * 0.004`) combined with Beers-Lambert depth absorption `exp(-attenuationRgb * liquidPath)` (`we.inc`, `Aureliengmz/glasslight`).
+- **`Shaders` (`shader-effects-inc/shaders` `v4.0+`, `MIT` engine/components) & `Vysmo` (`MIT`):** Compose GPU shader layers (`PrismaticGlass` dispersion/caustics, `LiquidMetal`, halftone/dithering) cleanly inside single-pass render trees. Always design opaque fallback surfaces behind WebGPU canvases (unsupported drivers render transparent canvas with zero console errors), cap buffer pixel budgets (`<= 1.5 DPR`, adaptive step-down above `16ms`), and pause offscreen/hidden loops cleanly.

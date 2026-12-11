@@ -45,6 +45,11 @@ export function applyChrome(lang, dict, worlds, active, vol, catFilter, matchSta
     `<button type="button" class="aura-dot" role="tab" aria-selected="${i === active}" data-idx="${i}" title="${w.num} · ${w[lang].name}" aria-label="${w[lang].name}"></button>`
   ).join("");
 
+  $("aura-wear-lbl").textContent = dict.wearLbl;
+  $("aura-wear-stages").innerHTML = dict.wearStages.map((s, k) =>
+    `<button type="button" class="aura-wear-chip" data-wear-pct="${s.pct}" aria-pressed="${k === 0}">${s.label}</button>`
+  ).join("");
+
   renderGallery($("aura-gallery-grid"), worlds, lang, catFilter, dict);
   renderConcierge($("aura-moods"), $("aura-intensities"), dict, matchState);
   renderBagDrawer($("aura-bag-btn"), $("aura-bag-drawer"), bag, giftWrap, dict);
@@ -102,6 +107,7 @@ export function renderGallery(box, worlds, lang, cat) {
         <div class="aura-gal-stage">
           <span class="aura-gal-num" aria-hidden="true">${w.num}</span>
           <span class="aura-gal-wm" aria-hidden="true">${c.wm}</span>
+          <span class="aura-gal-floor" aria-hidden="true"></span>
           <img class="aura-gal-bottle" src="${w.bottle}" alt="${c.name}" width="820" height="940" loading="lazy" decoding="async" />
         </div>
         <div class="aura-gal-meta">

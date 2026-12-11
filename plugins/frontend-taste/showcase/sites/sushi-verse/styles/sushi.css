@@ -33,7 +33,7 @@ body {
 .sv-nav { position: sticky; top: 0; z-index: 40; background: oklch(0.14 0.012 52 / 0.94); border-bottom: 1px solid var(--sv-line); }
 .sv-nav-in { height: 64px; display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
 .sv-brand { display: inline-flex; align-items: center; gap: 0.65rem; font-family: "Noto Serif JP", Georgia, serif; font-size: 1.05rem; font-weight: 700; letter-spacing: 0.14em; color: var(--sv-ink); text-decoration: none; }
-.sv-sun { width: 16px; height: 16px; border-radius: 999px; background: var(--sv-crimson); }
+.sv-brand svg { flex-shrink: 0; }
 .sv-links { display: flex; gap: 1.5rem; }
 .sv-links a, .sv-back { color: var(--sv-muted); font-size: 0.82rem; font-weight: 500; text-decoration: none; }
 .sv-links a:hover, .sv-back:hover { color: var(--sv-ink); }

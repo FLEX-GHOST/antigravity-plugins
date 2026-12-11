@@ -71,7 +71,9 @@ html[lang="ar"] * { letter-spacing: 0; }
 .aura-nav { position: fixed; top: 0; inset-inline: 0; z-index: 50; height: 68px; display: flex; align-items: center; border-bottom: 1px solid transparent; transition: background-color 240ms ease, border-color 240ms ease; }
 body[data-scrolled="true"] .aura-nav { background: color-mix(in oklch, var(--bg) 95%, transparent); border-bottom-color: var(--line); }
 .aura-nav-in { display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
-.aura-brand { color: var(--fg); text-decoration: none; white-space: nowrap; }
+.aura-brand { display: inline-flex; align-items: center; gap: 0.58rem; color: var(--fg); text-decoration: none; white-space: nowrap; }
+.aura-brand-svg { flex-shrink: 0; color: var(--accent); transition: transform 320ms cubic-bezier(0.32, 0.72, 0, 1); }
+.aura-brand:hover .aura-brand-svg { transform: rotate(22.5deg) scale(1.06); }
 .aura-brand strong { font-family: var(--font-display); font-size: 1.85rem; font-weight: 700; line-height: 1.48; }
 html[lang="en"] .aura-brand strong { letter-spacing: 0.14em; font-size: 1.55rem; line-height: 1.05; }
 .aura-nav-links { display: flex; gap: 1.85rem; }
@@ -122,10 +124,10 @@ html[lang="en"] .aura-poetic { margin: 0.35rem 0 0.8rem; font-style: italic; lin
 .aura-desc { margin: 0 0 0.9rem; font-size: 0.88rem; color: var(--muted); }
 .aura-inline-notes { margin: 0 0 1.25rem; font-size: 0.76rem; font-weight: 500; color: var(--fg); opacity: 0.82; }
 .aura-cta-row { display: flex; flex-wrap: wrap; align-items: center; gap: 0.65rem; }
-.aura-spritz-btn { display: inline-flex; align-items: center; justify-content: center; gap: 0.45rem; height: 40px; padding: 0 1.25rem; border-radius: 999px; border: 1px solid var(--accent); background: var(--btn-bg); color: var(--btn-fg); font: 600 0.82rem/1 var(--font-ui); cursor: pointer; transition: transform 200ms cubic-bezier(0.22, 1, 0.36, 1), opacity 180ms ease; }
+.aura-spritz-btn { display: inline-flex; align-items: center; justify-content: center; gap: 0.45rem; height: 40px; padding: 0 1.25rem; border-radius: 999px; border: 1px solid var(--accent); background: var(--btn-bg); color: var(--btn-fg); font: 600 0.82rem/1 var(--font-ui); cursor: pointer; box-shadow: inset 0 1px 0 oklch(1 0 0 / 0.22), 0 8px 20px -8px oklch(0 0 0 / 0.45); transition: transform 220ms cubic-bezier(0.32, 0.72, 0, 1), opacity 180ms ease; }
 .aura-spritz-btn:hover { transform: translateY(-2px); }
-.aura-spritz-btn:active { transform: scale(0.97); }
-.aura-cta-link { display: inline-flex; align-items: center; justify-content: center; height: 40px; padding: 0 1.35rem; border-radius: 999px; border: 1px solid var(--line); background: var(--pill-bg); color: var(--fg); font-size: 0.82rem; font-weight: 600; text-decoration: none; transition: border-color 200ms ease, transform 200ms cubic-bezier(0.22, 1, 0.36, 1); }
+.aura-spritz-btn:active { transform: scale(0.96); }
+.aura-cta-link { display: inline-flex; align-items: center; justify-content: center; height: 40px; padding: 0 1.35rem; border-radius: 999px; border: 1px solid var(--line); background: var(--pill-bg); color: var(--fg); font-size: 0.82rem; font-weight: 600; text-decoration: none; box-shadow: inset 0 1px 0 oklch(1 0 0 / 0.14); transition: border-color 200ms ease, transform 220ms cubic-bezier(0.32, 0.72, 0, 1); }
 .aura-cta-link:hover { border-color: var(--accent); transform: translateY(-2px); }
 
 .aura-right-hud { justify-self: end; width: 100%; max-width: 280px; display: grid; gap: 0.95rem; }
@@ -143,8 +145,9 @@ html[dir="rtl"] .aura-bar i { transform-origin: right center; }
 .aura-size-btn { height: 28px; padding: 0 0.55rem; border: 1px solid transparent; border-radius: 999px; background: transparent; color: var(--muted); font: 600 0.72rem/1 var(--font-ui); cursor: pointer; white-space: nowrap; transition: color 180ms ease, border-color 180ms ease, background-color 180ms ease; }
 .aura-size-btn[aria-pressed="true"] { border-color: var(--line); background: var(--btn-bg); color: var(--btn-fg); }
 .aura-price { font-family: var(--font-display); font-size: 1.85rem; font-weight: 700; font-variant-numeric: tabular-nums; line-height: 1; }
-.aura-add-btn { height: 40px; width: 100%; border: 0; border-radius: 999px; background: var(--btn-bg); color: var(--btn-fg); font: 600 0.82rem/1 var(--font-ui); cursor: pointer; transition: transform 200ms cubic-bezier(0.22, 1, 0.36, 1); }
+.aura-add-btn { height: 40px; width: 100%; border: 0; border-radius: 999px; background: var(--btn-bg); color: var(--btn-fg); font: 600 0.82rem/1 var(--font-ui); cursor: pointer; box-shadow: inset 0 1px 0 oklch(1 0 0 / 0.22), 0 10px 24px -10px oklch(0 0 0 / 0.48); transition: transform 220ms cubic-bezier(0.32, 0.72, 0, 1); }
 .aura-add-btn:hover { transform: translateY(-2px); }
+.aura-add-btn:active { transform: scale(0.97); }
 .aura-toast { margin: 0; min-height: 1.1rem; font-size: 0.72rem; color: var(--accent); }
 
 .aura-bottom-bar { position: relative; z-index: 15; display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 1rem; padding-top: 0.5rem; }

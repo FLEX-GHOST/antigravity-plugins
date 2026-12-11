@@ -17,7 +17,7 @@ A production-grade frontend, SVG, visual identity, 3D/WebGL, motion, QA, and mod
 | **`svg-lint.mjs`** | `skills/svg-diagram/tools/svg-lint/bin/svg-lint.mjs` | 12-check Node.js SVG diagram linter (overlap, connector routing, text overflow, viewBox clipping, palette, XML escaping) |
 | **`icon_lint.py`** | `skills/svg-icon-generator/scripts/icon_lint.py` | Lucide 24×24 safe-zone, stroke uniformity, `currentColor`, accessibility, security (`<script>`), and precision linter |
 | **`svg_cli.py`** | `skills/svg-precision-skill/scripts/svg_cli.py` | Spec-driven deterministic SVG builder, validator, and PNG renderer (with automatic headless Chrome/Edge fallback) |
-| **`svg_audit.py` / `render_png.py`** | `skills/logo-design/scripts/` | Brand-mark complexity/angle audit, 16px–512px PNG renderer, concept sheets, and 1,400+ SVG logo library search |
+| **`svg_audit.py` / `geo_construct.py`** | `skills/logo-design/scripts/` | Deterministic $G^2$ squircle / bitangent chain / Vesica / Cornu Euler-spiral constructor, Pillow `16–512px` ladder rasterizer, brand-mark audit & 1,400+ SVG library |
 | **`search.py` / `design_system.py`** | `skills/ui-ux-pro-max/scripts/` | Offline search across 40 validated CSV datasets (styles, palettes, font pairings, UX guidelines, icons, charts, stacks) |
 | **`impeccable` / `impeccable.cmd`** | `skills/impeccable/scripts/` | Context loader, static CLI detector, and design command runner (`v4.13.1`) |
 | **`start.mjs` / `copy-lint.mjs`** | `skills/design-taste-frontend/scripts/` | Offline Node.js scripts for `tasteskill 2.5.1` layout dealing, copy linting, icon scanning & photo fetching |
@@ -61,8 +61,8 @@ A production-grade frontend, SVG, visual identity, 3D/WebGL, motion, QA, and mod
 ### Layer C — SVG, Diagrams, Identity & Generative Visuals (12)
 | Skill | Upstream Source | Role |
 | :--- | :--- | :--- |
-| `logo-design` | `kaankiziltug/logo-design-skill` | Brand-mark identity workflow, 1,400+ SVG reference library, audit & presentation scripts |
-| `svg-logo-designer` | `rknall/claude-skills` | Multi-variant scalable vector logo exploration and layout concepts |
+| `logo-design` | `kaankiziltug/logo-design-skill` | Brand-mark identity workflow, deterministic `geo_construct.py` ($G^2$ squircle, bitangent chains, Cornu splines), 1,400+ SVG reference library & strict geometric audit |
+| `svg-logo-designer` | `rknall/claude-skills` | Constructive geometric SVG logo engineering, optical weight compensations & Pillow size-ladder proofing (zero polygon slop or generic gradients) |
 | `svg-icon-generator` | Exa-verified (`Lucide` + `SVGO`) | Official 24×24 / 2px-stroke icon spec, WCAG/RTL rules, SVGO config, and `icon_lint.py` |
 | `svg-precision-skill` | `dkyazzentwatwa/chatgpt-skills` | Deterministic JSON-to-SVG builder (`svg_cli.py`), validator & Chrome PNG renderer |
 | `svg-diagram` | `bybit-exchange/svg-diagram` | Hand-placed architecture/flowchart/sequence SVG diagrams + 12-check `svg-lint.mjs` |

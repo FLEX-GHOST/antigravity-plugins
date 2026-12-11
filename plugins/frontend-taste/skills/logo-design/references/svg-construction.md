@@ -37,7 +37,20 @@ minimal, and easy for printers, developers and vector editors to use.
 - **Group logically**: `<g id="symbol">`, `<g id="wordmark">` so lockups can be recomposed.
 - One file per variant (see §7), named predictably: `brand-logo-horizontal-color.svg`, `brand-symbol-black.svg`.
 
-## 2. Construction strategy: think in primitives
+## 2. Deterministic Construction with `geo_construct.py` ($G^1$/$G^2$ Math Engine)
+
+Do NOT hand-guess raw cubic coordinates (`C x1 y1 x2 y2 x y`) in prose — LLMs suffer from *coordinate hallucination* (lumpy curves, tangent kinks, uneven stroke gaps, and touching same-fill polygons). Compile JSON primitives through `scripts/geo_construct.py`:
+
+- **`squircle` / `superellipse`:** Exact Figma/Apple cubic-shoulder + arc continuous-curvature contours (`smoothness: 0.6`) and Lamé superellipses (`exponent: 4.6`). Replace amateur `<rect rx>` circular arcs where $G^2$ transition matters.
+- **`chain` (Bitangent Circle Belt):** Supply construction circles `[[cx, cy, r], ...]` and compile exact bitangent tangency points + `A r r` circular arcs for badges, continuous ribbons, crests, and interlocking emblems.
+- **`lune` (Vesica Piscis & Crescents):** Exact circle-circle intersection arcs (`"op": "intersect" | "diff"`) for petals, flames, droplets, celestial crescents, and apertures.
+- **`fillet_poly`:** Polygons smoothed with $G^2$-weighted squircle corner handles (`kappa: 0.82`) and chamfered acute crotch relief ("Bone Effect" prevention).
+- **`cornu` (Euler-Spiral Splines):** Raph Levien Fresnel integral + tangent-relaxation cubic compiler turning key anchor points into flowing luxury calligraphy and ribbon curves with progressive curvature.
+- **Pillow Offline Visual Verification (Zero Browser Overhead):**
+  ```bash
+  python scripts/geo_construct.py spec.json --svg mark.svg --png mark.png --ladder sizes.png --size 512
+  python scripts/svg_audit.py mark.svg
+  ```
 
 Before writing path data, describe the construction in words:
 - *"Circle r=96 centred at (128,128); remove a 45° wedge from the upper right; a smaller circle r=28 sits in the

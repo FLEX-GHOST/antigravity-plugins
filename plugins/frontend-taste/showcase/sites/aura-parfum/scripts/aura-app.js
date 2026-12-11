@@ -4,6 +4,7 @@ import { createAuraAtmosphere } from "./aura-fx.js";
 import { I18N } from "./aura-i18n.js";
 import { createAuraMist } from "./aura-mist.js";
 import { createAuraSpritz } from "./aura-spritz.js";
+import { mountWearAndMagnet } from "./aura-wear.js";
 
 const REDUCED = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 const EASE = "cubic-bezier(0.22, 1, 0.36, 1)";
@@ -17,6 +18,11 @@ const matchState = { mood: "royal", intensity: "extrait" };
 const stage = $("aura-stage"), bgPrev = $("aura-bg-prev"), bgCurr = $("aura-bg-curr");
 const bottlePrev = $("aura-bottle-prev"), flaconRig = $("aura-flacon-rig"), bottleHit = $("aura-bottle-hit");
 const wmEl = $("aura-wm"), copyBox = $("aura-copy"), rightHud = $("aura-right-hud"), bagDrawer = $("aura-bag-drawer");
+const wearCtrl = mountWearAndMagnet({
+  rangeEl: $("aura-wear-range"), stagesEl: $("aura-wear-stages"), phaseEl: $("aura-wear-phase"),
+  gridEl: $("aura-pyramid-grid"), btnSelectors: [".aura-spritz-btn", ".aura-add-btn"], reduced: REDUCED,
+  getState: () => ({ world: AURA_WORLDS[active], lang, dict: I18N[lang] }),
+});
 const fx = createAuraAtmosphere($("aura-fx-canvas"), stage);
 const mist = createAuraMist($("aura-mist-canvas"), stage);
 const spritzCtrl = createAuraSpritz({
@@ -24,18 +30,13 @@ const spritzCtrl = createAuraSpritz({
   atomizerEl: $("aura-atomizer"), atomizerImg: $("aura-atomizer-img"), orificeEl: $("aura-orifice-anchor"),
 });
 
-function fireSpritz() {
-  spritzCtrl.trigger(AURA_WORLDS[active], (ox, oy, rgb, dir, isLight) => mist.spritz(ox, oy, rgb, dir, isLight));
-}
+function fireSpritz() { spritzCtrl.trigger(AURA_WORLDS[active], (ox, oy, rgb, dir, isLight) => mist.spritz(ox, oy, rgb, dir, isLight)); }
 
 function preloadNeighbors(idx) {
   const n = AURA_WORLDS.length;
   [-1, 1].forEach((step) => {
     const w = AURA_WORLDS[(idx + step + n) % n];
-    new Image().src = w.bg;
-    new Image().src = w.body;
-    new Image().src = w.cap;
-    new Image().src = w.atomizer;
+    [w.bg, w.body, w.cap, w.atomizer].forEach((u) => { new Image().src = u; });
   });
 }
 
@@ -54,11 +55,12 @@ function mountWorldImmediate(idx) {
   spritzCtrl.cancel();
   mist.clear();
   document.body.dataset.world = w.id;
-  fx.setKind(w.fx);
+  fx.setScene(w);
   bgCurr.src = w.bg;
   spritzCtrl.applyWorld(w, lang);
   wmEl.textContent = w[lang].wm;
   renderWorldText(w, idx, AURA_WORLDS.length, lang, vol, I18N[lang]);
+  wearCtrl.syncWear(w, lang, I18N[lang]);
   preloadNeighbors(idx);
 }
 
@@ -84,9 +86,10 @@ function goWorld(nextIdx, explicitDir) {
   bgCurr.src = nextWorld.bg;
   spritzCtrl.applyWorld(nextWorld, lang);
   document.body.dataset.world = nextWorld.id;
-  fx.setKind(nextWorld.fx);
+  fx.setScene(nextWorld);
   wmEl.textContent = nextWorld[lang].wm;
   renderWorldText(nextWorld, target, n, lang, vol, I18N[lang]);
+  wearCtrl.syncWear(nextWorld, lang, I18N[lang]);
   preloadNeighbors(target);
 
   activeAnims.forEach((a) => a.cancel());
@@ -209,13 +212,13 @@ if (!REDUCED) {
     if (!heroRect || heroRect.width < 1) return;
     const lx = e.clientX - heroRect.left, ly = e.clientY - heroRect.top;
     const nx = (lx / heroRect.width - 0.5) * 2, ny = (ly / heroRect.height - 0.5) * 2;
-    fx.setCursor(lx, ly);
+    fx.setCursor(lx, ly, nx, ny);
     bgCurr.style.transform = `translate3d(${(-nx * 9).toFixed(1)}px, ${(-ny * 5).toFixed(1)}px, 0) scale(1.03)`;
     wmEl.style.transform = `translate3d(${(-nx * 18).toFixed(1)}px, calc(-50% + ${(-ny * 8).toFixed(1)}px), 0)`;
     bottleHit.style.transform = `translate3d(${(nx * 10).toFixed(1)}px, ${(ny * 5).toFixed(1)}px, 0)`;
   }, { passive: true });
   stage.addEventListener("pointerleave", () => {
-    fx.setCursor(-9999, -9999);
+    fx.setCursor(-9999, -9999, -0.35, -0.45);
     bgCurr.style.transform = "translate3d(0, 0, 0) scale(1.03)";
     wmEl.style.transform = "translate3d(0, -50%, 0)";
     bottleHit.style.transform = "translate3d(0, 0, 0)";
@@ -230,14 +233,13 @@ stage.addEventListener("pointerup", (e) => {
 });
 window.addEventListener("keydown", (e) => {
   if (e.key === "Escape") bagDrawer.hidden = true;
-  else if (e.key === "ArrowRight") goWorld(active + (lang === "ar" ? -1 : 1), lang === "ar" ? -1 : 1);
-  else if (e.key === "ArrowLeft") goWorld(active + (lang === "ar" ? 1 : -1), lang === "ar" ? 1 : -1);
+  else if (e.key === "ArrowRight" || e.key === "ArrowLeft") {
+    const d = (e.key === "ArrowRight" ? 1 : -1) * (lang === "ar" ? -1 : 1);
+    goWorld(active + d, d);
+  }
 });
 stage.addEventListener("wheel", (e) => {
-  if (Math.abs(e.deltaX) > 36 && Date.now() - wheelLock > 720) {
-    wheelLock = Date.now();
-    goWorld(active + (e.deltaX > 0 ? 1 : -1), e.deltaX > 0 ? 1 : -1);
-  }
+  if (Math.abs(e.deltaX) > 36 && Date.now() - wheelLock > 720) { wheelLock = Date.now(); goWorld(active + (e.deltaX > 0 ? 1 : -1), e.deltaX > 0 ? 1 : -1); }
 }, { passive: true });
 window.addEventListener("scroll", () => { document.body.dataset.scrolled = String(window.scrollY > 40); }, { passive: true });
 

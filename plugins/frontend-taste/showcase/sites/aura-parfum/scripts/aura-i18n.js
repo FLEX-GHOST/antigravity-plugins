@@ -56,6 +56,13 @@ export const I18N = {
     nextLbl: "العطر التالي",
     spritzLbl: "رشّ نفحة العطر",
     cardPrice: (p) => `${p} · ١٠٠ مل`,
+    wearLbl: "رحلة التطوّر على البشرة (٠ ← ١٨ ساعة)",
+    wearStages: [
+      { pct: 14, label: "٠ – ٣٠ د · الافتتاحية" },
+      { pct: 52, label: "٣ ساعات · قلب العطر" },
+      { pct: 88, label: "٨+ ساعات · القاعدة والأثر" },
+    ],
+    wearPhase: (pct, pyr) => pct < 34 ? `${pyr[0].time} · ${pyr[0].tier}` : pct < 70 ? `${pyr[1].time} · ${pyr[1].tier}` : `${pyr[2].time} · ${pyr[2].tier}`,
   },
   en: {
     dir: "ltr",
@@ -114,5 +121,12 @@ export const I18N = {
     nextLbl: "Next fragrance",
     spritzLbl: "Spritz fragrance mist",
     cardPrice: (p) => `${p} · 100ml`,
+    wearLbl: "Evolution Curve on Skin (0 -> 18 Hours)",
+    wearStages: [
+      { pct: 14, label: "0–30 min · Top" },
+      { pct: 52, label: "3 hr · Heart" },
+      { pct: 88, label: "8+ hr · Dry-Down" },
+    ],
+    wearPhase: (pct, pyr) => pct < 34 ? `${pyr[0].time} · ${pyr[0].tier}` : pct < 70 ? `${pyr[1].time} · ${pyr[1].tier}` : `${pyr[2].time} · ${pyr[2].tier}`,
   },
 };

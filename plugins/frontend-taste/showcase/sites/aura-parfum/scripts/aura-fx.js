@@ -18,12 +18,14 @@ function fillDot(ctx, x, y, r, fill) {
 
 export function createAuraAtmosphere(canvas, host) {
   if (!canvas || !host || REDUCED) {
-    return { setKind() {}, setCursor() {}, disperse() {} };
+    return { setScene() {}, setCursor() {}, disperse() {} };
   }
   const ctx = canvas.getContext("2d");
-  if (!ctx) return { setKind() {}, setCursor() {}, disperse() {} };
+  if (!ctx) return { setScene() {}, setCursor() {}, disperse() {} };
 
-  let w = 0, h = 0, raf = 0, lastT = 0, clock = 0, visible = false, kind = "oudsmoke", curX = -9999, curY = -9999;
+  let w = 0, h = 0, raf = 0, lastT = 0, clock = 0, visible = false;
+  let kind = "oudsmoke", sceneRgb = "238, 194, 112", lightMode = false;
+  let curX = -9999, curY = -9999, lx = -0.35, ly = -0.45, tx = -0.35, ty = -0.45;
   const ambient = makeAmbientPool(18), bursts = [], blooms = [];
 
   function resize() {
@@ -94,15 +96,64 @@ export function createAuraAtmosphere(canvas, host) {
     }
   }
 
+  function drawOval(cx, cy, r, sx, sy, rot, c0, c1, c2) {
+    ctx.save();
+    ctx.translate(cx, cy);
+    ctx.rotate(rot);
+    ctx.scale(sx, sy);
+    const g = ctx.createRadialGradient(0, 0, r * 0.06, 0, 0, r);
+    g.addColorStop(0, c0);
+    g.addColorStop(0.54, c1);
+    g.addColorStop(1, c2);
+    ctx.fillStyle = g;
+    ctx.beginPath();
+    ctx.arc(0, 0, r, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+  }
+
+  function drawGroundOptics() {
+    const mobile = w <= 1040;
+    const baseY = mobile ? h * 0.495 : h * 0.865;
+    const footW = mobile ? Math.min(w * 0.34, 160) : Math.min(h * 0.28, 200);
+    const lift = 0.5 - 0.5 * Math.cos(clock * (Math.PI / 3));
+    const sx = w * 0.5 + lx * 8;
+    const castX = -lx * 36;
+    const castY = -ly * 5 + 3;
+    const tone = lightMode ? "42, 26, 14" : "5, 3, 2";
+    const penA = (lightMode ? 0.16 : 0.42) * (1 - lift * 0.14);
+    const umbraA = (lightMode ? 0.28 : 0.62) * (1 - lift * 0.16);
+    const cPeak = lightMode ? 0.32 : 0.34;
+    drawOval(sx + castX * 0.72, baseY + castY, footW * 1.24, 1.18 + lift * 0.06, 0.21, -lx * 0.06,
+      `rgba(${tone}, ${penA.toFixed(3)})`, `rgba(${tone}, ${(penA * 0.42).toFixed(3)})`, `rgba(${tone}, 0)`);
+    drawOval(sx + castX * 1.16, baseY + castY + 1, footW * 0.94, 1.05, 0.22, lx * 0.04,
+      `rgba(${sceneRgb}, ${cPeak.toFixed(3)})`, `rgba(${sceneRgb}, ${(cPeak * 0.52).toFixed(3)})`, `rgba(${sceneRgb}, 0)`);
+    ctx.save();
+    ctx.translate(sx + castX * 1.16, baseY + castY + 1);
+    ctx.scale(1.05, 0.22);
+    ctx.strokeStyle = `rgba(${sceneRgb}, ${(lightMode ? 0.38 : 0.42).toFixed(3)})`;
+    ctx.lineWidth = 3.2;
+    ctx.beginPath();
+    ctx.arc(castX * 0.18, 0, footW * (0.44 + Math.sin(clock * 1.4) * 0.03), -0.8, 0.95);
+    ctx.stroke();
+    ctx.restore();
+    drawOval(sx, baseY, footW * 0.76, 1 - lift * 0.085, 0.17 * (1 - lift * 0.085), 0,
+      `rgba(${tone}, ${umbraA.toFixed(3)})`, `rgba(${tone}, ${(umbraA * 0.42).toFixed(3)})`, `rgba(${tone}, 0)`);
+  }
+
   function step(now) {
     raf = 0;
     if (!visible || document.hidden) { lastT = 0; return; }
     const dt = lastT ? Math.min(0.034, (now - lastT) / 1000) : 1 / 60;
     lastT = now;
     clock += dt;
+    const smoothK = Math.min(1, dt * 7);
+    lx += (tx - lx) * smoothK;
+    ly += (ty - ly) * smoothK;
     ctx.clearRect(0, 0, w, h);
 
     if (kind === "sunbeams") drawSoftSunbeams();
+    drawGroundOptics();
 
     for (let i = blooms.length - 1; i >= 0; i -= 1) {
       const b = blooms[i];
@@ -165,8 +216,8 @@ export function createAuraAtmosphere(canvas, host) {
   resize();
 
   return {
-    setKind(next) { kind = next; },
-    setCursor(x, y) { curX = x; curY = y; },
+    setScene(world) { kind = world.fx; sceneRgb = world.mistRgb; lightMode = Boolean(world.nozzle && world.nozzle.light); },
+    setCursor(x, y, nx = -0.35, ny = -0.45) { curX = x; curY = y; tx = nx; ty = ny; },
     disperse(prevKind, mistRgb, dir) {
       const cx = w * 0.5, cy = h * 0.48;
       blooms.push({ x: cx, y: cy, rgb: mistRgb, life: 0.74, maxLife: 0.74 });

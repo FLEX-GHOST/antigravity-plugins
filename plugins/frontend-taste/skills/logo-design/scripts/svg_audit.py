@@ -137,10 +137,49 @@ def audit(path, bg=None):
         add("INFO", "strokes", f"{stroked} element(s) with strokes. Expand strokes to filled outlines in the master so "
             "the mark scales and cuts predictably (or document that it is a stroke-based variant).")
 
+    # --- primitive slab / unmerged seam / naive rounded tile checks -----------------------
+    size = max(vb[2], vb[3]) if vb else None
+    shape_els = []
+    for el, _m in svglib.iter_shapes(root):
+        t = svglib.local(el.tag)
+        if t == "rect" and el.get("rx"):
+            rx_val = float(re.sub(r"[^0-9.]", "", el.get("rx", "0")) or 0)
+            rw_val = float(re.sub(r"[^0-9.]", "", el.get("width", "0")) or 0)
+            if size and rw_val >= size * 0.7 and rx_val > 0:
+                add("INFO", "circular-tile-rx", "Full-canvas <rect rx> uses circular G1 corner arc — upgrade to G2 squircle (geo_construct.py) for fluid optical corners.")
+        if t in ("path", "polygon", "rect"):
+            shape_els.append(el)
+    straight_slabs = 0
+    curved_ops = counts.get("circle", 0) + counts.get("ellipse", 0)
+    for el in shape_els:
+        tag_el = svglib.local(el.tag)
+        d_txt = el.get("d", "")
+        has_curve = bool(re.search(r"[ACQSTacqst]", d_txt)) if tag_el == "path" else (tag_el == "rect" and bool(el.get("rx")) and float(re.sub(r"[^0-9.]", "", el.get("width", "0")) or 0) < (size or 1e9) * 0.7)
+        if has_curve:
+            curved_ops += 1
+        elif tag_el == "polygon" or (tag_el == "path" and len(re.findall(r"[MLHVmlhv]", d_txt)) <= 8):
+            straight_slabs += 1
+    if straight_slabs >= 2 and curved_ops == 0:
+        add("WARN", "crude-polygonal-stack", f"{straight_slabs} angular straight-edge shapes with 0 continuous curves/arcs — refine into tangent-continuous geometry, optical chamfers/fillets, or unified negative-space paths.")
+
+    by_fill = {}
+    for el, bb_e, fill_e in boxes:
+        if not fill_e or fill_e == "url":
+            continue
+        by_fill.setdefault(fill_e, []).append(bb_e)
+    touching = 0
+    for fill_col, bbs in by_fill.items():
+        for i in range(len(bbs)):
+            for j in range(i + 1, len(bbs)):
+                a, b = bbs[i], bbs[j]
+                if not (a[2] < b[0] - 0.5 or b[2] < a[0] - 0.5 or a[3] < b[1] - 0.5 or b[3] < a[1] - 0.5):
+                    touching += 1
+    if touching:
+        add("WARN", "unmerged-same-fill", f"{touching} pair(s) of touching/overlapping shapes share the same fill color — boolean-unite or combine into one subpath to eliminate anti-alias seams.")
+
     # --- geometry ----------------------------------------------------------------------------
     geo = svglib.document_geometry(root)
     info["anchors"] = geo["anchors"]
-    size = max(vb[2], vb[3]) if vb else None
     stats = load_stats()
     if stats:
         key = "anchors_square" if info.get("aspect_class") == "square" else "anchors_all"
@@ -207,8 +246,9 @@ def audit(path, bg=None):
         add("INFO", "extra-wide", "Extra-wide lockup (>4.5:1) shrinks badly; provide a stacked lockup and a standalone symbol.")
 
     score = 100
+    penalties = {"FAIL": 25, "WARN": 12, "INFO": 1}
     for f in findings:
-        score -= {"FAIL": 25, "WARN": 8, "INFO": 1}[f["level"]]
+        score -= penalties[f["level"]]
     info["score"] = max(0, score)
     info["findings"] = findings
     return info
