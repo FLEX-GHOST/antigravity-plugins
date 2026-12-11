@@ -9,6 +9,7 @@ import { mountRail } from "./rail.js";
 import { mountCheckout } from "./checkout.js";
 import { mountFanDeckAndAuth } from "./fandeck-auth.js";
 import { mountLabAndDock } from "./lab-dock.js";
+import { mountUnlockedLab } from "./unlocked-lab.js";
 import { mountWorldsHub } from "./worlds-hub.js";
 
 let allThemes = [];
@@ -169,3 +170,4 @@ mountLabAndDock(
   document.getElementById("rtl-lab-root"),
   document.getElementById("glass-dock")
 );
+mountUnlockedLab(document.getElementById("unlocked-lab-root"));

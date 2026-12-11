@@ -9,6 +9,7 @@ const NAV_ITEMS = [
   { id: "checkout", label: "Checkout" },
   { id: "systems", label: "FanDeck & Auth" },
   { id: "craft-lab", label: "Icons & RTL" },
+  { id: "unlocked-lab", label: "Unlocked Pro" },
 ];
 
 export function mountGlassSidebar(aside, mobileTrigger) {

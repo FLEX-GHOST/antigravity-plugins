@@ -311,7 +311,10 @@ function useToggleTask() {
 
 ## See Also
 
-For detailed accessibility requirements and testing tools, see `references/shared/accessibility-checklist.md`.
+- Accessibility and testing standards: `references/shared/accessibility-checklist.md`.
+- Unlocked Paid-to-Free Component, Dashboard, Editor & Grid Systems (`Cult UI`, `Packery v3`, `Tremor Blocks`, `Nuxt UI v4`, `Tiptap v3` MIT, `Bryntum 8`, `Reshaped`, `Ignite UI`, `Gravity UI`) + License Trap Checks: [`../design-vault-21st/references/unlocked-pro-ecosystems.md`](../design-vault-21st/references/unlocked-pro-ecosystems.md).
+- Photorealistic 3D (`threepipe` + `@threepipe/webgi-plugins`), `Paper Shaders`, `cables.gl`, `8th Wall` WebAR: [`../threejs-webgl/references/threepipe-webgi-and-xr.md`](../threejs-webgl/references/threepipe-webgi-and-xr.md).
+- 3-Tier Scroll Gate & `Lenis v1.3.30+`: [`../gsap-scrolltrigger/references/smooth-scroll-and-lenis.md`](../gsap-scrolltrigger/references/smooth-scroll-and-lenis.md).
 
 ## Common Rationalizations
 

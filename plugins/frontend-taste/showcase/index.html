@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>KOVA Studio — Complete Frontend Taste v3.5 Showcase</title>
+  <title>KOVA Studio — Complete Frontend Taste v3.7 Showcase</title>
   <link rel="icon" type="image/svg+xml" href="assets/kova-mark.svg" />
   <link rel="icon" type="image/png" sizes="32x32" href="assets/kova-mark.png" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -32,6 +32,7 @@
   <link rel="stylesheet" href="styles/stationery-desk.css" />
   <link rel="stylesheet" href="styles/stationery-pens-3d.css" />
   <link rel="stylesheet" href="styles/lab-dock.css" />
+  <link rel="stylesheet" href="styles/unlocked-lab.css" />
 </head>
 <body>
   <header class="topbar">
@@ -45,6 +46,7 @@
         <a href="#rail">Rail</a>
         <a href="#checkout">Checkout</a>
         <a href="#systems">Physics Auth</a>
+        <a href="#unlocked-lab">Unlocked</a>
       </nav>
       <div class="theme-bar" role="group" aria-label="Live 47 OKLCH theme switcher">
         <label class="sr-only" for="theme-select">Select from 47 OKLCH themes</label>
@@ -62,11 +64,9 @@
     <section id="hero" class="hero">
       <div class="container hero-grid">
         <div class="hero-copy">
-          <p class="section-index">Frontend Taste v3.5 — Zero-AI-Aura · 60/120fps Architecture</p>
+          <p class="section-index">Frontend Taste v3.7 — Zero-AI-Aura · 60/120fps · Unlocked Pro Stack</p>
           <h1 class="display-title">Interfaces built to be handled, not scrolled past.</h1>
-          <p class="hero-lead">
-            A complete live proving ground for every layer inside Frontend Taste: 47 live OKLCH themes, cylindrical WebGL optics, domain-warped fBm glass folders, coupled 2-substep clothing rail physics, dual-shader liquid checkout, 3D FanDeck cards, 6-digit OTP auth, path-draw icons, and native Arabic RTL.
-          </p>
+          <p class="hero-lead">A complete live proving ground inside Frontend Taste: 47 OKLCH themes, cylindrical &amp; Paper-style WebGL optics, fBm glass folders, coupled 2-substep rail physics, dual-shader liquid checkout, Cult UI Island, Packery Bento, GSAP SplitText/MorphSVG, Threepipe WebGI, and Arabic RTL.</p>
           <div class="hero-actions">
             <button id="hero-glass-btn" type="button" class="lg-btn">
               <span class="lg-btn__lens" aria-hidden="true"></span><span class="lg-btn__rim" aria-hidden="true"></span>
@@ -87,12 +87,8 @@
                 <span class="specimen-meta">Switch optics mode or move pointer across glass</span>
               </div>
               <div class="specimen-modes" role="group" aria-label="Hero glass shader mode">
-                <button type="button" class="specimen-mode-btn" data-gl-mode="0" aria-pressed="true">Reeds</button>
-                <button type="button" class="specimen-mode-btn" data-gl-mode="1" aria-pressed="false">Prism</button>
-                <button type="button" class="specimen-mode-btn" data-gl-mode="2" aria-pressed="false">Wave</button>
-                <button type="button" class="specimen-mode-btn" data-gl-mode="3" aria-pressed="false">Silk</button>
-                <button type="button" class="specimen-mode-btn" data-gl-mode="4" aria-pressed="false">Lens</button>
-                <button type="button" class="specimen-mode-btn" data-gl-mode="5" aria-pressed="false">Mosaic</button>
+                <button type="button" class="specimen-mode-btn" data-gl-mode="0" aria-pressed="true">Reeds</button><button type="button" class="specimen-mode-btn" data-gl-mode="1" aria-pressed="false">Prism</button><button type="button" class="specimen-mode-btn" data-gl-mode="2" aria-pressed="false">Wave</button><button type="button" class="specimen-mode-btn" data-gl-mode="3" aria-pressed="false">Silk</button>
+                <button type="button" class="specimen-mode-btn" data-gl-mode="4" aria-pressed="false">Lens</button><button type="button" class="specimen-mode-btn" data-gl-mode="5" aria-pressed="false">Mosaic</button><button type="button" class="specimen-mode-btn" data-gl-mode="6" aria-pressed="false">Metal</button><button type="button" class="specimen-mode-btn" data-gl-mode="7" aria-pressed="false">Dither</button>
               </div>
             </div>
           </div>
@@ -213,27 +209,27 @@
 
     <section id="craft-lab" class="section section-lab">
       <div class="container systems-grid">
-        <article class="panel-card">
-          <p class="section-index">08 / SVG Path-Draw Icon Vault (17,579 Icons)</p>
-          <h2>Live stroke discipline and hover path-draw physics.</h2>
-          <p class="section-sub">Hover any 24×24 vector glyph to trigger pathLength="1" draw animation and drag the stroke-width slider to test optical legibility across weights.</p>
-          <div id="icon-lab-root" class="icon-lab-root"></div>
-        </article>
+        <article class="panel-card"><p class="section-index">08 / SVG Path-Draw Icon Vault (17,579 Icons)</p><h2>Live stroke discipline and hover path-draw physics.</h2><p class="section-sub">Hover any 24×24 vector glyph to trigger pathLength="1" draw animation and drag the stroke-width slider to test optical legibility across weights.</p><div id="icon-lab-root" class="icon-lab-root"></div></article>
+        <article class="panel-card"><p class="section-index">09 / Arabic RTL &amp; Bidi Engineering</p><h2>Zero letter-spacing cursive integrity and logical spacing.</h2><p class="section-sub">Strict W3C bidirectional typography using IBM Plex Sans Arabic, logical inline rules, 1.75 body leading, and isolated &lt;bdi&gt; numerals and code tokens.</p><div id="rtl-lab-root" class="rtl-lab-root"></div></article>
+      </div>
+    </section>
 
-        <article class="panel-card">
-          <p class="section-index">09 / Arabic RTL &amp; Bidi Engineering</p>
-          <h2>Zero letter-spacing cursive integrity and logical spacing.</h2>
-          <p class="section-sub">Strict W3C bidirectional typography using IBM Plex Sans Arabic, logical inline rules, 1.75 body leading, and isolated &lt;bdi&gt; numerals and code tokens.</p>
-          <div id="rtl-lab-root" class="rtl-lab-root"></div>
-        </article>
+    <section id="unlocked-lab" class="section">
+      <div class="container">
+        <div class="section-head">
+          <p class="section-index">10 / Unlocked Pro Ecosystems (2024–2026 Verified)</p>
+          <h2>Formerly paid 3D, motion, Bento, and UI suites now commercially free.</h2>
+          <p class="section-sub">Test Cult UI Dynamic Island (58 Pro MIT), Packery v3 FLIP Bento, GSAP 3.13 SplitText &amp; MorphSVG, Tiptap v3 MIT extensions, and Threepipe WebGI Free Forever optics side by side with strict license trap checks.</p>
+        </div>
+        <div id="unlocked-lab-root"></div>
       </div>
     </section>
   </main>
 
   <footer class="site-footer">
     <div class="container footer-inner">
-      <span>KOVA Studio — Complete Showcase for Frontend Taste v3.5.0 (69 Skills · 47 OKLCH Themes)</span>
-      <span>Verified via theme_vault.py, 27-rule ui_review.py, icon_lint.py &amp; live Chromium 60fps inspection</span>
+      <span>KOVA Studio — Complete Showcase for Frontend Taste v3.7.0 (68 Skills · 47 OKLCH Themes)</span>
+      <span>Verified via theme_vault.py, 27-rule ui_review.py, icon_lint.py &amp; deterministic offline gates</span>
     </div>
   </footer>
 

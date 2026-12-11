@@ -2,7 +2,7 @@
   <img src="assets/logo.svg" width="68" height="68" alt="Frontend Taste Plugin Logo" />
 </p>
 
-# Frontend Taste (`v3.6.0`)
+# Frontend Taste (`v3.7.0`)
 
 A production-grade frontend, SVG, visual identity, 3D/WebGL, motion, QA, and modular architecture plugin for **Google Antigravity**. Bundles **68 verified, fully isolated skills** synced to official upstream repositories and empirical live UI inspection (zero broken cross-skill links, zero stubs, zero global scope pollution, zero Playwright/headless browser bloat) alongside working Node.js and Python linters, OKLCH theme exporters, renderers, and searchable design databases.
 
@@ -30,7 +30,7 @@ A production-grade frontend, SVG, visual identity, 3D/WebGL, motion, QA, and mod
 | Skill | Upstream Source | Role |
 | :--- | :--- | :--- |
 | `design-taste-frontend` | `leonxlnx/taste-skill` (`v2.5.1`) | End-to-end anti-slop website engine with 22 references, assets, and 10 Node.js scripts |
-| `design-vault-21st` | `21st.dev` + `tweakcn` + `Vitrine` (`v2.5.0`) | **Zero-AI-Aura Manifesto + 60/120fps Chromium Rendering Budget**, **Production Dual-WebGL Liquid Checkout / fBm Optical Glass Folders / 3-Angle 2-Substep 1D Apparel Rail / 3D Bookshelf & Pull-Out Pen Case / Glass Calendar & Clock blueprints**, **47** Light+Dark OKLCH themes (`theme_vault.py`), **27-rule** `ui_review.py`, **9** SHA-256 verified MIT `21st.dev` skills, **1,556+** offline real SVGs across 8 families, Anti-Cliché Icon Playbook, 122 fonts & 78 categories |
+| `design-vault-21st` | `21st.dev` + `tweakcn` + `Vitrine` (`v2.8.0`) | **Zero-AI-Aura Manifesto + 60/120fps Chromium Rendering Budget + Exa-Verified Unlocked Pro Ecosystems (`Cult UI` 58 Pro MIT, `Packery v3` MIT, `Tremor Blocks`, `Nuxt UI v4`, `Tiptap v3` MIT, `Bryntum 8`, `Reshaped`, `Ignite UI`, `Gravity UI`, `Oxbow UI`, `Hampton UI` + License Trap Guard)**, **Dual-WebGL Liquid Checkout / fBm Glass Folders / 3-Angle Apparel Rail / 3D Bookshelf & Pen Case / Glass Suite**, **47** Light+Dark OKLCH themes (`theme_vault.py`), **27-rule** `ui_review.py`, **9** SHA-256 verified MIT `21st.dev` skills, **1,576** offline real SVGs, 122 fonts & 78 categories |
 | `impeccable` | `pbakaus/impeccable` (`v4.13.1`) | Full `.gemini` design critique, polish, shape, audit, colorize, typeset & overdrive suite |
 | `high-end-visual-design` | Curated (`v2` anti-slop fix) | Loadable font pairings, OKLCH surface archetypes, selective double-bezel, GPU-safe motion |
 | `frontend-design` | `anthropics/skills` | Distinctive aesthetic direction, typography hierarchy, and anti-template craft |
@@ -54,9 +54,9 @@ A production-grade frontend, SVG, visual identity, 3D/WebGL, motion, QA, and mod
 | `ask-sonner` | `emilkowalski/skills` | Accessible Sonner toast notifications, promise flows, stacking, and dark-mode styling |
 | `gsap-core` | `greensock/gsap-skills` | Core GSAP API (`to`/`from`/`fromTo`, easing, stagger, `matchMedia`, reduced motion) |
 | `gsap-react` | `greensock/gsap-skills` | Official `useGSAP` hook, scoping refs, and automatic unmount cleanup |
-| `gsap-scrolltrigger` | `greensock/gsap-skills` | ScrollTrigger pinning, scrub timelines, batch reveals, and snap choreography |
-| `gsap-plugins` | `greensock/gsap-skills` | DrawSVG, MorphSVG, SplitText, Flip, MotionPath, Observer, and Draggable |
-| `threejs-webgl` | `CloudAI-X/threejs-skills` | Consolidated hub wrapping all 13 Three.js / R3F / GLSL / PBR / post-processing manuals |
+| `gsap-scrolltrigger` | `greensock/gsap-skills` | ScrollTrigger pinning, scrub timelines, batch reveals, **3-Tier Scroll Gate & Lenis `v1.3.30+` manual** |
+| `gsap-plugins` | `greensock/gsap-skills` | 100% Free commercial `SplitText` (`v3.13`), `MorphSVG`, `DrawSVG`, `ScrollSmoother`, `Flip`, `MotionPath`, `Inertia`, `Observer`, `Draggable` |
+| `threejs-webgl` | `CloudAI-X/threejs-skills` | Consolidated hub wrapping **14** Three.js / R3F / GLSL / **`Threepipe + @threepipe/webgi-plugins` / `Paper Shaders` / `cables.gl` / `8th Wall WebAR` / `PlayCanvas Editor` / `phoria2`** manuals |
 
 ### Layer C — SVG, Diagrams, Identity & Generative Visuals (12)
 | Skill | Upstream Source | Role |
@@ -126,7 +126,7 @@ A production-grade frontend, SVG, visual identity, 3D/WebGL, motion, QA, and mod
 
 ## Live Reference Showcase (`showcase/`)
 
-Inspect every capability end-to-end inside [`showcase/`](showcase/index.html) (**KOVA Studio**: Hero FlutedGlass + 47 OKLCH theme switcher, domain-warped fBm Glass Folders, 10-piece 3-angle Studio Apparel Rail + FLIP 360° inspector, Dual-WebGL Liquid Checkout & Wallet Stack, FanDeck 3D cards, 6-digit OTP Auth, SVG Path-Draw Icons, and Arabic RTL Lab):
+Inspect every capability end-to-end inside [`showcase/`](showcase/index.html) (**KOVA Studio**: Hero FlutedGlass + Paper-style Metal/Dither WebGL optics, 47 OKLCH theme switcher, domain-warped fBm Glass Folders, 10-piece 3-angle Studio Apparel Rail + FLIP 360° inspector, Dual-WebGL Liquid Checkout & Wallet Stack, FanDeck 3D cards, 6-digit OTP Auth, SVG Path-Draw Icons, Arabic RTL Lab, and interactive **Unlocked Pro Lab** with `Cult UI` Dynamic Island, `Packery v3` FLIP Bento, `GSAP 3.13` SplitText/MorphSVG, `Tiptap v3` MIT extensions & `Threepipe WebGI` timepiece):
 
 ```bash
 python -m http.server 4173 --bind 127.0.0.1 --directory plugins/frontend-taste/showcase

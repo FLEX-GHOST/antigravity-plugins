@@ -1,11 +1,11 @@
 ---
 name: threejs-webgl
 description: >-
-  Complete Three.js, WebGL, GLSL shader, and React Three Fiber (R3F) 3D web
-  engineering hub consolidating 13 progressive-disclosure references from
-  CloudAI-X/threejs-skills. Use when building interactive 3D scenes, hero
-  canvases, custom GLSL shaders, PBR materials, lighting rigs, post-processing,
-  model loaders, asset pipelines, or optimizing WebGL frame budgets.
+  Complete Three.js, WebGL, GLSL shader, Threepipe/WebGI, and React Three Fiber
+  3D web engineering hub consolidating 14 progressive-disclosure references. Use
+  when building interactive 3D scenes, hero canvases, photorealistic product
+  viewers, custom GLSL shaders, PBR materials, lighting rigs, post-processing,
+  WebAR experiences, or optimizing WebGL frame budgets.
 license: MIT
 ---
 
@@ -13,7 +13,7 @@ license: MIT
 
 Load only the specific reference manual(s) required for the current 3D task (keep at most 1–2 active WebGL contexts per landing page and always dispose geometries, materials, textures, and render targets on unmount).
 
-## Progressive-Disclosure Reference Library (13 Manuals)
+## Progressive-Disclosure Reference Library (14 Manuals)
 
 | Domain | Manual | Coverage |
 | :--- | :--- | :--- |
@@ -30,6 +30,7 @@ Load only the specific reference manual(s) required for the current 3D task (kee
 | `threejs-react-three-fiber` | [react-three-fiber.md](references/react-three-fiber.md) | Building three.js scenes from React with React Three Fiber and drei: renderer setup, the scene graph as JSX, frame-loop, state ... |
 | `threejs-shaders` | [shaders.md](references/shaders.md) | Custom GLSL vertex and fragment shaders: uniforms, varyings, shader chunks, extending built-in materials, instanced attributes,... |
 | `threejs-textures` | [textures.md](references/textures.md) | Three.js textures: image loading, color spaces, UV channels and transforms, texture types from canvas to HDR and KTX2, render t... |
+| `threepipe-webgi-xr` | [threepipe-webgi-and-xr.md](references/threepipe-webgi-and-xr.md) | Photorealistic product viewers (`threepipe` + `@threepipe/webgi-plugins` SSR/SSGI/Bloom/DoF Free Forever), `@paper-design/shaders` (Apache-2.0), `cables.gl` (MIT), `PlayCanvas Editor`, `8th Wall` WebAR (free/MIT Feb 2026), `phoria2`, and commercial license trap checks |
 
 ## Core Guardrails
 

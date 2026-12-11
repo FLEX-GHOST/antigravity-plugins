@@ -296,3 +296,11 @@ npx shadcn@latest view owner/repo/item
 - [customization.md](./customization.md) — Theming, CSS variables, extending components
 - [design-system.md](./design-system.md): DESIGN.md (with or without a preset) to a themed app: style picking, token mapping, radius, fonts, type scale, control heights, showcase traps, verification
 - [design-system-page.md](./design-system-page.md): What goes on a design system page and how: foundations, component tiers, pinned state matrices, contrast pairs, edge cases, do/don't, recipes
+
+## Verified Open-Source Registries & Paid-to-Free Additions (`2025–2026`)
+
+- **Cult UI (`@cult-ui/*`, `MIT` — 58 Pro components unlocked Sep 30, 2026):** Install finished interactive showcase pieces (`dynamic-island`, `family-drawer`, device mockups, kanban, globe) via `npx shadcn@latest add @cult-ui/<item>` (source you own; full legacy Cult Pro templates are excluded).
+- **UI by Hampton.io (`MIT`, Feb 2026):** 200+ React 19 / Tailwind v4 components & shimmer/magnetic primitives via `npx shadcn@latest add "https://ui.hampton.io/registry/<item>.json"`.
+- **`coss ui` (`MIT`):** Clean Base UI-first app primitives replacing legacy Origin UI on the official shadcn default base.
+- **Tremor Blocks (`MIT`, Jan 2025):** ~300 copy-paste KPI, billing, table, and Recharts dashboard blocks (`tremorlabs/tremor-blocks`).
+- **License Check:** Keep a sharp eye on custom/Pro gates in `React Bits Pro`, `Magic UI Pro`, and `Aceternity` (no resale); inspect [`../design-vault-21st/references/unlocked-pro-ecosystems.md`](../design-vault-21st/references/unlocked-pro-ecosystems.md) for the full commercial matrix.

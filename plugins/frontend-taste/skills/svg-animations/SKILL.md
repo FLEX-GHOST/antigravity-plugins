@@ -419,3 +419,7 @@ Both shapes must have identical command structures (same number of points, same 
   }
 }
 ```
+
+## Commercial-Free Advanced Vector Engines (`2025–2026`)
+- **GSAP `DrawSVGPlugin` & `MorphSVGPlugin` (`npm install gsap`):** Both formerly Club-paid SVG plugins became **100% free** for commercial use on April 30, 2025 (GSAP `v3.13+`). Use `MorphSVGPlugin` (`shapeIndex`, `type: "rotational"`, `smooth`, `curveMode`) whenever morphing mismatching paths, and `DrawSVGPlugin` for scrubbed segment reveals (`../gsap-plugins/SKILL.md`).
+- **`FlowSVG` (`MIT`):** Declarative JSON/TS player for animated architecture & logic diagrams with SVG/PNG/GIF export across React, Vue, and Web Components.

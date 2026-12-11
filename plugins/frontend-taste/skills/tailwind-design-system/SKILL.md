@@ -184,3 +184,7 @@ Base styles → Variants → Sizes → States → Overrides
 
 Detailed pattern documentation lives in `references/details.md`. Read that file when the navigation tier above is insufficient.
 
+## Ecosystem Licensing Shifts (`2025–2026` Verified)
+- **`Tailwind Plus` (`Tailwind UI` + `Catalyst`):** Closed sign-ups to new customers on **Sep 9, 2026** (Tailwind CSS, Headless UI, and Heroicons remain **MIT**). Do not instruct users to purchase `Tailwind Plus`; compose with **`shadcn/ui`**, **`coss ui`**, **`DaisyUI`**, **`Oxbow UI` (`MIT`, 427 HTML/Tailwind/Alpine blocks unlocked Oct 2025)**, **`Hampton UI`**, or **`Nuxt UI v4`** (`@nuxt/ui`, **MIT** — merged Nuxt UI Pro's 110–125+ components + 12 templates + Figma kit for Vue 3 / Nuxt on Sep 23, 2025).
+- **Full Directory & Trap Guard:** [`../design-vault-21st/references/unlocked-pro-ecosystems.md`](../design-vault-21st/references/unlocked-pro-ecosystems.md).
+

@@ -10,6 +10,7 @@ const DOCK_LINKS = [
   { id: "checkout", href: "#checkout", label: "Checkout" },
   { id: "systems", href: "#systems", label: "Auth" },
   { id: "craft-lab", href: "#craft-lab", label: "RTL Lab" },
+  { id: "unlocked-lab", href: "#unlocked-lab", label: "Unlocks" },
 ];
 
 export function mountLabAndDock(iconRoot, rtlRoot, dockRoot) {

@@ -85,7 +85,7 @@ void main() {
     ch = inside * 0.018;
     rim = smoothstep(0.025, 0.0, abs(d)) * 0.75;
     fx = inside;
-  } else if (uMode >= 4.5) {
+  } else if (uMode >= 4.5 && uMode < 5.5) {
     vec2 grid = vec2(10.0, 7.0);
     vec2 gc = floor(v * grid);
     vec2 gf = fract(v * grid) - 0.5;
@@ -95,6 +95,21 @@ void main() {
     float bev = max(abs(gf.x), abs(gf.y));
     rim = smoothstep(0.41, 0.49, bev) * 0.42;
     fx = smoothstep(0.08, 0.0, abs(gf.x + 0.34)) * 0.22;
+  } else if (uMode >= 5.5 && uMode < 6.5) {
+    vec2 uv = vec2(v.x * a, v.y);
+    float w1 = sin(uv.x * 6.5 + t * 0.9 + fbm(uv * 2.8) * 3.4);
+    float w2 = cos(uv.y * 7.2 - t * 0.8 - fbm(uv * 2.4 + 3.1) * 3.2);
+    float ridge = sin((w1 + w2) * 3.14159);
+    p = uv + vec2(w1, w2) * 0.14;
+    ch = 0.018;
+    fx = ridge * 0.5 + 0.5;
+    rim = smoothstep(0.76, 0.99, abs(w1 * w2));
+  } else if (uMode >= 6.5) {
+    vec2 g = v * vec2(a * 4.0, 4.0);
+    float f = fbm(g + vec2(t * 0.12, -t * 0.09));
+    p = vec2((v.x + (f - 0.5) * 0.16) * a, v.y + (f - 0.5) * 0.14);
+    ch = 0.012;
+    fx = f;
   }
 
   vec3 col = uBase;
@@ -125,8 +140,18 @@ void main() {
   } else if (uMode < 4.5) {
     float c = caus(p * 4.5, t * 0.7);
     col += vec3(0.92, 0.96, 1.0) * rim * 0.55 + uWarm * fx * smoothstep(0.25, 0.75, c) * 0.22;
-  } else {
+  } else if (uMode < 5.5) {
     col = col * (1.0 - rim * 0.45) + vec3(0.95, 0.97, 1.0) * (fx + rim * 0.42);
+  } else if (uMode < 6.5) {
+    float lum = dot(col, vec3(0.299, 0.587, 0.114));
+    vec3 metal = mix(vec3(0.14, 0.16, 0.2), vec3(0.94, 0.96, 0.99), smoothstep(0.18, 0.84, fx * 0.78 + lum * 0.36));
+    col = mix(col, metal, 0.68) + uWarm * rim * 0.44;
+  } else {
+    vec2 cellPt = floor(gl_FragCoord.xy / 3.0);
+    float bayer = mod(cellPt.x * 3.0 + cellPt.y * 5.0, 4.0) * 0.25;
+    float lum = clamp(dot(col, vec3(0.299, 0.587, 0.114)) + (fx - 0.5) * 0.22, 0.0, 1.0);
+    float q = step(bayer, lum);
+    col = mix(uBase * 0.85, mix(col, uWarm, 0.32), 0.38 + 0.62 * q);
   }
 
   col *= smoothstep(1.38, 0.34, length((v - 0.5) * vec2(a * 0.75, 1.0)));
@@ -141,6 +166,8 @@ export const HERO_MODES = [
   { id: 3, label: "Silk", code: "WEBGL · 3-OCTAVE FBM", title: "Domain-Warped Silk" },
   { id: 4, label: "Lens", code: "WEBGL · SMIN METABALL", title: "Metaball Liquid Lens" },
   { id: 5, label: "Mosaic", code: "WEBGL · 10×7 CRYSTAL", title: "Frosted Crystal Mosaic" },
+  { id: 6, label: "Metal", code: "PAPER · LIQUID METAL", title: "Anisotropic Liquid Metal" },
+  { id: 7, label: "Dither", code: "PAPER · BAYER DITHER", title: "Ordered Dither Mesh" },
 ];
 
 export const OPTICAL_PALETTES = {
