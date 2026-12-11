@@ -11,8 +11,8 @@ const REDUCED = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 const EASE = "cubic-bezier(0.22, 1, 0.36, 1)";
 const $ = (id) => document.getElementById(id);
 
-let lang = "ar", active = 0, vol = 100, catFilter = "all", giftWrap = false;
-let busy = false, wheelLock = 0, heroRect = null, activeAnims = [];
+let lang = "ar", active = 0, displayed = 0, vol = 100, catFilter = "all", giftWrap = false;
+let switchSeq = 0, wheelLock = 0, heroRect = null, activeAnims = [];
 const bag = [];
 const matchState = { mood: "royal", intensity: "extrait" };
 
@@ -25,7 +25,7 @@ const wearCtrl = mountWearAndMagnet({
   getState: () => ({ world: AURA_WORLDS[active], lang, dict: I18N[lang] }),
 });
 const fx = createAuraAtmosphere($("aura-fx-canvas"), stage);
-const optics = createAuraOptics({ stageEl: stage, bodyLitEl: $("aura-body-lit"), opticsEl: $("aura-bottle-optics") });
+const optics = createAuraOptics({ stageEl: stage, opticsEl: $("aura-bottle-optics") });
 const mist = createAuraMist($("aura-mist-canvas"), stage);
 const spritzCtrl = createAuraSpritz({
   stageEl: stage, hitEl: bottleHit, bodyEl: $("aura-body-curr"), capEl: $("aura-cap-curr"),
@@ -54,6 +54,7 @@ function syncMatcher() {
 
 function mountWorldImmediate(idx) {
   const w = AURA_WORLDS[idx];
+  displayed = idx;
   spritzCtrl.cancel();
   mist.clear();
   document.body.dataset.world = w.id;
@@ -67,21 +68,31 @@ function mountWorldImmediate(idx) {
   preloadNeighbors(idx);
 }
 
-function goWorld(nextIdx, explicitDir) {
+function preloadWorldAssets(w) {
+  return Promise.race([
+    Promise.all([w.bg, w.body, w.cap, w.atomizer].map((u) => { const i = new Image(); i.src = u; return i.decode ? i.decode().catch(() => {}) : Promise.resolve(); })),
+    new Promise((r) => setTimeout(r, 160)),
+  ]);
+}
+
+async function goWorld(nextIdx, explicitDir) {
   const n = AURA_WORLDS.length;
   const target = ((nextIdx % n) + n) % n;
-  if (target === active || busy) return;
-  busy = true;
+  if (target === active) return;
+  const mySeq = ++switchSeq;
   spritzCtrl.cancel();
   mist.clear();
 
-  const prevWorld = AURA_WORLDS[active];
   const nextWorld = AURA_WORLDS[target];
   const rawDir = explicitDir || (target > active ? 1 : -1);
   const visualDir = lang === "ar" ? -rawDir : rawDir;
   active = target;
 
-  if (REDUCED) { mountWorldImmediate(target); busy = false; return; }
+  await preloadWorldAssets(nextWorld);
+  if (mySeq !== switchSeq) return;
+  const prevWorld = AURA_WORLDS[displayed];
+  displayed = target;
+  if (REDUCED) { mountWorldImmediate(target); return; }
 
   fx.disperse(prevWorld.fx, prevWorld.mistRgb, visualDir);
   bgPrev.src = prevWorld.bg;
@@ -98,30 +109,17 @@ function goWorld(nextIdx, explicitDir) {
 
   activeAnims.forEach((a) => a.cancel());
   activeAnims = [
-    bgPrev.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 720, easing: "ease-out", fill: "forwards" }),
-    bgCurr.animate([{ opacity: 0, transform: "scale(1.06)" }, { opacity: 1, transform: "scale(1.03)" }], { duration: 760, easing: EASE }),
-    bottlePrev.animate([
-      { opacity: 1, transform: "translate3d(0, 0, 0) scale(1) rotate(0deg)" },
-      { opacity: 0, transform: `translate3d(${-visualDir * 135}px, -18px, 0) scale(0.84) rotate(${-visualDir * 6}deg)` },
-    ], { duration: 540, easing: "cubic-bezier(0.32, 0, 0.67, 0)", fill: "forwards" }),
-    flaconRig.animate([
-      { opacity: 0, transform: `translate3d(${visualDir * 135}px, 22px, 0) scale(0.88) rotate(${visualDir * 5}deg)` },
-      { opacity: 1, transform: "translate3d(0, 0, 0) scale(1) rotate(0deg)" },
-    ], { duration: 780, easing: EASE }),
-    wmEl.animate([
-      { opacity: 0, transform: `translate3d(${visualDir * 44}px, -50%, 0)` },
-      { opacity: 1, transform: "translate3d(0, -50%, 0)" },
-    ], { duration: 740, easing: EASE }),
-    rightHud.animate([
-      { opacity: 0, transform: "translate3d(0, 14px, 0)" },
-      { opacity: 1, transform: "translate3d(0, 0, 0)" },
-    ], { duration: 580, delay: 90, easing: EASE, fill: "backwards" }),
+    bgPrev.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 640, easing: "ease-out", fill: "forwards" }),
+    bgCurr.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 680, easing: EASE }),
+    bottlePrev.animate([{ opacity: 1, transform: "translate3d(0, 0, 0) scale(1) rotate(0deg)" }, { opacity: 0, transform: `translate3d(${-visualDir * 135}px, -18px, 0) scale(0.84) rotate(${-visualDir * 6}deg)` }], { duration: 520, easing: "cubic-bezier(0.32, 0, 0.67, 0)", fill: "forwards" }),
+    flaconRig.animate([{ opacity: 0, transform: `translate3d(${visualDir * 135}px, 22px, 0) scale(0.88) rotate(${visualDir * 5}deg)` }, { opacity: 1, transform: "translate3d(0, 0, 0) scale(1) rotate(0deg)" }], { duration: 720, easing: EASE }),
+    wmEl.animate([{ opacity: 0, transform: `translate3d(${visualDir * 44}px, -50%, 0)` }, { opacity: 1, transform: "translate3d(0, -50%, 0)" }], { duration: 680, easing: EASE }),
+    rightHud.animate([{ opacity: 0, transform: "translate3d(0, 14px, 0)" }, { opacity: 1, transform: "translate3d(0, 0, 0)" }], { duration: 540, delay: 80, easing: EASE, fill: "backwards" }),
   ];
 
   Array.from(copyBox.children).forEach((el, k) => {
-    activeAnims.push(el.animate([{ opacity: 0, transform: "translate3d(0, 14px, 0)" }, { opacity: 1, transform: "translate3d(0, 0, 0)" }], { duration: 520, delay: 60 + k * 45, easing: EASE, fill: "backwards" }));
+    activeAnims.push(el.animate([{ opacity: 0, transform: "translate3d(0, 14px, 0)" }, { opacity: 1, transform: "translate3d(0, 0, 0)" }], { duration: 480, delay: 50 + k * 40, easing: EASE, fill: "backwards" }));
   });
-  setTimeout(() => { busy = false; }, 680);
 }
 
 $("aura-lang-btn").addEventListener("click", () => {

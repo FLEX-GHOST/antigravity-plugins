@@ -18,7 +18,7 @@ function updateSill(nodes, nx, ny) {
   }
 }
 
-export function createAuraOptics({ stageEl, bodyLitEl, opticsEl }) {
+export function createAuraOptics({ stageEl, opticsEl }) {
   let tx = -0.34;
   let ty = -0.38;
   let lx = tx;
@@ -47,15 +47,8 @@ export function createAuraOptics({ stageEl, bodyLitEl, opticsEl }) {
     const sheenA = Math.max(12, Math.min(88, 34 + lx * 26));
     const sheenB = Math.max(12, Math.min(88, 66 - lx * 20));
     if (opticsEl) {
-      opticsEl.style.setProperty("--beam-pos", `${beamPos.toFixed(1)}%`);
       opticsEl.style.setProperty("--glint-a-x", `${sheenA.toFixed(1)}%`);
       opticsEl.style.setProperty("--glint-b-x", `${sheenB.toFixed(1)}%`);
-    }
-    if (bodyLitEl) {
-      const rx = 50 + lx * 14;
-      const ry = 36 + ly * 10;
-      bodyLitEl.style.setProperty("--rx", `${rx.toFixed(1)}%`);
-      bodyLitEl.style.setProperty("--ry", `${ry.toFixed(1)}%`);
     }
     updateSill(sillNodes, lx, ly);
   }

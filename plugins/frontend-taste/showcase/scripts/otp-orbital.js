@@ -3,6 +3,13 @@ const COUNT = 6;
 const ORBIT_R = 32;
 const REDUCED = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
+function normalizeDigits(val) {
+  return String(val || "")
+    .replace(/[\u0660-\u0669]/g, (c) => String(c.charCodeAt(0) - 0x0660))
+    .replace(/[\u06F0-\u06F9]/g, (c) => String(c.charCodeAt(0) - 0x06F0))
+    .replace(/\D/g, "");
+}
+
 export function mountOrbitalOtp(wrap, onStatus) {
   wrap.innerHTML = `
     <div class="otp-head">
@@ -131,18 +138,18 @@ export function mountOrbitalOtp(wrap, onStatus) {
   function verify(val) {
     if (state !== "idle" || val.length !== COUNT) return;
     clearTimers();
-    input.blur();
     if (REDUCED) {
       if (val === VALID_OTP) {
         state = "success";
         stage.dataset.state = "success";
         resetBtn.hidden = false;
+        input.blur();
         paintCells();
         onStatus?.("success", `Code ${val} verified.`);
       } else {
         state = "error";
         stage.dataset.state = "error";
-        onStatus?.("error", `Wrong code (${val}). Try ${VALID_OTP}.`);
+        onStatus?.("error", `Wrong code (${val}). Type again or try ${VALID_OTP}.`);
         timers.push(setTimeout(() => reset(true), 520));
       }
       return;
@@ -161,23 +168,24 @@ export function mountOrbitalOtp(wrap, onStatus) {
         state = "merge";
         stage.dataset.state = "merge";
         merging = true;
+        input.blur();
         wake();
       } else {
         state = "error";
         stage.dataset.state = "error";
         morphTarget = 0;
         wake();
-        onStatus?.("error", `Wrong code (${val}). Try ${VALID_OTP}.`);
+        onStatus?.("error", `Wrong code (${val}). Type again or try ${VALID_OTP}.`);
         timers.push(setTimeout(() => {
           stage.animate([
             { transform: "translateX(0)" }, { transform: "translateX(-9px)" },
             { transform: "translateX(9px)" }, { transform: "translateX(-6px)" },
             { transform: "translateX(5px)" }, { transform: "translateX(0)" },
-          ], { duration: 340, easing: "ease-in-out" });
-        }, 220));
-        timers.push(setTimeout(() => reset(true), 680));
+          ], { duration: 300, easing: "ease-in-out" });
+        }, 180));
+        timers.push(setTimeout(() => reset(true), 640));
       }
-    }, 860));
+    }, 620));
   }
 
   function reset(refocus = false) {
@@ -192,15 +200,28 @@ export function mountOrbitalOtp(wrap, onStatus) {
     spinAngle = 0;
     resetBtn.hidden = true;
     measureHomes();
+    if (refocus) {
+      input.focus({ preventScroll: true });
+      try { input.setSelectionRange(0, 0); } catch {}
+    }
     syncText(0);
     wake();
-    if (refocus) input.focus({ preventScroll: true });
   }
 
+  stage.addEventListener("pointerdown", () => {
+    if (state === "error") reset(true);
+    else if (state === "idle") requestAnimationFrame(() => input.focus({ preventScroll: true }));
+  });
+  input.addEventListener("keydown", (e) => {
+    if (state === "error" && (e.key === "Backspace" || normalizeDigits(e.key).length === 1)) {
+      reset(false);
+    }
+  });
   input.addEventListener("input", () => {
-    if (state !== "idle") return;
+    if (state === "error") reset(false);
+    if (state !== "idle") { input.value = code; return; }
     const prevLen = code.length;
-    code = input.value.replace(/\D/g, "").slice(0, COUNT);
+    code = normalizeDigits(input.value).slice(0, COUNT);
     input.value = code;
     syncText(prevLen);
     if (code.length === COUNT) verify(code);
