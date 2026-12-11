@@ -107,7 +107,6 @@ export function renderGallery(box, worlds, lang, cat) {
         <div class="aura-gal-stage">
           <span class="aura-gal-num" aria-hidden="true">${w.num}</span>
           <span class="aura-gal-wm" aria-hidden="true">${c.wm}</span>
-          <span class="aura-gal-floor" aria-hidden="true"></span>
           <img class="aura-gal-bottle" src="${w.bottle}" alt="${c.name}" width="820" height="940" loading="lazy" decoding="async" />
         </div>
         <div class="aura-gal-meta">

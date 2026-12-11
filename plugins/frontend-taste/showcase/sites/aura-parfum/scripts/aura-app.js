@@ -1,6 +1,7 @@
 import { AURA_WORLDS } from "./aura-data.js";
 import { applyChrome, renderBagDrawer, renderGallery, renderWorldText } from "./aura-dom.js";
 import { createAuraAtmosphere } from "./aura-fx.js";
+import { createAuraOptics } from "./aura-optics.js";
 import { I18N } from "./aura-i18n.js";
 import { createAuraMist } from "./aura-mist.js";
 import { createAuraSpritz } from "./aura-spritz.js";
@@ -24,6 +25,7 @@ const wearCtrl = mountWearAndMagnet({
   getState: () => ({ world: AURA_WORLDS[active], lang, dict: I18N[lang] }),
 });
 const fx = createAuraAtmosphere($("aura-fx-canvas"), stage);
+const optics = createAuraOptics({ stageEl: stage, flaconRig, bodyLitEl: $("aura-body-lit"), opticsEl: $("aura-bottle-optics"), causticCanvas: $("aura-caustic-canvas") });
 const mist = createAuraMist($("aura-mist-canvas"), stage);
 const spritzCtrl = createAuraSpritz({
   stageEl: stage, hitEl: bottleHit, bodyEl: $("aura-body-curr"), capEl: $("aura-cap-curr"),
@@ -56,6 +58,7 @@ function mountWorldImmediate(idx) {
   mist.clear();
   document.body.dataset.world = w.id;
   fx.setScene(w);
+  optics.setScene(w, true);
   bgCurr.src = w.bg;
   spritzCtrl.applyWorld(w, lang);
   wmEl.textContent = w[lang].wm;
@@ -87,6 +90,7 @@ function goWorld(nextIdx, explicitDir) {
   spritzCtrl.applyWorld(nextWorld, lang);
   document.body.dataset.world = nextWorld.id;
   fx.setScene(nextWorld);
+  optics.setScene(nextWorld, true);
   wmEl.textContent = nextWorld[lang].wm;
   renderWorldText(nextWorld, target, n, lang, vol, I18N[lang]);
   wearCtrl.syncWear(nextWorld, lang, I18N[lang]);
@@ -134,25 +138,18 @@ bottleHit.addEventListener("pointerdown", () => spritzCtrl.prime());
 bottleHit.addEventListener("click", fireSpritz);
 $("aura-spritz-btn").addEventListener("pointerdown", () => spritzCtrl.prime());
 $("aura-spritz-btn").addEventListener("click", fireSpritz);
-
-document.querySelectorAll(".aura-size-btn").forEach((btn) => {
-  btn.addEventListener("click", () => {
-    vol = Number(btn.dataset.ml);
-    document.querySelectorAll(".aura-size-btn").forEach((b) => b.setAttribute("aria-pressed", String(b === btn)));
-    $("aura-price").textContent = `$${AURA_WORLDS[active].prices[vol]}`;
-  });
-});
+document.querySelectorAll(".aura-size-btn").forEach((btn) => btn.addEventListener("click", () => {
+  vol = Number(btn.dataset.ml);
+  document.querySelectorAll(".aura-size-btn").forEach((b) => b.setAttribute("aria-pressed", String(b === btn)));
+  $("aura-price").textContent = `$${AURA_WORLDS[active].prices[vol]}`;
+}));
 
 function openBagDrawer() {
   const wasHidden = bagDrawer.hidden;
   bagDrawer.hidden = false;
-  if (wasHidden && !REDUCED) {
-    const sx = lang === "ar" ? -24 : 24;
-    bagDrawer.animate([
-      { opacity: 0, transform: `translate3d(${sx}px, -6px, 0) scale(0.97)` },
-      { opacity: 1, transform: "translate3d(0, 0, 0) scale(1)" },
-    ], { duration: 280, easing: EASE });
-  }
+  if (!wasHidden || REDUCED) return;
+  const sx = lang === "ar" ? -24 : 24;
+  bagDrawer.animate([{ opacity: 0, transform: `translate3d(${sx}px, -6px, 0) scale(0.97)` }, { opacity: 1, transform: "translate3d(0, 0, 0) scale(1)" }], { duration: 280, easing: EASE });
 }
 
 $("aura-add-btn").addEventListener("click", () => {
@@ -212,13 +209,15 @@ if (!REDUCED) {
     if (!heroRect || heroRect.width < 1) return;
     const lx = e.clientX - heroRect.left, ly = e.clientY - heroRect.top;
     const nx = (lx / heroRect.width - 0.5) * 2, ny = (ly / heroRect.height - 0.5) * 2;
-    fx.setCursor(lx, ly, nx, ny);
+    fx.setCursor(lx, ly);
+    optics.setCursor(nx, ny);
     bgCurr.style.transform = `translate3d(${(-nx * 9).toFixed(1)}px, ${(-ny * 5).toFixed(1)}px, 0) scale(1.03)`;
     wmEl.style.transform = `translate3d(${(-nx * 18).toFixed(1)}px, calc(-50% + ${(-ny * 8).toFixed(1)}px), 0)`;
     bottleHit.style.transform = `translate3d(${(nx * 10).toFixed(1)}px, ${(ny * 5).toFixed(1)}px, 0)`;
   }, { passive: true });
   stage.addEventListener("pointerleave", () => {
-    fx.setCursor(-9999, -9999, -0.35, -0.45);
+    fx.setCursor(-9999, -9999);
+    optics.setCursor(-0.34, -0.38);
     bgCurr.style.transform = "translate3d(0, 0, 0) scale(1.03)";
     wmEl.style.transform = "translate3d(0, -50%, 0)";
     bottleHit.style.transform = "translate3d(0, 0, 0)";
