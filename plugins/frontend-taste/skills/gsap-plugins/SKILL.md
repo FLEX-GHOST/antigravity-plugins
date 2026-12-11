@@ -59,7 +59,11 @@ gsap.to(scrollContainer, { duration: 1, scrollTo: { x: "max" } });
 
 ### ScrollSmoother
 
-Smooth scroll wrapper (smooths native scroll). Requires ScrollTrigger and a specific DOM structure (content wrapper + smooth wrapper). Use when smooth, momentum-style scroll is needed. See GSAP docs for setup; register after ScrollTrigger. DOM structure would look like: 
+Smooth scroll wrapper (smooths native scroll). Now **100% free** for commercial use via Webflow's GSAP acquisition (no Club membership required). Requires ScrollTrigger and a fixed outer DOM structure (`#smooth-wrapper` + `#smooth-content`) — ideal when your page is 100% GSAP-driven and relies on `data-speed` / `data-lag` parallax.
+
+- **Architecture Gate (No Sprawl / Never Double-Mount):** For standard sites/apps, keep native compositor scroll + CSS `scroll()`/`view()`. If you need framework/WebGL/Motion-agnostic smooth scroll (`ReactLenis`, Three.js, `lenis/snap`, or dynamic layouts without `#smooth-wrapper` constraints), prefer **Lenis `v1.3.30+`** via [`gsap-scrolltrigger/references/smooth-scroll-and-lenis.md`](../gsap-scrolltrigger/references/smooth-scroll-and-lenis.md) instead — **never mount `ScrollSmoother` and `Lenis` on the same scroller**.
+
+DOM structure for ScrollSmoother: 
 
 ```html
 <body>
