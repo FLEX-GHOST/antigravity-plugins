@@ -75,7 +75,7 @@ window.ATLAS_OVERLAYS = (() => {
 
       const tabEls = Array.from(els.notifPop.querySelectorAll("[data-ntab]"));
       tabEls.forEach((b, ti) => {
-        b.addEventListener("click", () => { state.notifTab = b.dataset.ntab; renderNotifPopover(); });
+        b.addEventListener("click", (e) => { e.stopPropagation(); state.notifTab = b.dataset.ntab; renderNotifPopover(); });
         b.addEventListener("keydown", (e) => {
           if (e.key !== "ArrowRight" && e.key !== "ArrowLeft") return;
           e.preventDefault();
@@ -87,15 +87,22 @@ window.ATLAS_OVERLAYS = (() => {
         });
       });
       const markAllBtn = document.getElementById("atlas-np-markall");
-      if (markAllBtn) markAllBtn.addEventListener("click", () => {
+      if (markAllBtn) markAllBtn.addEventListener("click", (e) => {
+        e.stopPropagation();
         const unreadRows = Array.from(els.notifPop.querySelectorAll('.gd-np-row[data-read="false"]'));
         unreadRows.forEach((r, idx) => setTimeout(() => { r.dataset.read = "true"; }, idx * 30));
-        setTimeout(() => { markAllRead(); renderNotifPopover(); }, unreadRows.length * 30 + 180);
+        setTimeout(() => { markAllRead(); if (!els.notifPop.hidden) renderNotifPopover(); }, unreadRows.length * 30 + 180);
       });
       const showAllBtn = document.getElementById("atlas-np-all");
-      if (showAllBtn) showAllBtn.addEventListener("click", () => { state.notifTab = "all"; renderNotifPopover(); });
-      document.getElementById("atlas-np-inbox").addEventListener("click", () => { toggleNotif(false); setView("inbox"); });
-      document.getElementById("atlas-np-board").addEventListener("click", () => { toggleNotif(false); setView("operations"); });
+      if (showAllBtn) showAllBtn.addEventListener("click", (e) => { e.stopPropagation(); state.notifTab = "all"; renderNotifPopover(); });
+      document.getElementById("atlas-np-inbox").addEventListener("click", (e) => { e.stopPropagation(); toggleNotif(false); setView("inbox"); });
+      document.getElementById("atlas-np-board").addEventListener("click", (e) => { e.stopPropagation(); toggleNotif(false); setView("operations"); });
+      els.notifPop.querySelectorAll('.gd-np-row[data-read="false"]').forEach((row) => row.addEventListener("click", (e) => {
+        if (e.target.closest("button")) return;
+        e.stopPropagation();
+        markNotifRead(row.dataset.nid);
+        renderNotifPopover();
+      }));
       els.notifPop.querySelectorAll("[data-np-read]").forEach((b) => b.addEventListener("click", (e) => {
         e.stopPropagation();
         markNotifRead(b.dataset.npRead);

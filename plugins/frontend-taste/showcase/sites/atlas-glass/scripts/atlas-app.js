@@ -230,7 +230,12 @@
   els.dialogClose.addEventListener("click", () => els.dialog.close());
   els.dialog.addEventListener("click", (e) => { if (e.target === els.dialog) els.dialog.close(); });
   els.dialog.addEventListener("close", () => { state.lastTrigger?.focus?.(); });
-  document.addEventListener("click", (e) => { if (!els.notifPop.hidden && !els.notifAnchor.contains(e.target)) overlays.toggleNotif(false); });
+  els.notifPop.addEventListener("click", (e) => e.stopPropagation());
+  document.addEventListener("click", (e) => {
+    if (els.notifPop.hidden) return;
+    const path = typeof e.composedPath === "function" ? e.composedPath() : [];
+    if (!path.includes(els.notifAnchor) && !els.notifAnchor.contains(e.target)) overlays.toggleNotif(false);
+  });
   window.addEventListener("keydown", (e) => {
     if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") { e.preventDefault(); overlays.toggleNotif(false); overlays.openCmdDialog(els.cmdTrigger); }
     else if (e.key === "Escape" && !els.notifPop.hidden) { overlays.toggleNotif(false); els.notifBtn.focus(); }

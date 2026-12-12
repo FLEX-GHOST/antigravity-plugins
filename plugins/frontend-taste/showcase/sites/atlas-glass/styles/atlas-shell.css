@@ -35,7 +35,7 @@
 .gd-icon-btn,
 .gd-brand,
 .gd-ask,
-.gd-toolbar-group,
+.gd-toolbar-group::before,
 .gd-rail,
 .gd-stage,
 .gd-dock-bottom {
@@ -118,25 +118,12 @@
 
 .gd-top-actions { display: flex; justify-content: flex-end; align-items: center; }
 
-.gd-toolbar-group {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  padding: 4px;
-  border-radius: 999px;
-}
+.gd-toolbar-group { position: relative; display: inline-flex; align-items: center; gap: 4px; padding: 4px; border-radius: 999px; }
+.gd-toolbar-group::before { content: ""; position: absolute; inset: 0; z-index: 0; border-radius: inherit; pointer-events: none; }
+.gd-toolbar-group > * { position: relative; z-index: 1; }
 
 .gd-tool-pill,
-.gd-tool-icon {
-  border: 0;
-  background: transparent;
-  border-radius: 999px;
-  cursor: pointer;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  transition: background-color 150ms ease;
-}
+.gd-tool-icon { border: 0; background: transparent; border-radius: 999px; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; transition: background-color 150ms ease; }
 
 .gd-tool-pill { height: 34px; padding-inline: 12px; font-size: 0.78rem; font-weight: 700; }
 .gd-tool-icon { position: relative; width: 34px; height: 34px; }
