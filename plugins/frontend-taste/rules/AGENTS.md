@@ -6,7 +6,7 @@
 
 | Domain | Load Skill | Key References / CLI |
 | :--- | :--- | :--- |
-| **Visual Craft, OKLCH, Anti-Slop, SaaS/Commerce/Docs, Liquid Glass & Sensory** | `design-vault-21st` | `ui_review.py` (**40 rules**), `theme_vault.py` (**47 OKLCH**, **1,576+ SVGs**), `references/{saas-dashboard-and-datagrid,ecommerce-docs-and-cmdk,media-lightbox-and-foley,sensory-worlds-and-physics-auth,rendering-60fps-budget,unlocked-pro-ecosystems,liquid-glass-and-surfaces,zero-ai-slop-manifesto}.md` + absorbed `apple-design`/`emil-design-eng`/`unslop`/`break-ui` |
+| **Visual Craft, OKLCH, Anti-Slop, SaaS/Commerce/Docs, Liquid Glass & Sensory** | `design-vault-21st` | `ui_review.py` (**42 rules**), `theme_vault.py` (**47 OKLCH**, **1,576+ SVGs**), `references/{saas-dashboard-and-datagrid,ecommerce-docs-and-cmdk,media-lightbox-and-foley,sensory-worlds-and-physics-auth,rendering-60fps-budget,unlocked-pro-ecosystems,liquid-glass-and-surfaces,zero-ai-slop-manifesto}.md` + absorbed `apple-design`/`emil-design-eng`/`unslop`/`break-ui` |
 | **Landing / Editorial Site Engine** | `design-taste-frontend` | `tasteskill 2.5.1` + offline Node `start.mjs` / `copy-lint.mjs` |
 | **Design Critique, Redesign & `DESIGN.md`** | `impeccable` | `v4.13.1` polish / audit / overdrive / typeset CLI |
 | **40-CSV Multi-Stack Intelligence** | `ui-ux-pro-max` | `search.py` & `design_system.py` (80 styles, 194 palettes, 23 stacks) |

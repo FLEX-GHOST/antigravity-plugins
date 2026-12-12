@@ -134,6 +134,8 @@
 
 .ec-dialog {
   width: min(500px, calc(100vw - 24px));
+  margin: auto;
+  inset: 0;
   padding: 0;
   border: 1px solid var(--ec-border);
   border-radius: var(--ec-radius-lg);
@@ -142,10 +144,11 @@
   box-shadow: 0 28px 60px -20px oklch(0 0 0 / 0.4);
 }
 
-.ec-dialog::backdrop { background: oklch(0.1 0 0 / 0.5); }
+.ec-dialog::backdrop { background: oklch(0.1 0 0 / 0.56); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); }
 .ec-dialog-box { padding: 20px; display: grid; gap: 14px; }
-.ec-dialog-head { display: flex; justify-content: space-between; align-items: center; }
+.ec-dialog-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
 .ec-dialog-head h2 { margin: 0; font-family: var(--ec-display); font-size: 1.05rem; }
+#ec-dialog-body { display: grid; gap: 14px; align-content: start; min-width: 0; overflow-wrap: anywhere; }
 
 .ec-toast {
   position: fixed;

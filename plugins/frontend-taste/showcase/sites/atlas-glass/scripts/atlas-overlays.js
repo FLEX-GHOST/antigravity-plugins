@@ -165,7 +165,7 @@ window.ATLAS_OVERLAYS = (() => {
 
     const openWorkModal = (item, trigger) => {
       const d = t();
-      openModal(state.lang === "ar" ? item.nameAr : item.name, `${badgeHtml(item.status, state.lang)}<p class="gd-modal-desc">${state.lang === "ar" ? item.descAr : item.desc}</p><dl class="gd-work-facts"><div><dt>${d.labels.system}</dt><dd>${item.tool}</dd></div><div><dt>${d.labels.owner}</dt><dd>${item.owner}</dd></div><div><dt>${d.labels.reference}</dt><dd>${item.id}</dd></div></dl>${item.status === "review" ? `<button type="button" class="gd-primary" id="atlas-wm-ok">${d.labels.markReviewed}</button>` : ""}`, trigger);
+      openModal(state.lang === "ar" ? item.nameAr : item.name, `<div class="gd-modal-meta">${badgeHtml(item.status, state.lang)}<span class="gd-unit">${item.id}</span></div><p class="gd-modal-desc">${state.lang === "ar" ? item.descAr : item.desc}</p><dl class="gd-work-facts"><div><dt>${d.labels.system}</dt><dd>${item.tool}</dd></div><div><dt>${d.labels.owner}</dt><dd>${item.owner}</dd></div><div><dt>${d.labels.reference}</dt><dd>${item.id}</dd></div></dl>${item.status === "review" ? `<div class="gd-modal-actions"><button type="button" class="gd-primary" id="atlas-wm-ok"><span class="gd-ico">${iconSvg("check")}</span>${d.labels.markReviewed}</button></div>` : ""}`, trigger);
       const ok = document.getElementById("atlas-wm-ok");
       if (ok) ok.addEventListener("click", () => { els.dialog.close(); approveWork(item.id); });
     };

@@ -25,6 +25,7 @@
   --gd-card-hover: color-mix(in oklch, var(--gd-tint-base) calc(min(0.96, var(--gd-alpha) + 0.18) * 100%), transparent);
   --gd-pill: color-mix(in oklch, var(--gd-tint-base) calc(min(0.92, var(--gd-alpha) + 0.1) * 100%), transparent);
   --gd-surface-solid: oklch(0.975 0.008 220 / 0.96);
+  --gd-dialog-bg: oklch(0.992 0.004 220);
   --gd-track: oklch(0.22 0.018 240 / 0.1);
   --gd-hairline: oklch(0.22 0.018 240 / 0.11);
   --gd-edge-light: oklch(1 0 0 / calc(var(--gd-edge) * 0.92));
@@ -56,6 +57,7 @@ html[data-theme="dark"] {
   --gd-scrim-top: oklch(0.12 0.018 235 / 0.56);
   --gd-scrim-bot: oklch(0.08 0.016 235 / 0.74);
   --gd-surface-solid: oklch(0.17 0.016 235 / 0.97);
+  --gd-dialog-bg: oklch(0.175 0.016 235);
   --gd-track: oklch(1 0 0 / 0.12);
   --gd-hairline: oklch(1 0 0 / 0.11);
   --gd-edge-light: oklch(1 0 0 / calc(var(--gd-edge) * 0.28));

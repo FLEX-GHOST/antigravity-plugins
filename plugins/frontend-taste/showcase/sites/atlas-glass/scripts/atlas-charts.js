@@ -135,7 +135,7 @@ window.ATLAS_CHARTS = (() => {
       const [lx, ly] = pt(i, 1.24);
       return `<text x="${lx.toFixed(1)}" y="${ly.toFixed(1)}" text-anchor="middle" dominant-baseline="middle" fill="var(--gd-muted)" font-size="10.5" font-weight="600">${lang === "ar" ? it.ar : it.en}</text>`;
     }).join("");
-    el.innerHTML = `<div class="gd-radar-wrap"><svg class="gd-radar-svg" viewBox="0 0 236 220" aria-label="Performance radar">${rings}<g data-radar-poly><polygon points="${poly}" fill="var(--gd-teal)" fill-opacity="0.26" stroke="var(--gd-teal)" stroke-width="2"></polygon>${items.map((it, i) => { const [x, y] = pt(i, it.val / 100); return `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="3.5" fill="var(--gd-teal-deep)"></circle>`; }).join("")}</g>${labels}</svg><div class="gd-legend">${items.slice(0, 3).map((it) => `<span><i data-tone="teal"></i>${lang === "ar" ? it.ar : it.en}: <b>${it.val}</b></span>`).join("")}</div></div>`;
+    el.innerHTML = `<div class="gd-radar-wrap"><svg class="gd-radar-svg" viewBox="-16 0 268 220" aria-label="Performance radar">${rings}<g data-radar-poly><polygon points="${poly}" fill="var(--gd-teal)" fill-opacity="0.26" stroke="var(--gd-teal)" stroke-width="2"></polygon>${items.map((it, i) => { const [x, y] = pt(i, it.val / 100); return `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="3.5" fill="var(--gd-teal-deep)"></circle>`; }).join("")}</g>${labels}</svg><div class="gd-legend">${items.slice(0, 3).map((it) => `<span><i data-tone="teal"></i>${lang === "ar" ? it.ar : it.en}: <b>${it.val}</b></span>`).join("")}</div></div>`;
   };
 
   const renderSankeyFlow = (el, lang) => {

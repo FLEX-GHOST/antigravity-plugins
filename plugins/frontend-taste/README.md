@@ -4,7 +4,7 @@
 
 # Frontend Taste (`v4.0.0`)
 
-A high-signal, production-grade frontend, dashboard, SVG, visual identity, 3D/WebGL, motion, QA, and architecture plugin for **Google Antigravity**. Refactored around empirical progressive disclosure: a slim **5 KB `AGENTS.md`** guardrail constitution (-77% prompt bloat), **23 orthogonal zero-shadowing skills** (eliminating skill-routing cliffs while preserving 100% of upstream scripts, datasets, fonts, SVGs, and guides inside `references/`), a **40-rule deterministic offline `ui_review.py`**, and **5 live multi-page showcase apps** (including **ATLAS Liquid Glass Dashboard** and **Zenith Enterprise SaaS / Data Grid / Commerce / Docs Suite**).
+A high-signal, production-grade frontend, dashboard, SVG, visual identity, 3D/WebGL, motion, QA, and architecture plugin for **Google Antigravity**. Refactored around empirical progressive disclosure: a slim **5 KB `AGENTS.md`** guardrail constitution (-77% prompt bloat), **23 orthogonal zero-shadowing skills** (eliminating skill-routing cliffs while preserving 100% of upstream scripts, datasets, fonts, SVGs, and guides inside `references/`), a **42-rule deterministic offline `ui_review.py`**, and **5 live multi-page showcase apps** (including **ATLAS Liquid Glass Dashboard** and **Zenith Enterprise SaaS / Data Grid / Commerce / Docs Suite**).
 
 ---
 
@@ -12,7 +12,7 @@ A high-signal, production-grade frontend, dashboard, SVG, visual identity, 3D/We
 
 | Tool | Location | Purpose |
 | :--- | :--- | :--- |
-| **`ui_review.py`** | `skills/design-vault-21st/scripts/ui_review.py` | Offline deterministic **40-rule** UI, Zero-AI-Aura, 60/120fps Chromium, RTL Arabic, Media Scrub, Foley & A11y reviewer (`--fix`, `--strict`, `--json`) |
+| **`ui_review.py`** | `skills/design-vault-21st/scripts/ui_review.py` | Offline deterministic **42-rule** UI, Zero-AI-Aura, 60/120fps Chromium, RTL Arabic, Media Scrub, Foley, Dialog/Layout & A11y reviewer (`--fix`, `--strict`, `--json`) |
 | **`theme_vault.py`** | `skills/design-vault-21st/scripts/theme_vault.py` | Query & export **47** verified Light+Dark OKLCH Tailwind v4 themes (`data/themes.json`), 100 presets, 122 fonts, and 11 open-source icon sets (`1,576` offline SVGs) |
 | **`svg_audit.py` / `geo_construct.py`** | `skills/logo-design/scripts/` | Deterministic $G^2$ squircle / bitangent chain / Vesica / Cornu Euler-spiral constructor, Pillow `16–512px` ladder rasterizer, brand-mark audit & 1,400+ SVG library |
 | **`icon_lint.py`** | `skills/svg-icon-generator/scripts/icon_lint.py` | Lucide 24×24 safe-zone, stroke uniformity, `currentColor`, accessibility, security (`<script>`), and precision linter |
@@ -29,7 +29,7 @@ A high-signal, production-grade frontend, dashboard, SVG, visual identity, 3D/We
 ### Layer A — Visual Taste, Dashboards, Design Systems & Anti-Slop (7)
 | Skill | Role & Absorbed Progressive References |
 | :--- | :--- |
-| `design-vault-21st` | **40-rule `ui_review.py`**, **47 OKLCH themes**, **ATLAS Liquid Glass Dashboard**, **Zenith SaaS / Data Grid / Commerce / Docs / `⌘K`**, **Media Scrubbing / Proximity Lightbox / Foley**, Zero-AI-Aura, 60/120fps Chromium Budget, Unlocked Pro Ecosystems, Sensory Multi-World, 9 MIT `21st.dev` workflows, 17,579 icons & 122 fonts |
+| `design-vault-21st` | **42-rule `ui_review.py`**, **47 OKLCH themes**, **ATLAS Liquid Glass Dashboard**, **Zenith SaaS / Data Grid / Commerce / Docs / `⌘K`**, **Media Scrubbing / Proximity Lightbox / Foley**, Zero-AI-Aura, 60/120fps Chromium Budget, Unlocked Pro Ecosystems, Sensory Multi-World, 9 MIT `21st.dev` workflows, 17,579 icons & 122 fonts |
 | `design-taste-frontend` | End-to-end anti-slop website engine (`tasteskill 2.5.1`) with 22 references & 10 Node.js scripts |
 | `impeccable` | Full `.gemini` design critique, polish, shape, audit, colorize, typeset & overdrive suite (`v4.13.1`) |
 | `ui-ux-pro-max` | 40 searchable CSV design datasets (`search.py` & `design_system.py`) |

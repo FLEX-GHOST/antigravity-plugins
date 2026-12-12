@@ -312,6 +312,24 @@ RULES = [
         "message": "Stylesheet defines @keyframes without a @media (prefers-reduced-motion: reduce) guard.",
         "applies_file": lambda text, path: os.path.splitext(path)[1].lower() in {".css", ".scss"} and "prefers-reduced-motion" not in text,
     },
+    {
+        "id": "layout-dialog-uncentered",
+        "severity": "warning",
+        "category": "responsive",
+        "scope": "file",
+        "pattern": re.compile(r"^\.[a-z0-9_-]+-dialog\s*\{", re.I | re.M),
+        "message": "Custom dialog selector omits explicit 'margin: auto'; global resets can pin <dialog> modals to top-left (0,0).",
+        "applies_file": lambda text, path: os.path.splitext(path)[1].lower() in {".css", ".scss"} and has_uncentered_dialog(text),
+    },
+    {
+        "id": "layout-dialog-body-unspaced",
+        "severity": "warning",
+        "category": "responsive",
+        "scope": "file",
+        "pattern": re.compile(r"^\.[a-z0-9_-]+-dialog-(?:inner|box|head)\s*\{", re.I | re.M),
+        "message": "Dialog shell omits spaced dialog-body grid/flex flow (display: grid|flex + gap), risking 0px button/fact-card overlaps.",
+        "applies_file": lambda text, path: os.path.splitext(path)[1].lower() in {".css", ".scss"} and has_unspaced_dialog_body(text),
+    },
 ]
 
 SUPPRESS_RE = re.compile(r"21st-review-disable-next-line\s+([a-z0-9-]+)(?:\s+--\s+(.+))?", re.I)
@@ -362,6 +380,21 @@ def has_3d_backdrop_conflict(text):
         if re.search(r"backdrop-filter\s*:", block, re.I) and re.search(r"rotate[XY]\(|transform-style\s*:\s*preserve-3d", block, re.I):
             return True
     return False
+
+
+def has_uncentered_dialog(text):
+    for m in re.finditer(r"^\.[a-z0-9_-]+-dialog\s*\{([^}]+)\}", text, re.I | re.M):
+        if not re.search(r"\bmargin\s*:\s*auto\b", m.group(1), re.I):
+            return True
+    return False
+
+
+def has_unspaced_dialog_body(text):
+    m = re.search(r"[.#][a-z0-9_-]+-dialog-body\s*\{([^}]+)\}", text, re.I)
+    if not m:
+        return True
+    body = m.group(1)
+    return not (re.search(r"display\s*:\s*(?:grid|flex)", body, re.I) and re.search(r"\bgap\s*:", body, re.I))
 
 
 def collect_files(target):
@@ -491,7 +524,7 @@ def review_paths(targets, apply_fix=False, cwd=None):
 
 
 def main():
-    parser = argparse.ArgumentParser(description="Deterministic offline UI reviewer (40 rules: MIT @21st-dev/cli + Zero-AI-Aura + RTL + Media/OTP + 60/120fps Chromium checks).")
+    parser = argparse.ArgumentParser(description="Deterministic offline UI reviewer (42 rules: MIT @21st-dev/cli + Zero-AI-Aura + RTL + Media/OTP + Dialog/Layout + 60/120fps Chromium checks).")
     parser.add_argument("paths", nargs="*", default=["."], help="Files or directories to review")
     parser.add_argument("--fix", action="store_true", help="Apply safe deterministic autofixes")
     parser.add_argument("--strict", action="store_true", help="Exit nonzero on warnings as well as errors")
