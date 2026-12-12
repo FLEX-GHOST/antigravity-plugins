@@ -216,3 +216,5 @@
 .gw-hud-btn:hover { background: oklch(1 0 0 / 0.14); color: oklch(1 0 0); }
 .gw-hud-btn:active { transform: scale(0.9); }
 .gw-hud-close:hover { background: oklch(0.62 0.2 25 / 0.34); color: oklch(1 0 0); }
+
+@media (prefers-reduced-motion: reduce) { .gw-ctl-main[data-halo="true"] .gw-tap-halo { animation: none; } }

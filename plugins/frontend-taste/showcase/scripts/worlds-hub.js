@@ -1,4 +1,27 @@
-const SUB_SITES = [
+const DASHBOARD_SITES = [
+  {
+    href: "sites/atlas-glass/index.html",
+    badge: "Liquid Glass · Light / Dark",
+    kicker: "Photorealistic Crystal Workspace · Full Dashboard",
+    title: "ATLAS Workspace — Liquid Glass Dashboard",
+    desc: "Warm architectural photography behind a dual-bevel OKLCH crystal stage with pine-teal focal KPI anchor, 7d/30d/90d revenue & donut charts, 4-lane Operations Kanban + dialog approval, ⌘K search & CSV export.",
+    img: "sites/atlas-glass/assets/studio-interior.jpg",
+    alt: "ATLAS Workspace warm sunlit studio interior backdrop for Liquid Glass dashboard",
+    cta: "Launch ATLAS Glass",
+  },
+  {
+    href: "sites/zenith-saas/index.html",
+    badge: "Monochrome SaaS · Grid · Docs",
+    kicker: "Enterprise Suite · Data Grid, Store & 3-Col Docs",
+    title: "Zenith SaaS — Data Grid, Commerce & Docs",
+    desc: "Linear/Stripe-grade monochrome OKLCH workspace with collapsible sidebar, ARIA ⌘K palette, MRR/ARR curve, sortable multi-script Orders Data Grid with CSV export & 1.5s highlight, Hardware Store + bag drawer, and 3-column API Docs.",
+    img: "sites/zenith-saas/assets/zenith-preview.svg",
+    alt: "Zenith SaaS monochrome OKLCH dashboard, MRR chart and enterprise orders data grid preview",
+    cta: "Launch Zenith SaaS",
+  },
+];
+
+const SENSORY_SITES = [
   {
     href: "sites/aura-parfum/index.html",
     badge: "8 Royal Worlds · AR / EN",
@@ -31,24 +54,27 @@ const SUB_SITES = [
   },
 ];
 
+const renderCard = (s) => `
+  <a class="world-card" href="${s.href}">
+    <div class="world-poster">
+      <img src="${s.img}" alt="${s.alt}" loading="lazy" decoding="async" />
+      <span class="world-tag">${s.badge}</span>
+    </div>
+    <div class="world-body">
+      <span class="world-kicker">${s.kicker}</span>
+      <h3 class="world-title">${s.title}</h3>
+      <p class="world-desc">${s.desc}</p>
+      <div class="world-foot">
+        <span>Full Standalone App</span>
+        <span class="world-arrow">${s.cta}<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg></span>
+      </div>
+    </div>
+  </a>`;
+
 export function mountWorldsHub(root) {
   if (!root) return;
-  root.className = "worlds-grid";
-  root.innerHTML = SUB_SITES.map((s) => `
-    <a class="world-card" href="${s.href}">
-      <div class="world-poster">
-        <img src="${s.img}" alt="${s.alt}" loading="lazy" decoding="async" />
-        <span class="world-tag">${s.badge}</span>
-      </div>
-      <div class="world-body">
-        <span class="world-kicker">${s.kicker}</span>
-        <h3 class="world-title">${s.title}</h3>
-        <p class="world-desc">${s.desc}</p>
-        <div class="world-foot">
-          <span>Full Standalone Experience</span>
-          <span class="world-arrow">${s.cta}<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg></span>
-        </div>
-      </div>
-    </a>
-  `).join("");
+  root.className = "worlds-stack";
+  root.innerHTML = `
+    <div class="worlds-grid worlds-dashboards-grid">${DASHBOARD_SITES.map(renderCard).join("")}</div>
+    <div class="worlds-grid">${SENSORY_SITES.map(renderCard).join("")}</div>`;
 }

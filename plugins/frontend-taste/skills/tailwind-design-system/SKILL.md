@@ -188,3 +188,6 @@ Detailed pattern documentation lives in `references/details.md`. Read that file 
 - **`Tailwind Plus` (`Tailwind UI` + `Catalyst`):** Closed sign-ups to new customers on **Sep 9, 2026** (Tailwind CSS, Headless UI, and Heroicons remain **MIT**). Do not instruct users to purchase `Tailwind Plus`; compose with **`shadcn/ui`**, **`coss ui`**, **`DaisyUI`**, **`Oxbow UI` (`MIT`, 427 HTML/Tailwind/Alpine blocks unlocked Oct 2025)**, **`Hampton UI`**, or **`Nuxt UI v4`** (`@nuxt/ui`, **MIT** — merged Nuxt UI Pro's 110–125+ components + 12 templates + Figma kit for Vue 3 / Nuxt on Sep 23, 2025).
 - **Full Directory & Trap Guard:** [`../design-vault-21st/references/unlocked-pro-ecosystems.md`](../design-vault-21st/references/unlocked-pro-ecosystems.md).
 
+
+## Absorbed Production UI Engineering
+- **Responsive Layouts, State & Craft (`frontend-ui-engineering`):** See [`references/absorbed/frontend-ui-engineering/GUIDE.md`](references/absorbed/frontend-ui-engineering/GUIDE.md) and `references/absorbed/frontend-ui-engineering/references/`.

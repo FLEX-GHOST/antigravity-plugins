@@ -1,7 +1,20 @@
+.worlds-stack {
+  display: grid;
+  gap: 1.5rem;
+}
+
 .worlds-grid {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 1.5rem;
+}
+
+.worlds-dashboards-grid {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.worlds-dashboards-grid .world-poster {
+  aspect-ratio: 16 / 9;
 }
 
 .world-card {
@@ -108,5 +121,6 @@
 }
 
 @media (max-width: 960px) {
-  .worlds-grid { grid-template-columns: 1fr; }
+  .worlds-grid,
+  .worlds-dashboards-grid { grid-template-columns: 1fr; }
 }

@@ -228,3 +228,5 @@
   .hero-grid { grid-template-columns: 1fr; gap: 2rem; }
   .metric-strip, .swatch-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
+
+@media (prefers-reduced-motion: reduce) { .lg-btn--squish { animation: none; } }

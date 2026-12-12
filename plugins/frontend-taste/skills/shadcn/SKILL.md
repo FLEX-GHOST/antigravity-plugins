@@ -304,3 +304,6 @@ npx shadcn@latest view owner/repo/item
 - **`coss ui` (`MIT`):** Clean Base UI-first app primitives replacing legacy Origin UI on the official shadcn default base.
 - **Tremor Blocks (`MIT`, Jan 2025):** ~300 copy-paste KPI, billing, table, and Recharts dashboard blocks (`tremorlabs/tremor-blocks`).
 - **License Check:** Keep a sharp eye on custom/Pro gates in `React Bits Pro`, `Magic UI Pro`, and `Aceternity` (no resale); inspect [`../design-vault-21st/references/unlocked-pro-ecosystems.md`](../design-vault-21st/references/unlocked-pro-ecosystems.md) for the full commercial matrix.
+
+## Absorbed Artifact Builder
+- **Multi-component React + Tailwind + shadcn HTML Artifact Builder (`web-artifacts-builder`):** See [`references/absorbed/web-artifacts-builder/GUIDE.md`](references/absorbed/web-artifacts-builder/GUIDE.md) and `references/absorbed/web-artifacts-builder/scripts/` for standalone single-file bundling workflows.

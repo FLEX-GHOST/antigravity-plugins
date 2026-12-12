@@ -76,8 +76,7 @@ function initLiquidButtons() {
     });
     btn.addEventListener("pointerdown", () => {
       btn.classList.remove("lg-btn--squish");
-      void btn.offsetWidth;
-      btn.classList.add("lg-btn--squish");
+      requestAnimationFrame(() => btn.classList.add("lg-btn--squish"));
     });
     btn.addEventListener("animationend", () => btn.classList.remove("lg-btn--squish"));
   });

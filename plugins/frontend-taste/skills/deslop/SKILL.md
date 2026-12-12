@@ -47,3 +47,8 @@ Inspect the current branch diff (`git diff main...HEAD` or `git diff`) and strip
 1. Run `git diff --stat` to confirm cleanup only shrank or clarified touched files.
 2. Re-run the project's build, typecheck, linter, or tests after editing to prove behavior is unchanged.
 3. Report concisely: files cleaned, categories removed, and verification command exit status.
+
+## Absorbed Simplification, Execution & Verification Protocols
+- **Code Simplification (`simplify`):** [`references/absorbed/simplify/GUIDE.md`](references/absorbed/simplify/GUIDE.md)
+- **Empirical Verification Gate (`verification-before-completion`):** [`references/absorbed/verification-before-completion/GUIDE.md`](references/absorbed/verification-before-completion/GUIDE.md)
+- **Continuous Plan Execution (`executing-plans`):** [`references/absorbed/executing-plans/GUIDE.md`](references/absorbed/executing-plans/GUIDE.md) & `references/absorbed/executing-plans/references/`

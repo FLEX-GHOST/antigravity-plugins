@@ -584,3 +584,7 @@ When the user says "move box A 20px to the right", do not mechanically change bo
 - The size of the outer/background box wrapping box A
 
 **Spacing/alignment requests** ("make it tighter", "left-align it", "center it") → read the overall intent and adjust all related elements in one pass, so the user does not have to iterate pixel by pixel.
+
+## Absorbed Precision Builder & SVG Animations
+- **Spec-Driven Deterministic SVG Builder (`svg-precision-skill` / `svg_cli.py`):** [`references/absorbed/svg-precision-skill/GUIDE.md`](references/absorbed/svg-precision-skill/GUIDE.md) & `references/absorbed/svg-precision-skill/scripts/svg_cli.py`.
+- **SMIL & CSS SVG Path/Morph Animations (`svg-animations`):** [`references/absorbed/svg-animations/GUIDE.md`](references/absorbed/svg-animations/GUIDE.md).

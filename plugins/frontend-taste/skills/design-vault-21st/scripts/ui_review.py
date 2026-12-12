@@ -221,6 +221,97 @@ RULES = [
         "message": "Dynamic var() inside filter: drop-shadow() invalidates Blink cull rects and forces saveLayer alpha blurs per frame; animate transform/opacity cleanly instead.",
         "applies": lambda line, path: os.path.splitext(path)[1].lower() in {".css", ".scss", ".html", ".tsx", ".jsx", ".vue", ".svelte"},
     },
+    {
+        "id": "rtl-arabic-letter-spacing",
+        "severity": "error",
+        "category": "rtl",
+        "pattern": re.compile(r"(?:lang=[\"']ar[\"']|dir=[\"']rtl[\"'])[^\n]*letter-spacing\s*:\s*(?!0(?:\D|$))[+-]?\d", re.I),
+        "message": "Non-zero letter-spacing on Arabic/RTL breaks cursive ligature joins; always enforce letter-spacing: 0.",
+        "applies": lambda line, path: os.path.splitext(path)[1].lower() in {".css", ".scss", ".html", ".tsx", ".jsx"},
+    },
+    {
+        "id": "rtl-arabic-tight-leading",
+        "severity": "warning",
+        "category": "rtl",
+        "pattern": re.compile(r"(?:Amiri|Scheherazade|Aref Ruqaa|lang=[\"']ar[\"'])[^\n]*line-height\s*:\s*(?:0\.\d+|1\.[0-2]\d*)(?:\s|;|\})", re.I),
+        "message": "Tight Latin line-height (<1.35) on calligraphic Arabic text causes ascender/descender vertical collisions; use 1.48-1.55 for headings.",
+        "applies": lambda line, path: os.path.splitext(path)[1].lower() in {".css", ".scss", ".html"},
+    },
+    {
+        "id": "perf-forced-reflow-void-offset",
+        "severity": "warning",
+        "category": "performance",
+        "pattern": re.compile(r"\bvoid\s+[\w$.]+\.offset(?:Width|Height|Top|Left)\b"),
+        "message": "Synchronous forced layout reflow via void el.offsetWidth; restart micro-animations via Web Animations API el.animate().",
+        "applies": lambda line, path: os.path.splitext(path)[1].lower() in {".js", ".ts", ".jsx", ".tsx"},
+    },
+    {
+        "id": "media-scrub-pointermove-seek",
+        "severity": "error",
+        "category": "interaction",
+        "scope": "file",
+        "pattern": re.compile(r"\.currentTime\s*="),
+        "message": "Assigning media.currentTime inside pointermove/mousemove/touchmove causes decoder speed-up and audio stutter; preview visually and commit once on pointerup.",
+        "applies_file": lambda text, path: os.path.splitext(path)[1].lower() in {".js", ".ts", ".jsx", ".tsx"} and has_media_seek_in_pointermove(text),
+    },
+    {
+        "id": "audio-slop-oscillator-or-hover",
+        "severity": "warning",
+        "category": "anti-slop",
+        "pattern": re.compile(r"\.createOscillator\s*\(|addEventListener\(\s*[\"'](?:pointerenter|mouseenter|mouseover)[\"'][^;\n]*(?:\.play\(|playClip|new\s+Audio\()", re.I),
+        "message": "Synthetic oscillator UI beeps or hover audio violate anti-sound-slop law; stay silent on hover and use multi-take CC0 Foley only on intentional commits.",
+        "applies": lambda line, path: os.path.splitext(path)[1].lower() in {".js", ".ts", ".jsx", ".tsx"},
+    },
+    {
+        "id": "perf-fixed-backdrop-blur",
+        "severity": "warning",
+        "category": "performance",
+        "pattern": re.compile(r"position\s*:\s*(?:fixed|sticky)\b[^}\n]*backdrop-filter\s*:[^;\n]*blur\(", re.I),
+        "message": "Persistent backdrop-filter blur on fixed/sticky chrome causes heavy Chromium scroll readback; use high-opacity satin fills + inset hairlines instead.",
+        "applies": lambda line, path: os.path.splitext(path)[1].lower() in {".css", ".scss"} and not re.search(r"modal|lightbox|dialog|scrim|backdrop|overlay|sheet", line, re.I),
+    },
+    {
+        "id": "perf-3d-backdrop-filter-stack",
+        "severity": "error",
+        "category": "performance",
+        "scope": "file",
+        "pattern": re.compile(r"backdrop-filter\s*:", re.I),
+        "message": "Combining backdrop-filter with 3D rotateX/rotateY or preserve-3d in the same block triggers Chromium #40241108 nested saveLayer frame drops.",
+        "applies_file": lambda text, path: os.path.splitext(path)[1].lower() in {".css", ".scss"} and has_3d_backdrop_conflict(text),
+    },
+    {
+        "id": "a11y-otp-hidden-input-specificity",
+        "severity": "warning",
+        "category": "interaction",
+        "pattern": re.compile(r"^\s*\.otp-hidden-input\s*\{"),
+        "message": "Unqualified .otp-hidden-input (0,1,0) loses specificity to generic .field input (0,1,1) and crushes hit area; scope with #otp-stage .otp-hidden-input.",
+        "applies": lambda line, path: os.path.splitext(path)[1].lower() in {".css", ".scss"},
+    },
+    {
+        "id": "ai-slop-cliche-icon-names",
+        "severity": "warning",
+        "category": "anti-slop",
+        "pattern": re.compile(r"<(?:Sparkles|Wand2|WandSparkles|MagicWand|LayoutGrid)\b"),
+        "message": "Generic AI cliché icon component (Sparkles/Wand/LayoutGrid); pick a literal domain-specific icon from icons-vault.json.",
+        "applies": lambda line, path: os.path.splitext(path)[1].lower() in {".tsx", ".jsx", ".html"},
+    },
+    {
+        "id": "responsive-unspaced-json-preview",
+        "severity": "warning",
+        "category": "responsive",
+        "pattern": re.compile(r"\.textContent\s*=\s*JSON\.stringify\(\s*[^,)]+\s*\)\s*;"),
+        "message": "Unspaced JSON.stringify(obj) creates an unbreakable token string that clips horizontally inside cards; pass spacing or format with spaces after ':' and ','.",
+        "applies": lambda line, path: os.path.splitext(path)[1].lower() in {".js", ".ts", ".jsx", ".tsx"},
+    },
+    {
+        "id": "a11y-missing-reduced-motion",
+        "severity": "warning",
+        "category": "accessibility",
+        "scope": "file",
+        "pattern": re.compile(r"@keyframes\s+[a-zA-Z0-9_-]+"),
+        "message": "Stylesheet defines @keyframes without a @media (prefers-reduced-motion: reduce) guard.",
+        "applies_file": lambda text, path: os.path.splitext(path)[1].lower() in {".css", ".scss"} and "prefers-reduced-motion" not in text,
+    },
 ]
 
 SUPPRESS_RE = re.compile(r"21st-review-disable-next-line\s+([a-z0-9-]+)(?:\s+--\s+(.+))?", re.I)
@@ -244,6 +335,31 @@ def has_layout_read_in_raf_fn(text):
             pos += 1
         body = text[m.end() : pos]
         if re.search(r"\b(?:getBoundingClientRect|getComputedStyle)\s*\(", body):
+            return True
+    return False
+
+
+def has_media_seek_in_pointermove(text):
+    for m in re.finditer(r"addEventListener\(\s*[\"'](?:pointermove|mousemove|touchmove)[\"'][^\{]*\{", text):
+        depth = 1
+        pos = m.end()
+        end = len(text)
+        while pos < end and depth > 0:
+            ch = text[pos]
+            if ch == "{":
+                depth += 1
+            elif ch == "}":
+                depth -= 1
+            pos += 1
+        if re.search(r"\.currentTime\s*=", text[m.end() : pos]):
+            return True
+    return False
+
+
+def has_3d_backdrop_conflict(text):
+    for m in re.finditer(r"\{([^{}]+)\}", text):
+        block = m.group(1)
+        if re.search(r"backdrop-filter\s*:", block, re.I) and re.search(r"rotate[XY]\(|transform-style\s*:\s*preserve-3d", block, re.I):
             return True
     return False
 
@@ -375,7 +491,7 @@ def review_paths(targets, apply_fix=False, cwd=None):
 
 
 def main():
-    parser = argparse.ArgumentParser(description="Deterministic offline UI reviewer (29 rules: MIT @21st-dev/cli + Zero-AI-Aura + Bento/Shadow 60/120fps checks).")
+    parser = argparse.ArgumentParser(description="Deterministic offline UI reviewer (40 rules: MIT @21st-dev/cli + Zero-AI-Aura + RTL + Media/OTP + 60/120fps Chromium checks).")
     parser.add_argument("paths", nargs="*", default=["."], help="Files or directories to review")
     parser.add_argument("--fix", action="store_true", help="Apply safe deterministic autofixes")
     parser.add_argument("--strict", action="store_true", help="Exit nonzero on warnings as well as errors")

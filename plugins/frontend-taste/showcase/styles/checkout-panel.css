@@ -233,18 +233,9 @@
 }
 .segmented.checkout-mode-bar:has(#co-mode-wallet[aria-checked="true"])::before { transform: translate3d(100%, 0, 0); }
 .segmented.checkout-mode-bar .seg-btn {
-  position: relative;
-  z-index: 1;
-  width: 100%;
-  min-width: 0;
-  height: 34px;
-  text-align: center;
-  border-radius: 999px;
-  background: transparent;
-  box-shadow: none;
-  padding: 0 0.75rem;
-  font-weight: 600;
-  color: color-mix(in oklch, var(--foreground) 66%, transparent);
-  transition: color 200ms ease;
+  position: relative; z-index: 1; width: 100%; min-width: 0; height: 34px; text-align: center;
+  border-radius: 999px; background: transparent; box-shadow: none; padding: 0 0.75rem;
+  font-weight: 600; color: color-mix(in oklch, var(--foreground) 66%, transparent); transition: color 200ms ease;
 }
 .segmented.checkout-mode-bar .seg-btn[aria-checked="true"] { background: transparent; box-shadow: none; color: var(--foreground); }
+@media (prefers-reduced-motion: reduce) { .co-dots i, .co-check { animation: none; } }

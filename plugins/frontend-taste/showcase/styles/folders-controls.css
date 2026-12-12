@@ -139,3 +139,5 @@
   .folder-grid { grid-template-columns: 1fr; padding-top: 5rem; gap: 4.5rem; }
   .gf-root { transform: scale(0.92); transform-origin: center top; }
 }
+
+@media (prefers-reduced-motion: reduce) { .gf-sheet--drop { animation: none; } }

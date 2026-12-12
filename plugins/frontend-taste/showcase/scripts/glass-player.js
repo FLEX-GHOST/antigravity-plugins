@@ -52,8 +52,7 @@ export function bindGlassPlayer(card) {
 
   function pulseBtn(btn, attr) {
     btn.dataset[attr] = "false";
-    void btn.offsetWidth;
-    btn.dataset[attr] = "true";
+    requestAnimationFrame(() => { btn.dataset[attr] = "true"; });
     window.setTimeout(() => { btn.dataset[attr] = "false"; }, 340);
   }
 

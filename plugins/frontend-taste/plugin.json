@@ -1,13 +1,13 @@
 {
   "name": "frontend-taste",
   "displayName": "Frontend Taste",
-  "version": "3.7.0",
-  "description": "Production Frontend, SVG, Visual Art & Web Architecture Suite: 68 verified isolated skills with fast offline Node/Python linters (zero Playwright/headless browser bloat), Exa-verified Zero-AI-Aura Manifesto & 60/120fps Chromium Rendering Budget, offline 27-rule UI/anti-slop/performance reviewer (ui_review.py), 47 Light+Dark OKLCH Tailwind v4 themes (theme_vault.py), 9 SHA-256 verified MIT 21st.dev workflow skills, Exa-verified 2024–2026 Unlocked Commercial-to-Free Stack (GSAP 3.13 + SplitText/MorphSVG/DrawSVG/ScrollSmoother, Lenis v1.3.30+, Threepipe + @threepipe/webgi-plugins, Paper Shaders, Cult UI 58 Pro MIT, Packery v3 MIT, Tremor Blocks, Nuxt UI v4, Tiptap v3 MIT, Bryntum 8 Community, 8th Wall / cables.gl / PlayCanvas Editor, Reshaped, Ignite UI, Gravity UI, Oxbow UI, Hampton UI) + strict License Trap Guard, verified WebGL/fluid physics & 3-angle product-rail realism standards, runnable React 19 recipes, 11 icon sets (17,579 icons), 122 fonts, SVG logos/diagrams/icons/animation, Three.js/WebGL (14 manuals), Baseline 2024–2026 CSS, Arabic RTL typography, shadcn/ui, Tailwind v4, Core Web Vitals, SEO, accessibility, and Clean Architecture.",
+  "version": "4.0.0",
+  "description": "High-Signal Production Frontend, Dashboard, SVG, 3D/WebGL & Architecture Suite: 23 orthogonal zero-shadowing progressive-disclosure skills (slim 5 KB AGENTS.md guardrail constitution, zero Playwright/headless bloat), 40-rule deterministic offline UI/anti-slop/perf/RTL/a11y reviewer (ui_review.py), 47 Light+Dark OKLCH Tailwind v4 themes (theme_vault.py), ATLAS Liquid Glass & Zenith Enterprise SaaS / Data Grid / E-Commerce / 3-Col Docs / CmdK blueprints, 9 SHA-256 verified MIT 21st.dev workflow skills, Exa-verified 2024–2026 Unlocked Commercial-to-Free Stack (GSAP 3.13 + Club, Lenis v1.3.30+, Threepipe + WebGI, Paper Shaders, Cult UI, Packery v3, Tremor Blocks, Nuxt UI v4, Tiptap v3, Bryntum 8) + License Trap Guard, 17,579 icons, 122 fonts, deterministic geometric SVG logo/icon/diagram linters, Three.js/WebGL (14 manuals), Baseline 2024–2026 CSS, Arabic RTL bidi typography, React 19, Core Web Vitals, WCAG 2.2, and Clean Architecture.",
   "logo": "assets/logo.svg",
   "suggestedPrompts": [
-    "Design and build a production landing page with a verified OKLCH theme, tactile interactions, and zero AI slop",
-    "Create a crisp Liquid Glass component, 3D folder cards, interactive product rail, or auth flow and run ui_review.py",
-    "Build a geometric SVG logo, 24x24 icon set, or architecture diagram and validate it with the bundled linters"
+    "Build an enterprise SaaS dashboard with a monochrome OKLCH data grid, Cmd+K palette, and CSV export, then verify with ui_review.py --strict",
+    "Create a photorealistic ATLAS Liquid Glass dashboard or sensory showcase obeying the 60fps Chromium rendering budget and zero AI aura rules",
+    "Design a geometric SVG logo, 24x24 icon set, or architecture diagram and validate it with the bundled deterministic linters"
   ],
   "author": {
     "name": "FLEX-GHOST",

@@ -41,7 +41,7 @@ export function mountIconLab(root) {
     `).join("");
     grid.querySelectorAll(".icon-tile").forEach((tile) => {
       tile.addEventListener("pointerenter", () => triggerDraw(tile));
-      tile.addEventListener("click", () => { tile.dataset.drawing = "false"; void tile.offsetWidth; triggerDraw(tile); });
+      tile.addEventListener("click", () => { tile.dataset.drawing = "false"; requestAnimationFrame(() => triggerDraw(tile)); });
     });
   }
 

@@ -119,3 +119,6 @@ Checks enforced:
 6. Approximate safe-zone boundary check on basic primitives (`rect`, `circle`, `line`, `ellipse`).
 
 For full brand marks and 16px optical shelf testing, escalate to `logo-design`. For multi-box architecture/sequence diagrams, use `svg-diagram`.
+
+## Absorbed Brand & Cloud SVG Catalog (`thesvg`)
+- For real company, framework, or cloud architecture brand marks (7,600+ SVGs: AWS, Azure, GCP, SaaS brands), read [`references/absorbed/thesvg/GUIDE.md`](references/absorbed/thesvg/GUIDE.md).

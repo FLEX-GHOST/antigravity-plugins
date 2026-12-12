@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Zenith SaaS — Monochrome Data Grid, Commerce & Docs Suite</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23171717'/%3E%3Cpath d='M18 20h28L23 44h23' fill='none' stroke='%23fafafa' stroke-width='6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles/zenith-tokens.css">
+  <link rel="stylesheet" href="styles/zenith-shell.css">
+  <link rel="stylesheet" href="styles/zenith-saas-grid.css">
+  <link rel="stylesheet" href="styles/zenith-commerce-docs.css">
+</head>
+<body>
+  <div class="zn-app" id="zn-app" data-collapsed="false">
+    <aside class="zn-sidebar" id="zn-sidebar" aria-label="Workspace navigation">
+      <div class="zn-side-head">
+        <a href="#saas" class="zn-brand">
+          <span class="zn-mark" aria-hidden="true">Z</span>
+          <span class="zn-brand-text"><strong>Zenith</strong><small>Enterprise v4</small></span>
+        </a>
+        <button type="button" class="zn-icon-btn" id="zn-collapse-btn" aria-label="Toggle sidebar" title="Toggle sidebar ([)"></button>
+      </div>
+
+      <nav class="zn-nav" id="zn-nav" aria-label="Primary modules"></nav>
+
+      <div class="zn-side-foot">
+        <a class="zn-foot-link" href="../atlas-glass/index.html">
+          <span class="zn-ico" data-ico="layers" aria-hidden="true"></span>
+          <span class="zn-nav-label">ATLAS Liquid Glass</span>
+        </a>
+        <a class="zn-foot-link" href="../../index.html#worlds">
+          <span class="zn-ico" data-ico="arrowLeft" aria-hidden="true"></span>
+          <span class="zn-nav-label">KOVA Showcase</span>
+        </a>
+      </div>
+    </aside>
+
+    <div class="zn-main-wrap">
+      <header class="zn-topbar">
+        <div class="zn-top-left">
+          <button type="button" class="zn-icon-btn zn-mobile-menu" id="zn-mobile-menu" aria-label="Open menu"></button>
+          <nav class="zn-crumb" aria-label="Breadcrumb">
+            <span>Zenith</span>
+            <span aria-hidden="true">/</span>
+            <strong id="zn-crumb-current">SaaS Overview</strong>
+          </nav>
+        </div>
+
+        <div class="zn-top-right">
+          <button type="button" class="zn-cmd-trigger" id="zn-cmd-trigger" aria-label="Open command palette">
+            <span class="zn-ico" data-ico="search" aria-hidden="true"></span>
+            <span class="zn-cmd-label">Search commands, orders, docs...</span>
+            <kbd>⌘K</kbd>
+          </button>
+          <button type="button" class="zn-icon-btn zn-bag-btn" id="zn-bag-btn" aria-label="Open shopping bag">
+            <span class="zn-ico" data-ico="bag" aria-hidden="true"></span>
+            <span class="zn-bag-count" id="zn-bag-count">0</span>
+          </button>
+          <button type="button" class="zn-icon-btn" id="zn-theme-btn" aria-label="Toggle dark theme"></button>
+        </div>
+      </header>
+
+      <main class="zn-main" id="zn-main" tabindex="-1"></main>
+    </div>
+
+    <div class="zn-drawer-backdrop" id="zn-drawer-backdrop" hidden></div>
+    <aside class="zn-bag-drawer" id="zn-bag-drawer" aria-label="Shopping bag" hidden>
+      <header class="zn-drawer-head">
+        <div>
+          <h2>Hardware Bag</h2>
+          <p id="zn-bag-sub">Free express delivery over $250</p>
+        </div>
+        <button type="button" class="zn-icon-btn" id="zn-bag-close" aria-label="Close bag"></button>
+      </header>
+      <div class="zn-ship-bar" aria-hidden="true"><span id="zn-ship-fill"></span></div>
+      <div class="zn-bag-body" id="zn-bag-body"></div>
+      <footer class="zn-bag-foot" id="zn-bag-foot"></footer>
+    </aside>
+
+    <dialog class="zn-dialog" id="zn-dialog" aria-labelledby="zn-dialog-title">
+      <section class="zn-dialog-inner">
+        <header class="zn-dialog-head">
+          <h2 id="zn-dialog-title">Command Palette</h2>
+          <button type="button" class="zn-icon-btn" id="zn-dialog-close" aria-label="Close dialog"></button>
+        </header>
+        <div id="zn-dialog-body"></div>
+      </section>
+    </dialog>
+
+    <div class="zn-toast" id="zn-toast" role="status" aria-live="polite" hidden>
+      <span id="zn-toast-msg"></span>
+      <button type="button" class="zn-toast-undo" id="zn-toast-undo" hidden>Undo</button>
+    </div>
+  </div>
+
+  <script src="scripts/zenith-data.js"></script>
+  <script src="scripts/zenith-saas.js"></script>
+  <script src="scripts/zenith-orders.js"></script>
+  <script src="scripts/zenith-commerce.js"></script>
+  <script src="scripts/zenith-docs.js"></script>
+  <script src="scripts/zenith-dialogs.js"></script>
+  <script src="scripts/zenith-app.js"></script>
+</body>
+</html>

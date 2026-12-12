@@ -140,3 +140,5 @@ body {
   .sv-stage { height: 320px; }
   .sv-plate { width: 168px; height: 168px; }
 }
+
+@media (prefers-reduced-motion: reduce) { .sv-rising-sun { animation: none; } }

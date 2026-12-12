@@ -1,12 +1,12 @@
 ---
 name: design-vault-21st
-description: Design vault with 47 OKLCH Tailwind v4 themes, 27-rule ui_review.py, Zero-AI-Aura & 60/120fps WebGL/blur budgets, 21st.dev recipes (Liquid Glass, 3D folders, auth UI), 17,579 icons, and 122 fonts.
-version: 2.8.0
+description: Design vault with 47 OKLCH Tailwind v4 themes, 40-rule ui_review.py, Zero-AI-Aura & 60/120fps WebGL/blur budgets, ATLAS Liquid Glass & Zenith SaaS/DataGrid/Commerce/Docs blueprints, 21st.dev recipes, 17,579 icons, and 122 fonts.
+version: 3.0.0
 license: MIT
 ---
-# 21st.dev Design Intelligence, Official Workflows & Component Vault (`v2.8.0`)
+# 21st.dev Design Intelligence, Production Archetypes & Component Vault (`v3.0.0`)
 
-Verified design tokens, **9 official SHA-256-verified MIT `21st.dev` workflow skills** (`21st-design-runtime v1.1.1`), **47 complete Light+Dark OKLCH themes**, **6 runnable React 19 + CSS recipes**, an **Exa-verified Zero-AI-Aura Manifesto**, a **60/120 FPS Chromium Rendering & WebGL Budget**, and **2 offline zero-dependency Python CLIs** (`theme_vault.py` & 27-rule `ui_review.py`). See [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md) for full MIT / Apache-2.0 attribution.
+Verified design tokens, **9 official SHA-256-verified MIT `21st.dev` workflow skills** (`21st-design-runtime v1.1.1`), **47 complete Light+Dark OKLCH themes**, **ATLAS Liquid Glass + Zenith Enterprise SaaS / Data Grid / E-Commerce / Docs / Command Palette blueprints**, **6 runnable React 19 + CSS recipes**, an **Exa-verified Zero-AI-Aura Manifesto**, a **60/120 FPS Chromium Rendering & WebGL Budget**, and **2 offline zero-dependency Python CLIs** (`theme_vault.py` & **40-rule** `ui_review.py`). See [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md) for full MIT / Apache-2.0 attribution.
 
 ## 1. Progressive-Disclosure Reference Map
 
@@ -14,6 +14,9 @@ Load only the reference matching your active task:
 
 | Task | File | Contents |
 | :--- | :--- | :--- |
+| **Enterprise SaaS Dashboards & Data Grids** | [`references/saas-dashboard-and-datagrid.md`](references/saas-dashboard-and-datagrid.md) | Monochrome OKLCH tokens (Linear/Stripe/Zenith), Headline->Chart->Table rhythm, TanStack Table/Virtual 8ms scroll budget, APG `role="grid"` roving tabindex, CSV export, sparklines, 1.5s pale-fade row highlights, multi-script worst-case truncation |
+| **E-Commerce, `⌘K` Command Palette & 3-Col Docs** | [`references/ecommerce-docs-and-cmdk.md`](references/ecommerce-docs-and-cmdk.md) | Constellation `cmdk` ARIA combobox + focus restore, filterable catalog + removable chips + accessible sold-out swatches + optimistic bag drawer, Mintlify v2 / Fumadocs 3-column sticky `scrollend` ToC + tabbed copyable code blocks |
+| **Media Scrubbing, Proximity Lightbox & Foley** | [`references/media-lightbox-and-foley.md`](references/media-lightbox-and-foley.md) | Commit-on-release `pointerup` scrubbing (zero chipmunk speed-up), centroid-checked Play/Pause morph, unified single-speaker 4-stage `dir="ltr"` elastic volume bar (`Math.pow(v, 1.45)`), WWDC25 proximity Liquid Glass Lightbox HUD, anti-sound-slop CC0 Foley |
 | **Zero-AI-Aura Manifesto (Exa-verified)** | [`references/zero-ai-slop-manifesto.md`](references/zero-ai-slop-manifesto.md) | Wave-1 & Wave-2 AI tell eradication (no radial hero glow, no faint dark grid, no neon shadows, no gradient text, no shouting eyebrows, no reflex cream+terracotta), Echo UI single-key-light physics, Jakub Krehel shadow-ring edges, `[hidden]` CSS guard |
 | **60/120 FPS Rendering & WebGL Budget (Exa-verified)** | [`references/rendering-60fps-budget.md`](references/rendering-60fps-budget.md) | 12 Chromium/Blink jank killers: bans `backdrop-filter: url(#svg)` (`#404285923`), `backdrop-filter` + `clip-path: path(...)` inside 3D containers (`#40241108`), `width`/CSS-var mutations in `rAF`, unpromoted moving children (`RasterTask` storms), live static `<canvas>` layers, `box-shadow` transitions, `void offsetWidth`, and idle `translate3d` bloat |
 | **Sensory Multi-World Sites & 240 Hz Physics Auth** | [`references/sensory-worlds-and-physics-auth.md`](references/sensory-worlds-and-physics-auth.md) | Full-bleed editorial sensory world architecture (haute parfumerie pen-tool crystal cutouts, physical cap uncap + collar-seated macro metallic atomizers, foreground `z:10` volumetric curl-noise mist + zero 3D Z-clipping + real CC0 spray/cap foley, uncropped atelier gallery niches, beverage pour wave, culinary 2.5D conveyor, showroom fashion rack with real `XS–XL` sizing) and 240 Hz Falling Password + Orbital Spinner OTP physics |
@@ -21,7 +24,7 @@ Load only the reference matching your active task:
 | **WebGL shaders, fluid physics & physical realism** | [`references/webgl-and-fluid-physics.md`](references/webgl-and-fluid-physics.md) | Production blueprints: coupled 2-substep 1D apparel rail collision + FLIP 360° spin modal, continuous `340×272` Bézier glass folders + progressive fBm optical canvas + SVG specular rims, dual-shader WebGL Liquid Checkout, SDF Metaball Navbar & Sobel-Bevel Prism Hero shaders, MIT `FlutedGlass` |
 | **Unlocked Pro-to-Free Ecosystems (2024–2026)** | [`references/unlocked-pro-ecosystems.md`](references/unlocked-pro-ecosystems.md) | Exa-verified formerly paid/gated suites now MIT/free: `GSAP 3.13` (all Club plugins), `Cult UI` (58 Pro MIT: Dynamic Island, mockups), `Packery v3` (MIT), `Tremor Blocks` (~300 MIT dashboard blocks), `Nuxt UI v4` (merged Pro), `Tiptap v3` (10 MIT extensions), `Bryntum 8` MIT, `Reshaped`, `Ignite UI`, `Gravity UI`, `Oxbow UI`, `Hampton UI` + commercial license trap checks |
 | **Runnable React 19 + CSS recipes** | [`references/component-recipes.md`](references/component-recipes.md) | Copy-ready code: `LiquidGlassButton` + Toggle, Adaptive Material Workbench, Squash-Stretch `evenodd` Tab Bar, Expandable Sidebar, Weather/Music/Calendar suite, `GlassFolderCard`, `useRailPhysics`, `FanDeckCard`, fixed-DOM `CardWallet`, `AuthPanel` |
-| **Liquid Glass, shadows & backdrops** | [`references/liquid-glass-and-surfaces.md`](references/liquid-glass-and-surfaces.md) | `.g3-root` dark inset sheen, isolated `z-index: 0` lens math, `--gw`/`--gn` Clear/Frosted/Solid material & `color-mix()` tint palettes, **10 Glass UI Archetypes** (Squash-Stretch Tab Bar, Expandable Sidebar, Prism Hero, Glass Calendar, Gliding Date Picker, Digital Glass Clock, Music Player, Weather Mosaic, Toggle), WCAG `4.5:1` contrast guard |
+| **Liquid Glass, ATLAS Dashboard & Surfaces** | [`references/liquid-glass-and-surfaces.md`](references/liquid-glass-and-surfaces.md) | `.g3-root` dark inset sheen, isolated `z-index: 0` lens math, `--gw`/`--gn` Clear/Frosted/Solid material & `color-mix()` tint palettes, **10 Glass UI Archetypes**, **ATLAS Workspace Liquid Glass Dashboard** blueprint (photorealistic interior + dual-bevel crystal stage + pine-teal KPI anchor + `ResizeObserver` pill docks + `prefers-reduced-transparency`), WCAG `4.5:1` contrast guard |
 | **Books, Pens, Page-Flip & Stationery** | [`references/editorial-books-and-stationery.md`](references/editorial-books-and-stationery.md) | Production 3D pull-out bookshelves (`layoutShelf` + varied spine heights), interactive 3D acrylic pen rack & cap-pop tester (Iraqi & global stationery SKUs), Householder half-plane paper curl + WebAudio page-turn foley, tangent calligraphy fountain pen, inline SVG marks & torn desk calendar pads |
 | **Interaction specs & 5 Auth archetypes** | [`references/tactile-interactions-and-auth.md`](references/tactile-interactions-and-auth.md) | Full behavioral blueprints for folders, 1D product rail + 4 e-commerce hover cards, 5 Auth/OTP systems, floating dock, text shimmer, templates |
 | **Icons (17,579), fonts (122) & 78 categories** | [`references/icons-fonts-and-catalog.md`](references/icons-fonts-and-catalog.md) | 11 open-source icon sets + SVG signatures + `--icon-stroke` + hover-draw (`pathLength="1"`), 38 icon categories, 51 Sans / 41 Serif / 30 Mono fonts, 78 categories |
@@ -42,14 +45,14 @@ python scripts/theme_vault.py --fonts --group serif
 python scripts/theme_vault.py --presets
 ```
 
-### B. Deterministic Local UI Reviewer (`scripts/ui_review.py` — 27 Rules)
-Offline Python port of MIT `@21st-dev/cli` `21st review` (+ `21st-portability-oklch-var` + 6 Exa-verified Zero-AI-Aura checks + 5 Chromium 60/120fps performance gates):
+### B. Deterministic Local UI Reviewer (`scripts/ui_review.py` — 40 Rules)
+Offline Python port of MIT `@21st-dev/cli` `21st review` (+ `21st-portability-oklch-var`, 6 Zero-AI-Aura checks, 5 Chromium 60/120fps performance gates, and **11 empirical production bug gates**):
 ```bash
 python scripts/ui_review.py src/
 python scripts/ui_review.py src/ --fix
 python scripts/ui_review.py src/ --strict --json
 ```
-Catches all 16 accessibility/motion/responsive/portability defects, 6 AI-slop aura defects (`ai-slop-ambient-glow`, `ai-slop-hero-grid`, `ai-slop-gradient-text`, `ai-slop-neon-shadow`, `ai-slop-sparkle-badge`, `ai-slop-eyebrow-spam`), AND 5 Chromium 60/120fps performance killers (`perf-svg-backdrop-filter`, `perf-heavy-backdrop-blur`, `perf-universal-will-change`, `perf-raf-layout-thrash`, `perf-raf-no-visibility-pause`). Suppress an intentional exception only with a reason: `21st-review-disable-next-line <rule-id> -- <reason>`.
+Catches all 16 accessibility/motion/responsive/portability defects, 6 AI-slop aura defects, 5 Chromium 60/120fps performance killers, AND 11 empirical regression gates (`rtl-arabic-letter-spacing`, `rtl-arabic-tight-leading`, `perf-forced-reflow-void-offset`, `media-scrub-pointermove-currenttime`, `audio-slop-hover-or-oscillator`, `perf-fixed-backdrop-blur`, `perf-3d-backdrop-filter`, `css-unqualified-hidden-otp-input`, `ui-cliche-icon-name`, `ui-unspaced-json-preview`, `a11y-missing-reduced-motion`). Suppress an intentional exception only with a reason: `21st-review-disable-next-line <rule-id> -- <reason>`.
 
 ## 3. Mandatory Build Execution Contract
 

@@ -220,3 +220,4 @@ Keep it short: the image does the work. Don't attach variants, boards or icon se
 | `references/redesign.md` | Refresh vs. rebrand, equity audit, refresh techniques |
 | `references/critique.md` | Structured logo critique with scorecard and fixes |
 | `references/library-guide.md` | What's in the 1,400+ logo library, insights, curated examples by technique |
+| `references/absorbed/svg-logo-designer/GUIDE.md` | Mathematical G2 construction workflow & optical weight balance (`svg-logo-designer`) |

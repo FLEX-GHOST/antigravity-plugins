@@ -9,7 +9,7 @@ Status verified against `web.dev/baseline/2024`, `web.dev/baseline/2025`, `web.d
 | **`oklch()`** | **Baseline Widely available** (MDN) | Perceptually uniform color tokens & Tailwind v4 palettes (`oklch(59.69% 0.156 49.77)`) |
 | **Relative color syntax** | **Baseline 2024** | Derive hover/border/alpha tints in pure CSS (`oklch(from var(--brand) calc(l + 0.08) c h / 0.9)`) |
 | **`@starting-style`** | **Baseline 2024** | Entry transitions for elements animating from `display: none` (`<dialog>`, `[popover]`) |
-| **`light-dark()`** | **Baseline 2024** | Two-scheme semantic tokens paired with `color-scheme: light dark` |
+| **`light-dark()` (colors + image values)** | **Baseline 2024** (colors) / **2026 expansion** | Two-scheme semantic color tokens paired with `color-scheme: light dark`; check `@supports` before using `<image>` arguments |
 | **`text-wrap: balance`** | **Baseline 2024** | Balanced multi-line hero headings & card titles without orphan words |
 | **Popover API (`popover`)** | **Baseline 2025** | Top-layer menus/tooltips with native light-dismiss and Escape handling |
 | **Invoker commands (`command` / `commandfor`)** | **Baseline 2025** | Declarative HTML button triggers for `<dialog>` and `[popover]` without JS glue |
@@ -18,7 +18,8 @@ Status verified against `web.dev/baseline/2024`, `web.dev/baseline/2025`, `web.d
 | **`View transitions` & `view-transition-class`** | **Baseline 2025** | Smooth DOM state & shared-element transitions |
 | **`scrollbar-color`** | **Baseline 2025** | Standardized subtle scrollbars without non-standard vendor selectors |
 | **`dialog.requestClose()` & `scrollend`** | **Baseline 2025** | Cancelable modal close events and exact scroll-settle hooks |
-| **CSS Anchor Positioning** | **Baseline 2026 (Newly available, Jan 2026 — Firefox 147+)** | Native tooltip/dropdown/popover positioning (`anchor-name`, `position-anchor`, `anchor()`) without floating-UI boilerplate |
+| **`text-box-trim` & `text-box-edge`** | **Progressive Enhancement (2025–2026)** | Trim half-leading above cap-height & below baseline (`text-box: trim-both cap alphabetic;`) for optically centered buttons, pills & badges |
+| **CSS Anchor Positioning + `@position-try`** | **Baseline 2026 (Newly available, Jan 2026 — Firefox 147+)** | Native tooltip/dropdown/popover positioning (`anchor-name`, `position-anchor`, `anchor()`, `position-try-fallbacks`) without floating-UI boilerplate |
 | **Scroll-driven animations** | **Baseline 2026 (Newly available, Oct 2026 — Firefox 159+)** | Off-main-thread progress/reveal animations via `animation-timeline: scroll()` and `view()` |
 | **`@scope`** | **Baseline 2026 (Newly available)** | Native donut-scoped CSS (`@scope (.card) to (.card-slot) { ... }`) |
 | **Container style queries** | **Baseline 2026 (Newly available)** | Component variants driven by CSS custom properties (`@container style(--tone: accent)`) |
@@ -29,6 +30,7 @@ Status verified against `web.dev/baseline/2024`, `web.dev/baseline/2025`, `web.d
 | **Active view transition** | **Baseline 2026 (Newly available)** | Directional/typed state transitions during active view transitions |
 | **Navigation API** | **Baseline 2026 (Newly available)** | Standardized SPA client navigation lifecycle |
 | **`rcap`, `rch`, `rex`, `ric` units** | **Baseline 2026 (Newly available)** | Root font-metric sizing aligned to cap height, zero width, x-height, and CJK glyph width |
+| **`@container scroll-state()`** | **Watch-list / Chromium-first (NOT cross-browser Baseline)** | Detect sticky (`stuck: top`), snapped, or scrollable container states purely in CSS — always gate behind `@supports` or keep JS `IntersectionObserver` fallback |
 | **`interpolate-size` / `calc-size()`** | **Limited availability (NOT Baseline — MDN)** | Progressive enhancement **only**; wrap in `@supports (interpolate-size: allow-keywords)` |
 
 ## 2. Production Recipes

@@ -248,3 +248,22 @@ Never tint glass blindly with raw purple/neon; pair architectural neutral ground
 - **Analytical Light & Per-Edge Bevel Rims (`@designesy/sill` MIT, `sachaa/caustic-light` MIT):** Avoid mismatched static blur guesswork OR speculative Canvas2D floor ovals/arcs under floating cutouts. Compute single-light projections analytically (`s = Lz / (Lz - z)` penumbra scaling, `max` overlap composition), paint 1px 45°-bevel rims (`--rt/--rr/--rb/--rl` via `mask: ... content-box exclude`) using `ResizeObserver`-cached rects with settle-to-zero `rAF` sleep, and keep wash highlights under contrast caps (`--sill-lift-max`). For real glass refraction caustics, use WebGL2 Snell ray grids with `dFdx/dFdy` Jacobian area conservation (`aS / max(aD, 1e-12)`), never fake radial blobs.
 - **Compositor CSS `31-Point linear()` Springs & `@starting-style`:** Compile spring easing curves (`Vysmo .toCSSLinear()`, `Aegis`, or `31-point` sampled damped sine into `linear(...)`) for crisp compositor `scale`/`transform` transitions (`cubic-bezier(0.32, 0.72, 0, 1)` fallback), pair DOM insertion toasts/drawers with native `@starting-style`, and isolate `animation-timeline: view()` longhands away from CSS shorthand minification resets (`ZhuoQi Dev`).
 - **Editorial Monochrome Halftone & Variable-Font Craft (`Quillo`, `Nakhwal`, `Lumen`):** For editorial print/product reveals, prefer GPU `8×8` Bayer ordered dithering, angled `45°` Luma halftone shaders, or scroll/cursor-reactive variable-font axes (`wght`, `opsz`, `SOFT`, paired with `ascent-override`/`size-adjust` font metric locks and `aria-hidden` split glyph nodes) over heavy looping `<video>` bloat.
+
+---
+
+## 10. ATLAS Workspace Liquid Glass Dashboard Blueprint (Full-Viewport Photorealistic Glass Stage)
+
+Distilled from verified production Liquid Glass dashboards (`ATLAS Workspace` Light + Dark architecture) while enforcing Zero-AI-Aura and 60fps Chromium rendering compliance:
+
+- **Warm Architectural Backdrop Discipline:** Anchor the workspace over a warm sunlit interior photograph (`object-fit: cover`, gentle desaturation/dim scrim via `linear-gradient` — NEVER neon radial blobs or animated WebGL behind text). Bundle the backdrop locally under `assets/` so the app is 100% portable.
+- **Floating Glass Stage (`border-radius: 34px`):**
+  - Dual specular bevel: `inset 1px 1px 1px var(--gd-edge-light), inset -1px -1px 1px var(--gd-edge-shade)` paired with a subtle ambient floor shadow.
+  - **Daylight Glass (`:root`):** Warm ivory crystal (`oklch(0.97 0.015 80 / 0.56)`), crisp sunlit rim (`oklch(1 0 0 / 0.72)`), dark espresso ink (`oklch(0.19 0.012 75)`) ensuring `>= 7:1` headline contrast.
+  - **Dark Glass (`[data-theme="dark"]`):** Deep espresso crystal (`oklch(0.18 0.014 75 / 0.62)`), subtle warm specular edge (`oklch(1 0 0 / 0.22)`), bone-ivory ink (`oklch(0.96 0.008 82)`).
+  - **Single High-Contrast Focal KPI Anchor (`data-tone="teal"`):** Give ONE anchor metric card a deep pine-teal linear gradient (`linear-gradient(155deg, oklch(0.32 0.068 184 / 0.94), oklch(0.22 0.052 192 / 0.96))`) with pure bone-white ink so the eye locks onto the primary signal immediately without turning the dashboard into a rainbow.
+- **Floating Pill Navigation Docks (`ResizeObserver` Sliding Indicator):**
+  - Pair a vertical left glass pill dock (desktop) + compact bottom pill dock with a sliding active highlight calculated from cached `offsetTop` / `offsetLeft` (`transform: translate3d(...)`, zero `getBoundingClientRect` in `rAF`).
+  - Keep fixed mobile bottom chrome solid satin (`var(--gd-surface-solid)` — `0` `backdrop-filter` blur on `position: fixed` elements to obey the Chromium 60fps budget).
+- **Mandatory Reduced-Transparency & Reduced-Motion Parity:**
+  - Inside `@media (prefers-reduced-transparency: reduce)`, disable `backdrop-filter` and raise `--gd-card` / `--gd-stage` opacity to `>= 0.94`.
+  - Include a native `<dialog>` for `⌘K` Command Search and operational item inspection so keyboard focus traps and `Escape` dismissal work natively.
