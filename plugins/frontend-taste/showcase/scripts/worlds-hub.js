@@ -31,13 +31,13 @@ const DASHBOARD_SITES = [
   },
   {
     href: "sites/flyon-ecommerce/index.html",
-    badge: "ApexCharts · DataTables",
-    kicker: "FlyonUI eCommerce · Full Store Operations Dashboard",
-    title: "FlyonUI — eCommerce Operations",
-    desc: "Complete ready-made eCommerce admin workspace featuring interactive ApexCharts sales & profit curves, searchable DataTables order ledger, conversion KPIs, customer ratings, and theme switcher.",
+    badge: "StoreOps · Live Inventory",
+    kicker: "eCommerce Admin · Clean Fulfillment, Catalog & Payouts",
+    title: "StoreOps — eCommerce Operations",
+    desc: "Rebuilt clear eCommerce operations dashboard with 7D/30D/90D sales & order curves, warehouse fulfillment pipeline, live Order status updates & CSV export, real product photo inventory (+25 restock), and buyer payouts.",
     img: "sites/flyon-ecommerce/assets/img/cdn/dashboard-default-1.png",
-    alt: "FlyonUI eCommerce operations dashboard preview with sales analytics",
-    cta: "Launch eCommerce",
+    alt: "StoreOps clean eCommerce operations dashboard preview",
+    cta: "Launch StoreOps",
   },
 ];
 
