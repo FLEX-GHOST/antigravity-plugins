@@ -1,13 +1,13 @@
 const DASHBOARD_SITES = [
   {
     href: "sites/atlas-glass/index.html",
-    badge: "Liquid Glass · GSAP 3.13",
-    kicker: "ATLAS Workspace · Full Ready-Made Liquid Glass Dashboard",
-    title: "ATLAS Workspace — Liquid Glass",
-    desc: "Full original React + GSAP 3.13 Liquid Glass workspace with alpine fjord twilight backdrop, animated metric counters, clip-path revenue/cost curves, donut draw, 4-lane Operations Kanban, search dialog & CSV export.",
+    badge: "Liquid Glass v3 · AR / EN",
+    kicker: "ATLAS Workspace · 12-View Bilingual Liquid Glass Suite",
+    title: "ATLAS v3 — Bilingual Liquid Glass",
+    desc: "12-view Arabic RTL & English LTR Liquid Glass dashboard with expandable searchable icon rail, draggable 3D globe & Sankey flows, radar & cohort heatmap, 4-lane Operations Kanban, AI Workflow tracer, live Glass Material Lab (frost/tint/3 backdrops), and Bell-anchored notifications.",
     img: "sites/atlas-glass/assets/background.jpg",
-    alt: "ATLAS Workspace misty alpine fjord twilight backdrop behind Liquid Glass stage",
-    cta: "Launch ATLAS",
+    alt: "ATLAS v3 misty alpine fjord dawn backdrop behind bilingual Liquid Glass workspace",
+    cta: "Launch ATLAS v3",
   },
   {
     href: "sites/weatherly-glass/index.html",

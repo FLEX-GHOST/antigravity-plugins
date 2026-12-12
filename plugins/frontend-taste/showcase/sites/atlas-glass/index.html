@@ -1,22 +1,123 @@
-<!doctype html>
-<html lang="en">
-  <head>
-    <meta charset="UTF-8" />
-    <link rel="icon" type="image/svg+xml" href="./assets/favicon.svg" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>ATLAS Workspace — Liquid Glass Dashboard</title>
-    <script>
-      const url = new URL(window.location.href);
-      const theme = url.searchParams.get("theme");
-      if (theme) {
-        document.documentElement.classList.add(theme);
-      }
-    </script>
-    <link rel="stylesheet" href="./assets/styles.css" />
-    <script type="module" src="./assets/app.js"></script>
-  </head>
-  <body>
-    <div id="root"></div>
-    <a href="../../index.html#worlds" style="position:fixed;bottom:14px;left:14px;z-index:99999;display:inline-flex;align-items:center;gap:6px;padding:7px 13px;border-radius:999px;background:rgba(17,24,39,0.78);color:#f8fafc;font:600 12px/1 system-ui,sans-serif;text-decoration:none;border:1px solid rgba(255,255,255,0.2);box-shadow:0 8px 24px rgba(0,0,0,0.28);">← KOVA Showcase</a>
-  </body>
+<!DOCTYPE html>
+<html lang="en" dir="ltr" data-theme="light" data-tint="neutral">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ATLAS v3 — Bilingual Liquid Glass Workspace</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23183d39'/%3E%3Cpath d='M16 48 28.5 16h7L48 48h-8l-8-22-8 22h-8Z' fill='%23f7f4ee'/%3E%3Cpath d='M25 39h14l2.4 6H22.6L25 39Z' fill='%23e87b55'/%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@500;600;700;800&family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles/atlas-tokens.css">
+  <link rel="stylesheet" href="styles/atlas-shell.css">
+  <link rel="stylesheet" href="styles/atlas-overlays.css">
+  <link rel="stylesheet" href="styles/atlas-widgets.css">
+  <link rel="stylesheet" href="styles/atlas-advanced.css">
+</head>
+<body>
+  <div class="gd-app" id="atlas-app" data-sidebar="expanded" data-mobile-nav="false">
+    <img class="gd-background" id="atlas-bg-img" src="assets/background.jpg" alt="" aria-hidden="true" fetchpriority="high" width="1600" height="900">
+    <div class="gd-scrim" aria-hidden="true"></div>
+
+    <div class="gd-surround">
+      <header class="gd-top">
+        <div class="gd-top-start">
+          <button type="button" class="gd-icon-btn" id="atlas-rail-toggle" aria-label="Toggle navigation rail" title="Expand or collapse sidebar ([)"></button>
+          <div class="gd-brand">
+            <span class="gd-logo" aria-hidden="true">
+              <svg viewBox="0 0 28 28" fill="none">
+                <path d="m5 22 7.4-16h3.2L23 22h-4l-5-11.4L9 22H5Z" fill="currentColor"></path>
+                <path d="M10 18h8l1.4 3h-10.8l1.4-3Z" fill="currentColor"></path>
+              </svg>
+            </span>
+            <div class="gd-brand-meta">
+              <strong>ATLAS</strong>
+              <small id="atlas-brand-sub">Liquid Glass v3</small>
+            </div>
+          </div>
+        </div>
+
+        <button type="button" class="gd-ask" id="atlas-cmd-trigger" aria-label="Open ATLAS command search">
+          <span class="gd-orb" aria-hidden="true"></span>
+          <span class="gd-prompt" id="atlas-prompt-text">Ask ATLAS or jump anywhere...</span>
+          <kbd class="gd-kbd">⌘K</kbd>
+        </button>
+
+        <div class="gd-top-actions">
+          <div class="gd-toolbar-group" role="group" aria-label="Workspace controls">
+            <button type="button" class="gd-tool-pill" id="atlas-lang-btn" aria-label="Switch language">العربية</button>
+            <span class="gd-tool-sep" aria-hidden="true"></span>
+            <button type="button" class="gd-tool-icon" id="atlas-lab-shortcut" aria-label="Glass material lab" title="Glass Material Lab"></button>
+            <button type="button" class="gd-tool-icon" id="atlas-theme-btn" aria-label="Toggle dark theme" title="Light / Dark Glass"></button>
+            <div class="gd-notif-anchor" id="atlas-notif-anchor">
+              <button type="button" class="gd-tool-icon gd-notices" id="atlas-notif-btn" aria-expanded="false" aria-controls="atlas-notif-pop" aria-label="Notifications">
+                <span class="gd-ico" data-icon="bell" aria-hidden="true"></span>
+                <span class="gd-notif-badge" id="atlas-notif-badge">0</span>
+              </button>
+              <section class="gd-notif-pop" id="atlas-notif-pop" aria-label="Notifications" hidden></section>
+            </div>
+          </div>
+        </div>
+      </header>
+
+      <div class="gd-workspace">
+        <div class="gd-rail-backdrop" id="atlas-rail-backdrop" hidden></div>
+        <aside class="gd-rail" id="atlas-rail" aria-label="Primary workspace navigation">
+          <div class="gd-rail-search-wrap">
+            <label class="gd-rail-search">
+              <span class="gd-ico" data-icon="search" aria-hidden="true"></span>
+              <input type="search" id="atlas-nav-filter" placeholder="Filter views..." aria-label="Filter navigation views">
+            </label>
+          </div>
+          <nav class="gd-rail-scroll" id="atlas-rail-nav" aria-label="Workspace modules"></nav>
+          <div class="gd-rail-foot">
+            <a class="gd-rail-back" href="../../index.html#worlds">
+              <span class="gd-ico gd-ico-flip" data-icon="arrowLeft" aria-hidden="true"></span>
+              <span class="gd-rail-label" id="atlas-back-label">KOVA Showcase</span>
+            </a>
+          </div>
+        </aside>
+
+        <main class="gd-stage">
+          <div class="gd-stage-scroll" id="atlas-stage-scroll">
+            <header class="gd-view-head">
+              <div>
+                <h1 id="atlas-view-title">Command Center</h1>
+                <p id="atlas-view-desc">Revenue, automations, and live approvals across your workspace.</p>
+              </div>
+              <div class="gd-view-actions" id="atlas-view-actions"></div>
+            </header>
+            <div class="gd-content" id="atlas-content" data-view="command"></div>
+          </div>
+        </main>
+      </div>
+
+      <nav class="gd-dock-bottom" id="atlas-dock-bottom" aria-label="Quick workspace views">
+        <span class="gd-dock-indicator" aria-hidden="true"></span>
+      </nav>
+    </div>
+
+    <dialog class="gd-dialog" id="atlas-dialog" aria-labelledby="atlas-dialog-title">
+      <section class="gd-dialog-inner">
+        <header class="gd-dialog-head">
+          <h2 id="atlas-dialog-title">ATLAS</h2>
+          <button type="button" class="gd-icon-btn" id="atlas-dialog-close" aria-label="Close dialog"></button>
+        </header>
+        <div id="atlas-dialog-body"></div>
+      </section>
+    </dialog>
+
+    <div class="gd-toast" id="atlas-toast" role="status" aria-live="polite" hidden></div>
+  </div>
+
+  <script src="scripts/atlas-i18n.js"></script>
+  <script src="scripts/atlas-data.js"></script>
+  <script src="scripts/atlas-charts.js"></script>
+  <script src="scripts/atlas-views-core.js"></script>
+  <script src="scripts/atlas-views-ops.js"></script>
+  <script src="scripts/atlas-views-studio.js"></script>
+  <script src="scripts/atlas-views-admin.js"></script>
+  <script src="scripts/atlas-overlays.js"></script>
+  <script src="scripts/atlas-app.js"></script>
+</body>
 </html>

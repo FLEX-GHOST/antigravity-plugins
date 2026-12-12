@@ -251,18 +251,22 @@ Never tint glass blindly with raw purple/neon; pair architectural neutral ground
 
 ---
 
-## 10. Production Liquid Glass Dashboard Blueprints (ATLAS + Weatherly visionOS)
+## 10. Production Liquid Glass Dashboard Blueprints (ATLAS v3 + Weatherly visionOS)
 
-Distilled directly from verified production Liquid Glass dashboards (`ATLAS Workspace` GSAP 3.13 + `Weatherly` visionOS atmospheric suite) while enforcing Zero-AI-Aura and 60fps Chromium rendering compliance:
+Distilled from Exa-verified `@automateflows` Liquid Glass Dashboard v1/v2/v3 & Expandable Sidebar patterns, Apple WWDC25 Liquid Glass Sessions (`219`, `310`, `356`), Atrium/Faivra executive AI command centers, and `Weatherly` visionOS while enforcing Zero-AI-Aura and 60fps Chromium rendering compliance:
 
-- **Backdrop Selection Discipline (Ban Cluttered Living-Room Interiors):** Anchor Liquid Glass dashboards over calm, low-frequency atmospheric landscapes (misty alpine fjords at twilight dawn, coastal dusk horizons like `casablanca_dusk.webp`, or serene architectural sky gradients) — **never** cluttered home furniture/living-room interiors or noisy high-frequency textures that fight frosted typography legibility.
-- **ATLAS Floating Crystal Stage (`border-radius: 34px` + GSAP 3.13 Motion):**
-  - Dual specular bevel: `inset 1px 1px 1px var(--gd-edge-light), inset -1px -1px 1px var(--gd-edge-shade)` paired with a crisp ambient stage shadow.
-  - Pair one deep pine-teal anchor KPI card (`data-tone="teal"`) with neutral crystal cards so the eye locks onto the primary metric immediately.
-  - Choreograph view transitions with smooth numeric counter interpolation, clip-path line reveals (`inset(0 100% 0 0)` -> `inset(0 0% 0 0)`), SVG `stroke-dasharray` donut draws, and `ResizeObserver`-driven floating left/bottom pill docks — all reverting cleanly under `prefers-reduced-motion: reduce`.
+- **Backdrop Selection Discipline (Ban Cluttered Living-Room Interiors):** Anchor Liquid Glass dashboards over calm, low-frequency atmospheric landscapes (misty alpine fjords at dawn, coastal dusk horizons like `casablanca_dusk.webp`, or serene alabaster dunes mist) — **never** cluttered home furniture/living-room interiors or noisy high-frequency textures that fight frosted typography legibility.
+- **WWDC25 Unified Toolbar & Proximity Notifications Popover (ZERO Flying Top-Left Dialogs):**
+  - Group top-bar controls (`Language`, `Glass Lab`, `Light/Dark`, `Bell`) inside ONE cohesive Liquid Glass pill (`border-radius: 999px`) separated by subtle `1px` hairlines — never stack glass circles inside glass pills (Apple's *"always avoid glass on glass"* rule).
+  - **NEVER** render bell notifications inside an un-centered `<dialog>` or top-left floating drawer when triggered from a top-bar Bell icon. Anchor notifications directly underneath the Bell trigger inside `.notif-anchor { position: relative; }` via `position: absolute; top: calc(100% + 10px); inset-inline-end: 0;` (or native `[popover]` + CSS Anchor Positioning `position-area: block-end span-inline-end; position-try-fallbacks: flip-block, flip-inline;`) so the popover stays glued to the Bell in both English LTR and Arabic RTL, supports 1-click inline approvals, and dismisses cleanly on outside-click or `Escape`.
+  - **Mandatory Centered `<dialog>` Reset Guard:** Universal CSS resets (`* { margin: 0; }` / Tailwind Preflight) wipe the browser UA `dialog { margin: auto; }` rule and pin `<dialog>` modals to `(0, 0)` top-left. Always declare `dialog.modal { margin: auto; inset: 0; }` explicitly on centered modals (`⌘K` Command Search, task inspectors).
+- **ATLAS v3 Expandable Bilingual Glass Workspace (`12` Views, AR RTL + EN LTR):**
+  - **Expandable Floating Glass Sidebar (`66px <-> 244px`, `[` shortcut):** Collapsible grouped icon rail (`Workspace`, `Operations`, `Platform & Lab`) with live view-filter input, numeric approval/inbox counters, keyboard tooltips, and mobile drawer restoration (never leave desktop-collapsed hidden labels inside a 260px mobile drawer).
+  - **Live Glass Material Lab (`@automateflows` Adjustable Glass Pattern):** Expose real-time `--gd-frost` (`0–20px`), `--gd-alpha` (`38–90%`), `--gd-sat` (`1.0–1.75×`), `--gd-edge` (`20–100%`), 4 OKLCH chromatic tints (`neutral`, `alpine`, `amber`, `cobalt`), and swappable atmospheric photography backdrops.
+  - **Rich Executive Modules:** Pair one deep pine-teal anchor KPI card (`data-tone="teal"`) with neutral crystal cards; include consolidated budgets + toggleable data table, 6-axis performance radar, draggable Canvas2D orthographic regional globe (`IntersectionObserver` + `document.hidden` + `stopGlobe()` cleanup on route switch), SVG Sankey acquisition flow, 6×6 OKLCH cohort retention heatmap, 4-lane Operations Kanban, interactive Calendar + agenda, AI Approvals Inbox with confidence scores, live-traced 4-step Workflow Studio, Team/Access, and Billing ledger.
+  - **Full Arabic RTL Parity:** Switch `document.documentElement.dir = "rtl"` + `lang = "ar"` with `Cairo`, enforce `html[dir="rtl"] * { letter-spacing: 0 !important; }`, mirror directional arrows (`.gd-ico-flip { transform: scaleX(-1); }`), and use logical `padding-inline` / `inset-inline-end` / `border-inline-start` across every surface.
 - **Weatherly visionOS Atmospheric Dashboard Pattern:**
   - Layer translucent frosted weather cards over a live twilight horizon (`casablanca_dusk.webp`), combining Recharts hourly/temperature curves, interactive Leaflet map cards, multi-city Compare & Favorites views, Calendar planning, and a glass Settings modal.
 - **Mandatory Reduced-Transparency & Reduced-Motion Parity:**
-  - Inside `@media (prefers-reduced-transparency: reduce)`, disable `backdrop-filter` and raise `--gd-card` / `--gd-stage` opacity to `>= 0.94`.
-  - Keep fixed mobile bottom chrome opaque satin (`0` `backdrop-filter` blur on `position: fixed` elements).
-  - Use native `<dialog>` for `⌘K` Command Search and item inspection so keyboard focus traps and `Escape` dismissal work natively.
+  - Inside `@media (prefers-reduced-transparency: reduce)`, disable `backdrop-filter` (`--gd-frost: 0px`) and raise `--gd-alpha` to `>= 0.95`.
+  - Keep fixed mobile drawers and bottom docks opaque satin (`backdrop-filter: none` on `position: fixed` elements).

@@ -68,6 +68,16 @@ Status verified against `web.dev/baseline/2024`, `web.dev/baseline/2025`, `web.d
 }
 ```
 
+### Popover & Native `<dialog>` Centering Reset Guardrail
+- **Bell / Menu Popovers (`[popover]` or anchored dropdown):** Always reset UA popover centering (`[popover] { inset: auto; margin: 0; }`) before applying `position-area: block-end span-inline-end; position-try-fallbacks: flip-block, flip-inline;` — or anchor directly inside `.trigger-wrap { position: relative; }` via `position: absolute; top: calc(100% + 10px); inset-inline-end: 0;` so notifications stay directly under the bell in both LTR and RTL.
+- **Centered `<dialog>` Modals under CSS Resets:** Global `* { margin: 0; }` or Tailwind Preflight overrides the UA `dialog { margin: auto; }` rule, pinning open modals to `(0, 0)` top-left. Always declare explicit centering:
+  ```css
+  dialog.app-modal {
+    margin: auto;
+    inset: 0;
+  }
+  ```
+
 ### Scroll-Driven Reading Progress Bar (Compositor-Only, Reduced-Motion Safe)
 ```css
 @media (prefers-reduced-motion: no-preference) {

@@ -72,10 +72,10 @@ A high-signal, production-grade frontend, dashboard, SVG, visual identity, 3D/We
 Inspect every capability live — including **four complete ready-made production dashboards** and **three full-bleed sensory showcase sites**:
 
 - **KOVA Studio Hub:** `showcase/index.html` (WebGL optics, 47 OKLCH themes, Glass Suite, Bookshelf & Pen Rack, Apparel Rail, Dual-WebGL Checkout, Falling Password & Orbital OTP, Unlocked Pro Lab)
-- **ATLAS Workspace — Liquid Glass Dashboard:** `showcase/sites/atlas-glass/index.html` (Full React + GSAP 3.13 Liquid Glass workspace with misty alpine fjord twilight backdrop, animated counters, clip-path curves, donut draw, 4-lane Operations Kanban, search dialog & CSV export)
+- **ATLAS v3 — Bilingual Liquid Glass Dashboard:** `showcase/sites/atlas-glass/index.html` (12-view Arabic RTL & English LTR Liquid Glass suite with expandable searchable sidebar, draggable 3D globe & Sankey flow, radar & cohort heatmap, 4-lane Operations Kanban, AI Workflow Studio, live Glass Material Lab with 3 swappable backdrops, and Bell-anchored notifications)
 - **Weatherly — visionOS Liquid Glass Weather Dashboard:** `showcase/sites/weatherly-glass/index.html` (Atmospheric dusk canvas, Recharts temperature curves, Leaflet map, Calendar, Compare & Favorites views)
 - **Zenith Dashboard — Full Enterprise SaaS Admin (50+ Pages):** `showcase/sites/zenith-saas/dashboard/index.html` (Full Next.js 16 + React 19 + shadcn/ui + Tailwind v4 suite: Dashboard, SaaS, Analytics, CRM, eCommerce, Orders, Products, Customers, Invoices, Kanban, Calendar, AI Chat, Mail & Docs)
-- **FlyonUI eCommerce Operations Dashboard:** `showcase/sites/flyon-ecommerce/index.html` (ApexCharts analytics, DataTables order ledger, conversion KPIs & theme switching)
+- **StoreOps — eCommerce Operations Dashboard:** `showcase/sites/flyon-ecommerce/index.html` (Clean 7D/30D/90D sales & order curves, warehouse fulfillment pipeline, live order status updates & CSV export, real photo inventory restock, and buyer payouts)
 - **Sensory Multi-World Sites:** `AURA Parfum` (`sites/aura-parfum/`), `Pour Club` (`sites/pour-club/`), `Sushi Verse` (`sites/sushi-verse/`)
 
 ```bash
