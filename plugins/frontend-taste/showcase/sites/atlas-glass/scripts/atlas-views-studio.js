@@ -20,7 +20,7 @@ window.ATLAS_VIEWS_STUDIO = (() => {
                 <button type="button" class="gd-secondary" data-snz="${w.id}">${t.labels.snooze}</button>
               </div>
             </div>
-          </article>`).join("") : `<p class="gd-empty">${t.notifClear}</p>`}
+          </article>`).join("") : `<p class="gd-empty">${t.notifEmptyAll}</p>`}
         </div>
       </section>
 

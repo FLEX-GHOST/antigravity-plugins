@@ -69,7 +69,10 @@
               <input type="search" id="atlas-nav-filter" placeholder="Filter views..." aria-label="Filter navigation views">
             </label>
           </div>
-          <nav class="gd-rail-scroll" id="atlas-rail-nav" aria-label="Workspace modules"></nav>
+          <nav class="gd-rail-scroll" id="atlas-rail-nav" aria-label="Workspace modules">
+            <span class="gd-rail-indicator" id="atlas-rail-indicator" aria-hidden="true"></span>
+            <div class="gd-rail-groups" id="atlas-rail-groups"></div>
+          </nav>
           <div class="gd-rail-foot">
             <a class="gd-rail-back" href="../../index.html#worlds">
               <span class="gd-ico gd-ico-flip" data-icon="arrowLeft" aria-hidden="true"></span>
@@ -112,6 +115,7 @@
 
   <script src="scripts/atlas-i18n.js"></script>
   <script src="scripts/atlas-data.js"></script>
+  <script src="scripts/atlas-motion.js"></script>
   <script src="scripts/atlas-charts.js"></script>
   <script src="scripts/atlas-views-core.js"></script>
   <script src="scripts/atlas-views-ops.js"></script>

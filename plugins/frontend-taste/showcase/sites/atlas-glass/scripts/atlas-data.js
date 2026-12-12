@@ -162,6 +162,15 @@ window.ATLAS_DATA = (() => {
     { id: "INV-2026-09", date: "Sep 01, 2026", amount: 2150, status: "Complete" }
   ];
 
+  const INITIAL_NOTIFS = [
+    { id: "N-1", workId: "OP-241", kind: "approval", group: "today", read: false, icon: "dollar", tone: "coral", tool: "Stripe", time: "12m", timeAr: "منذ 12 د", title: "Refund exception ready ($1,420)", titleAr: "موافقة استرداد مالي (1,420$)", body: "Finance flagged order #4819 for owner sign-off · 96% confidence.", bodyAr: "قسم المالية جهّز طلب الاسترداد #4819 لاعتماد المالك · ثقة 96%." },
+    { id: "N-2", workId: "OP-238", kind: "approval", group: "today", read: false, icon: "workflow", tone: "teal", tool: "HubSpot", time: "38m", timeAr: "منذ 38 د", title: "Enterprise renewal batch cap", titleAr: "اعتماد دفعة تجديد المؤسسات", body: "First 250 renewal notices queued and ready for dispatch.", bodyAr: "أول 250 إشعار تجديد للمؤسسات جاهز للإرسال." },
+    { id: "N-3", workId: "OP-236", kind: "approval", group: "today", read: false, icon: "users", tone: "blue", tool: "Salesforce", time: "1h", timeAr: "منذ ساعة", title: "VIP annual quote for Al-Noor Group", titleAr: "عرض تسعيرة VIP لمجموعة النور", body: "AI agent drafted revised tier terms awaiting your approval.", bodyAr: "وكيل الذكاء أعدّ شروط الباقة السنوية بانتظار موافقتك." },
+    { id: "N-4", workId: "OP-227", kind: "alert", group: "today", read: false, icon: "alert", tone: "coral", tool: "Salesforce", time: "2h", timeAr: "منذ ساعتين", title: "Duplicate tax ID merge paused", titleAr: "إيقاف دمج ملف فوترة مكرر", body: "Two CRM records share a billing profile — review exception.", bodyAr: "سجلّان يشتركان بنفس الرقم الضريبي — يرجى مراجعة الاستثناء." },
+    { id: "N-5", workId: null, kind: "system", group: "earlier", read: true, icon: "shield", tone: "teal", tool: "ATLAS", time: "Yesterday", timeAr: "أمس", title: "Executive digest delivered", titleAr: "تم تسليم الملخص التنفيذي", body: "Weekly revenue ($47.2k, +8.3%) & cohort report archived.", bodyAr: "تم حفظ تقرير الإيرادات الأسبوعي (47.2k$، +8.3%)." },
+    { id: "N-6", workId: null, kind: "system", group: "earlier", read: true, icon: "activity", tone: "teal", tool: "Shopify", time: "Yesterday", timeAr: "أمس", title: "142 warehouse orders synced", titleAr: "مزامنة 142 طلباً مع المستودع", body: "Zero connector errors across MENA & EU fulfillment hubs.", bodyAr: "تمت المزامنة دون أخطاء عبر مراكز الشرق الأوسط وأوروبا." }
+  ];
+
   const SCENES = [
     { id: "alpine", en: "Alpine Fjord Dawn", ar: "مضيق الألب الفجري", src: "assets/background.jpg" },
     { id: "dusk", en: "Coastal Dusk", ar: "غسق الساحل", src: "assets/coastal-dusk.webp" },
@@ -188,5 +197,5 @@ window.ATLAS_DATA = (() => {
     setTimeout(() => URL.revokeObjectURL(url), 0);
   };
 
-  return { iconSvg, NAV_ITEMS, METRICS, AUTOMATION_WEEK, BUDGET_ROWS, RADAR_DATA, GLOBE_REGIONS, COHORTS, INITIAL_WORK, ACTIVITY, AGENDA, WORKFLOW_NODES, TEAM_MEMBERS, INVOICES, SCENES, formatters, downloadCsv };
+  return { iconSvg, NAV_ITEMS, METRICS, AUTOMATION_WEEK, BUDGET_ROWS, RADAR_DATA, GLOBE_REGIONS, COHORTS, INITIAL_WORK, INITIAL_NOTIFS, ACTIVITY, AGENDA, WORKFLOW_NODES, TEAM_MEMBERS, INVOICES, SCENES, formatters, downloadCsv };
 })();

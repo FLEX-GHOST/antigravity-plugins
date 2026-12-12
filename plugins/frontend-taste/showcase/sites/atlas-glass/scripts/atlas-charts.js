@@ -52,7 +52,7 @@ window.ATLAS_CHARTS = (() => {
         <svg viewBox="0 0 ${w} ${h}" preserveAspectRatio="none" aria-hidden="true">
           <defs><linearGradient id="atlas-area" x1="0" x2="0" y1="0" y2="1"><stop offset="0%" stop-color="var(--gd-coral)" stop-opacity="0.28"></stop><stop offset="100%" stop-color="var(--gd-coral)" stop-opacity="0.02"></stop></linearGradient></defs>
           ${ticks.map((_, i) => `<line class="gd-grid-line" x1="0" x2="${w}" y1="${(h * i) / 4}" y2="${(h * i) / 4}"></line>`).join("")}
-          <path d="${d1} L ${w} ${h} H 0 Z" fill="url(#atlas-area)"></path>
+          <path data-area-fill d="${d1} L ${w} ${h} H 0 Z" fill="url(#atlas-area)"></path>
           <path class="gd-chart-path" data-tone="coral" d="${d1}"></path>
           <path class="gd-chart-path" data-tone="ink" d="${smooth(p2)}"></path>
           <g data-cur hidden><line data-cl x1="0" x2="0" y1="0" y2="${h}" stroke="var(--gd-muted)" stroke-dasharray="3 3"></line><circle data-c1 cx="0" cy="0" r="4.5" fill="var(--gd-coral)"></circle><circle data-c2 cx="0" cy="0" r="4" fill="var(--gd-graph-ink)"></circle></g>
@@ -97,7 +97,7 @@ window.ATLAS_CHARTS = (() => {
       off += v;
       return `<circle cx="62" cy="62" r="47" pathLength="100" fill="none" stroke-width="14" data-tone="${tones[i]}" data-s="${i}" class="gd-device-segment" stroke-dasharray="${d}" stroke-dashoffset="${cur}"></circle>`;
     }).join("");
-    el.innerHTML = `<div class="gd-device"><div class="gd-device-ring"><svg viewBox="0 0 124 124" aria-hidden="true"><circle cx="62" cy="62" r="47" fill="none" stroke="var(--gd-track)" stroke-width="14"></circle><g transform="rotate(-90 62 62)">${segs}</g></svg><div class="gd-device-total"><strong data-dv>${formatters.number(visitors)}</strong><span data-dl>${totalLabel}</span></div></div>
+    el.innerHTML = `<div class="gd-device"><div class="gd-device-ring"><svg viewBox="0 0 124 124" aria-hidden="true"><circle cx="62" cy="62" r="47" fill="none" stroke="var(--gd-track)" stroke-width="14"></circle><g transform="rotate(-90 62 62)">${segs}</g></svg><div class="gd-device-total"><strong data-dv data-count="${visitors}" data-format="number">${formatters.number(visitors)}</strong><span data-dl>${totalLabel}</span></div></div>
       <div class="gd-device-list">${mix.map((v, i) => `<button type="button" data-d="${i}" aria-pressed="false"><span><i data-tone="${tones[i]}"></i>${labels[i]}</span><span class="gd-mix-track"><i class="gd-fill" data-tone="${tones[i]}" style="width:${v}%"></i></span><strong>${v}%</strong></button>`).join("")}</div></div>`;
     let sel = null;
     const dv = el.querySelector("[data-dv]");
@@ -128,7 +128,7 @@ window.ATLAS_CHARTS = (() => {
       const [lx, ly] = pt(i, 1.24);
       return `<text x="${lx.toFixed(1)}" y="${ly.toFixed(1)}" text-anchor="middle" dominant-baseline="middle" fill="var(--gd-muted)" font-size="10.5" font-weight="600">${lang === "ar" ? it.ar : it.en}</text>`;
     }).join("");
-    el.innerHTML = `<div class="gd-radar-wrap"><svg class="gd-radar-svg" viewBox="0 0 236 220" aria-label="Performance radar">${rings}<polygon points="${poly}" fill="var(--gd-teal)" fill-opacity="0.26" stroke="var(--gd-teal)" stroke-width="2"></polygon>${items.map((it, i) => { const [x, y] = pt(i, it.val / 100); return `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="3.5" fill="var(--gd-teal-deep)"></circle>`; }).join("")}${labels}</svg><div class="gd-legend">${items.slice(0, 3).map((it) => `<span><i data-tone="teal"></i>${lang === "ar" ? it.ar : it.en}: <b>${it.val}</b></span>`).join("")}</div></div>`;
+    el.innerHTML = `<div class="gd-radar-wrap"><svg class="gd-radar-svg" viewBox="0 0 236 220" aria-label="Performance radar">${rings}<polygon data-radar-poly points="${poly}" fill="var(--gd-teal)" fill-opacity="0.26" stroke="var(--gd-teal)" stroke-width="2"></polygon>${items.map((it, i) => { const [x, y] = pt(i, it.val / 100); return `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="3.5" fill="var(--gd-teal-deep)"></circle>`; }).join("")}${labels}</svg><div class="gd-legend">${items.slice(0, 3).map((it) => `<span><i data-tone="teal"></i>${lang === "ar" ? it.ar : it.en}: <b>${it.val}</b></span>`).join("")}</div></div>`;
   };
 
   const renderSankeyFlow = (el, lang) => {

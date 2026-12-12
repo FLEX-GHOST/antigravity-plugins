@@ -14,7 +14,7 @@ window.ATLAS_VIEWS_CORE = (() => {
     const down = change.startsWith("-");
     return `<article class="gd-metric" ${tone ? `data-tone="${tone}"` : ""}>
       <div class="gd-metric-head"><span>${title}</span><span class="gd-metric-icon"><span class="gd-ico">${iconSvg(icon)}</span></span></div>
-      <strong class="gd-metric-value">${formatters[format](value)}</strong>
+      <strong class="gd-metric-value" data-count="${value}" data-format="${format}">${formatters[format](value)}</strong>
       <div class="gd-metric-caption">${change ? `<span class="gd-delta" data-attention="${tone === "coral"}"><span class="gd-ico">${iconSvg(down ? "arrowDownRight" : "arrowUpRight")}</span>${change}</span>` : ""}<span>${detail}</span></div>
     </article>`;
   };
@@ -48,13 +48,13 @@ window.ATLAS_VIEWS_CORE = (() => {
     root.innerHTML = `<div class="gd-command-grid">
       <section class="gd-panel">
         <header class="gd-panel-head"><div><h2>${t.labels.totalRev}</h2></div><span class="gd-unit">USD</span></header>
-        <div class="gd-balance-number">${formatters.usd(m.revenue)}</div>
+        <div class="gd-balance-number" data-count="${m.revenue}" data-format="usd">${formatters.usd(m.revenue)}</div>
         <div class="gd-balance-change"><span class="gd-delta"><span class="gd-ico">${iconSvg("arrowUpRight")}</span>${m.revenueChange}</span><span>${t.vsPrior}</span></div>
         <div class="gd-balance-actions">
           <button type="button" class="gd-primary" data-jump="revenue">${t.labels.viewTrends} <span class="gd-ico">${iconSvg("arrowUpRight")}</span></button>
           <button type="button" class="gd-secondary" data-jump="analytics">${t.labels.viewAnalytics} <span class="gd-ico gd-ico-flip">${iconSvg("chevronRight")}</span></button>
         </div>
-        <div class="gd-streams">${streams.map((s) => `<div><span>${s.l}</span><strong>${formatters.usd(s.v)}</strong></div>`).join("")}</div>
+        <div class="gd-streams">${streams.map((s) => `<div><span>${s.l}</span><strong data-count="${s.v}" data-format="usd">${formatters.usd(s.v)}</strong></div>`).join("")}</div>
       </section>
       <div class="gd-summary">
         ${metricCard({ title: t.labels.automationsRun, icon: "activity", value: m.automation, change: "+9.6%", detail: t.vsPrior, tone: "teal" })}
@@ -65,7 +65,7 @@ window.ATLAS_VIEWS_CORE = (() => {
       <section class="gd-panel"><header class="gd-panel-head"><div><h2>${t.labels.autoActivity}</h2><p>${t.labels.autoSub}</p></div></header><div data-st></div></section>
       <section class="gd-panel"><header class="gd-panel-head"><div><h2>${t.labels.capacity}</h2></div></header>
         <div class="gd-cap-track" role="meter" aria-valuenow="1284" aria-valuemin="0" aria-valuemax="2200"><span class="gd-fill" style="width:58.4%"></span></div>
-        <div style="display:flex;justify-content:space-between;font-size:0.8rem;color:var(--gd-muted);margin-top:8px;"><span><strong class="gd-num">1,284</strong> ${t.labels.used}</span><span>${t.labels.monthlyRuns}</span></div>
+        <div style="display:flex;justify-content:space-between;font-size:0.8rem;color:var(--gd-muted);margin-top:8px;"><span><strong class="gd-num" data-count="1284" data-format="number">1,284</strong> ${t.labels.used}</span><span>${t.labels.monthlyRuns}</span></div>
         <div style="margin-top:16px;padding-top:14px;border-top:1px solid var(--gd-hairline);display:flex;justify-content:space-between;align-items:center;gap:10px;">
           <div><strong style="display:block;font-size:0.88rem;">${t.views.glasslab.label}</strong><small style="color:var(--gd-muted);font-size:0.76rem;">${t.views.glasslab.desc}</small></div>
           <button type="button" class="gd-secondary" data-jump="glasslab"><span class="gd-ico">${iconSvg("sliders")}</span></button>

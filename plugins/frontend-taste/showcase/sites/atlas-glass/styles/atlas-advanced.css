@@ -39,6 +39,7 @@
 
 .gd-radar-wrap { display: grid; place-items: center; gap: 8px; }
 .gd-radar-svg { width: 236px; height: 220px; display: block; }
+[data-radar-poly] { transform-box: fill-box; transform-origin: center; }
 
 .gd-cohort-grid { display: grid; grid-template-columns: 88px repeat(6, minmax(46px, 1fr)); gap: 5px; font-size: 0.76rem; font-variant-numeric: tabular-nums; overflow-x: auto; }
 .gd-cohort-head { text-align: center; font-weight: 700; color: var(--gd-muted); padding: 6px 4px; }
