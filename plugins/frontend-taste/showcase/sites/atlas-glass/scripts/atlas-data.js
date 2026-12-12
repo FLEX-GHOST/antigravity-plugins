@@ -52,39 +52,42 @@ window.ATLAS_DATA = (() => {
 
   const METRICS = {
     "7d": {
-      revenue: 11600, orders: 319, visitors: 2184, automation: 304, subscribers: 1847,
-      revenueChange: "+4.7%", axis: ["Tue", "Wed", "Thu", "Fri", "Sat", "Sun", "Mon"],
-      collected: [1.2, 1.5, 1.35, 1.9, 1.59, 1.72, 2.34], costs: [0.8, 0.92, 0.72, 0.85, 1.04, 1.01, 0.84],
-      devices: [54, 38, 8]
+      revenue: 11600, orders: 319, visitors: 2184, automation: 304, subscribers: 1847, revenueChange: "+4.7%",
+      axis: ["Tue", "Wed", "Thu", "Fri", "Sat", "Sun", "Mon"],
+      axisAr: ["ثلاثاء", "أربعاء", "خميس", "جمعة", "سبت", "أحد", "إثنين"],
+      collected: [1.2, 1.5, 1.35, 1.9, 1.59, 1.72, 2.34], costs: [0.8, 0.92, 0.72, 0.85, 1.04, 1.01, 0.84], devices: [54, 38, 8]
     },
     "30d": {
-      revenue: 47200, orders: 1328, visitors: 8344, automation: 1284, subscribers: 1847,
-      revenueChange: "+8.3%", axis: ["Oct 19", "Oct 24", "Oct 29", "Nov 3", "Nov 8", "Nov 13", "Nov 17"],
-      collected: [5.5, 6.4, 5.2, 7.6, 6.8, 7.1, 8.6], costs: [4.3, 4.85, 4.52, 4.2, 5.85, 5.15, 5.5],
-      devices: [56, 36, 8]
+      revenue: 47200, orders: 1328, visitors: 8344, automation: 1284, subscribers: 1847, revenueChange: "+8.3%",
+      axis: ["Oct 19", "Oct 24", "Oct 29", "Nov 3", "Nov 8", "Nov 13", "Nov 17"],
+      axisAr: ["19 أكتوبر", "24 أكتوبر", "29 أكتوبر", "3 نوفمبر", "8 نوفمبر", "13 نوفمبر", "17 نوفمبر"],
+      collected: [5.5, 6.4, 5.2, 7.6, 6.8, 7.1, 8.6], costs: [4.3, 4.85, 4.52, 4.2, 5.85, 5.15, 5.5], devices: [56, 36, 8]
     },
     "90d": {
-      revenue: 126100, orders: 3728, visitors: 24132, automation: 3562, subscribers: 1847,
-      revenueChange: "+13.4%", axis: ["Aug 20", "Sep 4", "Sep 19", "Oct 4", "Oct 19", "Nov 3", "Nov 17"],
-      collected: [13.7, 16.2, 15.4, 16.8, 18.6, 20.4, 25.0], costs: [10.2, 11.2, 12.1, 11.16, 13.4, 13.1, 14.9],
-      devices: [58, 33, 9]
+      revenue: 126100, orders: 3728, visitors: 24132, automation: 3562, subscribers: 1847, revenueChange: "+13.4%",
+      axis: ["Aug 20", "Sep 4", "Sep 19", "Oct 4", "Oct 19", "Nov 3", "Nov 17"],
+      axisAr: ["20 أغسطس", "4 سبتمبر", "19 سبتمبر", "4 أكتوبر", "19 أكتوبر", "3 نوفمبر", "17 نوفمبر"],
+      collected: [13.7, 16.2, 15.4, 16.8, 18.6, 20.4, 25.0], costs: [10.2, 11.2, 12.1, 11.16, 13.4, 13.1, 14.9], devices: [58, 33, 9]
     }
   };
 
   const AUTOMATION_WEEK = [
-    { label: "Tue", complete: 108, review: 10 }, { label: "Wed", complete: 176, review: 11 },
-    { label: "Thu", complete: 138, review: 14 }, { label: "Fri", complete: 213, review: 19 },
-    { label: "Sat", complete: 155, review: 12 }, { label: "Sun", complete: 161, review: 15 },
-    { label: "Mon", complete: 238, review: 14 }
+    { label: "Tue", labelAr: "ثلاثاء", complete: 108, review: 10 },
+    { label: "Wed", labelAr: "أربعاء", complete: 176, review: 11 },
+    { label: "Thu", labelAr: "خميس", complete: 138, review: 14 },
+    { label: "Fri", labelAr: "جمعة", complete: 213, review: 19 },
+    { label: "Sat", labelAr: "سبت", complete: 155, review: 12 },
+    { label: "Sun", labelAr: "أحد", complete: 161, review: 15 },
+    { label: "Mon", labelAr: "إثنين", complete: 238, review: 14 }
   ];
 
   const BUDGET_ROWS = [
-    { period: "Oct 19–25", desktop: 3820, mobile: 3940 },
-    { period: "Oct 26–Nov 1", desktop: 4180, mobile: 4090 },
-    { period: "Nov 2–8", desktop: 3940, mobile: 4310 },
-    { period: "Nov 9–15", desktop: 4510, mobile: 4480 },
-    { period: "Nov 16–22", desktop: 4290, mobile: 4210 },
-    { period: "Nov 23–30", desktop: 4088, mobile: 3980 }
+    { period: "Oct 19–25", periodAr: "19–25 أكتوبر", shortAr: "19 أكت", desktop: 3820, mobile: 3940 },
+    { period: "Oct 26–Nov 1", periodAr: "26 أكت–1 نوف", shortAr: "26 أكت", desktop: 4180, mobile: 4090 },
+    { period: "Nov 2–8", periodAr: "2–8 نوفمبر", shortAr: "2 نوف", desktop: 3940, mobile: 4310 },
+    { period: "Nov 9–15", periodAr: "9–15 نوفمبر", shortAr: "9 نوف", desktop: 4510, mobile: 4480 },
+    { period: "Nov 16–22", periodAr: "16–22 نوفمبر", shortAr: "16 نوف", desktop: 4290, mobile: 4210 },
+    { period: "Nov 23–30", periodAr: "23–30 نوفمبر", shortAr: "23 نوف", desktop: 4088, mobile: 3980 }
   ];
 
   const RADAR_DATA = [
@@ -105,22 +108,22 @@ window.ATLAS_DATA = (() => {
   ];
 
   const COHORTS = [
-    { month: "Jul 26", vals: [100, 91, 86, 82, 79, 77] },
-    { month: "Aug 26", vals: [100, 93, 88, 84, 81, 0] },
-    { month: "Sep 26", vals: [100, 92, 87, 85, 0, 0] },
-    { month: "Oct 26", vals: [100, 94, 90, 0, 0, 0] },
-    { month: "Nov 26", vals: [100, 95, 0, 0, 0, 0] },
-    { month: "Dec 26", vals: [100, 0, 0, 0, 0, 0] }
+    { month: "Jul 26", monthAr: "يوليو 26", vals: [100, 91, 86, 82, 79, 77] },
+    { month: "Aug 26", monthAr: "أغسطس 26", vals: [100, 93, 88, 84, 81, 0] },
+    { month: "Sep 26", monthAr: "سبتمبر 26", vals: [100, 92, 87, 85, 0, 0] },
+    { month: "Oct 26", monthAr: "أكتوبر 26", vals: [100, 94, 90, 0, 0, 0] },
+    { month: "Nov 26", monthAr: "نوفمبر 26", vals: [100, 95, 0, 0, 0, 0] },
+    { month: "Dec 26", monthAr: "ديسمبر 26", vals: [100, 0, 0, 0, 0, 0] }
   ];
 
   const INITIAL_WORK = [
-    { id: "OP-241", name: "Refund approval", nameAr: "موافقة استرداد مالي", desc: "A Stripe refund exception ($1,420) is ready for owner sign-off.", descAr: "طلب استرداد عبر Stripe بقيمة 1,420$ جاهز لاعتماد المالك.", tool: "Stripe", owner: "Finance", status: "review", time: "10:42", conf: "96%" },
-    { id: "OP-238", name: "Renewal batch cap", nameAr: "مراجعة دفعة التجديد", desc: "Approve first 250 enterprise renewal notices before dispatch.", descAr: "اعتماد أول 250 إشعار تجديد للمؤسسات قبل الإرسال.", tool: "HubSpot", owner: "Marketing", status: "review", time: "10:16", conf: "91%" },
-    { id: "OP-236", name: "VIP pricing tier", nameAr: "تحديث تسعيرة VIP", desc: "AI agent prepared revised annual tier quote for Al-Noor Group.", descAr: "وكيل الذكاء جهّز عرض السعر السنوي المعدّل لمجموعة النور.", tool: "Salesforce", owner: "Sales", status: "review", time: "09:58", conf: "89%" },
-    { id: "OP-235", name: "Low-stock replenishment", nameAr: "تعويض المخزون المنخفض", desc: "23 high-velocity SKUs queued for supplier purchase order.", descAr: "23 منتجاً سريع الدوران جاهز لطلب التوريد القادم.", tool: "Shopify", owner: "Operations", status: "scheduled", time: "15:00", conf: "98%" },
-    { id: "OP-232", name: "Sync 142 orders", nameAr: "مزامنة 142 طلباً", desc: "Updating CRM and warehouse fulfillment records continuously.", descAr: "تحديث سجلات الـ CRM والمستودع للطلبات المؤكدة لحظياً.", tool: "Shopify", owner: "Operations", status: "running", time: "09:52", conf: "99%" },
-    { id: "OP-229", name: "Lead enrichment", nameAr: "إثراء بيانات العملاء", desc: "Matching incoming inquiries to enterprise revenue accounts.", descAr: "مطابقة الاستفسارات الواردة مع حسابات المبيعات المؤسسية.", tool: "HubSpot", owner: "Sales", status: "running", time: "09:23", conf: "94%" },
-    { id: "OP-227", name: "Duplicate billing profile", nameAr: "تكرار ملف الفوترة", desc: "Two CRM records share a billing tax ID — merge paused.", descAr: "سجلّان يشتركان بنفس الرقم الضريبي — تم إيقاف الدمج مؤقتاً.", tool: "Salesforce", owner: "Operations", status: "exceptions", time: "09:06", conf: "72%" }
+    { id: "OP-241", name: "Refund approval", nameAr: "موافقة استرداد مالي", desc: "A Stripe refund exception ($1,420) is ready for owner sign-off.", descAr: "طلب استرداد عبر Stripe بقيمة 1,420$ جاهز لاعتماد المالك.", tool: "Stripe", owner: "Finance", ownerAr: "المالية", status: "review", time: "10:42", conf: "96%" },
+    { id: "OP-238", name: "Renewal batch cap", nameAr: "مراجعة دفعة التجديد", desc: "Approve first 250 enterprise renewal notices before dispatch.", descAr: "اعتماد أول 250 إشعار تجديد للمؤسسات قبل الإرسال.", tool: "HubSpot", owner: "Marketing", ownerAr: "التسويق", status: "review", time: "10:16", conf: "91%" },
+    { id: "OP-236", name: "VIP pricing tier", nameAr: "تحديث تسعيرة VIP", desc: "AI agent prepared revised annual tier quote for Al-Noor Group.", descAr: "وكيل الذكاء جهّز عرض السعر السنوي المعدّل لمجموعة النور.", tool: "Salesforce", owner: "Sales", ownerAr: "المبيعات", status: "review", time: "09:58", conf: "89%" },
+    { id: "OP-235", name: "Low-stock replenishment", nameAr: "تعويض المخزون المنخفض", desc: "23 high-velocity SKUs queued for supplier purchase order.", descAr: "23 منتجاً سريع الدوران جاهز لطلب التوريد القادم.", tool: "Shopify", owner: "Operations", ownerAr: "العمليات", status: "scheduled", time: "15:00", conf: "98%" },
+    { id: "OP-232", name: "Sync 142 orders", nameAr: "مزامنة 142 طلباً", desc: "Updating CRM and warehouse fulfillment records continuously.", descAr: "تحديث سجلات الـ CRM والمستودع للطلبات المؤكدة لحظياً.", tool: "Shopify", owner: "Operations", ownerAr: "العمليات", status: "running", time: "09:52", conf: "99%" },
+    { id: "OP-229", name: "Lead enrichment", nameAr: "إثراء بيانات العملاء", desc: "Matching incoming inquiries to enterprise revenue accounts.", descAr: "مطابقة الاستفسارات الواردة مع حسابات المبيعات المؤسسية.", tool: "HubSpot", owner: "Sales", ownerAr: "المبيعات", status: "running", time: "09:23", conf: "94%" },
+    { id: "OP-227", name: "Duplicate billing profile", nameAr: "تكرار ملف الفوترة", desc: "Two CRM records share a billing tax ID — merge paused.", descAr: "سجلّان يشتركان بنفس الرقم الضريبي — تم إيقاف الدمج مؤقتاً.", tool: "Salesforce", owner: "Operations", ownerAr: "العمليات", status: "exceptions", time: "09:06", conf: "72%" }
   ];
 
   const ACTIVITY = [
@@ -132,12 +135,12 @@ window.ATLAS_DATA = (() => {
   ];
 
   const AGENDA = [
-    { day: 12, time: "09:30", title: "Executive Revenue Briefing", titleAr: "إيجاز الإيرادات التنفيذي", cal: "Leadership", now: false },
-    { day: 12, time: "11:00", title: "MENA Enterprise Rollout Review", titleAr: "مراجعة إطلاق الشرق الأوسط", cal: "Operations", now: true },
-    { day: 12, time: "14:15", title: "Liquid Glass v3 Design Sign-off", titleAr: "اعتماد تصميم الزجاج السائل v3", cal: "Product", now: false },
-    { day: 12, time: "16:30", title: "Q4 Automated Billing Audit", titleAr: "تدقيق الفوترة التلقائية للربع الرابع", cal: "Finance", now: false },
-    { day: 14, time: "10:00", title: "Supplier Inventory Sync", titleAr: "مزامنة مخزون الموردين", cal: "Operations", now: false },
-    { day: 18, time: "13:00", title: "Board Telemetry Deck Prep", titleAr: "تجهيز عرض مجلس الإدارة", cal: "Leadership", now: false }
+    { day: 12, time: "09:30", title: "Executive Revenue Briefing", titleAr: "إيجاز الإيرادات التنفيذي", cal: "Leadership", calAr: "القيادة", now: false },
+    { day: 12, time: "11:00", title: "MENA Enterprise Rollout Review", titleAr: "مراجعة إطلاق الشرق الأوسط", cal: "Operations", calAr: "العمليات", now: true },
+    { day: 12, time: "14:15", title: "Liquid Glass v3 Design Sign-off", titleAr: "اعتماد تصميم الزجاج السائل v3", cal: "Product", calAr: "المنتج", now: false },
+    { day: 12, time: "16:30", title: "Q4 Automated Billing Audit", titleAr: "تدقيق الفوترة التلقائية للربع الرابع", cal: "Finance", calAr: "المالية", now: false },
+    { day: 14, time: "10:00", title: "Supplier Inventory Sync", titleAr: "مزامنة مخزون الموردين", cal: "Operations", calAr: "العمليات", now: false },
+    { day: 18, time: "13:00", title: "Board Telemetry Deck Prep", titleAr: "تجهيز عرض مجلس الإدارة", cal: "Leadership", calAr: "القيادة", now: false }
   ];
 
   const WORKFLOW_NODES = [
@@ -148,18 +151,18 @@ window.ATLAS_DATA = (() => {
   ];
 
   const TEAM_MEMBERS = [
-    { name: "Zaid Al-Mansoor", nameAr: "زيد المنصور", role: "Owner", roleAr: "مالك النظام", region: "Baghdad · IQ", status: "Complete", mfa: "Passkey" },
-    { name: "Lina Haddad", nameAr: "لينا حداد", role: "Finance", roleAr: "المالية", region: "Dubai · AE", status: "Complete", mfa: "Passkey" },
-    { name: "Tariq Al-Khatib", nameAr: "طارق الخطيب", role: "Operations", roleAr: "العمليات", region: "Amman · JO", status: "Running", mfa: "Authenticator" },
-    { name: "Nadia Vance", nameAr: "نادية فانس", role: "Engineering", roleAr: "الهندسة", region: "London · UK", status: "Complete", mfa: "Hardware Key" },
-    { name: "Omar Kareem", nameAr: "عمر كريم", role: "Sales", roleAr: "المبيعات", region: "Riyadh · SA", status: "Scheduled", mfa: "Passkey" }
+    { name: "Zaid Al-Mansoor", nameAr: "زيد المنصور", role: "Owner", roleAr: "مالك النظام", region: "Baghdad · IQ", regionAr: "بغداد · العراق", status: "Complete", mfa: "Passkey", mfaAr: "مفتاح مرور" },
+    { name: "Lina Haddad", nameAr: "لينا حداد", role: "Finance", roleAr: "المالية", region: "Dubai · AE", regionAr: "دبي · الإمارات", status: "Complete", mfa: "Passkey", mfaAr: "مفتاح مرور" },
+    { name: "Tariq Al-Khatib", nameAr: "طارق الخطيب", role: "Operations", roleAr: "العمليات", region: "Amman · JO", regionAr: "عمّان · الأردن", status: "Running", mfa: "Authenticator", mfaAr: "تطبيق مصادقة" },
+    { name: "Nadia Vance", nameAr: "نادية فانس", role: "Engineering", roleAr: "الهندسة", region: "London · UK", regionAr: "لندن · بريطانيا", status: "Complete", mfa: "Hardware Key", mfaAr: "مفتاح أمان" },
+    { name: "Omar Kareem", nameAr: "عمر كريم", role: "Sales", roleAr: "المبيعات", region: "Riyadh · SA", regionAr: "الرياض · السعودية", status: "Scheduled", mfa: "Passkey", mfaAr: "مفتاح مرور" }
   ];
 
   const INVOICES = [
-    { id: "INV-2026-12", date: "Dec 01, 2026", amount: 2400, status: "Complete" },
-    { id: "INV-2026-11", date: "Nov 01, 2026", amount: 2400, status: "Complete" },
-    { id: "INV-2026-10", date: "Oct 01, 2026", amount: 2150, status: "Complete" },
-    { id: "INV-2026-09", date: "Sep 01, 2026", amount: 2150, status: "Complete" }
+    { id: "INV-2026-12", date: "Dec 01, 2026", dateAr: "01 ديسمبر 2026", amount: 2400, status: "Complete" },
+    { id: "INV-2026-11", date: "Nov 01, 2026", dateAr: "01 نوفمبر 2026", amount: 2400, status: "Complete" },
+    { id: "INV-2026-10", date: "Oct 01, 2026", dateAr: "01 أكتوبر 2026", amount: 2150, status: "Complete" },
+    { id: "INV-2026-09", date: "Sep 01, 2026", dateAr: "01 سبتمبر 2026", amount: 2150, status: "Complete" }
   ];
 
   const INITIAL_NOTIFS = [

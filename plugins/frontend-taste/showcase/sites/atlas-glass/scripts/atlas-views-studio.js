@@ -29,7 +29,7 @@ window.ATLAS_VIEWS_STUDIO = (() => {
         <div class="gd-inbox-list">
           ${done.map((w) => `<div class="gd-inbox-card">
             <div class="gd-inbox-top"><strong>${lang === "ar" ? w.nameAr : w.name}</strong>${badgeHtml(w.status, lang)}</div>
-            <small style="color:var(--gd-muted);">${w.tool} · ${w.owner} · ${w.time}</small>
+            <small style="color:var(--gd-muted);">${w.tool} · ${lang === "ar" ? w.ownerAr : w.owner} · ${w.time}</small>
           </div>`).join("")}
         </div>
       </section>

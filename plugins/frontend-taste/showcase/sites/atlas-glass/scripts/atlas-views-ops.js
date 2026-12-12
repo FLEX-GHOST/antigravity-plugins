@@ -2,8 +2,9 @@ window.ATLAS_VIEWS_OPS = (() => {
   const { iconSvg, COHORTS, AGENDA } = window.ATLAS_DATA;
   const { metricCard } = window.ATLAS_VIEWS_CORE;
 
-  const renderRetention = (root, { t }) => {
-    const months = ["M0", "M1", "M2", "M3", "M4", "M5"];
+  const renderRetention = (root, { t, lang }) => {
+    const ar = lang === "ar";
+    const months = ar ? ["ش0", "ش1", "ش2", "ش3", "ش4", "ش5"] : ["M0", "M1", "M2", "M3", "M4", "M5"];
     root.innerHTML = `<div class="gd-stack-v">
       <div class="gd-metric-grid">
         ${metricCard({ title: t.labels.ndr, icon: "chartLine", value: 118.4, format: "percent", change: "+4.2%", detail: t.vsPrior, tone: "teal" })}
@@ -15,9 +16,9 @@ window.ATLAS_VIEWS_OPS = (() => {
         <header class="gd-panel-head"><div><h2>${t.labels.cohortTitle}</h2><p>${t.labels.cohortSub}</p></div><span class="gd-chart-readout" data-cr>—</span></header>
         <div class="gd-cohort-grid" role="table" aria-label="${t.labels.cohortTitle}">
           <div></div>${months.map((m) => `<div class="gd-cohort-head">${m}</div>`).join("")}
-          ${COHORTS.map((row, ri) => `<div class="gd-cohort-lbl">${row.month}</div>` +
+          ${COHORTS.map((row, ri) => `<div class="gd-cohort-lbl">${ar ? row.monthAr : row.month}</div>` +
             row.vals.map((v, ci) => v
-              ? `<button type="button" class="gd-cohort-cell" data-empty="false" data-strong="${v >= 88}" data-rc="${ri}-${ci}" data-tip="${row.month} · ${months[ci]} · ${v}%" style="--cell-a:${Math.max(24, v - 6)}%">${v}%</button>`
+              ? `<button type="button" class="gd-cohort-cell" data-empty="false" data-strong="${v >= 88}" data-rc="${ri}-${ci}" data-tip="${ar ? row.monthAr : row.month} · ${months[ci]} · ${v}%" style="--cell-a:${Math.max(24, v - 6)}%">${v}%</button>`
               : `<div class="gd-cohort-cell" data-empty="true" data-rc="${ri}-${ci}">—</div>`).join("")
           ).join("")}
         </div>
@@ -122,7 +123,7 @@ window.ATLAS_VIEWS_OPS = (() => {
       list.innerHTML = items.length
         ? items.map((a) => `<div class="gd-agenda-item" data-now="${a.now}">
             <strong class="gd-num">${a.time}</strong>
-            <div><strong>${lang === "ar" ? a.titleAr : a.title}</strong><small>${a.cal}</small></div>
+            <div><strong>${lang === "ar" ? a.titleAr : a.title}</strong><small>${lang === "ar" ? a.calAr : a.cal}</small></div>
             ${a.now ? `<span class="gd-status" data-state="teal"><i aria-hidden="true"></i>${t.labels.nextTag}</span>` : ""}
           </div>`).join("")
         : `<p class="gd-empty">${t.labels.queueClear}</p>`;

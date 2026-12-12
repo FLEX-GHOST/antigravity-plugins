@@ -201,7 +201,7 @@
       analytics: () => renderAnalytics(els.content, { t: d, lang: state.lang }),
       audience: () => renderAudience(els.content, { period: state.period, t: d, lang: state.lang }),
       revenue: () => renderRevenue(els.content, { period: state.period, t: d, lang: state.lang }),
-      retention: () => renderRetention(els.content, { t: d }),
+      retention: () => renderRetention(els.content, { t: d, lang: state.lang }),
       operations: () => renderOperations(els.content, { work: state.work, laneFilter: state.laneFilter, onLaneChange: (lf) => { state.laneFilter = lf; renderView(); }, onInspect: overlays.openWorkModal, t: d, lang: state.lang }),
       calendar: () => renderCalendar(els.content, { t: d, lang: state.lang }),
       inbox: () => renderInbox(els.content, { work: state.work, onApprove: approveWork, onSnooze: (id) => { showToast(`${id} · ${d.snoozeToast}`); }, t: d, lang: state.lang }),

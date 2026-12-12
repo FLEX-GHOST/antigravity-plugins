@@ -4,13 +4,14 @@ window.ATLAS_VIEWS_ADMIN = (() => {
 
   const renderTeam = (root, { t, lang }) => {
     let role = "all";
-    const roles = Array.from(new Set(TEAM_MEMBERS.map((m) => m.role)));
+    const ar = lang === "ar";
+    const roles = Array.from(new Map(TEAM_MEMBERS.map((m) => [m.role, ar ? m.roleAr : m.role])));
 
     root.innerHTML = `<div class="gd-stack-v">
       <div class="gd-metric-grid">
-        ${metricCard({ title: t.labels.teamSeats, icon: "users", value: TEAM_MEMBERS.length, detail: "/ 15 seats", tone: "teal" })}
-        ${metricCard({ title: t.labels.mfaRate, icon: "shield", value: 100, format: "percent", detail: "Passkey / WebAuthn" })}
-        ${metricCard({ title: t.labels.regionsOnline, icon: "globe", value: 5, detail: "MENA · EU · GCC" })}
+        ${metricCard({ title: t.labels.teamSeats, icon: "users", value: TEAM_MEMBERS.length, detail: ar ? "/ 15 مقعداً" : "/ 15 seats", tone: "teal" })}
+        ${metricCard({ title: t.labels.mfaRate, icon: "shield", value: 100, format: "percent", detail: ar ? "مفتاح مرور / WebAuthn" : "Passkey / WebAuthn" })}
+        ${metricCard({ title: t.labels.regionsOnline, icon: "globe", value: 5, detail: ar ? "الشرق الأوسط · أوروبا · الخليج" : "MENA · EU · GCC" })}
         ${metricCard({ title: t.labels.automationsRun, icon: "activity", value: 1284, change: "+9.6%", detail: t.vsPrior })}
       </div>
       <section class="gd-panel">
@@ -19,13 +20,13 @@ window.ATLAS_VIEWS_ADMIN = (() => {
           <label class="gd-filter"><span class="gd-ico">${iconSvg("sliders")}</span>
             <select id="atlas-role-filter" aria-label="${t.labels.roleFilter}">
               <option value="all">${t.labels.roleFilter}</option>
-              ${roles.map((r) => `<option value="${r}">${r}</option>`).join("")}
+              ${roles.map(([rk, rl]) => `<option value="${rk}">${rl}</option>`).join("")}
             </select>
           </label>
         </header>
         <div class="gd-table-scroll">
           <table>
-            <thead><tr><th>${t.labels.memberCol}</th><th>${t.labels.roleCol}</th><th>${t.labels.regionCol}</th><th>MFA</th><th>${t.labels.statusCol}</th></tr></thead>
+            <thead><tr><th>${t.labels.memberCol}</th><th>${t.labels.roleCol}</th><th>${t.labels.regionCol}</th><th>${ar ? "التحقق الثنائي" : "MFA"}</th><th>${t.labels.statusCol}</th></tr></thead>
             <tbody id="atlas-team-body"></tbody>
           </table>
         </div>
@@ -36,10 +37,10 @@ window.ATLAS_VIEWS_ADMIN = (() => {
     const draw = () => {
       const rows = TEAM_MEMBERS.filter((m) => role === "all" || m.role === role);
       tb.innerHTML = rows.map((m) => `<tr>
-        <td><strong>${lang === "ar" ? m.nameAr : m.name}</strong></td>
-        <td>${lang === "ar" ? m.roleAr : m.role}</td>
-        <td>${m.region}</td>
-        <td><span class="gd-unit">${m.mfa}</span></td>
+        <td><strong>${ar ? m.nameAr : m.name}</strong></td>
+        <td>${ar ? m.roleAr : m.role}</td>
+        <td>${ar ? m.regionAr : m.region}</td>
+        <td><span class="gd-unit">${ar ? m.mfaAr : m.mfa}</span></td>
         <td>${badgeHtml(m.status, lang)}</td>
       </tr>`).join("");
     };
@@ -48,12 +49,13 @@ window.ATLAS_VIEWS_ADMIN = (() => {
   };
 
   const renderBilling = (root, { t, lang, onToast }) => {
+    const ar = lang === "ar";
     root.innerHTML = `<div class="gd-stack-v">
       <div class="gd-metric-grid">
         ${metricCard({ title: t.labels.planTitle, icon: "creditCard", value: 2400, format: "usd", detail: t.thisMonth, tone: "teal" })}
-        ${metricCard({ title: t.labels.nextBill, icon: "calendar", value: 2400, format: "usd", detail: "Jan 01, 2027" })}
-        ${metricCard({ title: t.labels.apiQuota, icon: "activity", value: 68.4, format: "percent", detail: "684k / 1M req" })}
-        ${metricCard({ title: t.labels.teamSeats, icon: "users", value: TEAM_MEMBERS.length, detail: "Included: 15" })}
+        ${metricCard({ title: t.labels.nextBill, icon: "calendar", value: 2400, format: "usd", detail: ar ? "01 يناير 2027" : "Jan 01, 2027" })}
+        ${metricCard({ title: t.labels.apiQuota, icon: "activity", value: 68.4, format: "percent", detail: ar ? "684 ألف / 1 مليون طلب" : "684k / 1M req" })}
+        ${metricCard({ title: t.labels.teamSeats, icon: "users", value: TEAM_MEMBERS.length, detail: ar ? "المشمولة: 15" : "Included: 15" })}
       </div>
       <section class="gd-panel">
         <header class="gd-panel-head">
@@ -65,7 +67,7 @@ window.ATLAS_VIEWS_ADMIN = (() => {
             <tbody>
               ${INVOICES.map((inv) => `<tr>
                 <td><strong>${inv.id}</strong></td>
-                <td>${inv.date}</td>
+                <td>${ar ? inv.dateAr : inv.date}</td>
                 <td class="gd-num"><b>${formatters.usd(inv.amount)}</b></td>
                 <td>${badgeHtml(inv.status, lang)}</td>
                 <td style="text-align:end;"><button type="button" class="gd-secondary" data-inv="${inv.id}"><span class="gd-ico">${iconSvg("download")}</span>${t.labels.downloadReceipt}</button></td>
@@ -78,7 +80,7 @@ window.ATLAS_VIEWS_ADMIN = (() => {
 
     root.querySelectorAll("[data-inv]").forEach((b) => {
       b.addEventListener("click", () => {
-        onToast(`${b.dataset.inv} · ${lang === "ar" ? "تم تجهيز الإيصال" : "Receipt ready"}`);
+        onToast(`${b.dataset.inv} · ${ar ? "تم تجهيز الإيصال" : "Receipt ready"}`);
       });
     });
   };

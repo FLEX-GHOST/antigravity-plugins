@@ -141,7 +141,7 @@ window.ATLAS_OVERLAYS = (() => {
       const cmds = [
         ...NAV_ITEMS.map((n) => ({ label: d.views[n.id].label, desc: d.views[n.id].desc, icon: n.icon, run: () => setView(n.id) })),
         { label: d.labels.toggleLang, desc: "العربية / English", icon: "globe", run: toggleLang },
-        { label: d.labels.toggleTheme, desc: "Light / Dark", icon: "sun", run: toggleTheme },
+        { label: d.labels.toggleTheme, desc: state.lang === "ar" ? "نهاري / ليلي" : "Light / Dark", icon: "sun", run: toggleTheme },
         { label: d.exportCsv, desc: "CSV", icon: "download", run: exportCsv }
       ];
       let idx = 0;
@@ -165,7 +165,7 @@ window.ATLAS_OVERLAYS = (() => {
 
     const openWorkModal = (item, trigger) => {
       const d = t();
-      openModal(state.lang === "ar" ? item.nameAr : item.name, `<div class="gd-modal-meta">${badgeHtml(item.status, state.lang)}<span class="gd-unit">${item.id}</span></div><p class="gd-modal-desc">${state.lang === "ar" ? item.descAr : item.desc}</p><dl class="gd-work-facts"><div><dt>${d.labels.system}</dt><dd>${item.tool}</dd></div><div><dt>${d.labels.owner}</dt><dd>${item.owner}</dd></div><div><dt>${d.labels.reference}</dt><dd>${item.id}</dd></div></dl>${item.status === "review" ? `<div class="gd-modal-actions"><button type="button" class="gd-primary" id="atlas-wm-ok"><span class="gd-ico">${iconSvg("check")}</span>${d.labels.markReviewed}</button></div>` : ""}`, trigger);
+      openModal(state.lang === "ar" ? item.nameAr : item.name, `<div class="gd-modal-meta">${badgeHtml(item.status, state.lang)}<span class="gd-unit">${item.id}</span></div><p class="gd-modal-desc">${state.lang === "ar" ? item.descAr : item.desc}</p><dl class="gd-work-facts"><div><dt>${d.labels.system}</dt><dd>${item.tool}</dd></div><div><dt>${d.labels.owner}</dt><dd>${state.lang === "ar" ? item.ownerAr : item.owner}</dd></div><div><dt>${d.labels.reference}</dt><dd>${item.id}</dd></div></dl>${item.status === "review" ? `<div class="gd-modal-actions"><button type="button" class="gd-primary" id="atlas-wm-ok"><span class="gd-ico">${iconSvg("check")}</span>${d.labels.markReviewed}</button></div>` : ""}`, trigger);
       const ok = document.getElementById("atlas-wm-ok");
       if (ok) ok.addEventListener("click", () => { els.dialog.close(); approveWork(item.id); });
     };

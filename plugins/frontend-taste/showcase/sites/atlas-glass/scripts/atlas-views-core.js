@@ -47,7 +47,7 @@ window.ATLAS_VIEWS_CORE = (() => {
     ];
     root.innerHTML = `<div class="gd-command-grid">
       <section class="gd-panel">
-        <header class="gd-panel-head"><div><h2>${t.labels.totalRev}</h2></div><span class="gd-unit">USD</span></header>
+        <header class="gd-panel-head"><div><h2>${t.labels.totalRev}</h2></div><span class="gd-unit">${lang === "ar" ? "دولار أمريكي" : "USD"}</span></header>
         <div class="gd-balance-number" data-count="${m.revenue}" data-format="usd">${formatters.usd(m.revenue)}</div>
         <div class="gd-balance-change"><span class="gd-delta"><span class="gd-ico">${iconSvg("arrowUpRight")}</span>${m.revenueChange}</span><span>${t.vsPrior}</span></div>
         <div class="gd-balance-actions">
@@ -74,7 +74,7 @@ window.ATLAS_VIEWS_CORE = (() => {
       <section class="gd-panel gd-full-span" data-act></section>
     </div>`;
     root.querySelectorAll("[data-jump]").forEach((b) => b.addEventListener("click", () => onNavigate(b.dataset.jump)));
-    renderStackChart(root.querySelector("[data-st]"), { items: AUTOMATION_WEEK.map((d) => ({ label: d.label, lower: d.complete, upper: d.review })), labels: [t.labels.complete, t.labels.review], tones: ["ink", "teal"], format: formatters.number, title: t.labels.autoActivity });
+    renderStackChart(root.querySelector("[data-st]"), { items: AUTOMATION_WEEK.map((d) => ({ label: lang === "ar" ? d.labelAr : d.label, lower: d.complete, upper: d.review })), labels: [t.labels.complete, t.labels.review], tones: ["ink", "teal"], format: formatters.number, title: t.labels.autoActivity });
     mountActivity(root.querySelector("[data-act]"), t, lang);
   };
 
@@ -84,7 +84,7 @@ window.ATLAS_VIEWS_CORE = (() => {
       <div class="gd-metric-grid">
         ${metricCard({ title: t.labels.sessions, icon: "activity", value: 6132, change: "+9.0%", detail: t.vsPrior, tone: "teal" })}
         ${metricCard({ title: t.labels.pageViews, icon: "chartCol", value: 11236, change: "+4.2%", detail: t.vsPrior })}
-        ${metricCard({ title: t.labels.avgSession, icon: "clock", value: 4.1, format: "percent", change: "+22%", detail: "4m 06s" })}
+        ${metricCard({ title: t.labels.avgSession, icon: "clock", value: 4.1, format: "percent", change: "+22%", detail: lang === "ar" ? "4د 06ث" : "4m 06s" })}
         ${metricCard({ title: t.labels.bounceRate, icon: "arrowDownRight", value: 41.2, format: "percent", change: "-3.1%", detail: t.vsPrior })}
       </div>
       <div class="gd-split-wide">
@@ -93,13 +93,13 @@ window.ATLAS_VIEWS_CORE = (() => {
           <div data-bchart></div>
           <div id="atlas-btbl" class="gd-table-scroll" style="margin-top:14px;" hidden>
             <table><thead><tr><th>${t.labels.periodCol}</th><th>${t.labels.desktop}</th><th>${t.labels.mobile}</th><th>${t.labels.totalCol}</th></tr></thead>
-            <tbody>${BUDGET_ROWS.map((r) => `<tr><td>${r.period}</td><td>${formatters.usd(r.desktop)}</td><td>${formatters.usd(r.mobile)}</td><td><b>${formatters.usd(r.desktop + r.mobile)}</b></td></tr>`).join("")}</tbody></table>
+            <tbody>${BUDGET_ROWS.map((r) => `<tr><td>${lang === "ar" ? r.periodAr : r.period}</td><td>${formatters.usd(r.desktop)}</td><td>${formatters.usd(r.mobile)}</td><td><b>${formatters.usd(r.desktop + r.mobile)}</b></td></tr>`).join("")}</tbody></table>
           </div>
         </section>
         <section class="gd-panel"><header class="gd-panel-head"><div><h2>${t.labels.radarTitle}</h2></div></header><div data-radar></div></section>
       </div>
     </div>`;
-    renderStackChart(root.querySelector("[data-bchart]"), { items: BUDGET_ROWS.map((r) => ({ label: r.period.split("–")[0], lower: r.desktop, upper: r.mobile })), labels: [t.labels.desktop, t.labels.mobile], tones: ["ink", "coral"], format: formatters.usd, title: t.labels.budgetsTitle });
+    renderStackChart(root.querySelector("[data-bchart]"), { items: BUDGET_ROWS.map((r) => ({ label: lang === "ar" ? r.shortAr : r.period.split("–")[0], lower: r.desktop, upper: r.mobile })), labels: [t.labels.desktop, t.labels.mobile], tones: ["ink", "coral"], format: formatters.usd, title: t.labels.budgetsTitle });
     renderRadarChart(root.querySelector("[data-radar]"), RADAR_DATA, lang);
     document.getElementById("atlas-toggle-btbl").addEventListener("click", () => { showTbl = !showTbl; document.getElementById("atlas-btbl").hidden = !showTbl; });
   };
@@ -135,7 +135,7 @@ window.ATLAS_VIEWS_CORE = (() => {
       </section>
       <section class="gd-panel" data-ract></section>
     </div>`;
-    renderLineChart(root.querySelector("[data-rline]"), { labels: m.axis, primary: m.collected, secondary: m.costs, primaryLabel: t.labels.revenue, secondaryLabel: t.labels.costs });
+    renderLineChart(root.querySelector("[data-rline]"), { labels: lang === "ar" ? m.axisAr : m.axis, primary: m.collected, secondary: m.costs, primaryLabel: t.labels.revenue, secondaryLabel: t.labels.costs });
     mountActivity(root.querySelector("[data-ract]"), t, lang);
   };
 
