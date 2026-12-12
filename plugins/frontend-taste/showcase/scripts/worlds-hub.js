@@ -35,7 +35,7 @@ const DASHBOARD_SITES = [
     kicker: "eCommerce Admin · Clean Fulfillment, Catalog & Payouts",
     title: "StoreOps — eCommerce Operations",
     desc: "Rebuilt clear eCommerce operations dashboard with 7D/30D/90D sales & order curves, warehouse fulfillment pipeline, live Order status updates & CSV export, real product photo inventory (+25 restock), and buyer payouts.",
-    img: "sites/flyon-ecommerce/assets/img/cdn/dashboard-default-1.png",
+    img: "sites/flyon-ecommerce/storeops-preview.svg",
     alt: "StoreOps clean eCommerce operations dashboard preview",
     cta: "Launch StoreOps",
   },
