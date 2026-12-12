@@ -1,0 +1,1998 @@
+<!doctype html>
+
+<html lang="en" data-theme="corporate" data-assets-path="./assets/" data-layout-path="dashboard-ecommerce/" dir="ltr" class="pcnco">
+
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no, minimum-scale=1.0, maximum-scale=1.0" />
+    <meta name="robots" content="noindex, nofollow" />
+  <title>Demo: eCommerce - Dashboards | Powered by FlyonUI</title>
+
+  <!-- Canonical SEO -->
+  <meta name="keywords" content="FlyonUI dashboard, FlyonUI dashboard, flyonui, html dashboard, web dashboard, frontend dashboard, responsive FlyonUI theme" />
+  <meta property="og:title" content="Tailwind CSS Dashboard by FlyonUI" />
+  <meta property="og:type" content="product" />
+  <meta property="og:url" content="https://flyonui.com/templates" />
+  <meta property="og:image" content="./assets/img/cdn/dashboard-default-1.png" />
+  <meta property="og:description" content=" FlyonUIPro is the perfect ecommerce dashboard template. Build powerful ecommerce admin panels with ease." />
+  <meta property="og:site_name" content="FlyonUI" />
+  <link rel="canonical" href="https://flyonui.com/templates" />
+  
+  
+  
+  <!-- Favicon -->
+  <link rel="icon" type="image/x-icon" href="./assets/img/common/favicon/favicon.ico" />
+
+  <!-- Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Public+Sans:ital,wght@0,300;0,400;0,500;0,600;0,700;1,300;1,400;1,500;1,600;1,700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css?family=Archivo:ital,wght@0,300;0,400;0,500;0,600;0,700;1,300;1,400;1,500;1,600;1,700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Rubik:ital,wght@0,300;0,400;0,500;0,600;0,700;1,300;1,400;1,500;1,600;1,700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:ital,wght@0,300;0,400;0,500;0,600;0,700;1,300;1,400;1,500;1,600;1,700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css?family=Fira+Code:wght@0,300;0,400;0,500;0,600;0,700;1,300;1,400;1,500;1,600;1,700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Work+Sans:ital,wght@0,100..900;1,100..900&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Lato:ital,wght@0,100;0,300;0,400;0,700;0,900;1,100;1,300;1,400;1,700;1,900&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Amaranth:ital,wght@0,400;0,700;1,400;1,700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Geist:wght@100..900&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Open+Sans:ital,wght@0,300..800;1,300..800&display=swap" rel="stylesheet">
+
+  <!-- Core CSS -->
+  <!-- endbuild -->
+
+  <!-- Vendor CSS -->
+  <link rel="stylesheet" href="./assets/dist/libs/apexcharts/dist/apexcharts.css" />
+  <link rel="stylesheet" href="./assets/dist/libs/flyonui/src/vendor/apexcharts.css" />
+  <link rel="stylesheet" href="./assets/dist/libs/flyonui/src/vendor/datatables.css" />
+
+  <!-- build:css -->
+  <link rel="stylesheet" href="./assets/dist/css/output.css" />
+
+  <!-- Page CSS -->
+
+  <!-- Theme JS -->
+  <script type="text/javascript">
+    (function () {
+      try {
+        const root = document.documentElement;
+        const layoutPath = root.getAttribute('data-layout-path')?.replace('/', '') || 'dashboard-default';
+        const localStorageKey = `${layoutPath}-theme`;
+
+        // Theme configuration loaded from page-config.json at build time
+        window.THEME_CONFIG = {"dashboard-ecommerce":{"default":"corporate","light":"corporate","dark":"corporate-dark","system":{"light":"corporate","dark":"corporate-dark"}}};
+
+        // Get current system theme preference
+        const getSystemPreference = () => window.matchMedia('(prefers-color-scheme: dark)').matches;
+
+        // Resolve theme based on user selection and layout configuration
+        const resolveTheme = (selectedTheme, layoutPath) => {
+          const layoutConfig = window.THEME_CONFIG[layoutPath];
+          if (!layoutConfig) return selectedTheme === 'system' ?
+            (getSystemPreference() ? 'dark' : 'light') : selectedTheme;
+
+          if (selectedTheme === 'system') {
+            const systemConfig = layoutConfig.system;
+            const prefersDark = getSystemPreference();
+            return prefersDark ? systemConfig.dark : systemConfig.light;
+          }
+
+          return layoutConfig[selectedTheme] || selectedTheme || layoutConfig.default || 'light';
+        };
+
+        const savedTheme = localStorage.getItem(localStorageKey) || 'system';
+        const resolvedTheme = resolveTheme(savedTheme, layoutPath);
+
+        root.setAttribute('data-theme', resolvedTheme);
+      } catch (e) {
+        console.warn('Early theme script error:', e);
+      }
+    }) ();
+  </script>
+</head>
+
+<body>
+  
+  
+  
+
+  <div class="fixed tbh4i cmazm z-[3]">
+    <a href="https://flyonui.com/pro#pricing" target="_blank" class="btn mhx0w shadow-lg pf367">Buy Now</a>
+  </div>
+
+  <!-- Layout wrapper -->
+  <!-- Layout wrapper -->
+  <div class="bg-base-200 flex min-h-screen flex-col">
+    <!-- Layout Navbar -->
+
+<!-- ---------- HEADER ---------- -->
+<div class="bg-base-100 w6d58 sticky top-0">
+  <nav class="qlxka d3guq yc0y4 wjb2z items-center wuxy8 sevvl max-lg:flex-wrap xl:gap-x-8">
+    <div class="flex shrink-0 gap-2 lg:order-1">
+      <button type="button" class="collapse-toggle btn btn-soft btn-square btn-sm lg:hidden" id="navbar-collapse" aria-expanded="false" aria-controls="navbar-collapse-heading" data-collapse="#navbar-collapse-heading">
+        <span class="icon-[tabler--menu-2] size-4.5"></span>
+      </button>
+
+      <!-- Logo -->
+      <a href="index.html" class="flex items-center gap-3">
+          <span class="text-primary">
+    <svg width="32" height="32" viewBox="0 0 34 34" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <g clip-path="url(#clip0_18078_104881)">
+        <mask id="mask0_18078_104881" style="mask-type:luminance" maskUnits="userSpaceOnUse" x="0" y="0" width="34" height="34">
+          <path d="M25.5 0H8.5C3.80558 0 0 3.80558 0 8.5V25.5C0 30.1944 3.80558 34 8.5 34H25.5C30.1944 34 34 30.1944 34 25.5V8.5C34 3.80558 30.1944 0 25.5 0Z" fill="white" />
+        </mask>
+        <g mask="url(#mask0_18078_104881)">
+          <path d="M25.5 0H8.5C3.80558 0 0 3.80558 0 8.5V25.5C0 30.1944 3.80558 34 8.5 34H25.5C30.1944 34 34 30.1944 34 25.5V8.5C34 3.80558 30.1944 0 25.5 0Z" fill="url(#paint0_linear_18078_104881)" />
+          <path
+            d="M16.1238 20.1522C16.511 19.662 17.2479 19.6428 17.66 20.1122L20.5526 23.41C21.1194 24.0563 20.6611 25.0689 19.8016 25.0692H14.3055C13.47 25.0692 13.0026 24.1059 13.5203 23.4501L16.1238 20.1522ZM16.1326 8.45497C16.5308 7.95801 17.286 7.95453 17.6883 8.44813L27.5164 20.5077C28.0488 21.161 27.5838 22.1395 26.741 22.1395H24.4442C24.1428 22.1395 23.8577 22.0034 23.6678 21.7694L17.7029 14.4188C17.2962 13.9175 16.5285 13.927 16.1346 14.4384L10.7303 21.454C10.5411 21.6996 10.2484 21.8435 9.9383 21.8436H7.4881C6.64925 21.8436 6.18332 20.8733 6.70783 20.2186L16.1326 8.45497Z"
+            fill="url(#paint1_linear_18078_104881)" />
+        </g>
+        <path d="M25.5002 0.707886H8.50017C4.19695 0.707886 0.708496 4.19634 0.708496 8.49956V25.4996C0.708496 29.8028 4.19695 33.2912 8.50017 33.2912H25.5002C29.8034 33.2912 33.2918 29.8028 33.2918 25.4996V8.49956C33.2918 4.19634 29.8034 0.707886 25.5002 0.707886Z" stroke="url(#paint2_linear_18078_104881)" stroke-width="2" />
+      </g>
+      <defs>
+        <linearGradient id="paint0_linear_18078_104881" x1="30.2812" y1="2.65625" x2="4.25" y2="32.4063" gradientUnits="userSpaceOnUse">
+          <stop offset="0" stop-color="currentColor" />
+          <stop offset="1" stop-color="currentColor" />
+        </linearGradient>
+        <linearGradient id="paint1_linear_18078_104881" x1="17.1147" y1="8.08008" x2="17.1147" y2="25.0692" gradientUnits="userSpaceOnUse">
+          <stop offset="0" stop-color="white" />
+          <stop offset="1" stop-color="white" stop-opacity="0.6" />
+        </linearGradient>
+        <linearGradient id="paint2_linear_18078_104881" x1="17.0002" y1="-0.000447931" x2="17.0002" y2="33.9996" gradientUnits="userSpaceOnUse">
+          <stop offset="0" stop-color="white" stop-opacity="0.28" />
+          <stop offset="1" stop-color="white" stop-opacity="0.04" />
+        </linearGradient>
+        <clipPath id="clip0_18078_104881">
+          <rect width="34" height="34" fill="white" />
+        </clipPath>
+      </defs>
+    </svg>
+  </span>
+
+        <h3 class="text-base-content rxrs3 dlofz max-sm:hidden">eCommerce</h3>
+      </a>
+    </div>
+
+    <div class="ms-auto flex shrink-0 items-center panst gap-4 lg:order-4">
+      <div class="flex items-center">
+        <!-- Search  -->
+        <button type="button" class="btn btn-square btn-sm btn-text" aria-haspopup="dialog" aria-expanded="false" aria-controls="search-modal" data-overlay="#search-modal">
+          <span class="icon-[tabler--search] size-4.5 text-base-content"></span>
+        </button>
+        <!-- Theme Dropdown  -->
+        <div class="dropdown relative inline-flex">
+          <button id="dropdown-toggle-theme" type="button" class="dropdown-toggle btn btn-square btn-sm btn-text" aria-haspopup="menu" aria-expanded="false" aria-label="Dropdown">
+            <span class="icon-[tabler--sun] size-4.5 theme-icon text-base-content hidden"></span>
+            <span class="icon-[tabler--moon] size-4.5 theme-icon text-base-content hidden"></span>
+            <span class="icon-[tabler--sun-moon] size-4.5 theme-icon text-base-content"></span>
+          </button>
+          <ul class="dropdown-menu dropdown-open:opacity-100 hidden min-w-60" role="menu" aria-orientation="vertical" aria-labelledby="dropdown-toggle-theme">
+            <li>
+              <button type="button" data-theme-value="corporate" data-icon="sun" class="dropdown-item" aria-pressed="false">Light</button>
+            </li>
+            <li>
+              <button type="button" data-theme-value="corporate-dark" data-icon="moon" class="dropdown-item" aria-pressed="false">Dark</button>
+            </li>
+            <li>
+              <button type="button" data-theme-value="system" data-icon="sun-moon" class="dropdown-item dropdown-active" aria-pressed="true">System</button>
+            </li>
+          </ul>
+        </div>
+
+        <!-- Favorite  -->
+        <div class="dropdown relative inline-flex [--auto-close:inside] [--offset:24]">
+          <button id="fav-dropdown" type="button" class="dropdown-toggle btn btn-sm btn-square btn-text" aria-haspopup="menu" aria-expanded="false" aria-label="Dropdown">
+            <span class="icon-[tabler--heart] size-4.5 text-base-content"></span>
+          </button>
+          <ul class="dropdown-menu dropdown-open:opacity-100 hidden d3qfd fg70l s2gwj" role="menu" aria-orientation="vertical" aria-labelledby="fav-dropdown">
+            <li>
+              <h6 class="text-base-content/50 text-sm uppercase">Favourites</h6>
+            </li>
+            <li class="removing:translate-x-5 removing:opacity-0 transition duration-300 bkyb7" id="favItem1">
+              <div class="flex gap-2">
+                <img src="./assets/img/dashboard-ecommerce/ecommerce-products/product-12.png" class="rounded-field hzd1g shrink-0 ocvh9" alt="console" />
+                <div class="flex dpf52 flex-col justify-between gap-2 p-2">
+                  <div>
+                    <div class="text-base-content font-medium">Gaming Console</div>
+                    <div class="text-base-content/50 text-sm">PS5.</div>
+                  </div>
+                  <div class="flex gap-2">
+                    <span class="text-base-content rxrs3 c6j2u">$149</span>
+                    <span class="text-base-content/50 tp2r0">$600</span>
+                  </div>
+                </div>
+                <button class="btn btn-sm btn-soft mhx0w btn-square" data-remove-element="#favItem1" aria-label="Delete Item">
+                  <span class="icon-[tabler--trash] size-4.5"></span>
+                </button>
+              </div>
+            </li>
+            <li class="removing:translate-x-5 removing:opacity-0 transition duration-300 bkyb7" id="favItem2">
+              <div class="flex gap-2">
+                <img src="./assets/img/dashboard-ecommerce/ecommerce-products/product-18.png" class="rounded-field hzd1g shrink-0 ocvh9" alt="camera" />
+                <div class="flex dpf52 flex-col justify-between gap-2 p-2">
+                  <div>
+                    <div class="text-base-content font-medium">Canon EOS</div>
+                    <div class="text-base-content/50 text-sm">DSLR Camera</div>
+                  </div>
+                  <div class="flex gap-2">
+                    <span class="text-base-content rxrs3 c6j2u">$329.00</span>
+                    <span class="text-base-content/50 tp2r0">$699</span>
+                  </div>
+                </div>
+                <button class="btn btn-sm btn-soft mhx0w btn-square" data-remove-element="#favItem2" aria-label="Delete Item">
+                  <span class="icon-[tabler--trash] size-4.5"></span>
+                </button>
+              </div>
+            </li>
+            <li class="removing:translate-x-5 removing:opacity-0 transition duration-300 bkyb7" id="favItem3">
+              <div class="flex gap-2">
+                <img src="./assets/img/dashboard-ecommerce/ecommerce-products/product-5.png" class="rounded-field hzd1g shrink-0 ocvh9" alt="Apple Watch" />
+                <div class="flex dpf52 flex-col justify-between gap-2 p-2">
+                  <div>
+                    <div class="text-base-content font-medium">Apple Watch</div>
+                    <div class="text-base-content/50 text-sm">Apple</div>
+                  </div>
+                  <div class="flex gap-2">
+                    <span class="text-base-content rxrs3 c6j2u">$499</span>
+                    <span class="text-base-content/50 tp2r0">$549</span>
+                  </div>
+                </div>
+                <button class="btn btn-sm btn-soft mhx0w btn-square" data-remove-element="#favItem3" aria-label="Delete Item">
+                  <span class="icon-[tabler--trash] size-4.5"></span>
+                </button>
+              </div>
+            </li>
+            <li>
+              <a class="btn btn-primary cu1a0" href="#">View All Favourites</a>
+            </li>
+          </ul>
+        </div>
+
+        <!-- Cart  -->
+        <div class="dropdown relative inline-flex [--auto-close:inside] [--offset:24]">
+          <button id="cart-dropdown" type="button" class="dropdown-toggle btn btn-sm btn-square btn-text" aria-haspopup="menu" aria-expanded="false" aria-label="Dropdown">
+            <span class="icon-[tabler--shopping-cart] size-4.5 text-base-content"></span>
+          </button>
+          <ul class="dropdown-menu dropdown-open:opacity-100 kj0j4 hidden w-full e1ki1 px-3" role="menu" aria-orientation="vertical" aria-labelledby="cart-dropdown">
+            <li class="flex justify-between lg5zu">
+              <h6 class="text-base-content/50 text-sm uppercase">My Cart(3)</h6>
+              <a href="#" class="text-primary font-medium">View All</a>
+            </li>
+            <li class="removing:translate-x-5 removing:opacity-0 transition duration-300 bkyb7" id="cartItem1">
+              <div class="border-base-content/20 rounded-field border px-3 adykd">
+                <div class="flex items-center gap-4">
+                  <img src="./assets/img/dashboard-ecommerce/brands/vendors-logo-7.png" class="rounded-box size-8 shrink-0 ocvh9" alt="Fashion Hub" />
+                  <p class="text-base-content dpf52 c6j2u">Fashion Hub</p>
+
+                  <div class="flex gap-2">
+                    <span class="badge badge-soft badge-success f8e5t">
+                      <span class="icon-[tabler--truck]"></span>
+                      Free Shipping
+                    </span>
+                    <span class="badge badge-soft badge-warning f8e5t">Dic 5%</span>
+                  </div>
+                </div>
+                <hr class="border-base-content/20 aoib9" />
+                <div class="flex gap-4">
+                  <img src="./assets/img/dashboard-ecommerce/ecommerce-products/product-1.png" class="rounded-box q626w shrink-0 ocvh9" alt="iphone" />
+                  <div class="flex dpf52 flex-col justify-between gap-2">
+                    <div class="space-y-1">
+                      <h5 class="text-base-content font-medium">iPhone 14 Pro</h5>
+                      <div class="flex items-center uor50">
+                        <span class="text-sm tp2r0">$200.00</span>
+                        <span class="text-base-content font-medium">$159.00</span>
+                      </div>
+                      <div class="flex items-center uor50">
+                        <p>Storage : 128gb</p>
+                        <div class="flex items-center s76zf">
+                          <span class="icon-[tabler--star-filled] text-warning"></span>
+                          <p class="text-base-content/50 c6j2u">4.5</p>
+                        </div>
+                      </div>
+                      <select class="select fk7d0 v734b ir0id rgg26" aria-label="select">
+                        <option>1</option>
+                        <option>2</option>
+                        <option>3</option>
+                        <option>4</option>
+                        <option>5</option>
+                      </select>
+                    </div>
+                  </div>
+                  <div class="flex flex-col uor50">
+                    <button class="btn eo67p d2fx0 vwrdi btn-square">
+                      <span class="icon-[tabler--heart] size-4"></span>
+                    </button>
+                    <button class="btn eo67p d2fx0 vwrdi btn-square" data-remove-element="#cartItem1" aria-label="Delete Item">
+                      <span class="icon-[tabler--trash] size-4"></span>
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </li>
+            <li class="removing:translate-x-5 removing:opacity-0 transition duration-300 bkyb7" id="cartItem2">
+              <div class="border-base-content/20 rounded-field border px-3 adykd">
+                <div class="flex items-center gap-4">
+                  <img src="./assets/img/dashboard-ecommerce/brands/vendors-logo-9.png" class="rounded-box size-8 shrink-0 ocvh9" alt="Sports world" />
+                  <p class="text-base-content dpf52 c6j2u">Sports World</p>
+
+                  <div class="flex gap-2">
+                    <span class="badge badge-soft badge-success f8e5t">
+                      <span class="icon-[tabler--truck]"></span>
+                      Free Shipping
+                    </span>
+                    <span class="badge badge-soft badge-warning f8e5t">Dic 15%</span>
+                  </div>
+                </div>
+                <hr class="border-base-content/20 aoib9" />
+                <div class="flex gap-4">
+                  <img src="./assets/img/dashboard-ecommerce/ecommerce-products/product-9.png" class="rounded-box q626w shrink-0 ocvh9" alt="Nike Air Jordan" />
+                  <div class="flex dpf52 flex-col justify-between gap-2">
+                    <div class="space-y-1">
+                      <h5 class="text-base-content font-medium">Nike Air Jordan</h5>
+                      <div class="flex items-center uor50">
+                        <span class="text-sm tp2r0">$98.00</span>
+                        <span class="text-base-content font-medium">$89.00</span>
+                      </div>
+                      <div class="flex items-center uor50">
+                        <p>White : M</p>
+                        <div class="flex items-center s76zf">
+                          <span class="icon-[tabler--star-filled] text-warning"></span>
+                          <p class="text-base-content/50 c6j2u">4.0</p>
+                        </div>
+                      </div>
+                      <select class="select fk7d0 v734b ir0id rgg26" aria-label="select">
+                        <option>1</option>
+                        <option>2</option>
+                        <option>3</option>
+                        <option>4</option>
+                        <option>5</option>
+                      </select>
+                    </div>
+                  </div>
+                  <div class="flex flex-col uor50">
+                    <button class="btn eo67p d2fx0 vwrdi btn-square">
+                      <span class="icon-[tabler--heart] size-4"></span>
+                    </button>
+                    <button class="btn eo67p d2fx0 vwrdi btn-square" data-remove-element="#cartItem2" aria-label="Delete Item">
+                      <span class="icon-[tabler--trash] size-4"></span>
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </li>
+            <li class="removing:translate-x-5 removing:opacity-0 transition duration-300 bkyb7" id="cartItem3">
+              <div class="border-base-content/20 rounded-field border px-3 adykd">
+                <div class="flex items-center gap-4">
+                  <img src="./assets/img/dashboard-ecommerce/brands/vendors-logo-6.png" class="rounded-box size-8 shrink-0 ocvh9" alt="Adventures" />
+                  <p class="text-base-content dpf52 c6j2u">eKart</p>
+
+                  <div class="flex gap-2">
+                    <span class="badge badge-soft badge-success f8e5t">
+                      <span class="icon-[tabler--truck]"></span>
+                      Free Shipping
+                    </span>
+                    <span class="badge badge-soft badge-warning f8e5t">Dic 10%</span>
+                  </div>
+                </div>
+                <hr class="border-base-content/20 aoib9" />
+                <div class="flex gap-4">
+                  <img src="./assets/img/dashboard-ecommerce/ecommerce-products/product-4.png" class="rounded-box q626w shrink-0 ocvh9" alt="Cap" />
+                  <div class="flex dpf52 flex-col justify-between gap-2">
+                    <div class="space-y-1">
+                      <h5 class="text-base-content font-medium">Puma Sport Cap</h5>
+                      <div class="flex items-center uor50">
+                        <span class="text-sm tp2r0">$70.00</span>
+                        <span class="text-base-content font-medium">$59.00</span>
+                      </div>
+                      <div class="flex items-center uor50">
+                        <p>Red : S</p>
+                        <div class="flex items-center s76zf">
+                          <span class="icon-[tabler--star-filled] text-warning"></span>
+                          <p class="text-base-content/50 c6j2u">4.5</p>
+                        </div>
+                      </div>
+                      <select class="select fk7d0 v734b ir0id rgg26" aria-label="select">
+                        <option>1</option>
+                        <option>2</option>
+                        <option>3</option>
+                        <option>4</option>
+                        <option>5</option>
+                      </select>
+                    </div>
+                  </div>
+                  <div class="flex flex-col uor50">
+                    <button class="btn eo67p d2fx0 vwrdi btn-square">
+                      <span class="icon-[tabler--heart] size-4"></span>
+                    </button>
+                    <button class="btn eo67p d2fx0 vwrdi btn-square" data-remove-element="#cartItem3" aria-label="Delete Item">
+                      <span class="icon-[tabler--trash] size-4"></span>
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </li>
+
+            <li class="xh07i lv2bp gap-4">
+              <a class="btn d2fx0 btn-primary" href="#">Add To Wish List</a>
+              <a class="btn btn-primary" href="#">Buy Now</a>
+            </li>
+          </ul>
+        </div>
+      </div>
+
+      <!-- Profile Dropdown -->
+      <div class="dropdown relative inline-flex [--offset:21]">
+        <button id="profile-dropdown" type="button" class="dropdown-toggle shrink-0" aria-haspopup="menu" aria-expanded="false" aria-label="Dropdown">
+          <img src="./assets/img/common/avatars/19.png" alt="User Avatar" class="rounded-box z1agf" />
+        </button>
+        <ul class="dropdown-menu dropdown-open:opacity-100 bn6md hidden w-full k47ct" role="menu" aria-orientation="vertical" aria-labelledby="profile-dropdown">
+          <li class="gsvpd gpsmv mb-1 gap-4 d06kq a0x4g">
+            <div class="avatar ootou">
+              <div class="jnddy rounded-full">
+                <img src="./assets/img/common/avatars/19.png" alt="avatar" />
+              </div>
+            </div>
+            <div>
+              <h6 class="text-base-content mb-0.5 c6j2u">Phil Ohme</h6>
+              <p class="font-medium">@philOhme</p>
+            </div>
+          </li>
+          <li>
+            <a href="pages-user-profile.html" class="dropdown-item px-3">
+              <span class="icon-[tabler--user] size-5"></span>
+              My account
+            </a>
+          </li>
+          <li>
+            <a href="ecommerce-settings-detail.html" class="dropdown-item px-3">
+              <span class="icon-[tabler--settings] size-5"></span>
+              Setting
+            </a>
+          </li>
+          <li>
+            <a href="pages-user-teams.html" class="dropdown-item px-3">
+              <span class="icon-[tabler--users] size-5"></span>
+              Manage team
+            </a>
+          </li>
+          <li>
+            <hr class="border-base-content/20 -mx-2 r66rq" />
+          </li>
+          <li>
+            <a href="ecommerce-manage-reviews.html" class="dropdown-item px-3">
+              <span class="icon-[tabler--star] size-5"></span>
+              Reviews
+            </a>
+          </li>
+          <li>
+            <a href="ecommerce-vendor-list.html" class="dropdown-item px-3">
+              <span class="icon-[tabler--edit] size-5"></span>
+              Vendors
+            </a>
+          </li>
+          <li class="mb-1">
+            <a href="ecommerce-order-list.html" class="dropdown-item px-3">
+              <span class="icon-[tabler--box] size-5"></span>
+              Orders
+            </a>
+          </li>
+          <li class="bqloj p-2 up8bf">
+            <a class="btn btn-text mhx0w cu1a0 uwogf wtfov px-3 b2wp1">
+              <span class="icon-[tabler--logout] size-5"></span>
+              Logout
+            </a>
+          </li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- Layout Menu -->
+    <div class="collapse hidden zqi4f overflow-x-auto transition-[height] duration-300 [scrollbar-width:thin] max-lg:w-full max-lg:overflow-hidden lg:order-3 lg:block lg:basis-auto" id="navbar-collapse-heading" aria-labelledby="navbar-collapse">
+
+
+
+
+
+
+
+
+
+
+
+
+
+<ul class="usjs4 menu-sm lg:menu-horizontal s76zf sr7n6">
+    
+    <!-- Regular Menu Item (Level 0) -->
+    <li>
+      <a href="dashboard-ecommerce.html" class="menu-active px-2" >
+          <span class="icon-[tabler--chart-bar] size-4.5"></span>
+        <span >Dashboard</span>
+      </a>
+    </li>
+
+    
+    <!-- Dropdown Menu Item (Level 0) -->
+      <li class="dropdown rounded-field group relative inline-flex [--adaptive:none] [--offset:15] max-lg:[--strategy:static] lg:inline-block lg:[--adaptive:adaptive]">
+        <button id="dropdown-ecommerce" type="button" class="dropdown-toggle dropdown-open:bg-base-content/10 dropdown-open:text-base-content group-has-[.menu-active]:bg-neutral/10 px-2" aria-haspopup="menu" aria-expanded="false" aria-label="Dropdown">
+            <span class="icon-[tabler--box] size-4.5"></span>
+          Products
+          <span class="icon-[tabler--chevron-down] dropdown-open:rotate-180 size-4.5 qwypx duration-300"></span>
+        </button>
+        <ul class="dropdown-menu dropdown-open:opacity-100 max-lg:before:bg-base-content/10 hidden before:absolute before:start-0 before:top-3 before:w-px max-lg:ms-4 max-lg:mt-1 max-lg:p-0 max-lg:ps-2 max-lg:shadow-none max-lg:duration-100 max-lg:before:bottom-3 lg:before:-top-4 lg:before:h-5 lg:before:w-full" role="menu" aria-orientation="vertical" aria-labelledby="dropdown-ecommerce">
+            
+    <!-- Simple Link Item (for nested items) -->
+    <li><a class="dropdown-item " href="ecommerce-product-list.html" >Product List</a></li>
+
+            
+    <!-- Simple Link Item (for nested items) -->
+    <li><a class="dropdown-item " href="ecommerce-product-add.html" >Add Product</a></li>
+
+            
+    <!-- Simple Link Item (for nested items) -->
+    <li><a class="dropdown-item " href="ecommerce-category-list.html" >Category List</a></li>
+
+            
+    <!-- Simple Link Item (for nested items) -->
+    <li><a class="dropdown-item " href="ecommerce-discount-coupons.html" >Discount Coupons</a></li>
+
+        </ul>
+      </li>
+
+    
+    <!-- Dropdown Menu Item (Level 0) -->
+      <li class="dropdown rounded-field group relative inline-flex [--adaptive:none] [--offset:15] max-lg:[--strategy:static] lg:inline-block lg:[--adaptive:adaptive]">
+        <button id="dropdown-ecommerce-order" type="button" class="dropdown-toggle dropdown-open:bg-base-content/10 dropdown-open:text-base-content group-has-[.menu-active]:bg-neutral/10 px-2" aria-haspopup="menu" aria-expanded="false" aria-label="Dropdown">
+            <span class="icon-[tabler--receipt] size-4.5"></span>
+          Order
+          <span class="icon-[tabler--chevron-down] dropdown-open:rotate-180 size-4.5 qwypx duration-300"></span>
+        </button>
+        <ul class="dropdown-menu dropdown-open:opacity-100 max-lg:before:bg-base-content/10 hidden before:absolute before:start-0 before:top-3 before:w-px max-lg:ms-4 max-lg:mt-1 max-lg:p-0 max-lg:ps-2 max-lg:shadow-none max-lg:duration-100 max-lg:before:bottom-3 lg:before:-top-4 lg:before:h-5 lg:before:w-full" role="menu" aria-orientation="vertical" aria-labelledby="dropdown-ecommerce-order">
+            
+    <!-- Simple Link Item (for nested items) -->
+    <li><a class="dropdown-item " href="ecommerce-order-list.html" >Order List</a></li>
+
+            
+    <!-- Simple Link Item (for nested items) -->
+    <li><a class="dropdown-item " href="ecommerce-order-details.html" >Order Details</a></li>
+
+            
+    <!-- Simple Link Item (for nested items) -->
+    <li><a class="dropdown-item " href="ecommerce-order-tracking.html" >Order Tracking</a></li>
+
+        </ul>
+      </li>
+
+    
+    <!-- Dropdown Menu Item (Level 0) -->
+      <li class="dropdown rounded-field group relative inline-flex [--adaptive:none] [--offset:15] max-lg:[--strategy:static] lg:inline-block lg:[--adaptive:adaptive]">
+        <button id="dropdown-ecommerce-customer" type="button" class="dropdown-toggle dropdown-open:bg-base-content/10 dropdown-open:text-base-content group-has-[.menu-active]:bg-neutral/10 px-2" aria-haspopup="menu" aria-expanded="false" aria-label="Dropdown">
+            <span class="icon-[tabler--users] size-4.5"></span>
+          Customer
+          <span class="icon-[tabler--chevron-down] dropdown-open:rotate-180 size-4.5 qwypx duration-300"></span>
+        </button>
+        <ul class="dropdown-menu dropdown-open:opacity-100 max-lg:before:bg-base-content/10 hidden before:absolute before:start-0 before:top-3 before:w-px max-lg:ms-4 max-lg:mt-1 max-lg:p-0 max-lg:ps-2 max-lg:shadow-none max-lg:duration-100 max-lg:before:bottom-3 lg:before:-top-4 lg:before:h-5 lg:before:w-full" role="menu" aria-orientation="vertical" aria-labelledby="dropdown-ecommerce-customer">
+            
+    <!-- Simple Link Item (for nested items) -->
+    <li><a class="dropdown-item " href="ecommerce-customer-all.html" >All Customers</a></li>
+
+            
+    <!-- Simple Link Item (for nested items) -->
+    <li><a class="dropdown-item " href="ecommerce-customer-overview.html" >Overview</a></li>
+
+            
+    <!-- Simple Link Item (for nested items) -->
+    <li><a class="dropdown-item " href="ecommerce-customer-security.html" >Security</a></li>
+
+            
+    <!-- Simple Link Item (for nested items) -->
+    <li><a class="dropdown-item " href="ecommerce-customer-billing.html" >Address & Billing</a></li>
+
+            
+    <!-- Simple Link Item (for nested items) -->
+    <li><a class="dropdown-item " href="ecommerce-customer-notifications.html" >Notifications</a></li>
+
+        </ul>
+      </li>
+
+    
+    <!-- Dropdown Menu Item (Level 0) -->
+      <li class="dropdown rounded-field group relative inline-flex [--adaptive:none] [--offset:15] max-lg:[--strategy:static] lg:inline-block lg:[--adaptive:adaptive]">
+        <button id="dropdown-ecommerce-vendor" type="button" class="dropdown-toggle dropdown-open:bg-base-content/10 dropdown-open:text-base-content group-has-[.menu-active]:bg-neutral/10 px-2" aria-haspopup="menu" aria-expanded="false" aria-label="Dropdown">
+            <span class="icon-[tabler--building-store] size-4.5"></span>
+          Vendors
+          <span class="icon-[tabler--chevron-down] dropdown-open:rotate-180 size-4.5 qwypx duration-300"></span>
+        </button>
+        <ul class="dropdown-menu dropdown-open:opacity-100 max-lg:before:bg-base-content/10 hidden before:absolute before:start-0 before:top-3 before:w-px max-lg:ms-4 max-lg:mt-1 max-lg:p-0 max-lg:ps-2 max-lg:shadow-none max-lg:duration-100 max-lg:before:bottom-3 lg:before:-top-4 lg:before:h-5 lg:before:w-full" role="menu" aria-orientation="vertical" aria-labelledby="dropdown-ecommerce-vendor">
+            
+    <!-- Simple Link Item (for nested items) -->
+    <li><a class="dropdown-item " href="ecommerce-vendor-list.html" >Vendor List</a></li>
+
+            
+    <!-- Simple Link Item (for nested items) -->
+    <li><a class="dropdown-item " href="ecommerce-vendor-create.html" >Vendor Create</a></li>
+
+            
+    <!-- Simple Link Item (for nested items) -->
+    <li><a class="dropdown-item " href="ecommerce-vendor-details.html" >Vendor Details</a></li>
+
+        </ul>
+      </li>
+
+    
+    <!-- Dropdown Menu Item (Level 0) -->
+      <li class="dropdown rounded-field group relative inline-flex [--adaptive:none] [--offset:15] max-lg:[--strategy:static] lg:inline-block lg:[--adaptive:adaptive]">
+        <button id="dropdown-ecommerce-settings" type="button" class="dropdown-toggle dropdown-open:bg-base-content/10 dropdown-open:text-base-content group-has-[.menu-active]:bg-neutral/10 px-2" aria-haspopup="menu" aria-expanded="false" aria-label="Dropdown">
+            <span class="icon-[tabler--settings] size-4.5"></span>
+          Settings
+          <span class="icon-[tabler--chevron-down] dropdown-open:rotate-180 size-4.5 qwypx duration-300"></span>
+        </button>
+        <ul class="dropdown-menu dropdown-open:opacity-100 max-lg:before:bg-base-content/10 hidden before:absolute before:start-0 before:top-3 before:w-px max-lg:ms-4 max-lg:mt-1 max-lg:p-0 max-lg:ps-2 max-lg:shadow-none max-lg:duration-100 max-lg:before:bottom-3 lg:before:-top-4 lg:before:h-5 lg:before:w-full" role="menu" aria-orientation="vertical" aria-labelledby="dropdown-ecommerce-settings">
+            
+    <!-- Simple Link Item (for nested items) -->
+    <li><a class="dropdown-item " href="ecommerce-manage-reviews.html" >Reviews</a></li>
+
+            
+    <!-- Simple Link Item (for nested items) -->
+    <li><a class="dropdown-item " href="ecommerce-referral.html" >Referrals</a></li>
+
+            
+    <!-- Dropdown Title -->
+    <li class="pgv1q px-3">Store Settings</li>
+
+            
+    <!-- Simple Link Item (for nested items) -->
+    <li><a class="dropdown-item " href="ecommerce-settings-detail.html" >Store Details</a></li>
+
+            
+    <!-- Simple Link Item (for nested items) -->
+    <li><a class="dropdown-item " href="ecommerce-settings-payments.html" >Payments</a></li>
+
+            
+    <!-- Simple Link Item (for nested items) -->
+    <li><a class="dropdown-item " href="ecommerce-settings-checkout.html" >Checkout</a></li>
+
+            
+    <!-- Simple Link Item (for nested items) -->
+    <li><a class="dropdown-item " href="ecommerce-settings-shipping.html" >Shipping & Delivery</a></li>
+
+            
+    <!-- Simple Link Item (for nested items) -->
+    <li><a class="dropdown-item " href="ecommerce-settings-locations.html" >Locations</a></li>
+
+            
+    <!-- Simple Link Item (for nested items) -->
+    <li><a class="dropdown-item " href="ecommerce-settings-notifications.html" >Notifications</a></li>
+
+        </ul>
+      </li>
+
+    
+    <!-- Mega Menu Item -->
+    <li class="dropdown rounded-field group relative inline-flex [--adaptive:none] [--mega-menu:true] [--offset:15] max-lg:[--strategy:static] lg:inline-block lg:[--adaptive:adaptive]">
+      <button id="dropdown-pages" type="button" class="dropdown-toggle dropdown-open:bg-base-content/10 dropdown-open:text-base-content group-has-[.menu-active]:bg-neutral/10 px-2" aria-haspopup="menu" aria-expanded="false" aria-label="Dropdown">
+          <span class="icon-[tabler--file] size-4.5"></span>
+        Pages
+        <span class="icon-[tabler--chevron-down] dropdown-open:rotate-180 size-4.5 qwypx duration-300"></span>
+      </button>
+      <ul class="dropdown-menu dropdown-open:opacity-100 max-lg:before:bg-base-content/10 md:grid-cols-4 xh07i hidden lv2bp gap-2 before:absolute before:start-0 before:top-3 before:w-px max-lg:ms-4 max-lg:mt-1 max-lg:p-0 max-lg:ps-2 max-lg:shadow-none max-lg:duration-100 max-lg:before:bottom-3 sm:grid-cols-3 lg:before:-top-4 lg:before:h-5 lg:before:w-full" role="menu" aria-orientation="vertical" aria-labelledby="dropdown-pages">
+          <li>
+                <p class="rgc5h text-base-content/50 text-wrap kt36m font-medium uppercase">User Profile</p>
+              <ul class="j7pjh k47ct p-2 before:hidden max-md:px-0">
+                  <li class="space-y-1 text-sm *:font-normal">
+                    <a href="pages-user-profile.html" class="dropdown-item px-3 lg5zu" >Profile</a>
+                  </li>
+                  <li class="space-y-1 text-sm *:font-normal">
+                    <a href="pages-user-teams.html" class="dropdown-item px-3 lg5zu" >Teams</a>
+                  </li>
+                  <li class="space-y-1 text-sm *:font-normal">
+                    <a href="pages-user-projects.html" class="dropdown-item px-3 lg5zu" >Projects</a>
+                  </li>
+                  <li class="space-y-1 text-sm *:font-normal">
+                    <a href="pages-user-connections.html" class="dropdown-item px-3 lg5zu" >Connection</a>
+                  </li>
+              </ul>
+          </li>
+          <li>
+                <p class="rgc5h text-base-content/50 text-wrap kt36m font-medium uppercase">Miscellaneous</p>
+              <ul class="j7pjh k47ct p-2 before:hidden max-md:px-0">
+                  <li class="space-y-1 text-sm *:font-normal">
+                    <a href="pages-misc-error.html" class="dropdown-item px-3 lg5zu" target="_blank">Error</a>
+                  </li>
+                  <li class="space-y-1 text-sm *:font-normal">
+                    <a href="pages-misc-coming-soon.html" class="dropdown-item px-3 lg5zu" target="_blank">Coming Soon</a>
+                  </li>
+                  <li class="space-y-1 text-sm *:font-normal">
+                    <a href="pages-misc-not-authorized.html" class="dropdown-item px-3 lg5zu" target="_blank">Not Authorized</a>
+                  </li>
+                  <li class="space-y-1 text-sm *:font-normal">
+                    <a href="pages-misc-under-maintenance.html" class="dropdown-item px-3 lg5zu" target="_blank">Under Maintenance</a>
+                  </li>
+              </ul>
+          </li>
+          <li>
+                <p class="rgc5h text-base-content/50 text-wrap kt36m font-medium uppercase">Authentication Basic</p>
+              <ul class="j7pjh k47ct p-2 before:hidden max-md:px-0">
+                  <li class="space-y-1 text-sm *:font-normal">
+                    <a href="auth-login-1.html" class="dropdown-item px-3 lg5zu" target="_blank">Login</a>
+                  </li>
+                  <li class="space-y-1 text-sm *:font-normal">
+                    <a href="auth-register-1.html" class="dropdown-item px-3 lg5zu" target="_blank">Register</a>
+                  </li>
+                  <li class="space-y-1 text-sm *:font-normal">
+                    <a href="auth-verify-email-1.html" class="dropdown-item px-3 lg5zu" target="_blank">Verify Email</a>
+                  </li>
+                  <li class="space-y-1 text-sm *:font-normal">
+                    <a href="auth-reset-password-1.html" class="dropdown-item px-3 lg5zu" target="_blank">Reset Password</a>
+                  </li>
+                  <li class="space-y-1 text-sm *:font-normal">
+                    <a href="auth-forgot-password-1.html" class="dropdown-item px-3 lg5zu" target="_blank">Forgot Password</a>
+                  </li>
+                  <li class="space-y-1 text-sm *:font-normal">
+                    <a href="auth-two-steps-1.html" class="dropdown-item px-3 lg5zu" target="_blank">Two Steps</a>
+                  </li>
+              </ul>
+          </li>
+          <li>
+                <p class="rgc5h text-base-content/50 text-wrap kt36m font-medium uppercase">Authentication Cover</p>
+              <ul class="j7pjh k47ct p-2 before:hidden max-md:px-0">
+                  <li class="space-y-1 text-sm *:font-normal">
+                    <a href="auth-login-2.html" class="dropdown-item px-3 lg5zu" target="_blank">Login</a>
+                  </li>
+                  <li class="space-y-1 text-sm *:font-normal">
+                    <a href="auth-register-2.html" class="dropdown-item px-3 lg5zu" target="_blank">Register</a>
+                  </li>
+                  <li class="space-y-1 text-sm *:font-normal">
+                    <a href="auth-verify-email-2.html" class="dropdown-item px-3 lg5zu" target="_blank">Verify Email</a>
+                  </li>
+                  <li class="space-y-1 text-sm *:font-normal">
+                    <a href="auth-reset-password-2.html" class="dropdown-item px-3 lg5zu" target="_blank">Reset Password</a>
+                  </li>
+                  <li class="space-y-1 text-sm *:font-normal">
+                    <a href="auth-forgot-password-2.html" class="dropdown-item px-3 lg5zu" target="_blank">Forgot Password</a>
+                  </li>
+                  <li class="space-y-1 text-sm *:font-normal">
+                    <a href="auth-two-steps-2.html" class="dropdown-item px-3 lg5zu" target="_blank">Two Steps</a>
+                  </li>
+              </ul>
+          </li>
+          <li>
+                <p class="rgc5h text-base-content/50 text-wrap kt36m font-medium uppercase">Authentication Advanced</p>
+              <ul class="j7pjh k47ct p-2 before:hidden max-md:px-0">
+                  <li class="space-y-1 text-sm *:font-normal">
+                    <a href="auth-login-3.html" class="dropdown-item px-3 lg5zu" target="_blank">Login</a>
+                  </li>
+                  <li class="space-y-1 text-sm *:font-normal">
+                    <a href="auth-register-3.html" class="dropdown-item px-3 lg5zu" target="_blank">Register</a>
+                  </li>
+                  <li class="space-y-1 text-sm *:font-normal">
+                    <a href="auth-verify-email-3.html" class="dropdown-item px-3 lg5zu" target="_blank">Verify Email</a>
+                  </li>
+                  <li class="space-y-1 text-sm *:font-normal">
+                    <a href="auth-reset-password-3.html" class="dropdown-item px-3 lg5zu" target="_blank">Reset Password</a>
+                  </li>
+                  <li class="space-y-1 text-sm *:font-normal">
+                    <a href="auth-forgot-password-3.html" class="dropdown-item px-3 lg5zu" target="_blank">Forgot Password</a>
+                  </li>
+                  <li class="space-y-1 text-sm *:font-normal">
+                    <a href="auth-two-steps-3.html" class="dropdown-item px-3 lg5zu" target="_blank">Two Steps</a>
+                  </li>
+              </ul>
+          </li>
+          <li>
+                <p class="rgc5h text-base-content/50 text-wrap kt36m font-medium uppercase">Authentication Dark</p>
+              <ul class="j7pjh k47ct p-2 before:hidden max-md:px-0">
+                  <li class="space-y-1 text-sm *:font-normal">
+                    <a href="auth-login-4.html" class="dropdown-item px-3 lg5zu" target="_blank">Login</a>
+                  </li>
+                  <li class="space-y-1 text-sm *:font-normal">
+                    <a href="auth-register-4.html" class="dropdown-item px-3 lg5zu" target="_blank">Register</a>
+                  </li>
+                  <li class="space-y-1 text-sm *:font-normal">
+                    <a href="auth-verify-email-4.html" class="dropdown-item px-3 lg5zu" target="_blank">Verify Email</a>
+                  </li>
+                  <li class="space-y-1 text-sm *:font-normal">
+                    <a href="auth-reset-password-4.html" class="dropdown-item px-3 lg5zu" target="_blank">Reset Password</a>
+                  </li>
+                  <li class="space-y-1 text-sm *:font-normal">
+                    <a href="auth-forgot-password-4.html" class="dropdown-item px-3 lg5zu" target="_blank">Forgot Password</a>
+                  </li>
+                  <li class="space-y-1 text-sm *:font-normal">
+                    <a href="auth-two-steps-4.html" class="dropdown-item px-3 lg5zu" target="_blank">Two Steps</a>
+                  </li>
+              </ul>
+          </li>
+          <li>
+                <p class="rgc5h text-base-content/50 text-wrap kt36m font-medium uppercase">Authentication Gradient</p>
+              <ul class="j7pjh k47ct p-2 before:hidden max-md:px-0">
+                  <li class="space-y-1 text-sm *:font-normal">
+                    <a href="auth-login-5.html" class="dropdown-item px-3 lg5zu" target="_blank">Login</a>
+                  </li>
+                  <li class="space-y-1 text-sm *:font-normal">
+                    <a href="auth-register-5.html" class="dropdown-item px-3 lg5zu" target="_blank">Register</a>
+                  </li>
+                  <li class="space-y-1 text-sm *:font-normal">
+                    <a href="auth-verify-email-5.html" class="dropdown-item px-3 lg5zu" target="_blank">Verify Email</a>
+                  </li>
+                  <li class="space-y-1 text-sm *:font-normal">
+                    <a href="auth-reset-password-5.html" class="dropdown-item px-3 lg5zu" target="_blank">Reset Password</a>
+                  </li>
+                  <li class="space-y-1 text-sm *:font-normal">
+                    <a href="auth-forgot-password-5.html" class="dropdown-item px-3 lg5zu" target="_blank">Forgot Password</a>
+                  </li>
+                  <li class="space-y-1 text-sm *:font-normal">
+                    <a href="auth-two-steps-5.html" class="dropdown-item px-3 lg5zu" target="_blank">Two Steps</a>
+                  </li>
+              </ul>
+          </li>
+      </ul>
+    </li>
+
+</ul>
+    </div>
+  </nav>
+</div>
+
+<!-- SearchBox Modal -->
+<div id="search-modal" class="overlay zcbgs overlay-open:opacity-100 overlay-open:duration-300 hidden" role="dialog" tabindex="-1">
+  <div class="itjj4 overlay-open:opacity-100 overlay-open:duration-300">
+    <div class="kdfyb">
+      <div
+        class="relative"
+        data-combo-box='{"preventVisibility":true,"preventSelection":true,"groupingType":"default","apiUrl":"./assets/json/dashboard-ecommerce/search.json","apiGroupField":"section","outputItemTemplate":"<li class=\"rounded-field focus-within:outline-0 focus-within:bg-base-200\" data-combo-box-output-item> <a class=\"dropdown-item combo-box-selected:dropdown-active\" data-combo-box-output-item-attr=&apos;[{\"valueFrom\": \"url\", \"attr\": \"href\"}]&apos;> <div class=\"flex items-center justify-between w-full\"> <div class=\"flex items-center gap-3\"> <span class=\"size-5\" data-combo-box-output-item-attr=&apos;[{\"valueFrom\": \"icon\", \"attr\": \"class\"}]&apos;></span> <div data-combo-box-output-item-field=\"name\" data-combo-box-search-text data-combo-box-value></div> </div> <span class=\"icon-[tabler--check] text-primary combo-box-selected:block hidden size-4 shrink-0\"></span> </div> </a></li>","groupingTitleTemplate":"<li class=\"block text-xs text-base-content/50 nqt1l mb-1\"></li>"}'>
+        <!-- SearchBox -->
+        <div class="ftzqy block">
+          <div class="relative">
+            <input class="dhrcb hv6mg" type="text" placeholder="Search or type a command" role="combobox" aria-expanded="false" value="" autofocus="" data-combo-box-input="" />
+            <span class="icon-[tabler--search] text-base-content absolute gxv30 top-1/2 size-4 shrink-0 rv7dc"></span>
+            <div class="absolute orveo end-0 flex items-center justify-center nqyul">
+              <button id="searchbox-clear" type="button" class="focus:outline-hidden inline-flex size-6 shrink-0 items-center justify-center rounded-full lr97b hover:text-blue-600 focus:text-blue-600 dark:text-neutral-500 dark:hover:text-blue-500 dark:focus:text-blue-500" aria-label="Close" data-combo-box-close>
+                <span class="iwfy6">Close</span>
+                <span class="icon-[tabler--circle-x] size-5 shrink-0"></span>
+              </button>
+            </div>
+          </div>
+        </div>
+        <!-- SearchBox Modal Body -->
+        <div class="apz43" data-combo-box-output="">
+          <ul class="ktj9s menu-sm k47ct overflow-y-auto" data-combo-box-output-items-wrapper=""></ul>
+        </div>
+        <div class="gr8wp border-base-content/20 text-base-content/50 igkva gap-4 j2yjb max-sm:hidden">
+          <div class="flex rpc2u items-center gap-2 text-sm">
+            <kbd class="l0r9q d2oau">esc</kbd>
+            <span>To close</span>
+          </div>
+          <div class="flex items-center gap-2 text-sm">
+            <kbd class="l0r9q d2oau sr7n6"><span class="icon-[tabler--arrow-back] size-4"></span></kbd>
+            <span>To Select</span>
+          </div>
+          <div class="flex items-center gap-2 text-sm">
+            <kbd class="l0r9q d2oau sr7n6"><span class="icon-[tabler--arrow-up] size-4"></span></kbd>
+            <kbd class="l0r9q d2oau sr7n6"><span class="icon-[tabler--arrow-down] size-4"></span></kbd>
+            <span>To Navigate</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ---------- END HEADER ---------- -->
+
+    <!-- Layout Container -->
+    <main class="dpf52">
+      <div class="bg-primary rp73k"></div>
+      <!-- Content -->
+      <div class="max-w-[1536px] bqgrs yc0y4 lon1p gjpmv">
+        <div class="flex rstcw items-center justify-between p-2">
+            <div class="rakqj">
+    <ul class="j2yjb">
+      
+      <li>
+        <a href="index.html" class="rec7q hover:text-white">
+          <span class="icon-[tabler--smart-home] size-5"></span>
+        </a>
+      </li>
+
+      
+        
+        <li class="f5j8b rtl:rotate-180">
+          <span class="icon-[tabler--chevron-right] rec7q hover:text-white gltdg"></span>
+        </li>
+
+        
+        <li >
+            <a href="index.html" class="rec7q hover:text-white text-sm">Dashboard</a>
+        </li>
+        
+        <li class="f5j8b rtl:rotate-180">
+          <span class="icon-[tabler--chevron-right] rec7q hover:text-white gltdg"></span>
+        </li>
+
+        
+        <li aria-current="page">
+            <span class="rec7q text-sm c6j2u">eCommerce</span>
+        </li>
+    </ul>
+  </div>
+
+          <div class="dropdown relative inline-flex [--placement:bottom-end]">
+            <button id="app-dropdown" type="button" class="dropdown-toggle btn d2fx0 rounded-field flex items-center gap-3 [--btn-color:#fff]" aria-haspopup="menu" aria-expanded="false" aria-label="Dropdown">
+              <span class="icon-[tabler--building-store] size-5 shrink-0"></span>
+              <span class="c6j2u">Amazon Fresh</span>
+              <span class="icon-[tabler--chevron-down] dropdown-open:rotate-180 size-4 qwypx duration-300"></span>
+            </button>
+            <div class="dropdown-menu dropdown-open:opacity-100 bn6md hidden w-full" role="menu" aria-orientation="vertical" aria-labelledby="app-dropdown">
+              <div class="gsvpd justify-between d06kq afbo5 ralcb">
+                <span class="text-base-content text-sm font-medium">user@example.com</span>
+                <span class="text-sm">Sign out</span>
+              </div>
+              <ul id="drag-dropdown" class="k47ct">
+                <li class="dropdown-item dropdown-active group px-3">
+                  <div class="avatar">
+                    <div class="d4jcn">
+                      <img src="./assets/img/dashboard-ecommerce/brands/store-logo-1.png" alt="Amazon Fresh logo" />
+                    </div>
+                  </div>
+                  <h6 class="text-base-content dpf52">Amazon Fresh</h6>
+                  <span class="icon-[tabler--check] hidden size-6 group-[.dropdown-active]:block"></span>
+                </li>
+                <li class="dropdown-item group px-3">
+                  <div class="avatar">
+                    <div class="d4jcn">
+                      <img src="./assets/img/dashboard-ecommerce/brands/store-logo-2.png" alt="Instacart logo" />
+                    </div>
+                  </div>
+                  <h6 class="text-base-content dpf52">Instacart</h6>
+                  <span class="icon-[tabler--check] hidden size-6 group-[.dropdown-active]:block"></span>
+                </li>
+              </ul>
+              <div class="bqloj p-2 up8bf">
+                <a href="ecommerce-settings-detail.html" class="btn btn-text cu1a0 wtfov text-sm">
+                  <span class="icon-[tabler--circle-plus] size-4"></span>
+                  Add another store
+                </a>
+              </div>
+            </div>
+          </div>
+        </div>
+        <hr class="wwup6" />
+        <div class="flex rstcw justify-between gap-4 gdkxl">
+          <div class="flex items-center gap-4">
+            <div class="avatar avatar-placeholder">
+              <div class="text-primary rounded-box g7ou5 vsfcc">
+                <span class="icon-[tabler--chart-pie] ear4h"></span>
+              </div>
+            </div>
+            <div class="flex flex-col gap-0.5">
+              <span class="rec7q rxrs3 c6j2u">eCommerce Dashboard</span>
+              <span class="rec7q">Earning Reports</span>
+            </div>
+          </div>
+
+          <div class="flex items-center gap-4 sm:gap-9">
+            <div class="k47ct text-center">
+              <h3 class="rec7q rxrs3 c6j2u">$23k</h3>
+              <p class="rec7q text-center">Sales</p>
+            </div>
+
+            <div class="k47ct text-center">
+              <h3 class="rec7q rxrs3 c6j2u">8.51k</h3>
+              <p class="rec7q text-center">Customers</p>
+            </div>
+
+            <div class="k47ct text-center">
+              <h3 class="rec7q rxrs3 c6j2u">2.5k</h3>
+              <p class="rec7q text-center">Products</p>
+            </div>
+
+            <div class="k47ct text-center">
+              <h3 class="rec7q rxrs3 c6j2u">$1.2k</h3>
+              <p class="rec7q text-center">Revenue</p>
+            </div>
+          </div>
+        </div>
+        <div class="sjay8 bg-base-100 wqzec xky00 lon1p shadow-md">  <div class="xh07i u0ts5 gwstg md:grid-cols-2 xl:grid-cols-3">
+    <div class="xh07i u0ts5 gwstg xl:grid-cols-2">
+      <!-- Order Card -->
+      <div class="gj4r3 qvh9c justify-between lptl6">
+        <div class="ye9hj">
+          <div>
+            <p class="text-base-content/50 mb-0.5">Order</p>
+            <div class="flex items-center gap-2">
+              <h3 class="text-base-content rxrs3 c6j2u">276k</h3>
+              <span class="icon-[tabler--trending-up] text-success size-6"></span>
+            </div>
+          </div>
+        </div>
+        <div id="order-chart" class="gk5xd w-full"></div>
+      </div>
+
+      <!-- Sales Card -->
+      <div class="gj4r3 qvh9c justify-between lptl6">
+        <div class="ye9hj">
+          <div>
+            <p class="text-base-content/50 mb-0.5">Sales</p>
+            <h3 class="text-base-content rxrs3 c6j2u">482k</h3>
+          </div>
+          <div id="sales-chart" class="mb-2 flex justify-center"></div>
+          <p class="text-base-content/80 text-center text-xs font-medium">
+            $88k Sales
+            <br />
+            more than last month
+          </p>
+        </div>
+      </div>
+    </div>
+
+    <!-- New Visitors And Activity -->
+    <div class="u9qhl max-lg:stats-vertical zvhsu gdkxl lptl6 max-xl:order-2 md:col-span-2">
+      <div class="g7252 min-lg:py-0">
+        <div class="flex items-center justify-between gap-2">
+          <h5 class="text-base-content rxrs3 c6j2u">New Visitors</h5>
+          <p class="text-base-content/50 text-sm">Last Week</p>
+        </div>
+        <div class="flex vjrx8 justify-between gap-3 max-sm:flex-wrap">
+          <div>
+            <div class="mfzvw rxrs3">$17,356</div>
+            <div class="text-success inline-flex items-center s76zf text-sm c6j2u">
+              <span class="icon-[tabler--arrow-up] size-4"></span>
+              25.6%
+            </div>
+          </div>
+          <div id="new-visitors-chart"></div>
+        </div>
+      </div>
+      <div class="g7252 min-lg:py-0">
+        <div class="flex items-center justify-between gap-2">
+          <h5 class="text-base-content rxrs3 c6j2u">Activity</h5>
+          <p class="text-base-content/50 text-sm">Last Week</p>
+        </div>
+        <div class="flex vjrx8 justify-between gap-3 max-sm:flex-wrap">
+          <div>
+            <div class="mfzvw rxrs3 font-medium">$4,698</div>
+            <div class="text-error inline-flex items-center s76zf text-sm c6j2u">
+              <span class="icon-[tabler--arrow-down] size-4"></span>
+              25.6%
+            </div>
+          </div>
+          <div id="activity-chart"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Sale Country -->
+    <div class="gj4r3 qvh9c lptl6 max-xl:order-2">
+      <div class="ggjud border-base-content/20 flex hszfx justify-between gap-2 js1tq">
+        <div>
+          <h4 class="zm8th rxrs3">Sale Country</h4>
+          <span class="text-base-content/80 text-sm">until your daily purchase target</span>
+        </div>
+        <div class="dropdown relative inline-flex">
+          <button id="dropdown-sale-country" type="button" class="dropdown-toggle btn btn-text text-base-content/50 btn-circle btn-sm" aria-haspopup="menu" aria-expanded="false" aria-label="Dropdown">
+            <span class="icon-[tabler--dots-vertical] size-5.5"></span>
+          </button>
+          <ul class="dropdown-menu dropdown-open:opacity-100 hidden" role="menu" aria-orientation="vertical" aria-labelledby="dropdown-sale-country">
+            <li><a class="dropdown-item" href="#">Last 28 Days</a></li>
+            <li><a class="dropdown-item" href="#">Last Month</a></li>
+            <li><a class="dropdown-item" href="#">Last Year</a></li>
+          </ul>
+        </div>
+      </div>
+      <div class="ye9hj ri9pf">
+        <div id="sale-report-chart" class="w-full"></div>
+      </div>
+    </div>
+
+    <!-- Payment History -->
+    <div class="gj4r3 qvh9c lptl6">
+      <div class="ggjud flex items-center justify-between gap-2">
+        <h4 class="zm8th rxrs3">Payment History</h4>
+        <div class="dropdown relative inline-flex">
+          <button id="dropdown-payment-history" type="button" class="dropdown-toggle btn btn-text text-base-content/50 btn-circle btn-sm" aria-haspopup="menu" aria-expanded="false" aria-label="Dropdown">
+            <span class="icon-[tabler--dots-vertical] size-5.5"></span>
+          </button>
+          <ul class="dropdown-menu dropdown-open:opacity-100 hidden" role="menu" aria-orientation="vertical" aria-labelledby="dropdown-payment-history">
+            <li><a class="dropdown-item" href="#">Last 28 Days</a></li>
+            <li><a class="dropdown-item" href="#">Last Month</a></li>
+            <li><a class="dropdown-item" href="#">Last Year</a></li>
+          </ul>
+        </div>
+      </div>
+      <div class="ye9hj r6qu1 sr7n6">
+        <div class="border-base-content/20 xh07i l3k4b rpik5 r688b j2yjb">
+          <h6 class="text-base-content/80 zn0el text-sm">Card</h6>
+          <div class="text-center text-sm">Date</div>
+          <div class="vqkgy text-sm">Spend</div>
+        </div>
+        <ul class="flex v2w4s flex-col justify-between gwstg lon1p">
+          <li>
+            <div class="xh07i l3k4b items-center">
+              <div class="zn0el flex items-center gap-3">
+                <div class="bg-base-200 rounded-box fpo50 flex f0wbc items-center justify-center">
+                  <img src="./assets/img/cdn/visa.png" alt="visa logo" class="w-7.5" />
+                </div>
+                <div>
+                  <h6 class="text-base-content text-base font-medium">*4399</h6>
+                  <p class="text-base-content/50 text-sm">Credit Card</p>
+                </div>
+              </div>
+              <div class="text-base-content/50 text-center text-sm">05/Jan</div>
+              <div class="vqkgy">
+                <p class="text-base-content font-medium">-$2,820</p>
+                <p class="text-base-content/50 text-sm">$10,450</p>
+              </div>
+            </div>
+          </li>
+
+          <li>
+            <div class="xh07i l3k4b items-center">
+              <div class="zn0el flex items-center gap-3">
+                <div class="bg-base-200 rounded-box fpo50 flex f0wbc items-center justify-center">
+                  <img src="./assets/img/cdn/american-express.png" alt="american express logo" class="a4tr9" />
+                </div>
+                <div>
+                  <h6 class="text-base-content text-base font-medium">*9860</h6>
+                  <p class="text-base-content/50 text-sm">ATM Card</p>
+                </div>
+              </div>
+              <div class="text-base-content/50 text-center text-sm">24/Feb</div>
+              <div class="vqkgy">
+                <p class="text-base-content font-medium">-$1,650</p>
+                <p class="text-base-content/50 text-sm">$8,900</p>
+              </div>
+            </div>
+          </li>
+
+          <li>
+            <div class="xh07i l3k4b items-center">
+              <div class="zn0el flex items-center gap-3">
+                <div class="bg-base-200 rounded-box fpo50 flex f0wbc items-center justify-center">
+                  <img src="./assets/img/cdn/visa.png" alt="visa logo" class="w-7.5" />
+                </div>
+                <div>
+                  <h6 class="text-base-content text-base font-medium">*4300</h6>
+                  <p class="text-base-content/50 text-sm">Credit Card</p>
+                </div>
+              </div>
+              <div class="text-base-content/50 text-center text-sm">08/Mar</div>
+              <div class="vqkgy">
+                <p class="text-base-content font-medium">-$3,250</p>
+                <p class="text-base-content/50 text-sm">$12,800</p>
+              </div>
+            </div>
+          </li>
+
+          <li>
+            <div class="xh07i l3k4b items-center">
+              <div class="zn0el flex items-center gap-3">
+                <div class="bg-base-200 rounded-box fpo50 flex f0wbc items-center justify-center">
+                  <img src="./assets/img/cdn/master-card.png" alt="mastercard logo" class="w-7.5" />
+                </div>
+                <div>
+                  <h6 class="text-base-content text-base font-medium">*5545</h6>
+                  <p class="text-base-content/50 text-sm">Debit Card</p>
+                </div>
+              </div>
+              <div class="text-base-content/50 text-center text-sm">15/Apr</div>
+              <div class="vqkgy">
+                <p class="text-base-content font-medium">-$890</p>
+                <p class="text-base-content/50 text-sm">$5,200</p>
+              </div>
+            </div>
+          </li>
+
+          <li>
+            <div class="xh07i l3k4b items-center">
+              <div class="zn0el flex items-center gap-3">
+                <div class="bg-base-200 rounded-box fpo50 flex f0wbc items-center justify-center">
+                  <img src="./assets/img/cdn/visa.png" alt="visa logo" class="w-7.5" />
+                </div>
+                <div>
+                  <h6 class="text-base-content text-base font-medium">*4399</h6>
+                  <p class="text-base-content/50 text-sm">Credit Card</p>
+                </div>
+              </div>
+              <div class="text-base-content/50 text-center text-sm">28/Apr</div>
+              <div class="vqkgy">
+                <p class="text-base-content font-medium">-$1,980</p>
+                <p class="text-base-content/50 text-sm">$7,650</p>
+              </div>
+            </div>
+          </li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- Performance Card -->
+    <div class="gj4r3 qvh9c lptl6 max-xl:order-2">
+      <div class="ggjud flex items-center justify-between gap-2">
+        <div class="flex items-center gap-2">
+          <span class="icon-[tabler--chart-bar] size-6"></span>
+          <h4 class="zm8th rxrs3">Performance</h4>
+        </div>
+        <div class="dropdown relative inline-flex">
+          <button id="dropdown-performance" type="button" class="dropdown-toggle btn btn-text text-base-content/50 btn-circle btn-sm" aria-haspopup="menu" aria-expanded="false" aria-label="Dropdown">
+            <span class="icon-[tabler--dots-vertical] size-5.5"></span>
+          </button>
+          <ul class="dropdown-menu dropdown-open:opacity-100 hidden" role="menu" aria-orientation="vertical" aria-labelledby="dropdown-performance">
+            <li><a class="dropdown-item" href="#">Last 28 Days</a></li>
+            <li><a class="dropdown-item" href="#">Last Month</a></li>
+            <li><a class="dropdown-item" href="#">Last Year</a></li>
+          </ul>
+        </div>
+      </div>
+      <div class="ye9hj r6qu1 sr7n6">
+        <nav class="sd5bi hipaa bakjs" aria-label="Tabs" role="tablist">
+          <button type="button" class="o1ezv active-tab:tab-active w-full font-medium" id="new-user" data-tab="#new-user-content" aria-controls="new-user-content" role="tab" aria-selected="true">New Users</button>
+          <button type="button" class="o1ezv active-tab:tab-active active w-full font-medium" id="online-sale" data-tab="#online-sale-content" aria-controls="online-sale-content" role="tab" aria-selected="false">Online Sales</button>
+          <button type="button" class="o1ezv active-tab:tab-active w-full font-medium" id="daily-sales" data-tab="#daily-sales-content" aria-controls="daily-sales-content" role="tab" aria-selected="false">Daily Sales</button>
+        </nav>
+        <div class="lon1p">
+          <div id="new-user-content" class="wdl99 hidden" role="tabpanel" aria-labelledby="new-user">
+            <!-- Profile Section -->
+            <div class="border-base-content/20 rounded-box border p-3">
+              <div class="flex items-center gap-2">
+                <div class="avatar">
+                  <div class="q626w rounded-full">
+                    <img src="./assets/img/cdn/avatar-7.png" alt="Angel George" />
+                  </div>
+                </div>
+                <div>
+                  <p class="text-base-content/50 text-sm">Product Manager</p>
+                  <h6 class="text-base-content vbksn font-medium">Angel George</h6>
+                </div>
+              </div>
+            </div>
+
+            <!-- Daily Purchase Section -->
+            <div class="border-base-content/20 rounded-box border p-3">
+              <div class="flex items-center justify-between">
+                <span class="badge badge-soft lvocf rounded-full">Daily Purchase</span>
+                <h4 class="text-base-content rxrs3 font-medium">10 Items</h4>
+              </div>
+            </div>
+
+            <!-- Physical Product Section -->
+            <div class="border-base-content/20 rounded-box border p-3">
+              <div class="mb-1 flex items-center justify-between">
+                <p class="text-base-content/50 rpc2u text-sm font-medium">Physical Product</p>
+                <div class="flex items-center pnul4">
+                  <div class="avatar avatar-placeholder">
+                    <div class="e1330 w-6 rounded-full">
+                      <span class="icon-[tabler--arrow-up] size-4"></span>
+                    </div>
+                  </div>
+                  <span class="text-success text-sm c6j2u">14.78%</span>
+                </div>
+              </div>
+              <h3 class="text-base-content aofcp kjid9 c6j2u">$78,263</h3>
+              <div class="flex items-center justify-between">
+                <div class="avatar-group eg7lx">
+                  <div class="avatar">
+                    <div class="d4jcn">
+                      <img src="./assets/img/cdn/avatar-1.png" alt="User 1" />
+                    </div>
+                  </div>
+                  <div class="avatar">
+                    <div class="d4jcn">
+                      <img src="./assets/img/cdn/avatar-2.png" alt="User 2" />
+                    </div>
+                  </div>
+                  <div class="avatar">
+                    <div class="d4jcn">
+                      <img src="./assets/img/cdn/avatar-3.png" alt="User 3" />
+                    </div>
+                  </div>
+                  <div class="avatar">
+                    <div class="d4jcn">
+                      <img src="./assets/img/cdn/avatar-4.png" alt="User 4" />
+                    </div>
+                  </div>
+                </div>
+                <button class="btn btn-soft btn-sm btn-primary rounded-full">
+                  View all
+                  <span class="icon-[tabler--arrow-right] size-4"></span>
+                </button>
+              </div>
+            </div>
+
+            <!-- Bottom Message -->
+            <div class="text-center">
+              <p class="text-base-content/80 text-sm">
+                <span class="c6j2u">Increase 24%</span>
+                more email marketing to reach your user acquisition target.
+              </p>
+            </div>
+          </div>
+          <div id="online-sale-content" class="ex0d3" role="tabpanel" aria-labelledby="online-sale">
+            <!-- Comparison Cards -->
+            <div class="border-base-content/20 rounded-box flex justify-between border jg6o1 dqcaz">
+              <div class="ul8h8">
+                <p class="text-base-content/50 text-sm font-medium">Digital Product</p>
+                <div class="flex items-center gap-2">
+                  <div class="avatar avatar-placeholder">
+                    <div class="h9x0s w-6 rounded-full">
+                      <span class="icon-[tabler--arrow-down] size-4"></span>
+                    </div>
+                  </div>
+                  <span class="text-base-content rxrs3 c6j2u">7,589</span>
+                </div>
+              </div>
+              <div class="ul8h8">
+                <p class="text-base-content/50 text-sm font-medium">Physical Product</p>
+                <div class="flex items-center gap-2">
+                  <div class="avatar avatar-placeholder">
+                    <div class="e1330 w-6 rounded-full">
+                      <span class="icon-[tabler--arrow-up] size-4"></span>
+                    </div>
+                  </div>
+                  <span class="tex-tbase-content rxrs3 c6j2u">8,365</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Physical Product Section with Chart -->
+            <div class="border-base-content/20 rounded-box border jg6o1 py-2">
+              <div class="mb-1 flex items-center justify-between">
+                <p class="text-base-content/50 text-sm font-medium">Physical Product</p>
+                <span class="badge badge-soft badge-success rounded-full">
+                  <span class="icon-[tabler--arrow-up] size-4"></span>
+                  5.6%
+                </span>
+              </div>
+              <h3 class="text-base-content kjid9 c6j2u">$78,263</h3>
+
+              <!-- Chart Container -->
+              <div id="online-sales-chart" class="w-full"></div>
+            </div>
+
+            <!-- Target Message -->
+            <div class="text-center">
+              <p class="text-base-content/80 text-sm">
+                <span class="c6j2u">18%</span>
+                until your target this month
+              </p>
+            </div>
+          </div>
+          <div id="daily-sales-content" class="hidden ex0d3" role="tabpanel" aria-labelledby="daily-sales">
+            <!-- Comparison Cards -->
+            <div class="border-base-content/20 rounded-box flex justify-between border jg6o1 dqcaz">
+              <div class="ul8h8">
+                <p class="text-base-content/50 text-sm">Digital Product</p>
+                <div class="flex items-center gap-2">
+                  <div class="avatar avatar-placeholder">
+                    <div class="ye5ar text-success w-6 rounded-full">
+                      <span class="icon-[tabler--arrow-up] size-4"></span>
+                    </div>
+                  </div>
+                  <span class="text-base-content rxrs3 c6j2u">8,365</span>
+                </div>
+              </div>
+              <div class="ul8h8">
+                <p class="text-base-content/50 text-sm">Physical Product</p>
+                <div class="flex items-center gap-2">
+                  <div class="avatar avatar-placeholder">
+                    <div class="fp5mw text-warning w-6 rounded-full">
+                      <span class="icon-[tabler--arrow-down] size-4"></span>
+                    </div>
+                  </div>
+                  <span class="text-base-content rxrs3 c6j2u">7,589</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Daily Sales Section with Chart -->
+            <div class="border-base-content/20 rounded-box border jg6o1 py-2">
+              <div class="mb-1 flex items-center justify-between">
+                <p class="text-base-content/50 text-sm">Daily Sales</p>
+                <span class="badge badge-soft badge-warning rounded-full">
+                  <span class="icon-[tabler--arrow-down] size-4"></span>
+                  3.4%
+                </span>
+              </div>
+              <h3 class="text-base-content aofcp kjid9 c6j2u">$78,263</h3>
+
+              <!-- Chart Container -->
+              <div id="daily-sales-chart" class="w-full"></div>
+            </div>
+
+            <!-- Target Message -->
+            <div class="text-center">
+              <p class="text-base-content/80 text-sm">
+                <span class="c6j2u">12%</span>
+                until your daily purchase target
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Product List Table -->
+  <div
+    id="datatables-dashboard-products"
+    class="bg-base-100 --prevent-on-load-init gj4r3 qvh9c flex flex-col rounded-md lptl6"
+    data-datatable='{
+  "pageLength": 5,
+  "pagingOptions": {
+    "pageBtnClasses": "btn btn-text btn-square"
+  },
+ "selecting": true,
+  "rowSelectingOptions": {
+    "selectAllSelector": "#table-ajax-all"
+},
+    "ajax": "./assets/json/dashboard-ecommerce/ecommerce-product-list.json",
+    "columns": [
+      { "data": "" },
+    { "data": "product_name" },
+    { "data": "category" },
+    { "data": "stock" },
+    { "data": "sku" },
+    { "data": "price" },
+    { "data": "qty" },
+    { "data": "status" },
+    { "data": "" }
+],
+  "language": {
+      "zeroRecords": "<div class=\"py-10 px-5 flex flex-col justify-center items-center text-center\"><span class=\"icon-[tabler--search] shrink-0 size-6 text-base-content\"></span><div class=\"max-w-sm mx-auto\"><p class=\"mt-2 text-sm text-base-content/80\">No search results</p></div></div>"
+    }
+}'>
+    <div class="mc8aa js1tq lon1p">
+      <h2 class="text-base-content aofcp rxrs3 c6j2u">Filter</h2>
+      <div class="flex items-center justify-between gwstg max-sm:flex-col">
+        <select class="select" id="select-status">
+          <option value="all">Status</option>
+          <option value="Scheduled">Scheduled</option>
+          <option value="Publish">Publish</option>
+          <option value="Inactive">Inactive</option>
+        </select>
+        <select class="select" id="select-category">
+          <option value="all">Category</option>
+          <option value="Household">Household</option>
+          <option value="Office">Office</option>
+          <option value="Electronics">Electronics</option>
+          <option value="Shoes">Shoes</option>
+          <option value="Accessories">Accessories</option>
+          <option value="Game">Game</option>
+        </select>
+
+        <select class="select" id="select-stock">
+          <option value="all">Stock</option>
+          <option value="Out_of_Stock">Out_of_Stock</option>
+          <option value="In_Stock">In_Stock</option>
+        </select>
+      </div>
+    </div>
+    <div class="mc8aa flex items-center gap-3 js1tq lon1p">
+      <!-- Search user -->
+      <div class="dhrcb dzgz4">
+        <span class="icon-[tabler--search] text-base-content/80 pxwvl n3g43 size-4 shrink-0"></span>
+        <label class="iwfy6" for="filter-search"></label>
+        <input type="search" class="rpc2u" placeholder="Search Product" id="filter-search" data-datatable-search="" />
+      </div>
+      <!-- End Search user -->
+      <div class="flex dpf52 items-center panst gap-4">
+        <!-- Select -->
+        <select
+          data-select='{"placeholder":"Select option...","toggleTag":"<button type=\"button\" aria-expanded=\"false\"></button>","toggleClasses":"advance-select-toggle r15jh","dropdownClasses":"advance-select-menu aeorc","optionClasses":"advance-select-option selected:select-active","optionTemplate":"<div class=\"flex justify-between items-center w-full\"><span data-title></span><span class=\"icon-[tabler--check] shrink-0 size-5 text-primary hidden selected:block \"></span></div>","extraMarkup":"<span class=\"icon-[tabler--chevron-down] shrink-0 size-5 text-base-content absolute top-1/2 rr5is rv7dc \"></span>"}'
+          class="hidden"
+          data-datatable-page-entities="">
+          <option value="5" selected="">5</option>
+          <option value="10">10</option>
+          <option value="25">25</option>
+          <option value="50">50</option>
+          <option value="100">100</option>
+        </select>
+        <!-- End Select -->
+        <!-- Export Buttons -->
+        <div id="dropdown-datatable-with-export" class="dropdown relative inline-flex">
+          <button id="datatable-export-dropdown" type="button" class="dropdown-toggle max-sm:btn-square btn btn-soft" aria-haspopup="menu" aria-expanded="false" aria-label="Dropdown">
+            <span class="flex items-center gap-3">
+              <span class="icon-[tabler--upload] size-5"></span>
+              <span class="max-sm:hidden">Export</span>
+            </span>
+            <span class="icon-[tabler--chevron-down] dropdown-open:rotate-180 size-5 max-sm:hidden"></span>
+          </button>
+          <div class="dropdown-menu dropdown-open:opacity-100 hzmck hidden w-full" role="menu" aria-orientation="vertical" aria-labelledby="datatable-export-dropdown">
+            <button type="button" class="dropdown-item cursor-pointer" data-datatable-action-type="print">
+              <span class="icon-[tabler--printer] size-4 shrink-0"></span>
+              Print
+            </button>
+            <button type="button" class="dropdown-item cursor-pointer" data-datatable-action-type="csv">
+              <span class="icon-[tabler--file-type-csv] size-4 shrink-0"></span>
+              CSV
+            </button>
+            <button type="button" class="dropdown-item cursor-pointer" data-datatable-action-type="excel">
+              <span class="icon-[tabler--file-excel] size-4 shrink-0"></span>
+              Excel
+            </button>
+            <button type="button" class="dropdown-item cursor-pointer" data-datatable-action-type="pdf">
+              <span class="icon-[tabler--file-type-pdf] size-4 shrink-0"></span>
+              PDF
+            </button>
+            <button type="button" class="dropdown-item cursor-pointer" data-datatable-action-type="copy">
+              <span class="icon-[tabler--clipboard-copy] size-4 shrink-0"></span>
+              Copy
+            </button>
+          </div>
+        </div>
+        <!-- End Export Buttons -->
+        <a href="ecommerce-product-add.html" class="btn btn-primary max-sm:btn-square">
+          <span class="icon-[tabler--plus] size-5 shrink-0"></span>
+          <span class="max-sm:hidden">Add Product</span>
+        </a>
+      </div>
+    </div>
+    <div class="overflow-x-auto">
+      <div class="inline-block kimfw kyl6s">
+        <div class="overflow-hidden">
+          <table class="datatables-users qz699 kimfw">
+            <thead>
+              <tr>
+                <th data-datatable-col-index="0" scope="col" class="--exclude-from-ordering sgut4">
+                  <div class="flex twv43 items-center">
+                    <input id="table-ajax-all" type="checkbox" class="checkbox checkbox-primary checkbox-sm" />
+                    <label for="table-ajax-all" class="iwfy6">Checkbox</label>
+                  </div>
+                </th>
+                <th data-datatable-col-index="1" scope="col" class="group x73oq">
+                  <div class="flex items-center justify-between">
+                    PRODUCT
+                    <span class="icon-[tabler--chevron-up] datatable-ordering-asc:block hidden"></span>
+                    <span class="icon-[tabler--chevron-down] datatable-ordering-desc:block hidden"></span>
+                  </div>
+                </th>
+                <th data-datatable-col-index="2" scope="col" class="group x73oq tg8ui">
+                  <div class="flex items-center justify-between b0s89">
+                    CATEGORY
+                    <span class="icon-[tabler--chevron-up] datatable-ordering-asc:block hidden"></span>
+                    <span class="icon-[tabler--chevron-down] datatable-ordering-desc:block hidden"></span>
+                  </div>
+                </th>
+                <th data-datatable-col-index="3" scope="col" class="group x73oq tg8ui">
+                  <div class="flex items-center justify-between b0s89">
+                    STOCK
+                    <span class="icon-[tabler--chevron-up] datatable-ordering-asc:block hidden"></span>
+                    <span class="icon-[tabler--chevron-down] datatable-ordering-desc:block hidden"></span>
+                  </div>
+                </th>
+                <th data-datatable-col-index="4" scope="col" class="group x73oq tg8ui">
+                  <div class="flex items-center justify-between b0s89">
+                    SKU
+                    <span class="icon-[tabler--chevron-up] datatable-ordering-asc:block hidden"></span>
+                    <span class="icon-[tabler--chevron-down] datatable-ordering-desc:block hidden"></span>
+                  </div>
+                </th>
+                <th data-datatable-col-index="5" scope="col" class="group x73oq tg8ui">
+                  <div class="flex items-center justify-between b0s89">
+                    PRICE
+                    <span class="icon-[tabler--chevron-up] datatable-ordering-asc:block hidden"></span>
+                    <span class="icon-[tabler--chevron-down] datatable-ordering-desc:block hidden"></span>
+                  </div>
+                </th>
+                <th data-datatable-col-index="6" scope="col" class="group x73oq tg8ui">
+                  <div class="flex items-center justify-between b0s89">
+                    QTY
+                    <span class="icon-[tabler--chevron-up] datatable-ordering-asc:block hidden"></span>
+                    <span class="icon-[tabler--chevron-down] datatable-ordering-desc:block hidden"></span>
+                  </div>
+                </th>
+                <th data-datatable-col-index="7" scope="col" class="group x73oq tg8ui">
+                  <div class="flex items-center justify-between b0s89">
+                    STATUS
+                    <span class="icon-[tabler--chevron-up] datatable-ordering-asc:block hidden"></span>
+                    <span class="icon-[tabler--chevron-down] datatable-ordering-desc:block hidden"></span>
+                  </div>
+                </th>
+                <th data-datatable-col-index="-1" scope="col" class="--exclude-from-ordering tg8ui">
+                  <span class="i60a0">Actions</span>
+                </th>
+              </tr>
+            </thead>
+          </table>
+        </div>
+      </div>
+    </div>
+    <div class="mc8aa flex items-center justify-between gap-3 sjjuj r688b dqcaz max-md:flex-wrap max-md:justify-center">
+      <div class="text-base-content/50 text-sm" data-datatable-info="">
+        Showing
+        <span data-datatable-info-from="1"></span>
+        to
+        <span data-datatable-info-to="30"></span>
+        of
+        <span data-datatable-info-length="50"></span>
+        entries
+      </div>
+      <div class="flex hidden items-center snt2z" data-datatable-paging="">
+        <button type="button" class="btn btn-text btn-square" data-datatable-paging-prev="">
+          <span class="icon-[tabler--chevrons-left] size-5.5 rtl:rotate-180"></span>
+          <span class="iwfy6">Previous</span>
+        </button>
+        <div class="[&>.active]:text-bg-soft-primary flex items-center snt2z" data-datatable-paging-pages=""></div>
+        <button type="button" class="btn btn-text btn-square" data-datatable-paging-next="">
+          <span class="iwfy6">Next</span>
+          <span class="icon-[tabler--chevrons-right] size-5.5 rtl:rotate-180"></span>
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+      </div>
+      <!-- / Content -->
+
+<!-- Footer: Start -->
+<footer class="max-w-[1536px] yc0y4 flex w-full items-center justify-between wuxy8 vlnww r688b whv09 text-sm max-md:flex-col">
+  <p class="text-base-content">
+    &copy;2025
+    <a href="https://flyonui.com/" class="text-primary">FlyonUI</a>
+  </p>
+  <div class="flex items-center wuxy8 sevvl max-sm:flex-col">
+    <a href="https://flyonui.com/templates" class="text-base-content hu72o ndd0f b2wp1" aria-label="More Templates" target="_blank">More Templates</a>
+    <a href="https://flyonui.com/docs/pro/templates/" class="text-base-content hu72o ndd0f b2wp1" aria-label="Documentation" target="_blank">Documentation</a>
+    <a href="https://flyonui.com/support" class="text-base-content hu72o ndd0f b2wp1" aria-label="Support" target="_blank">Support</a>
+    <a href="https://flyonui.com/docs/changelog-pro/" class="text-base-content hu72o ndd0f b2wp1" aria-label="Changelog" target="_blank">Changelog</a>
+    <a href="https://flyonui.com/license/" class="text-base-content hu72o ndd0f b2wp1" aria-label="License" target="_blank">License</a>
+  </div>
+  <div class="flex gap-4">
+    <a href="https://discord.com/invite/kBHkY7DekX" class="hu72o size-4.5 [--link-color:var(--color-base-content)]" aria-label="Discord Link" target="_blank">
+      <span class="icon-[tabler--brand-discord] size-4.5"></span>
+    </a>
+    <a href="https://x.com/flyonui" class="hu72o size-4.5 [--link-color:var(--color-base-content)]" aria-label="Twitter Link" target="_blank">
+      <span class="icon-[tabler--brand-twitter] size-4.5"></span>
+    </a>
+    <a href="https://github.com/themeselection/flyonui" class="hu72o size-4.5 [--link-color:var(--color-base-content)]" aria-label="Github Link" target="_blank">
+      <span class="icon-[tabler--brand-github] size-4.5"></span>
+    </a>
+  </div>
+</footer>
+<!-- Footer: End -->
+    </main>
+    <!-- / Layout Container -->
+  </div>
+  <!-- / Layout Wrapper -->
+
+    <!-- Theme Customizer -->
+    <div class="dropdown fixed top-[30%] -end-1 oe6s3">
+      <span class="l148e iwfy6">Customize Theme</span>
+      <button type="button" class="btn btn-primary btn-square fzr24 zu6it group" aria-haspopup="dialog" aria-expanded="false" aria-controls="theme-customizer" data-overlay="#theme-customizer">
+        <span class="icon-[tabler--settings] size-6 shrink-0 group-hover:animate-spin"></span>
+      </button>
+      <!-- Theme Customizer Content -->
+      <div id="theme-customizer" class="overlay overlay-open:translate-x-0 zaq3r tv09j hidden sm:max-w-104" role="dialog" tabindex="-1">
+        <div class="e3esn border-base-content/20 js1tq p-4 flex items-center justify-between">
+          <h3 class="i0xs0 text-base c6j2u">Theme Customizer</h3>
+          <div class="flex items-center gap-2">
+            <!-- Reset Button -->
+            <button type="button" id="reset-customizer" class="btn btn-text btn-circle eo67p relative group">
+              <span class="icon-[tabler--refresh] size-5"></span>
+              <!-- Notification Badge -->
+              <span id="reset-badge" class="vmqxb eybsb rounded-full absolute -top-1 -end-1 hidden group-[.update-customizer]:block"></span>
+            </button>
+            <!-- Close Button -->
+            <button type="button" class="btn btn-text btn-circle eo67p" aria-label="Close" data-overlay="#theme-customizer">
+              <span class="icon-[tabler--x] size-5"></span>
+            </button>
+          </div>
+        </div>
+        <div class="wyc27 sr7n6">
+<!-- Theme Customizer Content -->
+<div class="wqzec p-4">
+  <!-- Layout Direction Section -->
+  <div class="fg70l">
+    <h4 class="t3nxs text-sm font-medium uppercase wvgwk">Layout Direction</h4>
+    <div class="xh07i lv2bp gap-2">
+      <button type="button" class="direction-btn [&.direction-active]:text-primary [&.direction-active]:border-primary [&.direction-active]:bg-primary/10 border-base-content/20 y6iyp hover:border-primary/30 group flex items-center justify-center gap-2 rounded-lg p-3 transition-all u84b4" data-direction="ltr">
+        <span class="icon-[tabler--text-direction-ltr] size-5 shrink-0"></span>
+        <span class="text-md font-medium">LTR</span>
+      </button>
+      <button type="button" class="direction-btn [&.direction-active]:text-primary [&.direction-active]:border-primary [&.direction-active]:bg-primary/10 border-base-content/20 y6iyp hover:border-primary/30 group flex items-center justify-center gap-2 rounded-lg p-3 transition-all u84b4" data-direction="rtl">
+        <span class="icon-[tabler--text-direction-rtl] size-5 shrink-0"></span>
+        <span class="text-md font-medium">RTL</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- Theme Selection Section -->
+  <div class="fg70l">
+    <h4 class="t3nxs text-sm font-medium uppercase wvgwk">Theme</h4>
+    <div class="fg70l">
+      <!-- Light Theme -->
+      <button type="button" class="theme-btn btn btn-soft btn-primary ring-primary group w-full justify-between zl497 [&.theme-active]:ring" data-theme="light">
+        <span class="text-md font-medium">Light</span>
+        <span class="flex items-center gap-4">
+          <span class="flex items-center s76zf">
+            <span class="bg-primary kbi00 w5mxg"></span>
+            <span class="l0ek7 kbi00 w5mxg"></span>
+            <span class="elkxe kbi00 w5mxg"></span>
+            <span class="bb4xy kbi00 w5mxg"></span>
+          </span>
+          <span class="icon-[tabler--circle-check] group-[.theme-active]:text-primary hidden size-5 shrink-0 group-[.theme-active]:block"></span>
+          <span class="icon-[tabler--circle] size-5 shrink-0 group-[.theme-active]:hidden"></span>
+        </span>
+      </button>
+
+      <!-- Dark Theme -->
+      <button type="button" class="theme-btn btn btn-soft btn-primary ring-primary group w-full justify-between zl497 [&.theme-active]:ring" data-theme="dark">
+        <span class="text-md font-medium">Dark</span>
+        <span class="flex items-center gap-4">
+          <span class="flex items-center s76zf">
+            <span class="bg-primary kbi00 w5mxg"></span>
+            <span class="l0ek7 kbi00 w5mxg"></span>
+            <span class="elkxe kbi00 w5mxg"></span>
+            <span class="bb4xy kbi00 w5mxg"></span>
+          </span>
+          <span class="icon-[tabler--circle-check] group-[.theme-active]:text-primary hidden size-5 shrink-0 group-[.theme-active]:block"></span>
+          <span class="icon-[tabler--circle] size-5 shrink-0 group-[.theme-active]:hidden"></span>
+        </span>
+      </button>
+
+      <!-- Black Theme -->
+      <button type="button" class="theme-btn btn btn-soft btn-primary ring-primary group w-full justify-between zl497 [&.theme-active]:ring" data-theme="black">
+        <span class="text-md font-medium">Black</span>
+        <span class="flex items-center gap-4">
+          <span class="flex items-center s76zf">
+            <span class="bg-primary kbi00 w5mxg"></span>
+            <span class="l0ek7 kbi00 w5mxg"></span>
+            <span class="elkxe kbi00 w5mxg"></span>
+            <span class="bb4xy kbi00 w5mxg"></span>
+          </span>
+          <span class="icon-[tabler--circle-check] group-[.theme-active]:text-primary hidden size-5 shrink-0 group-[.theme-active]:block"></span>
+          <span class="icon-[tabler--circle] size-5 shrink-0 group-[.theme-active]:hidden"></span>
+        </span>
+      </button>
+
+      <!-- Claude Theme -->
+      <button type="button" class="theme-btn btn btn-soft btn-primary ring-primary group w-full justify-between zl497 [&.theme-active]:ring" data-theme="claude">
+        <span class="text-md font-medium">Claude</span>
+        <span class="flex items-center gap-4">
+          <span class="flex items-center s76zf">
+            <span class="bg-primary kbi00 w5mxg"></span>
+            <span class="l0ek7 kbi00 w5mxg"></span>
+            <span class="elkxe kbi00 w5mxg"></span>
+            <span class="bb4xy kbi00 w5mxg"></span>
+          </span>
+          <span class="icon-[tabler--circle-check] group-[.theme-active]:text-primary hidden size-5 shrink-0 group-[.theme-active]:block"></span>
+          <span class="icon-[tabler--circle] size-5 shrink-0 group-[.theme-active]:hidden"></span>
+        </span>
+      </button>
+
+      <!-- Corporate Theme -->
+      <button type="button" class="theme-btn btn btn-soft btn-primary ring-primary group w-full justify-between zl497 [&.theme-active]:ring" data-theme="corporate">
+        <span class="text-md font-medium">Corporate</span>
+        <span class="flex items-center gap-4">
+          <span class="flex items-center s76zf">
+            <span class="bg-primary kbi00 w5mxg"></span>
+            <span class="l0ek7 kbi00 w5mxg"></span>
+            <span class="elkxe kbi00 w5mxg"></span>
+            <span class="bb4xy kbi00 w5mxg"></span>
+          </span>
+          <span class="icon-[tabler--circle-check] group-[.theme-active]:text-primary hidden size-5 shrink-0 group-[.theme-active]:block"></span>
+          <span class="icon-[tabler--circle] size-5 shrink-0 group-[.theme-active]:hidden"></span>
+        </span>
+      </button>
+
+      <!-- Ghibli Theme -->
+      <button type="button" class="theme-btn btn btn-soft btn-primary ring-primary group w-full justify-between zl497 [&.theme-active]:ring" data-theme="ghibli">
+        <span class="text-md font-medium">Ghibli</span>
+        <span class="flex items-center gap-4">
+          <span class="flex items-center s76zf">
+            <span class="bg-primary kbi00 w5mxg"></span>
+            <span class="l0ek7 kbi00 w5mxg"></span>
+            <span class="elkxe kbi00 w5mxg"></span>
+            <span class="bb4xy kbi00 w5mxg"></span>
+          </span>
+          <span class="icon-[tabler--circle-check] group-[.theme-active]:text-primary hidden size-5 shrink-0 group-[.theme-active]:block"></span>
+          <span class="icon-[tabler--circle] size-5 shrink-0 group-[.theme-active]:hidden"></span>
+        </span>
+      </button>
+
+      <!-- Gourmet Theme -->
+      <button type="button" class="theme-btn btn btn-soft btn-primary ring-primary group w-full justify-between zl497 [&.theme-active]:ring" data-theme="gourmet">
+        <span class="text-md font-medium">Gourmet</span>
+        <span class="flex items-center gap-4">
+          <span class="flex items-center s76zf">
+            <span class="bg-primary kbi00 w5mxg"></span>
+            <span class="l0ek7 kbi00 w5mxg"></span>
+            <span class="elkxe kbi00 w5mxg"></span>
+            <span class="bb4xy kbi00 w5mxg"></span>
+          </span>
+          <span class="icon-[tabler--circle-check] group-[.theme-active]:text-primary hidden size-5 shrink-0 group-[.theme-active]:block"></span>
+          <span class="icon-[tabler--circle] size-5 shrink-0 group-[.theme-active]:hidden"></span>
+        </span>
+      </button>
+
+      <!-- Luxury Theme -->
+      <button type="button" class="theme-btn btn btn-soft btn-primary ring-primary group w-full justify-between zl497 [&.theme-active]:ring" data-theme="luxury">
+        <span class="text-md font-medium">Luxury</span>
+        <span class="flex items-center gap-4">
+          <span class="flex items-center s76zf">
+            <span class="bg-primary kbi00 w5mxg"></span>
+            <span class="l0ek7 kbi00 w5mxg"></span>
+            <span class="elkxe kbi00 w5mxg"></span>
+            <span class="bb4xy kbi00 w5mxg"></span>
+          </span>
+          <span class="icon-[tabler--circle-check] group-[.theme-active]:text-primary hidden size-5 shrink-0 group-[.theme-active]:block"></span>
+          <span class="icon-[tabler--circle] size-5 shrink-0 group-[.theme-active]:hidden"></span>
+        </span>
+      </button>
+
+      <!-- Mintlify Theme -->
+      <button type="button" class="theme-btn btn btn-soft btn-primary ring-primary group w-full justify-between zl497 [&.theme-active]:ring" data-theme="mintlify">
+        <span class="text-md font-medium">Mintlify</span>
+        <span class="flex items-center gap-4">
+          <span class="flex items-center s76zf">
+            <span class="bg-primary kbi00 w5mxg"></span>
+            <span class="l0ek7 kbi00 w5mxg"></span>
+            <span class="elkxe kbi00 w5mxg"></span>
+            <span class="bb4xy kbi00 w5mxg"></span>
+          </span>
+          <span class="icon-[tabler--circle-check] group-[.theme-active]:text-primary hidden size-5 shrink-0 group-[.theme-active]:block"></span>
+          <span class="icon-[tabler--circle] size-5 shrink-0 group-[.theme-active]:hidden"></span>
+        </span>
+      </button>
+
+      <!-- Pastel Theme -->
+      <button type="button" class="theme-btn btn btn-soft btn-primary ring-primary group w-full justify-between zl497 [&.theme-active]:ring" data-theme="pastel">
+        <span class="text-md font-medium">Pastel</span>
+        <span class="flex items-center gap-4">
+          <span class="flex items-center s76zf">
+            <span class="bg-primary kbi00 w5mxg"></span>
+            <span class="l0ek7 kbi00 w5mxg"></span>
+            <span class="elkxe kbi00 w5mxg"></span>
+            <span class="bb4xy kbi00 w5mxg"></span>
+          </span>
+          <span class="icon-[tabler--circle-check] group-[.theme-active]:text-primary hidden size-5 shrink-0 group-[.theme-active]:block"></span>
+          <span class="icon-[tabler--circle] size-5 shrink-0 group-[.theme-active]:hidden"></span>
+        </span>
+      </button>
+
+      <!-- Perplexity Theme -->
+      <button type="button" class="theme-btn btn btn-soft btn-primary ring-primary group w-full justify-between zl497 [&.theme-active]:ring" data-theme="perplexity">
+        <span class="text-md font-medium">Perplexity</span>
+        <span class="flex items-center gap-4">
+          <span class="flex items-center s76zf">
+            <span class="bg-primary kbi00 w5mxg"></span>
+            <span class="l0ek7 kbi00 w5mxg"></span>
+            <span class="elkxe kbi00 w5mxg"></span>
+            <span class="bb4xy kbi00 w5mxg"></span>
+          </span>
+          <span class="icon-[tabler--circle-check] group-[.theme-active]:text-primary hidden size-5 shrink-0 group-[.theme-active]:block"></span>
+          <span class="icon-[tabler--circle] size-5 shrink-0 group-[.theme-active]:hidden"></span>
+        </span>
+      </button>
+
+      <!-- Shadcn Theme -->
+      <button type="button" class="theme-btn btn btn-soft btn-primary ring-primary group w-full justify-between zl497 [&.theme-active]:ring" data-theme="shadcn">
+        <span class="text-md font-medium">Shadcn</span>
+        <span class="flex items-center gap-4">
+          <span class="flex items-center s76zf">
+            <span class="bg-primary kbi00 w5mxg"></span>
+            <span class="l0ek7 kbi00 w5mxg"></span>
+            <span class="elkxe kbi00 w5mxg"></span>
+            <span class="bb4xy kbi00 w5mxg"></span>
+          </span>
+          <span class="icon-[tabler--circle-check] group-[.theme-active]:text-primary hidden size-5 shrink-0 group-[.theme-active]:block"></span>
+          <span class="icon-[tabler--circle] size-5 shrink-0 group-[.theme-active]:hidden"></span>
+        </span>
+      </button>
+
+      <!-- Slack Theme -->
+      <button type="button" class="theme-btn btn btn-soft btn-primary ring-primary group w-full justify-between zl497 [&.theme-active]:ring" data-theme="slack">
+        <span class="text-md font-medium">Slack</span>
+        <span class="flex items-center gap-4">
+          <span class="flex items-center s76zf">
+            <span class="bg-primary kbi00 w5mxg"></span>
+            <span class="l0ek7 kbi00 w5mxg"></span>
+            <span class="elkxe kbi00 w5mxg"></span>
+            <span class="bb4xy kbi00 w5mxg"></span>
+          </span>
+          <span class="icon-[tabler--circle-check] group-[.theme-active]:text-primary hidden size-5 shrink-0 group-[.theme-active]:block"></span>
+          <span class="icon-[tabler--circle] size-5 shrink-0 group-[.theme-active]:hidden"></span>
+        </span>
+      </button>
+
+      <!-- Soft Theme -->
+      <button type="button" class="theme-btn btn btn-soft btn-primary ring-primary group w-full justify-between zl497 [&.theme-active]:ring" data-theme="soft">
+        <span class="text-md font-medium">Soft</span>
+        <span class="flex items-center gap-4">
+          <span class="flex items-center s76zf">
+            <span class="bg-primary kbi00 w5mxg"></span>
+            <span class="l0ek7 kbi00 w5mxg"></span>
+            <span class="elkxe kbi00 w5mxg"></span>
+            <span class="bb4xy kbi00 w5mxg"></span>
+          </span>
+          <span class="icon-[tabler--circle-check] group-[.theme-active]:text-primary hidden size-5 shrink-0 group-[.theme-active]:block"></span>
+          <span class="icon-[tabler--circle] size-5 shrink-0 group-[.theme-active]:hidden"></span>
+        </span>
+      </button>
+
+      <!-- Spotify Theme -->
+      <button type="button" class="theme-btn btn btn-soft btn-primary ring-primary group w-full justify-between zl497 [&.theme-active]:ring" data-theme="spotify">
+        <span class="text-md font-medium">Spotify</span>
+        <span class="flex items-center gap-4">
+          <span class="flex items-center s76zf">
+            <span class="bg-primary kbi00 w5mxg"></span>
+            <span class="l0ek7 kbi00 w5mxg"></span>
+            <span class="elkxe kbi00 w5mxg"></span>
+            <span class="bb4xy kbi00 w5mxg"></span>
+          </span>
+          <span class="icon-[tabler--circle-check] group-[.theme-active]:text-primary hidden size-5 shrink-0 group-[.theme-active]:block"></span>
+          <span class="icon-[tabler--circle] size-5 shrink-0 group-[.theme-active]:hidden"></span>
+        </span>
+      </button>
+
+      <!-- Valorant Theme -->
+      <button type="button" class="theme-btn btn btn-soft btn-primary ring-primary group w-full justify-between zl497 [&.theme-active]:ring" data-theme="valorant">
+        <span class="text-md font-medium">Valorant</span>
+        <span class="flex items-center gap-4">
+          <span class="flex items-center s76zf">
+            <span class="bg-primary kbi00 w5mxg"></span>
+            <span class="l0ek7 kbi00 w5mxg"></span>
+            <span class="elkxe kbi00 w5mxg"></span>
+            <span class="bb4xy kbi00 w5mxg"></span>
+          </span>
+          <span class="icon-[tabler--circle-check] group-[.theme-active]:text-primary hidden size-5 shrink-0 group-[.theme-active]:block"></span>
+          <span class="icon-[tabler--circle] size-5 shrink-0 group-[.theme-active]:hidden"></span>
+        </span>
+      </button>
+
+      <!-- VSCode Theme -->
+      <button type="button" class="theme-btn btn btn-soft btn-primary ring-primary group w-full justify-between zl497 [&.theme-active]:ring" data-theme="vscode">
+        <span class="text-md font-medium">VSCode</span>
+        <span class="flex items-center gap-4">
+          <span class="flex items-center s76zf">
+            <span class="bg-primary kbi00 w5mxg"></span>
+            <span class="l0ek7 kbi00 w5mxg"></span>
+            <span class="elkxe kbi00 w5mxg"></span>
+            <span class="bb4xy kbi00 w5mxg"></span>
+          </span>
+          <span class="icon-[tabler--circle-check] group-[.theme-active]:text-primary hidden size-5 shrink-0 group-[.theme-active]:block"></span>
+          <span class="icon-[tabler--circle] size-5 shrink-0 group-[.theme-active]:hidden"></span>
+        </span>
+      </button>
+    </div>
+  </div>
+</div>
+        </div>
+      </div>
+    </div>
+
+  <!-- Vendors JS -->
+  <script src="./assets/dist/libs/jquery/dist/jquery.min.js"></script>
+  <script src="./assets/dist/libs/datatables.net/js/dataTables.min.js"></script>
+  <script src="./assets/dist/libs/jszip/dist/jszip.min.js"></script>
+  <script src="./assets/dist/libs/pdfmake/build/pdfmake.min.js"></script>
+  <script src="./assets/dist/libs/pdfmake/build/vfs_fonts.js"></script>
+  <script src="./assets/dist/libs/datatables.net-buttons/js/dataTables.buttons.min.js"></script>
+  <script src="./assets/dist/libs/datatables.net-buttons/js/buttons.html5.min.js"></script>
+  <script src="./assets/dist/libs/datatables.net-buttons/js/buttons.print.min.js"></script>
+  <script src="./assets/dist/libs/apexcharts/dist/apexcharts.min.js"></script>
+  <script src="./assets/dist/libs/lodash/lodash.min.js"></script>
+  <script src="./assets/dist/libs/flyonui/dist/helper-apexcharts.js"></script>
+
+  <!-- FlyonUI JS -->
+  <script src="./assets/dist/libs/flyonui/flyonui.js"></script>
+
+  <!-- Theme Utils JS -->
+  <script src="./assets/dist/js/theme-utils.js"></script>
+
+  <!-- Main JS -->
+  <script src="./assets/dist/js/main.js"></script>
+
+    <!-- Theme Customizer JS -->
+    <script src="./assets/dist/js/common/theme-customizer.js"></script>
+
+
+  <!-- Search JS -->
+  <script src="./assets/dist/js/common/search.js"></script>
+
+  <!-- Page JS -->
+<script src="./assets/json/dashboard-ecommerce/ecommerce-product-list.js"></script>
+  <script src="./assets/dist/js/dashboard-ecommerce/ecommerce-dashboard.js"></script>
+  <button id="scrollToTopBtn" class="btn btn-circle btn-soft btn-secondary/20 qado4 kxtuu bwwu5 me5kk yzj7g fixed absolute z-[3] hidden" aria-label="Circle Soft Icon Button"><span class="icon-[tabler--chevron-up] size-5 shrink-0"></span></button>
+  <a href="../../index.html#worlds" style="position:fixed;bottom:14px;left:14px;z-index:99999;display:inline-flex;align-items:center;gap:6px;padding:7px 13px;border-radius:999px;background:rgba(17,24,39,0.78);color:#f8fafc;font:600 12px/1 system-ui,sans-serif;text-decoration:none;border:1px solid rgba(255,255,255,0.2);box-shadow:0 8px 24px rgba(0,0,0,0.28);">← KOVA Showcase</a>
+</body>
+
+</html>

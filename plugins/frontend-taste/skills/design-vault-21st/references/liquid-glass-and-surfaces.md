@@ -251,19 +251,18 @@ Never tint glass blindly with raw purple/neon; pair architectural neutral ground
 
 ---
 
-## 10. ATLAS Workspace Liquid Glass Dashboard Blueprint (Full-Viewport Photorealistic Glass Stage)
+## 10. Production Liquid Glass Dashboard Blueprints (ATLAS + Weatherly visionOS)
 
-Distilled from verified production Liquid Glass dashboards (`ATLAS Workspace` Light + Dark architecture) while enforcing Zero-AI-Aura and 60fps Chromium rendering compliance:
+Distilled directly from verified production Liquid Glass dashboards (`ATLAS Workspace` GSAP 3.13 + `Weatherly` visionOS atmospheric suite) while enforcing Zero-AI-Aura and 60fps Chromium rendering compliance:
 
-- **Warm Architectural Backdrop Discipline:** Anchor the workspace over a warm sunlit interior photograph (`object-fit: cover`, gentle desaturation/dim scrim via `linear-gradient` — NEVER neon radial blobs or animated WebGL behind text). Bundle the backdrop locally under `assets/` so the app is 100% portable.
-- **Floating Glass Stage (`border-radius: 34px`):**
-  - Dual specular bevel: `inset 1px 1px 1px var(--gd-edge-light), inset -1px -1px 1px var(--gd-edge-shade)` paired with a subtle ambient floor shadow.
-  - **Daylight Glass (`:root`):** Warm ivory crystal (`oklch(0.97 0.015 80 / 0.56)`), crisp sunlit rim (`oklch(1 0 0 / 0.72)`), dark espresso ink (`oklch(0.19 0.012 75)`) ensuring `>= 7:1` headline contrast.
-  - **Dark Glass (`[data-theme="dark"]`):** Deep espresso crystal (`oklch(0.18 0.014 75 / 0.62)`), subtle warm specular edge (`oklch(1 0 0 / 0.22)`), bone-ivory ink (`oklch(0.96 0.008 82)`).
-  - **Single High-Contrast Focal KPI Anchor (`data-tone="teal"`):** Give ONE anchor metric card a deep pine-teal linear gradient (`linear-gradient(155deg, oklch(0.32 0.068 184 / 0.94), oklch(0.22 0.052 192 / 0.96))`) with pure bone-white ink so the eye locks onto the primary signal immediately without turning the dashboard into a rainbow.
-- **Floating Pill Navigation Docks (`ResizeObserver` Sliding Indicator):**
-  - Pair a vertical left glass pill dock (desktop) + compact bottom pill dock with a sliding active highlight calculated from cached `offsetTop` / `offsetLeft` (`transform: translate3d(...)`, zero `getBoundingClientRect` in `rAF`).
-  - Keep fixed mobile bottom chrome solid satin (`var(--gd-surface-solid)` — `0` `backdrop-filter` blur on `position: fixed` elements to obey the Chromium 60fps budget).
+- **Backdrop Selection Discipline (Ban Cluttered Living-Room Interiors):** Anchor Liquid Glass dashboards over calm, low-frequency atmospheric landscapes (misty alpine fjords at twilight dawn, coastal dusk horizons like `casablanca_dusk.webp`, or serene architectural sky gradients) — **never** cluttered home furniture/living-room interiors or noisy high-frequency textures that fight frosted typography legibility.
+- **ATLAS Floating Crystal Stage (`border-radius: 34px` + GSAP 3.13 Motion):**
+  - Dual specular bevel: `inset 1px 1px 1px var(--gd-edge-light), inset -1px -1px 1px var(--gd-edge-shade)` paired with a crisp ambient stage shadow.
+  - Pair one deep pine-teal anchor KPI card (`data-tone="teal"`) with neutral crystal cards so the eye locks onto the primary metric immediately.
+  - Choreograph view transitions with smooth numeric counter interpolation, clip-path line reveals (`inset(0 100% 0 0)` -> `inset(0 0% 0 0)`), SVG `stroke-dasharray` donut draws, and `ResizeObserver`-driven floating left/bottom pill docks — all reverting cleanly under `prefers-reduced-motion: reduce`.
+- **Weatherly visionOS Atmospheric Dashboard Pattern:**
+  - Layer translucent frosted weather cards over a live twilight horizon (`casablanca_dusk.webp`), combining Recharts hourly/temperature curves, interactive Leaflet map cards, multi-city Compare & Favorites views, Calendar planning, and a glass Settings modal.
 - **Mandatory Reduced-Transparency & Reduced-Motion Parity:**
   - Inside `@media (prefers-reduced-transparency: reduce)`, disable `backdrop-filter` and raise `--gd-card` / `--gd-stage` opacity to `>= 0.94`.
-  - Include a native `<dialog>` for `⌘K` Command Search and operational item inspection so keyboard focus traps and `Escape` dismissal work natively.
+  - Keep fixed mobile bottom chrome opaque satin (`0` `backdrop-filter` blur on `position: fixed` elements).
+  - Use native `<dialog>` for `⌘K` Command Search and item inspection so keyboard focus traps and `Escape` dismissal work natively.

@@ -69,11 +69,13 @@ A high-signal, production-grade frontend, dashboard, SVG, visual identity, 3D/We
 
 ## Live Reference Showcase (`showcase/`)
 
-Inspect every capability live — including **two full interactive production dashboards** and **three full-bleed sensory showcase sites**:
+Inspect every capability live — including **four complete ready-made production dashboards** and **three full-bleed sensory showcase sites**:
 
 - **KOVA Studio Hub:** `showcase/index.html` (WebGL optics, 47 OKLCH themes, Glass Suite, Bookshelf & Pen Rack, Apparel Rail, Dual-WebGL Checkout, Falling Password & Orbital OTP, Unlocked Pro Lab)
-- **ATLAS Workspace — Liquid Glass Dashboard:** `showcase/sites/atlas-glass/index.html` (Warm architectural photography, Daylight & Dark dual-bevel crystal stage, pine-teal focal KPI anchor, `7d/30d/90d` charts, interactive SVG line/bar/donut telemetry, 4-lane Operations Kanban + `<dialog>` inspector, `⌘K` Command Search, CSV export, `ResizeObserver` pill docks)
-- **Zenith SaaS — Monochrome Data Grid, Commerce & Docs Suite:** `showcase/sites/zenith-saas/index.html` (Monochrome OKLCH Light/Dark tokens, collapsible sidebar, `⌘K` ARIA combobox palette, `MRR/ARR` analytics, Orders Data Grid with status tabs / `aria-sort` / column toggles / sparklines / CSV export / `"New Order"` 1.5s pale-fade highlight / multi-script Arabic+CJK truncation, Products catalog + optimistic bag drawer, 3-column API Docs with sticky `scrollend` ToC + tabbed copyable snippets)
+- **ATLAS Workspace — Liquid Glass Dashboard:** `showcase/sites/atlas-glass/index.html` (Full React + GSAP 3.13 Liquid Glass workspace with misty alpine fjord twilight backdrop, animated counters, clip-path curves, donut draw, 4-lane Operations Kanban, search dialog & CSV export)
+- **Weatherly — visionOS Liquid Glass Weather Dashboard:** `showcase/sites/weatherly-glass/index.html` (Atmospheric dusk canvas, Recharts temperature curves, Leaflet map, Calendar, Compare & Favorites views)
+- **Zenith Dashboard — Full Enterprise SaaS Admin (50+ Pages):** `showcase/sites/zenith-saas/dashboard/index.html` (Full Next.js 16 + React 19 + shadcn/ui + Tailwind v4 suite: Dashboard, SaaS, Analytics, CRM, eCommerce, Orders, Products, Customers, Invoices, Kanban, Calendar, AI Chat, Mail & Docs)
+- **FlyonUI eCommerce Operations Dashboard:** `showcase/sites/flyon-ecommerce/index.html` (ApexCharts analytics, DataTables order ledger, conversion KPIs & theme switching)
 - **Sensory Multi-World Sites:** `AURA Parfum` (`sites/aura-parfum/`), `Pour Club` (`sites/pour-club/`), `Sushi Verse` (`sites/sushi-verse/`)
 
 ```bash
