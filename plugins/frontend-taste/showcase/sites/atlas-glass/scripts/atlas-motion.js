@@ -60,16 +60,15 @@ window.ATLAS_MOTION = (() => {
       ], { duration: 520, delay: 90 + i * 42, easing: EASE });
     });
 
-    root.querySelectorAll(".gd-chart-path").forEach((path, i) => {
-      path.setAttribute("pathLength", "1");
-      track(path, [
-        { strokeDasharray: "1", strokeDashoffset: 1 },
-        { strokeDasharray: "1", strokeDashoffset: 0 }
-      ], { duration: 840, delay: 110 + i * 120, easing: EASE });
+    root.querySelectorAll("[data-line-reveal]").forEach((layer, i) => {
+      track(layer, [
+        { clipPath: "inset(-8% 104% -8% -4%)" },
+        { clipPath: "inset(-8% -4% -8% -4%)" }
+      ], { duration: 820, delay: 90 + i * 140, easing: EASE });
     });
 
     root.querySelectorAll("[data-area-fill]").forEach((area) => {
-      track(area, [{ opacity: 0 }, { opacity: 1 }], { duration: 420, delay: 480, easing: "ease-out" });
+      track(area, [{ opacity: 0 }, { opacity: 1 }], { duration: 540, delay: 240, easing: "ease-out" });
     });
 
     root.querySelectorAll(".gd-device-segment").forEach((seg, i) => {
@@ -96,19 +95,21 @@ window.ATLAS_MOTION = (() => {
 
     root.querySelectorAll(".gd-sankey-link").forEach((rib, i) => {
       rib.setAttribute("pathLength", "1");
-      track(rib, [
+      const anim = rib.animate([
         { strokeDasharray: "1", strokeDashoffset: 1, opacity: 0.1 },
         { strokeDasharray: "1", strokeDashoffset: 0, opacity: 1 }
-      ], { duration: 720, delay: 100 + i * 36, easing: EASE });
+      ], { duration: 720, delay: 100 + i * 36, easing: EASE, fill: "backwards" });
+      anim.addEventListener("finish", () => rib.removeAttribute("pathLength"), { once: true });
+      activeAnims.push(anim);
     });
 
-    root.querySelectorAll(".gd-cohort-cell").forEach((cell, i) => {
-      const r = Math.floor(i / 6);
-      const c = i % 6;
+    root.querySelectorAll(".gd-cohort-cell").forEach((cell) => {
+      const [ri, ci] = (cell.dataset.rc || "0-0").split("-").map(Number);
+      const endOp = cell.dataset.empty === "true" ? 0.34 : 1;
       track(cell, [
-        { opacity: 0, transform: "scale(0.9)" },
-        { opacity: 1, transform: "scale(1)" }
-      ], { duration: 300, delay: 80 + (r + c) * 28, easing: EASE });
+        { opacity: 0, transform: "scale(0.84)" },
+        { opacity: endOp, transform: "scale(1)" }
+      ], { duration: 280, delay: 70 + (ri + ci) * 26, easing: "cubic-bezier(0.22, 1.12, 0.36, 1)" });
     });
   };
 

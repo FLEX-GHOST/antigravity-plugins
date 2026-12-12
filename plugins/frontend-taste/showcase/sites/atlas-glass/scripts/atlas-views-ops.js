@@ -12,15 +12,25 @@ window.ATLAS_VIEWS_OPS = (() => {
         ${metricCard({ title: t.labels.expansion, icon: "dollar", value: 19400, format: "compact", change: "+14.8%", detail: t.thisMonth })}
       </div>
       <section class="gd-panel">
-        <header class="gd-panel-head"><div><h2>${t.labels.cohortTitle}</h2><p>${t.labels.cohortSub}</p></div></header>
+        <header class="gd-panel-head"><div><h2>${t.labels.cohortTitle}</h2><p>${t.labels.cohortSub}</p></div><span class="gd-chart-readout" data-cr>—</span></header>
         <div class="gd-cohort-grid" role="table" aria-label="${t.labels.cohortTitle}">
           <div></div>${months.map((m) => `<div class="gd-cohort-head">${m}</div>`).join("")}
-          ${COHORTS.map((row) => `<div class="gd-cohort-lbl">${row.month}</div>` +
-            row.vals.map((v) => v ? `<div class="gd-cohort-cell" data-strong="${v >= 88}" style="--cell-a:${Math.max(18, v - 8)}%">${v}%</div>` : `<div class="gd-cohort-cell" style="--cell-a:0%;opacity:0.3;">—</div>`).join("")
+          ${COHORTS.map((row, ri) => `<div class="gd-cohort-lbl">${row.month}</div>` +
+            row.vals.map((v, ci) => v
+              ? `<button type="button" class="gd-cohort-cell" data-empty="false" data-strong="${v >= 88}" data-rc="${ri}-${ci}" data-tip="${row.month} · ${months[ci]} · ${v}%" style="--cell-a:${Math.max(24, v - 6)}%">${v}%</button>`
+              : `<div class="gd-cohort-cell" data-empty="true" data-rc="${ri}-${ci}">—</div>`).join("")
           ).join("")}
         </div>
       </section>
     </div>`;
+    const cr = root.querySelector("[data-cr]");
+    root.querySelectorAll('.gd-cohort-cell[data-empty="false"]').forEach((b) => {
+      const show = () => { cr.textContent = b.dataset.tip; };
+      b.addEventListener("mouseenter", show);
+      b.addEventListener("focus", show);
+      b.addEventListener("click", show);
+    });
+    root.querySelector(".gd-cohort-grid").addEventListener("mouseleave", () => { cr.textContent = "—"; });
   };
 
   const renderOperations = (root, { work, laneFilter, onLaneChange, onInspect, t, lang }) => {

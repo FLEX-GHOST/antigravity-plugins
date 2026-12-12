@@ -39,13 +39,16 @@
 
 .gd-radar-wrap { display: grid; place-items: center; gap: 8px; }
 .gd-radar-svg { width: 236px; height: 220px; display: block; }
-[data-radar-poly] { transform-box: fill-box; transform-origin: center; }
+[data-radar-poly] { transform-origin: 118px 110px; }
 
-.gd-cohort-grid { display: grid; grid-template-columns: 88px repeat(6, minmax(46px, 1fr)); gap: 5px; font-size: 0.76rem; font-variant-numeric: tabular-nums; overflow-x: auto; }
+.gd-cohort-grid { display: grid; grid-template-columns: 88px repeat(6, minmax(46px, 1fr)); gap: 6px; font-size: 0.76rem; font-variant-numeric: tabular-nums; overflow-x: auto; padding: 2px; }
 .gd-cohort-head { text-align: center; font-weight: 700; color: var(--gd-muted); padding: 6px 4px; }
 .gd-cohort-lbl { display: flex; align-items: center; font-weight: 600; color: var(--gd-muted); }
-.gd-cohort-cell { border-radius: 10px; padding: 9px 4px; text-align: center; font-weight: 700; background: color-mix(in oklch, var(--gd-teal) var(--cell-a, 20%), var(--gd-track)); color: var(--gd-ink); }
-.gd-cohort-cell[data-strong="true"] { color: var(--gd-on-dark); background: color-mix(in oklch, var(--gd-teal-deep) var(--cell-a, 75%), var(--gd-teal)); }
+.gd-cohort-cell { border: 0; border-radius: 10px; padding: 10px 4px; text-align: center; font-weight: 700; background: color-mix(in oklch, var(--gd-teal) var(--cell-a, 24%), var(--gd-track)); color: var(--gd-ink); transition: transform 160ms var(--gd-ease), box-shadow 160ms ease; }
+button.gd-cohort-cell { cursor: pointer; }
+button.gd-cohort-cell:hover, button.gd-cohort-cell:focus-visible { transform: translateY(-1px) scale(1.04); box-shadow: 0 8px 18px -6px color-mix(in oklch, var(--gd-teal-deep) 45%, transparent); }
+.gd-cohort-cell[data-strong="true"] { color: var(--gd-on-dark); background: color-mix(in oklch, var(--gd-teal-deep) var(--cell-a, 78%), var(--gd-teal)); }
+.gd-cohort-cell[data-empty="true"] { opacity: 0.34; background: color-mix(in oklch, var(--gd-track) 45%, transparent); color: var(--gd-muted); }
 
 .gd-cal-grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px; }
 .gd-cal-dow { text-align: center; font-size: 0.72rem; font-weight: 700; color: var(--gd-muted); padding-bottom: 4px; }

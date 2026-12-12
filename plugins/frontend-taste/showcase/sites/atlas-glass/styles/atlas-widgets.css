@@ -90,11 +90,11 @@
 .gd-stack-bar i { display: block; width: 100%; border-radius: 4px; }
 .gd-stack-label { font-size: 0.72rem; color: var(--gd-muted); text-align: center; }
 
-.gd-line-wrap { display: grid; gap: 8px; }
+.gd-line-wrap { display: grid; gap: 8px; direction: ltr; }
 .gd-line-main { display: grid; grid-template-columns: 44px minmax(0, 1fr); gap: 8px; }
 .gd-chart-y { display: flex; flex-direction: column; justify-content: space-between; font-size: 0.7rem; color: var(--gd-muted); font-variant-numeric: tabular-nums; text-align: end; }
 .gd-line-plot { position: relative; height: 204px; direction: ltr; }
-.gd-line-plot svg { width: 100%; height: 100%; overflow: visible; display: block; }
+.gd-line-layer { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; display: block; pointer-events: none; }
 .gd-grid-line { stroke: var(--gd-hairline); stroke-width: 1; }
 .gd-chart-path { fill: none; stroke-width: 2.5; stroke-linecap: round; vector-effect: non-scaling-stroke; }
 .gd-chart-path[data-tone="coral"] { stroke: var(--gd-coral); }
@@ -103,7 +103,7 @@
 .gd-chart-zones { position: absolute; inset: 0; display: grid; grid-template-columns: repeat(7, 1fr); }
 .gd-chart-zones button { border: 0; background: transparent; cursor: pointer; }
 .gd-line-tooltip { position: absolute; top: 8px; left: clamp(16%, var(--gd-tooltip-x, 50%), 84%); transform: translateX(-50%); padding: 7px 11px; border-radius: 12px; background: var(--gd-surface-solid); box-shadow: var(--gd-shadow-card), 0 0 0 1px var(--gd-hairline); display: grid; gap: 2px; font-size: 0.74rem; pointer-events: none; white-space: nowrap; z-index: 4; }
-.gd-chart-axis { display: grid; grid-template-columns: repeat(7, 1fr); padding-inline-start: 52px; font-size: 0.72rem; color: var(--gd-muted); text-align: center; }
+.gd-chart-axis { display: grid; grid-template-columns: repeat(7, 1fr); padding-left: 52px; font-size: 0.72rem; color: var(--gd-muted); text-align: center; }
 
 .gd-device { display: grid; gap: 14px; justify-items: center; }
 .gd-device-ring { position: relative; width: 142px; height: 142px; }

@@ -44,21 +44,28 @@ window.ATLAS_CHARTS = (() => {
     const p1 = mapPts(primary);
     const p2 = mapPts(secondary);
     const d1 = smooth(p1);
+    const d2 = smooth(p2);
     const ticks = [maxY, maxY * 0.75, maxY * 0.5, maxY * 0.25, 0];
+    const gridSvg = ticks.map((_, i) => `<line class="gd-grid-line" x1="0" x2="${w}" y1="${(h * i) / 4}" y2="${(h * i) / 4}"></line>`).join("");
+    const tipDir = document.documentElement.dir || "ltr";
 
     el.innerHTML = `<div class="gd-line-wrap"><div class="gd-line-main">
       <div class="gd-chart-y" aria-hidden="true">${ticks.map((t) => `<span>${t === 0 ? "0" : `$${Number(t.toFixed(1))}k`}</span>`).join("")}</div>
       <div class="gd-line-plot">
-        <svg viewBox="0 0 ${w} ${h}" preserveAspectRatio="none" aria-hidden="true">
+        <svg class="gd-line-layer" viewBox="0 0 ${w} ${h}" preserveAspectRatio="none" aria-hidden="true">${gridSvg}</svg>
+        <svg class="gd-line-layer" data-line-reveal="0" viewBox="0 0 ${w} ${h}" preserveAspectRatio="none" aria-hidden="true">
           <defs><linearGradient id="atlas-area" x1="0" x2="0" y1="0" y2="1"><stop offset="0%" stop-color="var(--gd-coral)" stop-opacity="0.28"></stop><stop offset="100%" stop-color="var(--gd-coral)" stop-opacity="0.02"></stop></linearGradient></defs>
-          ${ticks.map((_, i) => `<line class="gd-grid-line" x1="0" x2="${w}" y1="${(h * i) / 4}" y2="${(h * i) / 4}"></line>`).join("")}
           <path data-area-fill d="${d1} L ${w} ${h} H 0 Z" fill="url(#atlas-area)"></path>
           <path class="gd-chart-path" data-tone="coral" d="${d1}"></path>
-          <path class="gd-chart-path" data-tone="ink" d="${smooth(p2)}"></path>
+        </svg>
+        <svg class="gd-line-layer" data-line-reveal="1" viewBox="0 0 ${w} ${h}" preserveAspectRatio="none" aria-hidden="true">
+          <path class="gd-chart-path" data-tone="ink" d="${d2}"></path>
+        </svg>
+        <svg class="gd-line-layer" viewBox="0 0 ${w} ${h}" preserveAspectRatio="none" aria-hidden="true">
           <g data-cur hidden><line data-cl x1="0" x2="0" y1="0" y2="${h}" stroke="var(--gd-muted)" stroke-dasharray="3 3"></line><circle data-c1 cx="0" cy="0" r="4.5" fill="var(--gd-coral)"></circle><circle data-c2 cx="0" cy="0" r="4" fill="var(--gd-graph-ink)"></circle></g>
         </svg>
         <div class="gd-chart-zones">${labels.map((lb, i) => `<button type="button" data-i="${i}" aria-label="${lb}"></button>`).join("")}</div>
-        <div class="gd-line-tooltip" data-tip hidden></div>
+        <div class="gd-line-tooltip" data-tip dir="${tipDir}" hidden></div>
       </div></div><div class="gd-chart-axis" aria-hidden="true">${labels.map((lb) => `<span>${lb}</span>`).join("")}</div></div>`;
 
     const cur = el.querySelector("[data-cur]");
@@ -128,7 +135,7 @@ window.ATLAS_CHARTS = (() => {
       const [lx, ly] = pt(i, 1.24);
       return `<text x="${lx.toFixed(1)}" y="${ly.toFixed(1)}" text-anchor="middle" dominant-baseline="middle" fill="var(--gd-muted)" font-size="10.5" font-weight="600">${lang === "ar" ? it.ar : it.en}</text>`;
     }).join("");
-    el.innerHTML = `<div class="gd-radar-wrap"><svg class="gd-radar-svg" viewBox="0 0 236 220" aria-label="Performance radar">${rings}<polygon data-radar-poly points="${poly}" fill="var(--gd-teal)" fill-opacity="0.26" stroke="var(--gd-teal)" stroke-width="2"></polygon>${items.map((it, i) => { const [x, y] = pt(i, it.val / 100); return `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="3.5" fill="var(--gd-teal-deep)"></circle>`; }).join("")}${labels}</svg><div class="gd-legend">${items.slice(0, 3).map((it) => `<span><i data-tone="teal"></i>${lang === "ar" ? it.ar : it.en}: <b>${it.val}</b></span>`).join("")}</div></div>`;
+    el.innerHTML = `<div class="gd-radar-wrap"><svg class="gd-radar-svg" viewBox="0 0 236 220" aria-label="Performance radar">${rings}<g data-radar-poly><polygon points="${poly}" fill="var(--gd-teal)" fill-opacity="0.26" stroke="var(--gd-teal)" stroke-width="2"></polygon>${items.map((it, i) => { const [x, y] = pt(i, it.val / 100); return `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="3.5" fill="var(--gd-teal-deep)"></circle>`; }).join("")}</g>${labels}</svg><div class="gd-legend">${items.slice(0, 3).map((it) => `<span><i data-tone="teal"></i>${lang === "ar" ? it.ar : it.en}: <b>${it.val}</b></span>`).join("")}</div></div>`;
   };
 
   const renderSankeyFlow = (el, lang) => {
