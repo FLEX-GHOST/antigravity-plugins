@@ -74,6 +74,16 @@ Get-ChildItem -Path $PluginsSrc -Directory | ForEach-Object {
 
 Write-Host "[3/5] Generating Platform MCP Configurations & Injecting Isolated Keys..." -ForegroundColor Cyan
 
+$AppleDesignConfig = @{
+  mcpServers = @{
+    "apple-design" = @{
+      command = $NodeCmd
+      args    = @((Join-Path $PluginsDest "apple-design\mcp\server.mjs"))
+    }
+  }
+}
+Write-Utf8NoBom -Path (Join-Path $PluginsDest "apple-design\mcp_config.json") -Content ($AppleDesignConfig | ConvertTo-Json -Depth 6)
+
 $CtxEnv = @{}
 if ($Keys.CONTEXT7_API_KEY -and $Keys.CONTEXT7_API_KEY -ne "YOUR_CONTEXT7_API_KEY") {
   $CtxEnv["CONTEXT7_API_KEY"] = $Keys.CONTEXT7_API_KEY
@@ -168,4 +178,4 @@ if ((Test-Path $OAuthDir) -and (-not (Test-Path $OAuthFile))) {
   Write-Utf8NoBom -Path $OAuthFile -Content "{}"
 }
 
-Write-Host "[5/5] All 9 Antigravity Plugins Installed Successfully!" -ForegroundColor Green
+Write-Host "[5/5] All 10 Antigravity Plugins Installed Successfully!" -ForegroundColor Green

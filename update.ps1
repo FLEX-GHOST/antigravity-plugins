@@ -151,6 +151,16 @@ Get-ChildItem -Path $PluginsSrc -Directory | ForEach-Object {
 
 Write-Host "[4/5] Regenerating Platform MCP Configurations & Preserving Keys..." -ForegroundColor Cyan
 
+$AppleDesignConfig = @{
+  mcpServers = @{
+    "apple-design" = @{
+      command = $NodeCmd
+      args    = @((Join-Path $PluginsDest "apple-design\mcp\server.mjs"))
+    }
+  }
+}
+Write-Utf8NoBom -Path (Join-Path $PluginsDest "apple-design\mcp_config.json") -Content ($AppleDesignConfig | ConvertTo-Json -Depth 6)
+
 $CtxEnv = @{}
 if ($Keys.CONTEXT7_API_KEY -and $Keys.CONTEXT7_API_KEY -ne "YOUR_CONTEXT7_API_KEY") {
   $CtxEnv["CONTEXT7_API_KEY"] = $Keys.CONTEXT7_API_KEY
@@ -244,7 +254,7 @@ if ((Test-Path $OAuthDir) -and (-not (Test-Path $OAuthFile))) {
   Write-Utf8NoBom -Path $OAuthFile -Content "{}"
 }
 
-Write-Host "[5/5] All 9 Antigravity Plugins Updated Successfully!" -ForegroundColor Green
+Write-Host "[5/5] All 10 Antigravity Plugins Updated Successfully!" -ForegroundColor Green
 
 Get-ChildItem -Path $PluginsDest -Directory | ForEach-Object {
   $Manifest = Join-Path $_.FullName "plugin.json"

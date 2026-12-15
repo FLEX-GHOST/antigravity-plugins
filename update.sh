@@ -79,6 +79,15 @@ const ctxEnv = {};
 if (keys.CONTEXT7_API_KEY && keys.CONTEXT7_API_KEY !== "YOUR_CONTEXT7_API_KEY") {
   ctxEnv.CONTEXT7_API_KEY = keys.CONTEXT7_API_KEY;
 }
+writeJson(path.join(pluginsDest, "apple-design", "mcp_config.json"), {
+  mcpServers: {
+    "apple-design": {
+      command: nodeBin,
+      args: [path.join(pluginsDest, "apple-design", "mcp", "server.mjs")]
+    }
+  }
+});
+
 writeJson(path.join(pluginsDest, "context7", "mcp_config.json"), {
   mcpServers: {
     context7: {
@@ -145,4 +154,4 @@ if [ -d "$OAUTH_DIR" ] && [ ! -f "$OAUTH_DIR/mcp_oauth_tokens.json" ]; then
   printf '{}\n' > "$OAUTH_DIR/mcp_oauth_tokens.json"
 fi
 
-echo "[5/5] All 9 Antigravity Plugins Updated Successfully!"
+echo "[5/5] All 10 Antigravity Plugins Updated Successfully!"
