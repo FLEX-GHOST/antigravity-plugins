@@ -5,7 +5,7 @@ export const TOOL_DEFINITIONS = [
   {
     name: "resolve_apple_topic",
     title: "Resolve Apple Subsystem Topic ID",
-    description: "Step 1: Resolve any Apple design, Liquid Glass, Snell refraction, ObjC class-dump, Swift5 ABI layout, hardware bezel, CoreMaterial3D, QuartzCore, DesignLibrary, UIKit, SwiftUI, AppKit, visionOS, WeatherUI, SF Symbols, Fonts, or CoreHaptics request across 18 canonical `/apple/*` bibles using 4-Plane Hybrid RRF.",
+    description: "Step 1: Resolve any Apple design, Liquid Glass, Snell refraction, 120 Hz ProMotion VRR & UpdateCycle fluidity, Dynamic Island (Jindo), Photos Studio & delete animation, Now Playing 6-bar waveform, Notes/PencilKit 6-channel ink, Weather.app VFX colliders & WeatherMaps, Control Center, Lock Screen, Notifications, Messages, Safari, Camera shutter, AppKit Glass, macOS Dock Genie/Suck/Magnification & SkyLight window shadows, UIKeyboard keycap pop-up paddle bezier geometry, SwiftUI Charts 3D/splines, RealityKit/CoreRE/3DGS Gaussian Splatting & ARKitUI, watchOS NanoTimeKit/ClockKitUI OLED APL & NTKUltraBezel, UIKit Sheets/Menus/Alerts/Switch, Apple Wallet holographic foil, Apple Intelligence Edge Light & Siri Orb, Lift Subject, Activity Rings, State of Mind 3D, PiP, Maps 3D, SF Symbols, Fonts, or CoreHaptics request across 35 canonical `/apple/*` bibles using 4-Plane Hybrid RRF.",
     inputSchema: {
       type: "object",
       properties: { topic: { type: "string" }, query: { type: "string" } },
@@ -17,7 +17,7 @@ export const TOOL_DEFINITIONS = [
   {
     name: "query_apple_docs",
     title: "Query Apple iOS/macOS 27.2.1 Binary-Verified Documentation",
-    description: "Step 2: Fetch rich token-budgeted (default 6000, max 16000), 4-Plane Hybrid RRF sections with automatic cross-referenced binary recipes, ObjC/Swift5 classes & AIR shaders across 18 canonical Apple bibles.",
+    description: "Step 2: Fetch rich token-budgeted (default 6000, max 16000), 4-Plane Hybrid RRF sections with automatic cross-referenced binary recipes, ObjC/Swift5 classes & AIR shaders across 35 canonical Apple bibles.",
     inputSchema: {
       type: "object",
       properties: {
@@ -35,7 +35,7 @@ export const TOOL_DEFINITIONS = [
   {
     name: "inspect_apple_class",
     title: "Inspect iOS 27.2.1 ObjC @interface Class-Dump & Swift5 __swift5_fieldmd ABI Layouts",
-    description: "Directly inspect reconstructed Objective-C headers (1,287 classes, 23,177 methods with IMP addresses, 3,781 ivars with exact byte offsets) AND resolved Swift5 __swift5_fieldmd struct/class/enum layouts (1,749 types) from shipped iOS 27.2.1 dylibs.",
+    description: "Directly inspect reconstructed Objective-C headers (5,986 classes, 106,173 methods, 40,680 ivars with exact byte offsets) AND 4,426 resolved Swift5 __swift5_fieldmd struct/class/enum layouts across 103 iOS/macOS 27.2.1 frameworks, HID/Display daemons & stock apps (incl. QuartzCore, CoreMaterial, UIKitCore, SwiftUICore, DesignLibrary, SpringBoard, Dock, Charts, CoreRE, CoreRE3DGSFoundation, RealityKit, RealityFoundation, ARKitUI, NanoTimeKit, ClockKitUI, NTKUltraBezel, PhotosUICore, MediaControls, Weather, NotesUI, AppKit, PassKitUI, SiriUICore, VisionKitCore, ActivityRingsUI, HealthUI, Pegasus, VectorKit).",
     inputSchema: {
       type: "object",
       properties: {
@@ -53,8 +53,8 @@ export const TOOL_DEFINITIONS = [
   },
   {
     name: "grep_apple_source",
-    title: "Grep 191 Apple Virtual Files (88 AIR 2.9 Shaders, 36 ARM64e ASMs, Docs, CARs)",
-    description: "Shard-aware ripgrep search across 191 Apple virtual source files (18 bibles, 14 1:1 kits, 88 verbatim AIR 2.9 .ll shaders, 36 ARM64e .asm disassemblies, 7 symbol/offset dumps, 5 WebKit bridges, 8 CAR/visualstyleset catalogs, 15 Weather SVGs).",
+    title: "Grep 378 Apple Virtual Files (194 AIR 2.9 Shaders, 96 ARM64e ASMs, 35 Bibles, CARs)",
+    description: "Shard-aware ripgrep search across 378 Apple virtual source files (35 bibles, 19 1:1 kits, 194 verbatim AIR 2.9 .ll shaders, 96 ARM64e .asm disassemblies, 7 symbol/offset dumps, 5 WebKit bridges, 8 CAR/visualstyleset catalogs, 15 Weather SVGs).",
     inputSchema: {
       type: "object",
       properties: {
@@ -72,7 +72,7 @@ export const TOOL_DEFINITIONS = [
   },
   {
     name: "glob_apple_source",
-    title: "List 191 Apple Virtual Repository Files (Zero-Shard-Load)",
+    title: "List 378 Apple Virtual Repository Files (Zero-Shard-Load)",
     description: "Discover virtual file paths across docs/, shaders/, air-ir/, asm/, symbols/, webkit/, catalogs/, and weather-svg/ directly from manifest.br in <1 ms.",
     inputSchema: {
       type: "object",
@@ -84,7 +84,7 @@ export const TOOL_DEFINITIONS = [
   {
     name: "read_apple_source",
     title: "Read Line-Numbered Apple Source, AIR 2.9 IR, or ARM64e Disassembly",
-    description: "Read exact line-numbered slices (up to 250 lines per call) from any of the 191 virtual files.",
+    description: "Read exact line-numbered slices (up to 250 lines per call) from any of the 378 virtual files.",
     inputSchema: {
       type: "object",
       properties: { file_path: { type: "string" }, offset: { type: "integer", minimum: 1 }, limit: { type: "integer", minimum: 1, maximum: 250 } },
@@ -96,7 +96,7 @@ export const TOOL_DEFINITIONS = [
   {
     name: "find_apple_symbol",
     title: "Find Swift5 Layout, ObjC Class, AIR 2.9 Shader, ARM64e ASM Address, or CA Atom",
-    description: "Locate exact binary definitions across 1,749 Swift5 field layouts, 1,287 ObjC classes, 1,002 Swift5 schemas, 1,537 decoded AIR 2.9 shaders, 123 ARM64e ASM functions (0x18...), 805 CA atoms & symbol dumps.",
+    description: "Locate exact binary definitions across 4,426 Swift5 field layouts, 5,986 ObjC classes, 1,002 Swift5 schemas, 4,100 decoded AIR 2.9 shaders, 182 ARM64e ASM functions, 805 CA atoms & symbol dumps.",
     inputSchema: {
       type: "object",
       properties: {
@@ -120,12 +120,12 @@ export const TOOL_DEFINITIONS = [
   {
     name: "get_apple_recipe",
     title: "Get Verbatim Apple Optical / Material / VisualStyleSet / Binary Table",
-    description: "Zero-guesswork lookup across 415 structured binary recipes (iOS+macOS+162 system .materialrecipe, 17 .visualstyleset, 6 DesignLibrary binary offset/preset/xref/CPU-encoder tables), 1,002 Swift5 schemas, and 12-dylib Mach-O proofs.",
+    description: "Zero-guesswork lookup across 499 structured binary recipes (Liquid Glass, CoreMaterial, VisualStyleSet, ProMotion VRR & Fluidity, Dynamic Island, Photos, Now Playing, Notes, Weather VFX, UIKit Sheets/Menus/Keyboard, macOS Dock Genie & SkyLight, SwiftUI Charts, RealityKit 3DGS & ARKit, watchOS NanoTimeKit/ClockKitUI/UltraBezel, Wallet Foil, Apple Intelligence/Siri, Lift Subject/Activity Rings/State of Mind, PiP/Maps/Clock), 1,002 Swift5 schemas, and 103 Mach-O proofs.",
     inputSchema: {
       type: "object",
       properties: {
         name: { type: "string" },
-        category: { type: "string", enum: ["all", "designlibrary", "designlibrary-nested", "designlibrary-binary", "corematerial", "macos-corematerial", "system-materialrecipe", "visualstyleset", "snell", "uniforms", "darkspecular", "casdf", "flex", "flex-master", "scrollpocket", "uikit-controls", "swiftui-container", "cafilter", "subsystems", "catalogs", "swift5-types", "macho-proofs"] },
+        category: { type: "string", enum: ["all", "designlibrary", "designlibrary-nested", "designlibrary-binary", "corematerial", "macos-corematerial", "system-materialrecipe", "visualstyleset", "snell", "uniforms", "darkspecular", "casdf", "flex", "flex-master", "scrollpocket", "uikit-controls", "uikit-sheets-menus", "swiftui-container", "cafilter", "subsystems", "catalogs", "swift5-types", "macho-proofs", "dynamic-island", "system-fluidity", "fluidity-hardware", "photos-studio", "now-playing", "notes-editor", "system-surfaces", "weather-vfx", "wallet-passkit", "apple-intelligence", "stickers-rings-mood", "pip-maps-clock", "macos-dock-skylight", "uikit-keyboard", "swiftui-charts", "realitykit-spatial", "watchos-faces"] },
         limit: { type: "integer", minimum: 1, maximum: 10 },
         format: FMT
       },
@@ -136,8 +136,8 @@ export const TOOL_DEFINITIONS = [
   },
   {
     name: "get_apple_shader",
-    title: "Get 1:1 Apple WebGL2 / MSL 4.1 / Swift / TypeScript Kit & 88 Verbatim AIR 2.9 Shaders",
-    description: "Retrieve 14 verified 1:1 kits, query all 1,537 parsed Metal AIR 2.9 shaders with decoded IEEE-754 decimal constants (platform='air-catalog'), or slice 88 bundled verbatim AIR 2.9 .ll modules across 13 Apple frameworks (platform='air-ir').",
+    title: "Get 1:1 Apple WebGL2 / MSL 4.1 / Swift / TypeScript Kit & 194 Verbatim AIR 2.9 Shaders",
+    description: "Retrieve 19 verified 1:1 kits, query all 4,100 parsed Metal AIR 2.9 shaders with decoded IEEE-754 decimal constants across 79 .metallib containers (platform='air-catalog'), or slice 194 bundled verbatim AIR 2.9 .ll modules across 40+ Apple frameworks & watchOS bundles (platform='air-ir').",
     inputSchema: {
       type: "object",
       properties: {
@@ -154,7 +154,7 @@ export const TOOL_DEFINITIONS = [
   {
     name: "lookup_apple_asset",
     title: "Lookup SF Symbols, 5-OS Semantic Colors, Fonts, AHAP Haptics, Weather & CA Atoms",
-    description: "Offline search across 10,398 SF Symbols, 531 unique RGBA8 semantic colors across 32 catalogs on ALL 5 Apple OSes (iOS/macOS/tvOS/watchOS/CarPlay), 264 fonts & 28 fvar axes, 277 .ahap haptics, 375 WeatherUI sky stops, 15 Weather SVGs & 805 CA atoms.",
+    description: "Offline search across 10,398 SF Symbols, 838 unique RGBA8 semantic colors across 44 catalogs on ALL 5 Apple OSes + stock apps, 264 fonts & 28 fvar axes, 277 .ahap haptics, 375 WeatherUI sky stops, 15 Weather SVGs & 805 CA atoms.",
     inputSchema: {
       type: "object",
       properties: {
@@ -170,15 +170,21 @@ export const TOOL_DEFINITIONS = [
   },
   {
     name: "compute_apple_math",
-    title: "Deterministic Apple Optics, Concentricity, Momentum/Spring, YCC & Contrast Calculator",
-    description: "Zero-guesswork binary-math engine returning complete parameter tables, Regular vs Clear comparisons, bevel cross-section sweeps, and ready-to-paste GLSL/Swift/CSS code.",
+    title: "Deterministic Apple Optics, Fluidity, VRR, Dock Genie, Wallet Foil, PiP, Dynamic Island, Springs & Contrast Calculator",
+    description: "Zero-guesswork 12-mode binary-math engine returning exact iOS/macOS 27.2.1 parameter tables for Snell refraction, ProMotion CA_VFD_TABLE VRR velocity, macOS Dock Genie funnel & magnification, 6-mode UIScrollView rubber-banding, Dynamic Island Jindo springs, 27 system & Apple Pay spring presets, PassKit gyroscope holographic foil, Pegasus PiP stash blur/scale, ConcentricRectangle radii, momentum projection, YCC 4x5 matrices, and WCAG contrast.",
     inputSchema: {
       type: "object",
       properties: {
-        mode: { type: "string", enum: ["snell", "concentric", "momentum", "ycc-matrix", "contrast"] },
+        mode: { type: "string", enum: ["snell", "concentric", "momentum", "rubber-band", "dynamic-island", "spring-presets", "holographic-foil", "pip-stash", "vrr-velocity", "dock-genie", "ycc-matrix", "contrast"] },
         width: { type: "number" }, height: { type: "number" }, clearMode: { type: "number" }, edgeDistPx: { type: "number" }, specularAmount: { type: "number" },
         outerRadius: { type: "number" }, padding: { type: "number" }, paddings: { type: "array", items: { type: "number" } }, controlHeight: { type: "number" },
         velocity: { type: "number" }, decelerationRate: { type: "string" }, overshoot: { type: "number" }, dimension: { type: "number" },
+        rubberBandMode: { type: "integer", minimum: 0, maximum: 5 }, coefficient: { type: "number" },
+        preset: { type: "string" }, system: { type: "string" },
+        device: { type: "string", enum: ["iphone", "ipad"] }, exactVelocity: { type: "boolean" },
+        tileSize: { type: "number" }, largeSize: { type: "number" }, windowWidth: { type: "number" }, distancePx: { type: "number" }, magnifySpanPx: { type: "number" },
+        tiltXDeg: { type: "number" }, tiltYDeg: { type: "number" }, uvX: { type: "number" }, uvY: { type: "number" }, metalness: { type: "number" },
+        progress: { type: "number" },
         response: { type: "number" }, dampingFraction: { type: "number" },
         saturation: { type: "number" }, contrast: { type: "number" }, brightness: { type: "number" },
         foreground: { type: "string" }, background: { type: "string" }, catalog: { type: "string" },
@@ -224,7 +230,7 @@ export const TOOL_DEFINITIONS = [
   {
     name: "get_apple_evidence",
     title: "Inspect iOS/macOS 27.2.1 REA Forensic Evidence Ledger, Mach-O Proofs & 7-Shard Telemetry",
-    description: "Inspect full binary extraction coverage, 12-dylib Mach-O scan totals, REA LC_FUNCTION_STARTS SHA-256 proofs, 7-shard Brotli-11 checksums, and 117 REA records (0 unknowns).",
+    description: "Inspect full binary extraction coverage across 103 ARM64e binaries (1,949,035 REA LC_FUNCTION_STARTS SHA-256 proofs), 79 .metallib containers (4,100 AIR 2.9 shaders), 7-shard Brotli-11 checksums, and 214 REA records (0 unknowns).",
     inputSchema: { type: "object", properties: { query: { type: "string" }, format: FMT }, additionalProperties: false },
     annotations: RO
   }

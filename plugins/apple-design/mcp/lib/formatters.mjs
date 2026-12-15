@@ -157,7 +157,7 @@ export function formatAirCatalog(query, totalCatalog, matches) {
     "",
     mdTable(["OS", "Framework", "Shader", "Stage", "Lines", "Entry Points", "Decoded Float Constants"], rows),
     "",
-    "Next: call `get_apple_shader(query=\"...\", platform=\"air-ir\")` or `read_apple_source` to inspect full verbatim LLVM AIR disassembly across 84 bundled modules."
+    "Next: call `get_apple_shader(query=\"...\", platform=\"air-ir\")` or `read_apple_source` to inspect full verbatim LLVM AIR 2.9 disassembly across bundled modules."
   ].join("\n"));
 }
 

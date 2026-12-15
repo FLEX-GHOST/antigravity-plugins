@@ -6,7 +6,7 @@ import {
   readResource, completeReference, PROMPTS, getPrompt
 } from "./lib/tools.mjs";
 
-const SERVER_INFO = { name: "apple-design", version: "5.0.0" };
+const SERVER_INFO = { name: "apple-design", version: "8.0.0" };
 const SUPPORTED_PROTOCOLS = new Set(["2025-11-25", "2025-06-18", "2025-03-26", "2024-11-05"]);
 
 const writeMessage = (obj) => process.stdout.write(`${JSON.stringify(obj)}\n`);
@@ -33,7 +33,7 @@ function handleRequest(msg) {
         },
         serverInfo: SERVER_INFO,
         instructions:
-          "Apple Design & iOS/macOS 27.2.1 offline 7-shard MCP server (v5.0.0, MCP 2025-11-25, 15 read-only tools with rich editorial Markdown default + optional JSON structuredContent, 19 resources + 6 URI templates, 6 prompts, completion/complete, 4-Plane Hybrid RRF search across 18 canonical bibles, 1,287 ObjC class dumps, 1,749 Swift5 field layouts, 415 binary recipes, 88 verbatim AIR 2.9 shaders, 191 virtual files, and 30-rule forensic auditor)."
+          "Apple Design & iOS/macOS 27.2.1 offline 7-shard MCP server (v8.0.0, MCP 2025-11-25, 15 read-only tools with rich editorial Markdown default + optional JSON structuredContent, 36 resources + 6 URI templates, 10 prompts, completion/complete, 4-Plane Hybrid RRF search across 35 canonical bibles, 103 binaries / 1,949,035 verified functions, 5,986 ObjC class dumps / 106,173 methods / 40,680 ivars with hex byte offsets, 4,426 Swift5 field layouts, 499 binary recipes, 4,100 AIR 2.9 shaders + 194 verbatim .ll modules + 19 1:1 kits across 79 .metallib containers, 96 ARM64e .asm files / 182 functions, 378 virtual files, 12 deterministic math modes incl. Snell/Rubber-Band/Dynamic-Island/System-Springs/Wallet-Foil/PiP-Stash/VRR-Velocity/Dock-Genie/Concentric/Momentum/YCC/Contrast, and 30-rule forensic auditor)."
       });
     }
     if (method === "ping") return sendResult(id, {});
@@ -116,7 +116,105 @@ function runSelfTest() {
     ["export_apple_tokens", { format: "css-vars", platform: "macos", filter: "label" }],
     ["export_apple_tokens", { format: "swiftui", platform: "watchos", filter: "activity" }],
     ["audit_apple_glass", { code: "float lev = bevelH * 0.55; NSGlassEffectView(); [dir=\"rtl\"] { font-style: italic; letter-spacing: 0.05em; }", strict: true }],
-    ["get_apple_evidence", { query: "QuartzCore" }]
+    ["get_apple_evidence", { query: "QuartzCore" }],
+    // v6.0.0 Full-OS & Stock-App Binary Intelligence Verification
+    ["resolve_apple_topic", { topic: "Dynamic Island Jindo mitosis shake", query: "springs" }],
+    ["resolve_apple_topic", { topic: "Photos Lemonade delete animation 0.8 scale", query: "disappearance" }],
+    ["resolve_apple_topic", { topic: "Now Playing 6 bar waveform scrubber", query: "MRUWaveformSettings" }],
+    ["resolve_apple_topic", { topic: "Weather app 6 card colliders wind streamlines", query: "iColliderA" }],
+    ["query_apple_docs", { topicId: "/apple/dynamic-island", query: "mitosis face id error shake keyline" }],
+    ["query_apple_docs", { topicId: "/apple/photos-studio", query: "photo deletion disappearance scale 0.8" }],
+    ["query_apple_docs", { topicId: "/apple/now-playing", query: "MRUWaveformSettings 6 bars scrubber 12/7" }],
+    ["query_apple_docs", { topicId: "/apple/notes-pencilkit", query: "ICNotesEditorSettings sixChannelBlend" }],
+    ["query_apple_docs", { topicId: "/apple/weather-app-complete", query: "iColliderA WeatherMaps 0.095" }],
+    ["query_apple_docs", { topicId: "/apple/system-fluidity", query: "rubber band 0.55 0.715 zoom transition" }],
+    ["query_apple_docs", { topicId: "/apple/system-surfaces-apps", query: "ShutterLiquidFragment NSGlassEffectView roll under" }],
+    ["inspect_apple_class", { name: "MRUWaveformSettings", kind: "objc" }],
+    ["inspect_apple_class", { name: "SBSystemApertureSettings", kind: "objc" }],
+    ["inspect_apple_class", { name: "PXLemonadeSettings", kind: "objc" }],
+    ["inspect_apple_class", { name: "NSGlassEffectView", framework: "AppKit", kind: "objc" }],
+    ["get_apple_recipe", { name: "MRUWaveformSettings", category: "now-playing", limit: 2 }],
+    ["get_apple_recipe", { name: "PUPhotoDeleteDisappearance", category: "photos-studio", limit: 2 }],
+    ["get_apple_recipe", { name: "JindoMitosisAndFaceIDShake", category: "dynamic-island", limit: 2 }],
+    ["get_apple_recipe", { name: "WeatherV136CardColliders", category: "weather-vfx", limit: 2 }],
+    ["get_apple_shader", { query: "ShutterLiquidFragment", platform: "air-ir", lineStart: 1, lineCount: 25 }],
+    ["get_apple_shader", { query: "wind_particle_blend_fragment_shader", platform: "air-ir", lineStart: 1, lineCount: 25 }],
+    ["get_apple_shader", { query: "sixChannelBlend_fragment", platform: "air-catalog" }],
+    ["get_apple_shader", { query: "dynamic island photos delete waveform", platform: "typescript" }],
+    ["compute_apple_math", { mode: "rubber-band", rubberBandMode: 0, overshoot: 120, dimension: 390 }],
+    ["compute_apple_math", { mode: "dynamic-island", preset: "mitosis" }],
+    ["compute_apple_math", { mode: "spring-presets", system: "ControlCenterUI" }],
+    ["lookup_apple_asset", { kind: "color", query: "system_paper_control_color", limit: 5 }],
+    ["get_apple_evidence", { query: "SpringBoard" }],
+    // v7.0.0 Wave-2 Complete-OS & Creative Shaders Verification
+    ["resolve_apple_topic", { topic: "Apple Wallet PassKit holographic foil", query: "gyroscope caar" }],
+    ["resolve_apple_topic", { topic: "Apple Intelligence Siri Edge Light Orb", query: "SiriBlur" }],
+    ["resolve_apple_topic", { topic: "Lift Subject Glow Activity Rings State of Mind", query: "MentalHealthUI" }],
+    ["resolve_apple_topic", { topic: "Picture in Picture Pegasus Maps 3D Clock", query: "PGStashView" }],
+    ["query_apple_docs", { topicId: "/apple/uikit-sheets-menus-controls", query: "_UIContextMenuPlatformMetrics _UISheetPresentationMetrics" }],
+    ["query_apple_docs", { topicId: "/apple/wallet-passkit-foil", query: "texturedCard_fragment_cash 1.586 caar" }],
+    ["query_apple_docs", { topicId: "/apple/apple-intelligence-siri", query: "EdgeLightFragment SiriBlur 0.22703 compositeSphere" }],
+    ["query_apple_docs", { topicId: "/apple/stickers-rings-state-of-mind", query: "VKCImageSubjectGlowLayer ARUIMetricColors disc_fragment_apple" }],
+    ["query_apple_docs", { topicId: "/apple/pip-maps-phone-clock-spotlight", query: "PGStashView MTUIAnalogClockView VectorKit" }],
+    ["inspect_apple_class", { name: "ARUIMetricColors", kind: "objc" }],
+    ["inspect_apple_class", { name: "VKCImageSubjectGlowLayer", kind: "objc" }],
+    ["inspect_apple_class", { name: "PGStashView", kind: "objc" }],
+    ["inspect_apple_class", { name: "SUICOrbView", kind: "objc" }],
+    ["inspect_apple_class", { name: "ActivityThreeRingsView", kind: "swift5" }],
+    ["get_apple_recipe", { name: "PassKitHolographicFoilCash", category: "wallet-passkit", limit: 2 }],
+    ["get_apple_recipe", { name: "SiriBlur5TapGaussian", category: "apple-intelligence", limit: 2 }],
+    ["get_apple_recipe", { name: "LiftSubjectDualPassGlow", category: "stickers-rings-mood", limit: 2 }],
+    ["get_apple_recipe", { name: "PegasusPiPStashBlurRamp", category: "pip-maps-clock", limit: 2 }],
+    ["get_apple_recipe", { name: "UIContextMenuPlatformMetrics", category: "uikit-sheets-menus", limit: 2 }],
+    ["get_apple_shader", { query: "texturedCard_fragment_cash", platform: "air-ir", lineStart: 1, lineCount: 25 }],
+    ["get_apple_shader", { query: "EdgeLightFragment", platform: "air-ir", lineStart: 1, lineCount: 25 }],
+    ["get_apple_shader", { query: "disc_fragment_apple", platform: "air-ir", lineStart: 1, lineCount: 25 }],
+    ["get_apple_shader", { query: "noisyGradient", platform: "air-ir", lineStart: 1, lineCount: 25 }],
+    ["get_apple_shader", { query: "wallet foil siri blur activity rings", platform: "webgl2" }],
+    ["compute_apple_math", { mode: "holographic-foil", tiltXDeg: 14, tiltYDeg: -8, metalness: 0.9 }],
+    ["compute_apple_math", { mode: "pip-stash", progress: 0.35 }],
+    ["compute_apple_math", { mode: "spring-presets", system: "PassKitUI" }],
+    ["get_apple_evidence", { query: "PassKitUI" }],
+    // v7.1.0 Hardware-to-Glass Fluidity Engine Verification
+    ["resolve_apple_topic", { topic: "ProMotion CA_VFD_TABLE UpdateCycle TouchPredictor", query: "why ios is smooth" }],
+    ["query_apple_docs", { topicId: "/apple/fluidity-hardware-engine", query: "CA_VFD_TABLE 4560 work_interval_deadline _UIUpdateSequence -0.01005" }],
+    ["inspect_apple_class", { name: "BKDirectTouchState", kind: "objc" }],
+    ["inspect_apple_class", { name: "BKSDisplayTraits", kind: "objc" }],
+    ["get_apple_recipe", { name: "ProMotionVFDVelocityTable", category: "fluidity-hardware", limit: 2 }],
+    ["get_apple_recipe", { name: "UIScrollViewMidFrameBounceBack", category: "fluidity-hardware", limit: 2 }],
+    ["get_apple_recipe", { name: "HomeBarGestureAccelerationDipAndLatch", category: "fluidity-hardware", limit: 2 }],
+    ["get_apple_recipe", { name: "TouchPredictor5AxisIPhonePro", category: "fluidity-hardware", limit: 2 }],
+    ["get_apple_shader", { query: "promotion vrr spring ode scroll bounce", platform: "typescript" }],
+    ["compute_apple_math", { mode: "vrr-velocity", velocity: 1500, device: "iphone" }],
+    ["compute_apple_math", { mode: "vrr-velocity", velocity: 5200, device: "ipad" }],
+    ["get_apple_evidence", { query: "BackBoardHIDTouchEventProcessor" }],
+    // v8.0.0 Wave-4 macOS Dock, SkyLight, UIKeyboard, SwiftUI Charts, RealityKit 3DGS & watchOS Faces Verification
+    ["resolve_apple_topic", { topic: "macOS Dock Genie SkyLight window shadow", query: "WAGenieAnimation" }],
+    ["resolve_apple_topic", { topic: "UIKeyboard keycap popup paddle bezier", query: "UIKBRenderer" }],
+    ["resolve_apple_topic", { topic: "SwiftUI Charts 3D RealityKit CoreRE 3DGS Gaussian Splatting", query: "Chart3DPose" }],
+    ["resolve_apple_topic", { topic: "watchOS NanoTimeKit ClockKitUI OLED APL NTKUltraBezel", query: "compute_apl" }],
+    ["query_apple_docs", { topicId: "/apple/macos-dock-skylight", query: "WAGenieAnimation WASpringTimingFunction ModernFloorLayer ShadowHorizontalBlurFragment" }],
+    ["query_apple_docs", { topicId: "/apple/uikit-keyboard-geometry", query: "UIKBRenderer -19 -26 wideShadowPaddleInsets blurRadius" }],
+    ["query_apple_docs", { topicId: "/apple/charts-and-realitykit-spatial", query: "catmullRom Chart3DPose TransformGaussians ARCoachingOverlayView" }],
+    ["query_apple_docs", { topicId: "/apple/watchos-faces-nanotimekit", query: "compute_apl CLKUIAnalogHandConfiguration NTKUltraBezel fluidSimAdvect" }],
+    ["inspect_apple_class", { name: "DockGlassMaterialLayerController", kind: "objc" }],
+    ["inspect_apple_class", { name: "UIKBRenderer", kind: "objc" }],
+    ["inspect_apple_class", { name: "ARCoachingOverlayView", kind: "objc" }],
+    ["inspect_apple_class", { name: "CLKUIAnalogHandConfiguration", kind: "objc" }],
+    ["inspect_apple_class", { name: "NTKFoghornFaceBezelView", kind: "objc" }],
+    ["get_apple_recipe", { name: "WAGenieAnimationSinusoidalFunnel", category: "macos-dock-skylight", limit: 2 }],
+    ["get_apple_recipe", { name: "UIKBRendererPaddleBezierGeometry", category: "uikit-keyboard", limit: 2 }],
+    ["get_apple_recipe", { name: "SwiftUIChartsInterpolationAndPose", category: "swiftui-charts", limit: 2 }],
+    ["get_apple_recipe", { name: "CoreRE3DGSGaussianSplattingPipeline", category: "realitykit-spatial", limit: 2 }],
+    ["get_apple_recipe", { name: "ClockKitUITritiumOLEDAPLGovernor", category: "watchos-faces", limit: 2 }],
+    ["get_apple_shader", { query: "RippleFragment", platform: "air-ir", lineStart: 1, lineCount: 25 }],
+    ["get_apple_shader", { query: "TransformGaussians", platform: "air-ir", lineStart: 1, lineCount: 25 }],
+    ["get_apple_shader", { query: "compute_apl", platform: "air-ir", lineStart: 1, lineCount: 25 }],
+    ["get_apple_shader", { query: "heightBased", platform: "air-ir", lineStart: 1, lineCount: 25 }],
+    ["get_apple_shader", { query: "dock genie keyboard paddle chart3d apl", platform: "typescript" }],
+    ["compute_apple_math", { mode: "dock-genie", progress: 0.5, windowWidth: 900, tileSize: 50, largeSize: 128, distancePx: 30 }],
+    ["get_apple_evidence", { query: "CoreRE" }],
+    ["get_apple_evidence", { query: "Dock" }]
   ];
 
   const summary = [{ tool: "glob_apple_source(zero-shard)", ms: 0, chars: (globRes.content?.[0]?.text || "").length }];

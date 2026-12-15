@@ -95,6 +95,111 @@ export function formatMathReport(res) {
       ["Fluid Spring", "Stiffness `k` / Damping `c`", `k = **${res.spring.stiffness}**, c = **${res.spring.damping}** (ω₀=${res.spring.omega0})`],
       ["Fluid Spring", "Estimated Settle Time", `~**${res.spring.estimatedSettleMs} ms** (response=${res.spring.response}s, ζ=${res.spring.dampingFraction})`]
     ]), "", "```swift", `Animation.spring(response: ${res.spring.response}, dampingFraction: ${res.spring.dampingFraction})`, "```");
+  } else if (res.mode === "rubber-band") {
+    const inp = res.inputs;
+    out.push(
+      `### 1. Verbatim \`UIKitCore\` Rubber-Band Output (Mode \`${inp.rubberBandMode}\` · \`c = ${inp.coefficient}\`)`,
+      `- Mode Role: **${res.modeLabel}**`,
+      `- Input Overshoot: \`${inp.overshootPt} pt\` · Viewport Dimension: \`${inp.dimensionPt} pt\` → **Clamped Offset: \`${res.clampedOffsetPt} pt\`** (Inverse Check: \`${res.inverseRecoveredRawPt} pt\`)`,
+      "",
+      "### 2. All 6 Verbatim `iOS 27.2.1` Rubber-Band Modes (`__UIScrollViewRubberBandCoefficient @ 0x184aef9d0`)",
+      mdTable(["Mode", "Coefficient `c`", "ARM64e Load", "System Usage"], Object.entries(res.allSixModes).map(([m, d]) => [m, `**${d.c}**`, `\`${d.va}\``, d.label])),
+      "",
+      "### 3. Overshoot Resistance Curve Sweep",
+      mdTable(["Raw Drag", "Clamped Output", "Effective Ratio"], res.sweep.map((s) => [`${s.rawPt} pt`, `**${s.bandedPt} pt**`, `${Math.round(s.compressionRatio * 100)}%`])),
+      "",
+      "```ts",
+      `const c = ${inp.coefficient}, D = ${inp.dimensionPt};`,
+      `const banded = D * (1 - 1 / ((c * Math.abs(delta)) / D + 1));`,
+      "```"
+    );
+  } else if (res.mode === "dynamic-island") {
+    const s = res.selected;
+    out.push(
+      `### 1. Selected Jindo Preset — \`${s.preset}\` (\`${s.label}\`)`,
+      mdTable(["Parameter", "Exact iOS 27.2.1 Value"], [
+        ["`dampingRatio` (ζ) / `response`", `**${s.dampingRatio}** / **${s.response} s**`],
+        ["Physical Stiffness `k` / Damping `c` (m=1)", `k = **${s.stiffness}** · c = **${s.damping}** (ω₀ = ${s.omega0})`],
+        ["`retargetImpulse` / ProMotion Reason", `\`${s.retargetImpulse}\` · \`highFrameRateReason = ${s.reason}\` (120 Hz)`],
+        ["Estimated Settle Time", `~**${s.estimatedSettleMs} ms**`],
+        ["Adaptive Keyline / Hit Margins", `thickness=\`${res.keyline.thicknessPt} pt\`, alpha=\`${res.keyline.alpha}\` (luma < ${res.keyline.lumaThreshold}) · hit=\`${res.hitRectMarginsPt.topDefault} pt\` (max H=${res.hitRectMarginsPt.maxHorizontal} pt)`],
+        ["Notes", s.notes]
+      ]),
+      "",
+      "### 2. Complete Dynamic Island Jindo Spring Atlas (`SpringBoard @ 0x2272987d0`)",
+      mdTable(["Preset", "ζ", "response", "k (m=1)", "c (m=1)", "Impulse", "Settle"], res.allPresets.map((p) => [
+        `\`${p.preset}\``, p.dampingRatio, `${p.response}s`, p.stiffness, p.damping, p.retargetImpulse, `${p.estimatedSettleMs}ms`
+      ])),
+      "",
+      "```swift",
+      `Animation.spring(response: ${s.response}, dampingFraction: ${s.dampingRatio})`,
+      "```"
+    );
+  } else if (res.mode === "spring-presets") {
+    out.push(
+      `### Verified \`iOS 27.2.1\` System Spring Presets (filter: \`${res.filter}\`)`,
+      mdTable(["ID", "Framework", "Behavior", "ζ", "response", "k", "c", "Settle"], res.presets.map((p) => [
+        `\`${p.id}\``, `\`${p.system}\``, p.label, p.dampingRatio, `${p.response}s`, p.stiffness, p.damping, `${p.estimatedSettleMs}ms`
+      ]))
+    );
+  } else if (res.mode === "holographic-foil") {
+    const inp = res.inputs;
+    out.push(
+      mdTable(["PassKit Foil Metric", "Exact iOS 27.2.1 Value"], [
+        ["Gyroscope Tilt / UV / Metalness", `tilt=(${inp.tiltXDeg}°, ${inp.tiltYDeg}°) · uv=(${inp.uvX}, ${inp.uvY}) · metalness=${inp.metalness}`],
+        ["ISO-7810 ID-1 Aspect / Viewer Z", `\`${res.iso7810Aspect}\` (` + "`85.60 / 53.98 mm`" + `) · Z = \`${res.viewerZ}\``],
+        ["Normal Incidence `dot(L,n)` → Window `t`", `\`${res.ndotl}\` → **${res.incidenceWindowT}** (` + "`smoothstep(0,1,(ndotl-0.8)*5)`" + `)`],
+        ["4-Lobe Spectral Response `[R, G, B, Vio]`", `\`[${res.spectralLobes.join(", ")}]\` (centers \`[${res.bandCenters.join(", ")}]\`)`],
+        ["Silver Desat Mix / Final Foil RGB", `mix=\`${res.silverDesatMix}\` → RGB=\`[${res.foilRgb.join(", ")}]\` (\`${res.metalnessScaledHex}\`)`]
+      ]),
+      "",
+      "```glsl",
+      "vec4 v = vec4((uv - 0.5) * vec2(1.586, -1.0), 10.0, 0.0);",
+      "float t = smoothstep(0.0, 1.0, (dot(normalize((gyroRot * v).xyz), n) - 0.8) * 5.0);",
+      "vec4 d = (vec4(t) - vec4(0.279, 0.500, 0.721, 0.8735)) * vec4(3.6, 3.6, 3.6, 8.0);",
+      "vec4 b = clamp(1.0 - d * d, 0.0, 1.0);",
+      "vec3 irid = vec3(b.x + 0.35 * b.w, b.y, b.z);",
+      "vec3 foil = mix(irid, vec3(0.30), length(irid) * 0.577);",
+      "```"
+    );
+  } else if (res.mode === "pip-stash") {
+    out.push(
+      mdTable(["PGStashView Metric", "Exact iOS 27.2.1 Value"], [
+        ["Off-Screen Tuck Progress", `\`${res.inputs.progress}\` → normalized ramp **t = ${res.normalizedRampT}** (\`[0.20..0.50]\`)`],
+        ["Gaussian Blur Radius", `**${res.gaussianBlurRadiusPt} pt** (\`0 -> 15 pt\`)`],
+        ["Backdrop Resolution Scale", `**${res.backdropScale}×** (\`1.0× -> 0.25×\` GPU budget downscale)`],
+        ["Chevron Alpha / Offset / Bounce", `alpha=\`${res.chevronAlpha}\` · offset=\`±${res.chevronOffsetPt} pt\` · bounce=\`±${res.chevronBounceExcursionPt} pt\``]
+      ]),
+      "",
+      mdTable(["Progress", "Ramp `t`", "Blur Radius", "Backdrop Scale"], res.sweep.map((s) => [s.progress, s.t, `${s.blurPt} pt`, `${s.backdropScale}×`]))
+    );
+  } else if (res.mode === "vrr-velocity") {
+    const m = res.matched;
+    out.push(
+      mdTable(["ProMotion VRR Parameter", "Exact iOS 27.2.1 Value"], [
+        ["Input Velocity / Device Tier", `\`${res.inputs.velocityPtPerSec} pt/s\` · \`${res.inputs.device}\` (\`exactVelocity=${res.inputs.exactVelocity}\`)`],
+        ["Selected Refresh Range", `**${m.minHz} / ${m.maxHz} / ${m.prefHz} Hz** (\`${res.preferredFrameDurationMs} ms\` frame · ${m.tier})`],
+        ["VBlank Commit Deadline Margin", `High-Pri: **${res.workIntervalCommitLeadMs.highPriority} ms** (\`0.125·frame + 1.4 ms\`) · Std: **${res.workIntervalCommitLeadMs.standard} ms**`],
+        ["`_UIUpdateScheduler` Quantums", `480 Hz sub-frame: \`${res.updateSchedulerQuantumsMs.subFrame480Hz} ms\` · Fine wakeup: \`${res.updateSchedulerQuantumsMs.fineWakeup2320Hz} ms\` · Early cap: \`${res.updateSchedulerQuantumsMs.maxEarlyWakeupNormal}/${res.updateSchedulerQuantumsMs.maxEarlyWakeupEfficient} ms\``]
+      ]),
+      "",
+      `### Full \`CA_VFD_TABLE\` (${res.inputs.device.toUpperCase()} ProMotion)`,
+      mdTable(["Min Velocity", "Min Hz", "Max Hz", "Preferred Hz", "Exact-Only", "Tier"], res.fullTable.map((t) => [
+        `>= ${t.minVel} pt/s`, `${t.minHz} Hz`, `${t.maxHz} Hz`, `**${t.prefHz} Hz**`, t.exactOnly ? "Yes" : "No", t.tier
+      ]))
+    );
+  } else if (res.mode === "dock-genie") {
+    const dc = res.dockConstants;
+    out.push(
+      mdTable(["macOS 27.2.1 Dock Metric", "Exact Binary Value"], [
+        ["Genie Funnel S-Curve `s(u) = 0.5 - 0.5·cos(πu)`", `u=\`${res.inputs.progressU}\` → s=\`${res.genieSCurve}\` · funnel width **${res.funnelWidthPx} px** (\`${res.inputs.windowWidth} → ${res.inputs.tileSize} px\`)`],
+        ["Dock Magnification Bell Curve", `dist=\`${res.inputs.distancePx} px\` / span=\`${res.inputs.magnifySpanPx} px\` → **${res.magnifiedTilePx} pt** (factor \`${res.magnificationFactor}\`, max \`${dc.maxLargeSizePt} pt\`)`],
+        ["Fan Stack / Bounce / Suck", `Fan arc \`${dc.fanStackArcRadiusPt} pt\` (\`${dc.fanExpandDurationSec} s\`) · Bounce \`${dc.bounceBaseMs} ms\` (\`${dc.bounceSecondaryDurationSec}s / ${dc.bounceSecondaryIntervalSec}s\`) · Suck ref \`${dc.suckReferenceScale}\``],
+        ["Glass Cartouche Pill (Small / Large)", `Small: r=\`${dc.cartoucheSmall.radiusPt}pt\`, beak=\`${dc.cartoucheSmall.beakRadiusPt}pt\`, dy=\`${dc.cartoucheSmall.verticalOffsetPt}pt\` · Large: r=\`${dc.cartoucheLarge.radiusPt}pt\`, beak=\`${dc.cartoucheLarge.beakRadiusPt}pt\`, dy=\`${dc.cartoucheLarge.verticalOffsetPt}pt\``]
+      ]),
+      "",
+      mdTable(["Row `u`", "Genie `s(u)`", "Funnel Width"], res.genieProfile.map((p) => [p.u, p.sCurve, `${p.funnelWidthPx} px`]))
+    );
   } else if (res.mode === "ycc-matrix") {
     out.push(`- Inputs: saturation=\`${res.inputs.saturation}\`, contrast=\`${res.inputs.contrast}\`, brightness=\`${res.inputs.brightness}\``, "", "```json", JSON.stringify(res.matrix4x5, null, 2), "```");
   } else if (res.mode === "contrast") {

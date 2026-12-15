@@ -63,7 +63,7 @@ export function inspectAppleClassData(rawArgs = {}) {
 
 export function formatClassInspection(res) {
   if (!res.objcClasses.length && !res.swift5Types.length) {
-    return `No ObjC classes or Swift5 field layouts matched \`${res.query}\` across 1,287 ObjC classes and 1,749 Swift5 layouts. Try \`find_apple_symbol\` or a shorter stem.`;
+    return `No ObjC classes or Swift5 field layouts matched \`${res.query}\` across iOS/macOS 27.2.1 binary class dumps. Try \`find_apple_symbol\` or a shorter stem.`;
   }
   const out = [
     `## Apple Binary Class & ABI Layout Inspector — \`${res.query}\` (${res.iosBuild})`,

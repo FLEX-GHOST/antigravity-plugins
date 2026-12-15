@@ -35,24 +35,44 @@ export const PROMPTS = [
   },
   {
     name: "compute-optical-params",
-    description: "Compute exact iOS 27.2.1 Snell refraction, ConcentricRectangle radii, Fluid momentum/spring, YCC 4x5 matrix, or WCAG contrast.",
-    arguments: [{ name: "mode", description: "snell | concentric | momentum | ycc-matrix | contrast", required: true }]
+    description: "Compute exact iOS 27.2.1 Snell refraction, 6-mode Rubber-Band, Dynamic Island springs, System Spring presets, ConcentricRectangle radii, momentum, YCC 4x5 matrix, or WCAG contrast.",
+    arguments: [{ name: "mode", description: "snell | concentric | momentum | rubber-band | dynamic-island | spring-presets | ycc-matrix | contrast", required: true }]
+  },
+  {
+    name: "implement-dynamic-island",
+    description: "Implement authentic iOS 27.2.1 Dynamic Island (Jindo) expand, contract, mitosis split, inert tap bump, Face ID error shake, and adaptive keyline.",
+    arguments: [{ name: "preset", description: "expand | contract | mitosis | bump | auth-shake | all", required: false }]
+  },
+  {
+    name: "implement-system-fluidity",
+    description: "Implement iOS 27.2.1 120 Hz ProMotion fluidity: 6-mode UIScrollView rubber-banding, Photos 0.8x delete reflow, Now Playing 6-bar waveform & 12/7 elastic scrubber.",
+    arguments: [{ name: "subsystem", description: "scroll | photos | now-playing | notes | control-center | notifications | camera | sheets | pip", required: false }]
+  },
+  {
+    name: "implement-apple-creative-fx",
+    description: "Implement verbatim iOS 27.2.1 creative GPU shaders: Apple Wallet gyroscope holographic foil, Apple Intelligence Edge Light / Siri Orb, Lift Subject dual-pass glow, Activity Rings SDF, or State of Mind 3D refractive mood sculpture.",
+    arguments: [{ name: "effect", description: "wallet-foil | edge-light | siri-orb | lift-subject | activity-rings | state-of-mind | pip-stash", required: true }]
+  },
+  {
+    name: "implement-dock-keyboard-spatial-watch",
+    description: "Implement verbatim Apple 27.2.1 macOS Dock Genie/Glass & SkyLight shadows, UIKeyboard pop-up paddle geometry, SwiftUI Charts 3D/splines, RealityKit 3DGS/ARKit, or watchOS NanoTimeKit/ClockKitUI faces & OLED APL dimming.",
+    arguments: [{ name: "subsystem", description: "dock-genie | uikit-keyboard | swiftui-charts | realitykit-3dgs | watchos-faces", required: true }]
   }
 ];
 
 export const RESOURCE_TEMPLATES = [
-  { uriTemplate: "apple://topic/{topicId}", name: "Apple Subsystem Bible", description: "Read full binary-verified docs for any of 18 /apple/* subsystems.", mimeType: "text/markdown" },
-  { uriTemplate: "apple://class/{name}", name: "iOS 27.2.1 ObjC & Swift5 Class-Dump", description: "Read reconstructed ObjC @interface ivars/selectors & Swift5 field layouts.", mimeType: "text/markdown" },
-  { uriTemplate: "apple://recipe/{category}/{name}", name: "Apple Binary Recipe JSON", description: "Read exact decoded iOS/macOS recipe, visualstyleset, or DesignLibrary table.", mimeType: "application/json" },
-  { uriTemplate: "apple://air/{framework}/{shader}", name: "Metal AIR 2.9 Shader IR", description: "Read parsed AIR 2.9 metadata or verbatim .ll disassembly across 88 bundled modules.", mimeType: "text/plain" },
-  { uriTemplate: "apple://asset/{kind}/{query}", name: "Apple System Asset Query", description: "Direct URI lookup for sf-symbol or 5-OS semantic color.", mimeType: "application/json" },
-  { uriTemplate: "apple://file/{filePath}", name: "Apple Virtual Repository File", description: "Read any of the 191 virtual files directly by path.", mimeType: "text/plain" }
+  { uriTemplate: "apple://topic/{topicId}", name: "Apple Subsystem Bible", description: "Read full binary-verified docs for any of 35 /apple/* subsystems.", mimeType: "text/markdown" },
+  { uriTemplate: "apple://class/{name}", name: "iOS/macOS 27.2.1 ObjC & Swift5 Class-Dump", description: "Read reconstructed ObjC @interface ivars/selectors & Swift5 field layouts.", mimeType: "text/markdown" },
+  { uriTemplate: "apple://recipe/{category}/{name}", name: "Apple Binary Recipe JSON", description: "Read exact decoded iOS/macOS recipe, visualstyleset, or ARM64e physics table.", mimeType: "application/json" },
+  { uriTemplate: "apple://air/{framework}/{shader}", name: "Metal AIR 2.9 Shader IR", description: "Read parsed AIR 2.9 metadata or verbatim .ll disassembly across bundled modules.", mimeType: "text/plain" },
+  { uriTemplate: "apple://asset/{kind}/{query}", name: "Apple System Asset Query", description: "Direct URI lookup for sf-symbol or semantic color.", mimeType: "application/json" },
+  { uriTemplate: "apple://file/{filePath}", name: "Apple Virtual Repository File", description: "Read any virtual source file directly by path.", mimeType: "text/plain" }
 ];
 
 export function listResources() {
   const { data } = loadManifest();
   return [
-    { uri: "apple://index", name: "Apple Design iOS/macOS 27.2.1 7-Shard Vault Index", description: "Master verified stats, 7-shard SHA-256 checksums, 18 topics, and capabilities.", mimeType: "application/json" },
+    { uri: "apple://index", name: "Apple Design iOS/macOS 27.2.1 7-Shard Vault Index", description: "Master verified stats, 7-shard SHA-256 checksums, 35 topics, 103 binaries (1,949,035 functions), 79 metallibs (4,100 AIR 2.9 shaders), and capabilities.", mimeType: "application/json" },
     ...data.topics.map((t) => ({ uri: `apple://topic${t.id}`, name: t.title, description: t.summary, mimeType: "text/markdown" }))
   ];
 }
@@ -123,13 +143,13 @@ export function completeReference(ref = {}, argument = {}) {
   };
   if (argName === "platform") return pick(ref.name === "export-design-tokens" ? ["ios", "macos", "tvos", "watchos", "carplay"] : ["webgl2", "msl", "swiftui", "uikit", "appkit", "visionos"]);
   if (argName === "format") return pick(["w3c-dtcg", "css-vars", "tailwind-v4", "swiftui"]);
-  if (argName === "mode") return pick(["snell", "concentric", "momentum", "ycc-matrix", "contrast"]);
+  if (argName === "mode") return pick(["snell", "concentric", "momentum", "rubber-band", "dynamic-island", "spring-presets", "holographic-foil", "pip-stash", "vrr-velocity", "dock-genie", "ycc-matrix", "contrast"]);
   if (argName === "condition") return pick(["clear", "cloudy", "rain", "snow", "storm", "fog", "all"]);
   if (argName === "kind") return pick(["sf-symbol", "color", "font", "haptic", "weather-gradient", "weather-svg", "ca-atom"]);
-  if (argName === "category") return pick(["designlibrary", "designlibrary-binary", "corematerial", "macos-corematerial", "system-materialrecipe", "visualstyleset", "snell", "uniforms", "darkspecular", "casdf", "flex", "scrollpocket", "swift5-types", "macho-proofs"]);
+  if (argName === "category") return pick(["designlibrary", "designlibrary-binary", "corematerial", "macos-corematerial", "system-materialrecipe", "visualstyleset", "snell", "uniforms", "darkspecular", "casdf", "flex", "scrollpocket", "uikit-sheets-menus", "dynamic-island", "system-fluidity", "fluidity-hardware", "photos-studio", "now-playing", "notes-editor", "system-surfaces", "weather-vfx", "wallet-passkit", "apple-intelligence", "stickers-rings-mood", "pip-maps-clock", "macos-dock-skylight", "uikit-keyboard", "swiftui-charts", "realitykit-spatial", "watchos-faces", "swift5-types", "macho-proofs"]);
   if (argName === "topicId") return pick(loadManifest().data.topics.map((t) => t.id.replace(/^\/apple\//, "")));
-  if (argName === "framework") return pick(["QuartzCore", "CoreMaterial", "CoreMaterial3D", "CoreImageStitchable", "WeatherUI", "RenderBox", "IconRendering", "DesignLibrary", "CompositorServicesSwiftUI", "MediaCoreUI"]);
-  if (argName === "name") return pick(["CABackdropLayer", "CASDFKeyFillHighlightEffect", "MTMaterialLayer", "UIGlassEffect", "_UILiquidLensView", "_UIFlexInteraction", "ConcentricRectangle", "SiriWaveUniforms"]);
+  if (argName === "framework") return pick(["QuartzCore", "CoreMaterial", "CoreMaterial3D", "CoreImageStitchable", "WeatherUI", "WeatherMaps", "VFX", "RenderBox", "IconRendering", "DesignLibrary", "MediaCoreUI", "MediaControls", "SpringBoard", "PhotosUICore", "PhotosUIPrivate", "PencilKit", "ChatKit", "CameraUI", "AppKit", "Dock", "SkyLight", "Charts", "CoreRE", "CoreRE3DGSFoundation", "RealityKit", "RealityFoundation", "ARKitUI", "NanoTimeKit", "ClockKitUI", "NTKUltraBezel", "PassKitUI", "PassKitUIFoundation", "SiriUICore", "VisionKitCore", "StickerKit", "ActivityRingsUI", "FitnessUI", "MentalHealthUI", "Pegasus", "VectorKit", "ContactsUICore", "TelephonyUI", "MobileTimerUI"]);
+  if (argName === "name") return pick(["CABackdropLayer", "CASDFKeyFillHighlightEffect", "MTMaterialLayer", "UIGlassEffect", "_UILiquidLensView", "_UIFlexInteraction", "_UIContextMenuPlatformMetrics", "_UISheetPresentationMetrics", "SBSystemApertureSettings", "PXLemonadeSettings", "MRUWaveformSettings", "NSGlassEffectView", "DockGlassMaterialLayerController", "DockSDFElement", "UIKBRenderer", "ARCoachingOverlayView", "CLKUIAnalogHandConfiguration", "NTKFoghornFaceBezelView", "VKCImageSubjectGlowLayer", "PGStashView", "ARUIMetricColors", "SUICOrbView", "MTUIAnalogClockView", "TPNumberPadButton", "ConcentricRectangle", "SiriWaveUniforms"]);
   return { completion: { values: [], total: 0, hasMore: false } };
 }
 
@@ -154,6 +174,20 @@ export function getPrompt(name, args = {}) {
   }
   if (name === "compute-optical-params") {
     return { description: "Compute deterministic Apple optical/physics parameters", messages: [{ role: "user", content: { type: "text", text: `Call compute_apple_math(mode="${args.mode || "snell"}") with the exact target dimensions/parameters instead of manual approximations.` } }] };
+  }
+  if (name === "implement-dynamic-island") {
+    return { description: "Implement authentic iOS 27.2.1 Dynamic Island (Jindo)", messages: [{ role: "user", content: { type: "text", text: `Call query_apple_docs(topicId="/apple/dynamic-island", query="SBSystemApertureSettings expand mitosis bump shake keyline") and compute_apple_math(mode="dynamic-island", preset="${args.preset || "expand"}").` } }] };
+  }
+  if (name === "implement-system-fluidity") {
+    return { description: "Implement iOS 27.2.1 system-wide fluidity & stock-app motion", messages: [{ role: "user", content: { type: "text", text: `Call resolve_apple_topic(topic="${args.subsystem || "system fluidity"}"), compute_apple_math(mode="rubber-band"), and compute_apple_math(mode="spring-presets", system="${args.subsystem || ""}").` } }] };
+  }
+  if (name === "implement-apple-creative-fx") {
+    const fx = args.effect || "wallet-foil";
+    return { description: `Implement verbatim iOS 27.2.1 creative shader effect: ${fx}`, messages: [{ role: "user", content: { type: "text", text: `Call resolve_apple_topic(topic="${fx}"), get_apple_shader(query="${fx}", platform="all"), and get_apple_recipe(name="${fx}") to implement exact iOS 27.2.1 binary constants without guesswork.` } }] };
+  }
+  if (name === "implement-dock-keyboard-spatial-watch") {
+    const sub = args.subsystem || "dock-genie";
+    return { description: `Implement verbatim Apple 27.2.1 Wave-4 subsystem: ${sub}`, messages: [{ role: "user", content: { type: "text", text: `Call resolve_apple_topic(topic="${sub}"), get_apple_recipe(name="${sub}"), get_apple_shader(query="${sub}", platform="all"), and compute_apple_math(mode="dock-genie") when building macOS Dock Genie/magnification or Wave-4 subsystems.` } }] };
   }
   return null;
 }
