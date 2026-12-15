@@ -1,0 +1,10 @@
+{
+  "mcpServers": {
+    "apple-design": {
+      "command": "node",
+      "args": [
+        "mcp/server.mjs"
+      ]
+    }
+  }
+}

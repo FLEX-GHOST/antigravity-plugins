@@ -1,0 +1,18 @@
+{
+  "name": "apple-design",
+  "displayName": "Apple Design & iOS 27 Liquid Glass",
+  "version": "5.0.0",
+  "description": "Offline Apple Design & iOS/macOS 27.2.1 Binary Intelligence Suite: zero-dependency MCP 2025-11-25 server (15 read-only tools with rich editorial Markdown default + optional JSON structuredContent, 19 resources + 6 URI templates, 6 prompts, completion/complete, 2 ms cold boot, 4-Plane Hybrid RRF search, inspect_apple_class ObjC/Swift5 class-dump inspector, deterministic compute_apple_math calculator with bevel sweep & GLSL codegen, and W3C DTCG 2025.10 / CSS / Tailwind v4 / SwiftUI export_apple_tokens) backed by an 875 KB 7-shard lazy-loaded Brotli-11 vault (9.74 MB raw -> 91% compressed: 18 canonical bibles, 1,287 reconstructed iOS 27.2.1 ObjC classes with 23,177 methods & 3,781 ivars with byte offsets, 1,749 resolved Swift5 __swift5_fieldmd struct layouts, 415 structured binary recipes incl. 17 .visualstyleset & 162 .materialrecipe, 34 iPhone BoundingPathData hardware bezel contours, 1,537 IEEE-754 decoded Metal AIR 2.9 shaders + 88 verbatim .ll modules across 13 frameworks incl. CoreMaterial3D PBR clearcoat, 36 ARM64e .asm disassemblies, 191 virtual files, 10,398 SF Symbols, 531 unique 5-OS RGBA8 colors across 32 catalogs, 264 fonts, 277 .ahap haptics, 375 WeatherUI stops, 805 CA atoms, 117 REA records / 0 unknowns), 5 skills, always-on directive, and 30-rule forensic auditor (AD01–AD30).",
+  "logo": "assets/logo.svg",
+  "suggestedPrompts": [
+    "Inspect iOS 27.2.1 ObjC ivar offsets, selectors, and Swift5 field layouts for CABackdropLayer, CASDFKeyFillHighlightEffect, MTMaterialLayer, or _UILiquidLensView using inspect_apple_class",
+    "Compute exact Snell refraction with bevel sweep & GLSL uniforms using compute_apple_math and export W3C DTCG / CSS light-dark() tokens with export_apple_tokens",
+    "Audit this codebase with audit_apple_glass / apple_audit.py --strict across all 30 forensic Apple iOS/macOS 27.2.1 & HIG rules (AD01–AD30)"
+  ],
+  "author": {
+    "name": "FLEX-GHOST",
+    "url": "https://github.com/FLEX-GHOST"
+  },
+  "homepage": "https://github.com/FLEX-GHOST/antigravity-plugins",
+  "repository": "https://github.com/FLEX-GHOST/antigravity-plugins"
+}

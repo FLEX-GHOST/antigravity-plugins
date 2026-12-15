@@ -1,0 +1,47 @@
+<svg width="34" height="34" viewBox="-3 -3 34 34" fill="none" xmlns="http://www.w3.org/2000/svg" shape-rendering="geometricPrecision">
+  <title>Apple Design Logo</title>
+  <defs>
+    <clipPath id="ad_clip">
+      <rect width="28" height="28" rx="4"/>
+    </clipPath>
+    <linearGradient id="ad_bg" x1="0" y1="0" x2="28" y2="28" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#162338"/>
+      <stop offset="55%" stop-color="#0B1220"/>
+      <stop offset="100%" stop-color="#05080F"/>
+    </linearGradient>
+    <linearGradient id="ad_rim" x1="0" y1="0" x2="28" y2="28" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.72"/>
+      <stop offset="38%" stop-color="#7DD3FC" stop-opacity="0.34"/>
+      <stop offset="72%" stop-color="#0EA5E9" stop-opacity="0.12"/>
+      <stop offset="100%" stop-color="#E0F2FE" stop-opacity="0.36"/>
+    </linearGradient>
+    <linearGradient id="ad_lens_fill" x1="4" y1="3" x2="24" y2="25" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#E0F2FE" stop-opacity="0.20"/>
+      <stop offset="48%" stop-color="#7DD3FC" stop-opacity="0.06"/>
+      <stop offset="100%" stop-color="#0EA5E9" stop-opacity="0.16"/>
+    </linearGradient>
+    <linearGradient id="ad_lens_rim" x1="3" y1="3" x2="25" y2="25" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.92"/>
+      <stop offset="28%" stop-color="#7DD3FC" stop-opacity="0.46"/>
+      <stop offset="68%" stop-color="#0EA5E9" stop-opacity="0.14"/>
+      <stop offset="100%" stop-color="#E0F2FE" stop-opacity="0.68"/>
+    </linearGradient>
+    <linearGradient id="ad_apple" x1="8" y1="5" x2="20" y2="23" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FFFFFF"/>
+      <stop offset="58%" stop-color="#E0F2FE"/>
+      <stop offset="100%" stop-color="#7DD3FC"/>
+    </linearGradient>
+    <linearGradient id="ad_caustic" x1="8.5" y1="10.2" x2="14.2" y2="17.8" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.88"/>
+      <stop offset="100%" stop-color="#FFFFFF" stop-opacity="0"/>
+    </linearGradient>
+  </defs>
+  <g clip-path="url(#ad_clip)">
+    <rect width="28" height="28" rx="4" fill="url(#ad_bg)"/>
+    <path d="M14 2.5 C21.1 2.5 25.5 6.9 25.5 14 C25.5 21.1 21.1 25.5 14 25.5 C6.9 25.5 2.5 21.1 2.5 14 C2.5 6.9 6.9 2.5 14 2.5 Z" fill="url(#ad_lens_fill)" stroke="url(#ad_lens_rim)" stroke-width="0.85"/>
+    <path d="M14.15 9.15 C14.05 6.95 15.65 5.15 17.75 4.95 C17.95 7.15 16.35 9.05 14.15 9.15 Z" fill="url(#ad_apple)"/>
+    <path d="M17.55 14.55 C17.55 12.85 18.85 11.72 19.95 11.18 C19.12 9.96 17.85 9.48 16.65 9.48 C15.42 9.48 14.62 10.12 14.0 10.12 C13.38 10.12 12.35 9.48 11.25 9.48 C9.22 9.48 7.55 11.12 7.55 14.18 C7.55 17.58 9.65 21.65 11.72 21.65 C12.62 21.65 13.18 21.08 14.05 21.08 C14.92 21.08 15.45 21.65 16.38 21.65 C18.12 21.65 19.72 19.25 20.32 17.42 C18.58 16.72 17.55 15.72 17.55 14.55 Z" fill="url(#ad_apple)"/>
+    <path d="M11.15 10.65 C9.65 10.85 8.75 12.18 8.82 14.32 C8.88 15.72 9.38 17.12 10.12 18.35 C9.75 16.62 9.68 14.88 9.98 13.38 C10.28 12.02 10.95 11.28 12.02 10.92 C11.72 10.72 11.44 10.62 11.15 10.65 Z" fill="url(#ad_caustic)"/>
+  </g>
+  <rect x="0.375" y="0.375" width="27.25" height="27.25" rx="3.625" stroke="url(#ad_rim)" stroke-width="0.75"/>
+</svg>
