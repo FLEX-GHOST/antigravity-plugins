@@ -61,7 +61,7 @@ export const PROMPTS = [
 ];
 
 export const RESOURCE_TEMPLATES = [
-  { uriTemplate: "apple://topic/{topicId}", name: "Apple Subsystem Bible", description: "Read full binary-verified docs for any of 38 /apple/* subsystems.", mimeType: "text/markdown" },
+  { uriTemplate: "apple://topic/{topicId}", name: "Apple Subsystem Bible", description: "Read full binary-verified docs for any of 39 /apple/* subsystems.", mimeType: "text/markdown" },
   { uriTemplate: "apple://class/{name}", name: "iOS/macOS 27.2.1 ObjC & Swift5 Class-Dump", description: "Read reconstructed ObjC @interface ivars/selectors & Swift5 field layouts.", mimeType: "text/markdown" },
   { uriTemplate: "apple://recipe/{category}/{name}", name: "Apple Binary Recipe JSON", description: "Read exact decoded iOS/macOS recipe, visualstyleset, or ARM64e physics table.", mimeType: "application/json" },
   { uriTemplate: "apple://air/{framework}/{shader}", name: "Metal AIR 2.9 Shader IR", description: "Read parsed AIR 2.9 metadata or verbatim .ll disassembly across bundled modules.", mimeType: "text/plain" },

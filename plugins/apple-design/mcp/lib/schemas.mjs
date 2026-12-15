@@ -5,7 +5,7 @@ export const TOOL_DEFINITIONS = [
   {
     name: "resolve_apple_topic",
     title: "Resolve Apple Subsystem Topic ID",
-    description: "Step 1: Resolve any Apple design, Liquid Glass, Snell refraction, 120 Hz ProMotion VRR & UpdateCycle fluidity, WebKit/Safari 120 Hz DisplayRefresh/Kinetic/Keyboard Scroll, SwiftUI Spring/UnitCurve & UIKit Secret Keyboard Curve 7/FluidSlider/Paging/Haptic Sync, QuartzCore CAMediaTimingFunction/CAHighFrameRateReason & SpringBoardHome Launch/Folder/Widget Atlas, Dynamic Island (Jindo), Photos Studio & delete animation, Now Playing 6-bar waveform, Notes/PencilKit 6-channel ink, Weather.app VFX colliders & WeatherMaps, Control Center, Lock Screen, Notifications, Messages, Safari, Camera shutter, AppKit Glass, macOS Dock Genie/Suck/Magnification & SkyLight window shadows, UIKeyboard keycap pop-up paddle bezier geometry, SwiftUI Charts 3D/splines, RealityKit/CoreRE/3DGS Gaussian Splatting & ARKitUI, watchOS NanoTimeKit/ClockKitUI OLED APL & NTKUltraBezel, UIKit Sheets/Menus/Alerts/Switch, Apple Wallet holographic foil, Apple Intelligence Edge Light & Siri Orb, Lift Subject, Activity Rings, State of Mind 3D, PiP, Maps 3D, SF Symbols, Fonts, or CoreHaptics request across 38 canonical `/apple/*` bibles using 4-Plane Hybrid RRF.",
+    description: "Step 1: Resolve any Apple design, Liquid Glass, Snell refraction, 120 Hz ProMotion VRR & UpdateCycle fluidity, WebKit/Safari 120 Hz DisplayRefresh/Kinetic/Keyboard Scroll, SwiftUI Spring/UnitCurve & UIKit Secret Keyboard Curve 7/FluidSlider/Paging/Haptic Sync, QuartzCore CAMediaTimingFunction/CAHighFrameRateReason & SpringBoardHome Launch/Folder/Widget Atlas, Dynamic Island (Jindo), Photos Studio & delete animation, Now Playing 6-bar waveform, Notes/PencilKit 6-channel ink, Weather.app Parasol 3-mode Hourly/10-Day UI, Pressure Gauge, Wind Compass, Beaufort spectrum, VFX colliders & WeatherMaps, Control Center, Lock Screen, Notifications, Messages, Safari, Camera shutter, AppKit Glass, macOS Dock Genie/Suck/Magnification & SkyLight window shadows, UIKeyboard keycap pop-up paddle bezier geometry, SwiftUI Charts 3D/splines, RealityKit/CoreRE/3DGS Gaussian Splatting & ARKitUI, watchOS NanoTimeKit/ClockKitUI OLED APL & NTKUltraBezel, UIKit Sheets/Menus/Alerts/Switch, Apple Wallet holographic foil, Apple Intelligence Edge Light & Siri Orb, Lift Subject, Activity Rings, State of Mind 3D, PiP, Maps 3D, SF Symbols, Fonts, or CoreHaptics request across 39 canonical `/apple/*` bibles using 4-Plane Hybrid RRF.",
     inputSchema: {
       type: "object",
       properties: { topic: { type: "string" }, query: { type: "string" } },
@@ -17,7 +17,7 @@ export const TOOL_DEFINITIONS = [
   {
     name: "query_apple_docs",
     title: "Query Apple iOS/macOS 27.2.1 Binary-Verified Documentation",
-    description: "Step 2: Fetch rich token-budgeted (default 6000, max 16000), 4-Plane Hybrid RRF sections with automatic cross-referenced binary recipes, ObjC/Swift5 classes & AIR shaders across 38 canonical Apple bibles.",
+    description: "Step 2: Fetch rich token-budgeted (default 6000, max 16000), 4-Plane Hybrid RRF sections with automatic cross-referenced binary recipes, ObjC/Swift5 classes & AIR shaders across 39 canonical Apple bibles.",
     inputSchema: {
       type: "object",
       properties: {
@@ -35,7 +35,7 @@ export const TOOL_DEFINITIONS = [
   {
     name: "inspect_apple_class",
     title: "Inspect iOS 27.2.1 ObjC @interface Class-Dump & Swift5 __swift5_fieldmd ABI Layouts",
-    description: "Directly inspect reconstructed Objective-C headers (5,986 classes, 106,173 methods, 40,680 ivars with exact byte offsets) AND 4,426 resolved Swift5 __swift5_fieldmd struct/class/enum layouts across 109 iOS/macOS 27.2.1 frameworks, HID/Display daemons & stock apps (incl. QuartzCore, CoreMaterial, UIKitCore, SwiftUICore, DesignLibrary, SpringBoard, SpringBoardHome, WebKit, WebCore, Dock, Charts, CoreRE, CoreRE3DGSFoundation, RealityKit, RealityFoundation, ARKitUI, NanoTimeKit, ClockKitUI, NTKUltraBezel, PhotosUICore, MediaControls, Weather, NotesUI, AppKit, PassKitUI, SiriUICore, VisionKitCore, ActivityRingsUI, HealthUI, Pegasus, VectorKit).",
+    description: "Directly inspect reconstructed Objective-C headers (5,986 classes, 106,173 methods, 40,680 ivars with exact byte offsets) AND 4,426 resolved Swift5 __swift5_fieldmd struct/class/enum layouts across 110 iOS/macOS 27.2.1 frameworks, HID/Display daemons & stock apps (incl. QuartzCore, CoreMaterial, UIKitCore, SwiftUICore, DesignLibrary, SpringBoard, SpringBoardHome, WebKit, WebCore, Dock, Charts, CoreRE, CoreRE3DGSFoundation, RealityKit, RealityFoundation, ARKitUI, NanoTimeKit, ClockKitUI, NTKUltraBezel, PhotosUICore, MediaControls, Weather, WeatherAppSupport, NotesUI, AppKit, PassKitUI, SiriUICore, VisionKitCore, ActivityRingsUI, HealthUI, Pegasus, VectorKit).",
     inputSchema: {
       type: "object",
       properties: {
@@ -53,8 +53,8 @@ export const TOOL_DEFINITIONS = [
   },
   {
     name: "grep_apple_source",
-    title: "Grep 381 Apple Virtual Files (194 AIR 2.9 Shaders, 96 ARM64e ASMs, 38 Bibles, CARs)",
-    description: "Shard-aware ripgrep search across 381 Apple virtual source files (38 bibles, 19 1:1 kits, 194 verbatim AIR 2.9 .ll shaders, 96 ARM64e .asm disassemblies, 7 symbol/offset dumps, 5 WebKit bridges, 8 CAR/visualstyleset catalogs, 15 Weather SVGs).",
+    title: "Grep 382 Apple Virtual Files (194 AIR 2.9 Shaders, 96 ARM64e ASMs, 39 Bibles, CARs)",
+    description: "Shard-aware ripgrep search across 382 Apple virtual source files (39 bibles, 19 1:1 kits, 194 verbatim AIR 2.9 .ll shaders, 96 ARM64e .asm disassemblies, 7 symbol/offset dumps, 5 WebKit bridges, 8 CAR/visualstyleset catalogs, 15 Weather SVGs).",
     inputSchema: {
       type: "object",
       properties: {
@@ -72,7 +72,7 @@ export const TOOL_DEFINITIONS = [
   },
   {
     name: "glob_apple_source",
-    title: "List 381 Apple Virtual Repository Files (Zero-Shard-Load)",
+    title: "List 382 Apple Virtual Repository Files (Zero-Shard-Load)",
     description: "Discover virtual file paths across docs/, shaders/, air-ir/, asm/, symbols/, webkit/, catalogs/, and weather-svg/ directly from manifest.br in <1 ms.",
     inputSchema: {
       type: "object",

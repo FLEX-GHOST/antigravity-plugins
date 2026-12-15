@@ -6,7 +6,7 @@ import {
   readResource, completeReference, PROMPTS, getPrompt
 } from "./lib/tools.mjs";
 
-const SERVER_INFO = { name: "apple-design", version: "9.0.0" };
+const SERVER_INFO = { name: "apple-design", version: "9.1.0" };
 const SUPPORTED_PROTOCOLS = new Set(["2025-11-25", "2025-06-18", "2025-03-26", "2024-11-05"]);
 
 const writeMessage = (obj) => process.stdout.write(`${JSON.stringify(obj)}\n`);
@@ -33,7 +33,7 @@ function handleRequest(msg) {
         },
         serverInfo: SERVER_INFO,
         instructions:
-          "Apple Design & iOS/macOS 27.2.1 offline 7-shard MCP server (v9.0.0, MCP 2025-11-25, 15 read-only tools with rich editorial Markdown default + optional JSON structuredContent, 39 resources + 6 URI templates, 10 prompts, completion/complete, 4-Plane Hybrid RRF search across 38 canonical bibles, 109 binaries / 2,171,169 verified functions, 5,986 ObjC class dumps / 106,173 methods / 40,680 ivars with hex byte offsets, 4,426 Swift5 field layouts, 521 binary recipes, 4,100 AIR 2.9 shaders + 194 verbatim .ll modules + 19 1:1 kits across 79 .metallib containers, 96 ARM64e .asm files / 182 functions, 381 virtual files, 14 deterministic math modes incl. Snell/VRR-Velocity/Fluid-Curve/Scroll-Paging/Dock-Genie/Rubber-Band/Dynamic-Island/System-Springs(45)/Wallet-Foil/PiP-Stash/Concentric/Momentum/YCC/Contrast, and 30-rule forensic auditor)."
+          "Apple Design & iOS/macOS 27.2.1 offline 7-shard MCP server (v9.1.0, MCP 2025-11-25, 15 read-only tools with rich editorial Markdown default + optional JSON structuredContent, 40 resources + 6 URI templates, 10 prompts, completion/complete, 4-Plane Hybrid RRF search across 39 canonical bibles, 110 binaries / 2,186,037 verified functions, 5,986 ObjC class dumps / 106,173 methods / 40,680 ivars with hex byte offsets, 4,426 Swift5 field layouts, 527 binary recipes incl. Weather.app Parasol UI/Pressure Gauge/Wind Compass/Beaufort Spectrum, 4,100 AIR 2.9 shaders + 194 verbatim .ll modules + 19 1:1 kits across 79 .metallib containers, 96 ARM64e .asm files / 182 functions, 382 virtual files, 14 deterministic math modes, and 30-rule forensic auditor)."
       });
     }
     if (method === "ping") return sendResult(id, {});
@@ -235,7 +235,14 @@ function runSelfTest() {
     ["compute_apple_math", { mode: "scroll-paging", velocity: 1400, overshoot: 60, dtMs: 8.3333, progress: 0.35 }],
     ["compute_apple_math", { mode: "spring-presets", system: "SpringBoardHome" }],
     ["get_apple_evidence", { query: "WebCore" }],
-    ["get_apple_evidence", { query: "WebKit" }]
+    ["get_apple_evidence", { query: "WebKit" }],
+    // v9.1.0 Wave-6 Deep Weather.app Parasol UI, Pressure Gauge, Wind Compass & Beaufort Spectrum Verification
+    ["resolve_apple_topic", { topic: "Weather.app Parasol 3-mode forecast PressureComponentGaugeView WindComponentCompassViewStyle", query: "950 1075 43 ticks" }],
+    ["query_apple_docs", { topicId: "/apple/weather-app-parasol-ui", query: "Beaufort #22b9d2 108 168 ticks 18.0 pt PressureComponentGaugeView" }],
+    ["get_apple_recipe", { name: "WeatherParasolSegmentedForecastSwitcher", category: "weather-vfx", limit: 2 }],
+    ["get_apple_recipe", { name: "WeatherUIBeaufortWindSpectrum", category: "weather-vfx", limit: 2 }],
+    ["get_apple_recipe", { name: "WeatherAppPressureComponentGauge", category: "weather-vfx", limit: 2 }],
+    ["get_apple_evidence", { query: "WeatherAppSupport" }]
   ];
 
   const summary = [{ tool: "glob_apple_source(zero-shard)", ms: 0, chars: (globRes.content?.[0]?.text || "").length }];
