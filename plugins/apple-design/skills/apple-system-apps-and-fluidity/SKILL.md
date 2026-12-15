@@ -1,6 +1,6 @@
 ---
 name: apple-system-apps-and-fluidity
-description: Verbatim Apple iOS/macOS 27.2.1 (24B156 / 26B131) system-wide 120 Hz ProMotion fluidity, 6-mode UIScrollView rubber-banding, Dynamic Island ('Jindo') springs/mitosis/shake/keyline, Photos ('Lemonade') studio & exact 0.8x photo deletion disappearance animation, Now Playing 6-bar waveform & 12/7 elastic scrubber, Notes/PencilKit 6-channel ink, Weather.app 6-card VFX colliders & WeatherMaps wind streamlines, Control Center, Notification Stack roll-under, Lock Screen, Messages, Safari Capsule, Camera ShutterLiquidFragment metaball, and macOS AppKit Glass.
+description: Verbatim Apple iOS/macOS 27.2.1 (24B156 / 26B131) system-wide 120 Hz ProMotion fluidity, WebKit/Safari 120 Hz & k=109/c=20 scroll spring, UIKit Secret Curve 7 Keyboard Spring (m=3,k=1000,d=500) & Private Curve 4, SwiftUI Spring(duration:bounce:), UIScrollView 0.96682 paging & 6-mode rubber-banding, _UIFluidSlider stretch/haptics & 25 Hz selection haptic ceiling, QuartzCore Bezier solver & CAHighFrameRateReason domains, SpringBoardHome 40-class Launch/Folder/Widget/30 Hz rim-light atlas, Dynamic Island ('Jindo'), Photos ('Lemonade') 0.8x delete, Now Playing 6-bar waveform & 12/7 scrubber, Notes/PencilKit 6-channel ink, Weather.app 6-card VFX colliders, Control Center, Notification Stack, Lock Screen, Safari Capsule, Camera ShutterLiquidFragment, and macOS AppKit Glass.
 ---
 
 # Apple System Fluidity & Stock App Binary Architecture (`iOS/macOS 27.2.1`)
@@ -62,3 +62,21 @@ Compute any preset via `compute_apple_math(mode="dynamic-island", preset="expand
   - Camera `ShutterLiquidFragment`: L2 metaball `sqrt(a1² + a2²)` of two superellipse SDFs (`edge = max(blur/halfSize, 0.05)`) with `fwidth(m)` Hermite smoothstep AA.
   - Safari `SFCapsuleNavigationBar`: `0.33 / 0.67` two-phase button-fade + capsule-compress choreography.
   - macOS `AppKit`: `NSGlassEffectView.contentView`, `NSGlassEffectContainerView`, `_NSLiquidMorphingContainerView`, `NSScrollPocket`, `_NSSolarium`.
+
+## 6. Wave-5 Deep Fluidity: WebKit 120 Hz, SwiftUI/UIKit Curves, `_UIFluidSlider`, `CAHighFrameRateReason` & `SpringBoardHome`
+
+Compute any timing curve or scroll/paging step deterministically via `compute_apple_math(mode="fluid-curve")` and `compute_apple_math(mode="scroll-paging")`, or inspect all `45` system springs via `compute_apple_math(mode="spring-presets")`.
+
+- **WebKit & Safari 120 Hz Fluidity (`/apple/webkit-safari-fluidity`):**
+  - `WKDisplayLinkHandler::updateFrameRate @ 0x19ccaa45c`: `CAFrameRateRange(80.0, 120.0, 120.0)`; `preferPageRenderingUpdatesNear60FPSEnabledKey` selects `CAHighFrameRateReason = 0x002c0001` (near-60 default) vs `0x002c0003` (unlocked 120 Hz).
+  - `WKKeyboardScrollingAnimator::displayLinkFired: @ 0x19d7a76b0`: symplectic Euler spring-damper **`k = 109.0`, `c = 20.0`** (`ζ = 0.9578`), `stopAnimatedScroll` `1/109 = 0.0091743115`, `incrementMultiplier = 25.0`, stop threshold `|v|² < 1.0`, `CAHighFrameRateReason = 0x002c0002`.
+  - `WebCore::ScrollAnimationKinetic`: `λ = -4.0 s⁻¹`, `τ = 0.25 s` (`Δx = 0.25 · v0`); `ScrollAnimationSmooth` `0.2 s` base; `preferredFramesPerSecondFromInterval` cutoffs `0.015 s` (120→60) & `0.030 s` (60→30); `WKScrollView` `0.01 pt` rubberband reflow guard.
+- **SwiftUI Curves, UIKit Secret Curve 7, Scroll Paging, Fluid Sliders & Haptics (`/apple/swiftui-uikit-fluid-controls`):**
+  - **All 8 `UIViewAnimationCurve` slots (`__UIGetAnimationCurveSpline @ 0x1847c2f18`):** Private Curve 4 `(0.66, 0.0, 0.33, 1.0)` (`EaseInOutStrong`) & **Secret Keyboard Curve 7 (`0x1847f4038`)**: overdamped spring **`m = 3.0, k = 1000.0, d = 500.0`** (`ζ = 4.5644`, `duration = 0.3833 s` @ `0x184b5bc18`).
+  - **SwiftUI `Spring(duration:bounce:) @ 0x1884d5688`:** `bounce < 0 ⇒ ζ = 1 / (1 + bounce)`, `bounce >= 0 ⇒ ζ = 1 - min(bounce, 1)`, `settlingDuration` clamped `[0.01, 10.0] s`, default `0.35 s`; `UnitCurve` Horner cubics.
+  - **Paging, Navigation Pop & Sheets:** `UIScrollView` `_defaultPagingFriction = 0.96682` (`0x185ddc5e0`), `_touchDelayForScrollDetection = 0.15 s` (`0x184e671dc`); `_UINavigationInteractiveTransitionBase` commits at **`50%` progress or `187.5 pt/s`** (`0.35 s` parallax); `_UISheetPresentationMetrics` `20 pt` modern corner radius.
+  - **`_UIFluidSlider*Settings` & Haptic Sync:** `0.27` drift factor, `16` discrete steps, `0.92` edge squish, `24 Hz` (`0.041667 s`) hardware volume repeat, anisotropic stretch `0.92 / 1.06` V & `0.96 / 1.03` H, haptic tiers `[0.3, 0.4, 0.6]`; selection feedback ceiling **`25 Hz` (`0.04 s`)**.
+- **QuartzCore Builtin Bezier, `CAHighFrameRateReason` Domains & `SpringBoardHome` Launch Atlas (`/apple/quartzcore-springboard-launch-fluidity`):**
+  - `CAMediaTimingFunctionBuiltin` float32 table @ `0x1846e788c`, `_solveForInput: @ 0x1842e3810` (`8` Newton-Raphson iterations, `1e-5` deriv guard, `1e-6` eps); `CADynamicFrameRateSource` clamp `[0.0005, 0.5]`.
+  - **`CAHighFrameRateReason = (domain << 16) | sub`:** `0x11` SpringBoard (`0x0011000b` icon zoom), `0x1f` ControlCenterUI, `0x28` UserNotificationsUIKit, `0x2c` WebKit (`0x002c0001..0003`).
+  - **`SpringBoardHome` (`40` decoded classes):** `SBHIconAnimationSettings` Bézier warp `(0.3825, 0.091) → (0.98, 0.785)`; `SBHFolderOpen/Close` **`m = 1, k = 341.51, d = 36.96`** (`ζ = 1.0, r = 0.340 s`); `SBHLibraryWaveOpen` **`m = 1, k = 323.401, d = 28.78, v0 = 10`**; `SBHIconEditingSettings` nudge `0.6 s / ζ = 1.1`; `SBHIconSettings` **`lightAngleRefreshRate = 30.0 Hz`**, `10 pt` hitbox, `±8 px` badge parallax; `SBHHomePullToSearchSettings` `150 pt` blur/fade (`75 pt` max offset); `SBHWidgetSettings` dropInsertion `ζ = 0.7 / 0.36 s`, impact `0.8× @ 0.0333 s`, perspective `-1000 pt`; `SBHReducedMotionFadeSettings` **`m = 8, k = 1560, d = 600`**.

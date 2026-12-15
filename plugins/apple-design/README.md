@@ -2,11 +2,21 @@
   <img src="assets/logo.svg" width="68" height="68" alt="Apple Design Plugin Logo" />
 </p>
 
-# Apple Design & iOS/macOS 27 Complete-OS Binary Intelligence (`v8.0.0`)
+# Apple Design & iOS/macOS 27 Complete-OS Binary Intelligence (`v9.0.0`)
 
-An offline, zero-dependency Antigravity **MCP `2025-11-25`** plugin providing the complete binary-extracted **Apple `iOS 27.2.1` (`24B156` `Calistoga`)**, **`macOS 27.2.1` (`26B131`)**, **`tvOS`**, **`watchOS`**, **`CarPlay`**, and **`visionOS`** optical, hardware-to-glass fluidity, macOS Dock/SkyLight, UIKeyboard, SwiftUI Charts, RealityKit 3DGS, watchOS faces, stock-app, Apple Intelligence, Wallet, creative GPU shader, ObjC runtime, and Swift5 ABI engineering intelligence suite.
+An offline, zero-dependency Antigravity **MCP `2025-11-25`** plugin providing the complete binary-extracted **Apple `iOS 27.2.1` (`24B156` `Calistoga`)**, **`macOS 27.2.1` (`26B131`)**, **`tvOS`**, **`watchOS`**, **`CarPlay`**, and **`visionOS`** optical, hardware-to-glass & WebKit/SpringBoardHome fluidity, macOS Dock/SkyLight, UIKeyboard, SwiftUI Charts, RealityKit 3DGS, watchOS faces, stock-app, Apple Intelligence, Wallet, creative GPU shader, ObjC runtime, and Swift5 ABI engineering intelligence suite.
 
-Zero external API keys, zero `npm install`, **`3 ms` cold boot**, zero local host paths, and **zero guesswork** — backed by a **`1.95 MB` (`1,995.0 KB`) 7-shard lazy-loaded Brotli-11 vault (`90.0%` compression from `19.40 MB` raw)** distilled verbatim from **`103` shipped Apple ARM64e frameworks, HID/Display daemons, stock apps & macOS `Dock.app` (`1,949,035` REA-verified functions)**, **`79` `.metallib` containers (`4,100` IEEE-754 decoded AIR 2.9 shaders + `194` verbatim `.ll` modules)**, **`5,986` ObjC class dumps (`106,173` methods · `40,680` ivars with exact hex byte offsets)**, **`4,426` resolved Swift5 `__swift5_fieldmd` layouts**, **`96` ARM64e `.asm` disassemblies (`182` functions)**, **`499` structured binary recipes**, **`44` `.car` color catalogs (`838` semantic RGBA8 colors across all `5` Apple OSes + stock apps)**, **`34` `BoundingPathData` hardware bezel contours**, and **`214` REA evidence records (`0` open unknowns)**.
+Zero external API keys, zero `npm install`, **`3 ms` cold boot**, zero local host paths, and **zero guesswork** — backed by a **`1.96 MB` (`2,011.1 KB`) 7-shard lazy-loaded Brotli-11 vault (`89.9%` compression from `19.50 MB` raw)** distilled verbatim from **`109` shipped Apple ARM64e frameworks, WebKit/WebCore, CoreMotion, SpringBoardServices, UIKitServices, GraphicsServices, HID/Display daemons, stock apps & macOS `Dock.app` (`2,171,169` REA-verified functions)**, **`79` `.metallib` containers (`4,100` IEEE-754 decoded AIR 2.9 shaders + `194` verbatim `.ll` modules)**, **`5,986` ObjC class dumps (`106,173` methods · `40,680` ivars with exact hex byte offsets)**, **`4,426` resolved Swift5 `__swift5_fieldmd` layouts**, **`96` ARM64e `.asm` disassemblies (`182` functions)**, **`521` structured binary recipes**, **`44` `.car` color catalogs (`838` semantic RGBA8 colors across all `5` Apple OSes + stock apps)**, **`34` `BoundingPathData` hardware bezel contours**, and **`220` REA evidence records (`0` open unknowns)**.
+
+---
+
+## What's New in `v9.0.0` (Wave-5 Deep System Fluidity: WebKit 120 Hz, SwiftUI/UIKit Curves, QuartzCore Reasons & SpringBoardHome Launch Atlas)
+
+- **6 Brand-New ARM64e Binaries Disassembled (`+222,134` functions → `109` binaries / `2,171,169` verified functions):** `WebCore` (`126,820`), `WebKit` (`76,946`), `CoreMotion` (`12,788`), `SpringBoardServices` (`4,367`), `UIKitServices` (`1,018`), and `GraphicsServices` (`195`) — zero double-counting.
+- **WebKit & Safari 120 Hz Fluidity (`/apple/webkit-safari-fluidity`):** Verbatim `WKDisplayLinkHandler::updateFrameRate @ 0x19ccaa45c` (`CAFrameRateRange(80.0, 120.0, 120.0)`, `preferPageRenderingUpdatesNear60FPSEnabledKey`, `CAHighFrameRateReason` `0x002c0001` vs `0x002c0003`), `WKKeyboardScrollingAnimator::displayLinkFired: @ 0x19d7a76b0` symplectic Euler spring-damper (**`k = 109.0, c = 20.0`**, `ζ = 0.9578`, `1/109 = 0.0091743115`, `incrementMultiplier = 25.0`, `|v|² < 1.0`, `0x002c0002`), `WebCore::ScrollAnimationKinetic` (`λ = -4.0 s⁻¹ / τ = 0.25 s`), `ScrollAnimationSmooth` (`0.2 s`), `0.015 / 0.030 s` FPS cutoffs, and `WKScrollView` `0.01 pt` rubberband guard.
+- **SwiftUI Animation Curves, UIKit Secret Curve 7, Scroll Paging, Fluid Sliders & Micro-Haptic Sync (`/apple/swiftui-uikit-fluid-controls`):** All 8 `UIViewAnimationCurve` slots (`__UIGetAnimationCurveSpline @ 0x1847c2f18`) incl. Private Curve 4 `(0.66, 0.0, 0.33, 1.0)` & **Secret Keyboard Curve 7 (`0x1847f4038`: `m = 3.0, k = 1000.0, d = 500.0`, `ζ = 4.5644`, `0.3833 s`)**; `SwiftUICore` `Spring(duration:bounce:) @ 0x1884d5688` exact piecewise `bounce ↔ ζ` & `[0.01, 10.0] s` clamp; `UIScrollView` `_defaultPagingFriction = 0.96682` & `_touchDelayForScrollDetection = 0.15 s`; `_UINavigationInteractiveTransitionBase` `50% / 187.5 pt/s`; all 4 `_UIFluidSlider*Settings` classes (`0.27` drift, `16` steps, `0.92` squish, `24 Hz` volume repeat, `0.92/1.06` V & `0.96/1.03` H stretch, `[0.3, 0.4, 0.6]` haptics); and `25 Hz` (`0.04 s`) selection haptic ceiling.
+- **QuartzCore Builtin Bezier Solver, `CAHighFrameRateReason` Binary Registry & `SpringBoardHome` 40-Class Launch Atlas (`/apple/quartzcore-springboard-launch-fluidity`):** Verbatim `CAMediaTimingFunctionBuiltin` table @ `0x1846e788c`, `_solveForInput: @ 0x1842e3810` (`8` Newton-Raphson iterations, `1e-5` deriv guard, `1e-6` eps), `CADynamicFrameRateSource` `[0.0005, 0.5]`, `(domain << 16) | sub` high-frame-rate registry (`0x11` SpringBoard, `0x1f` ControlCenterUI, `0x28` UserNotificationsUIKit, `0x2c` WebKit), plus `40` `SpringBoardHome` settings classes (`SBHIconAnimationSettings` Bézier `(0.3825, 0.091)→(0.98, 0.785)` `0x0011000b`, `SBHFolderOpen/Close` `m=1, k=341.51, d=36.96, ζ=1.0`, `SBHLibraryWaveOpen` `k=323.401, d=28.78, v0=10`, `SBHIconSettings` `30 Hz` rim-light & `±8 px` badge parallax, `SBHHomePullToSearchSettings` `150/75 pt`, `SBHWidgetSettings` `ζ=0.7/0.36s`, `0.8× @ 0.0333s`, `-1000 pt`, `SBHReducedMotionFadeSettings` `m=8, k=1560, d=600`). Also includes decoded `WeatherCore` thermal/UV ramps & `Assets.car` recipes (`521` total recipes).
+- **14-Mode Deterministic Math Engine & `45` System Springs:** Added `fluid-curve` (exact QuartzCore Newton-Raphson Bezier solver, UIKit Curve 7/4, SwiftUI `bounce ↔ ζ` & 32-stop CSS `linear()` generator) and `scroll-paging` (`UIScrollView`, `WKKeyboardScrollingAnimator`, `WebCore`, `UINavigation` pop, `SBHAppLibrary` & Home Bar), plus expanded `spring-presets` from `27` to **`45`** verified Apple springs.
 
 ---
 
@@ -40,33 +50,37 @@ Zero external API keys, zero `npm install`, **`3 ms` cold boot**, zero local hos
 
 ---
 
-## 7-Shard 4-Plane Hybrid-RRF MCP `2025-11-25` Architecture (`15` Tools · `36` Resources + `6` URI Templates · `10` Prompts)
+## 7-Shard 4-Plane Hybrid-RRF MCP `2025-11-25` Architecture (`15` Tools · `39` Resources + `6` URI Templates · `10` Prompts)
 
 | MCP Tool | Category | Coverage |
 | :--- | :--- | :--- |
-| `resolve_apple_topic` | Discovery | Ranks `35` canonical `/apple/*` bibles via 4-Plane Hybrid RRF (`manifest.br`-only `< 1 ms`) |
-| `query_apple_docs` | Documentation | Rich `6,000`-token default (up to `16,000`) chunks across `35` bibles + automatic cross-referenced recipes/classes/shaders |
+| `resolve_apple_topic` | Discovery | Ranks `38` canonical `/apple/*` bibles via 4-Plane Hybrid RRF (`manifest.br`-only `< 1 ms`) |
+| `query_apple_docs` | Documentation | Rich `6,000`-token default (up to `16,000`) chunks across `38` bibles + automatic cross-referenced recipes/classes/shaders |
 | `inspect_apple_class` | Binary Class-Dump | Full reconstructed `iOS/macOS 27.2.1` ObjC `@interface` headers (`5,986` classes / `106,173` methods / `40,680` ivars with exact hex byte offsets) & `4,426` resolved Swift5 `__swift5_fieldmd` layouts |
-| `grep_apple_source` | Source Nav | Shard-aware ripgrep across `378` Apple virtual source files (`194` AIR `.ll`, `96` ARM64e `.asm`, `35` bibles, CARs, symbols, WebKit) |
-| `glob_apple_source` | Source Nav | Zero-shard-load (`< 1 ms`) discovery across all `378` virtual files |
+| `grep_apple_source` | Source Nav | Shard-aware ripgrep across `381` Apple virtual source files (`194` AIR `.ll`, `96` ARM64e `.asm`, `38` bibles, CARs, symbols, WebKit) |
+| `glob_apple_source` | Source Nav | Zero-shard-load (`< 1 ms`) discovery across all `381` virtual files |
 | `read_apple_source` | Source Nav | Single-shard line-numbered reader (up to `250` lines) from any virtual file |
 | `find_apple_symbol` | Binary Atlas | Unified lookup across `4,426` Swift5 layouts, `5,986` ObjC classes, `1,002` Swift5 schemas, `4,100` decoded AIR 2.9 shaders, `182` ARM64e `.asm` functions & `805` CA atoms |
 | `diff_apple_versions` | Version Diff | Compare `Solarium (26.6.2)` → `Calistoga (iOS/macOS 27.2.1)` + `CAFilter` & `macOS` CoreMaterial parity |
-| `get_apple_recipe` | Exact Data | `499` binary recipes across Core Glass, Fluidity/VRR, macOS Dock/SkyLight, UIKeyboard, SwiftUI Charts, RealityKit 3DGS/ARKit, watchOS Faces, Dynamic Island, Photos, Now Playing, Notes, Weather VFX, Sheets/Menus, Wallet Foil, Apple Intelligence, Lift Subject/Rings/State-of-Mind & PiP/Maps/Clock |
+| `get_apple_recipe` | Exact Data | `521` binary recipes across Core Glass, Fluidity/VRR, WebKit 120 Hz, UIKit/SwiftUI Curves & Fluid Sliders, QuartzCore/SpringBoardHome Launch Atlas, WeatherCore Thermal/UV, macOS Dock/SkyLight, UIKeyboard, SwiftUI Charts, RealityKit 3DGS/ARKit, watchOS Faces, Dynamic Island, Photos, Now Playing, Notes, Weather VFX, Sheets/Menus, Wallet Foil, Apple Intelligence, Lift Subject/Rings/State-of-Mind & PiP/Maps/Clock |
 | `get_apple_shader` | 1:1 & AIR 2.9 | `19` verified 1:1 kits + `194` verbatim `.ll` modules + `4,100` IEEE-754 decoded AIR index (`79` `.metallib` containers) |
 | `lookup_apple_asset` | 5-OS + App Assets | `10,398` SF Symbols · `838` RGBA8 colors (`44` catalogs across 5 OSes + stock apps) · `264` fonts (`28` `fvar`) · `277` `.ahap` · `375` WeatherUI stops · `15` SVGs · `805` CA atoms |
-| `compute_apple_math` | Deterministic Math | **12 modes:** `snell`, `vrr-velocity`, `dock-genie`, `rubber-band`, `dynamic-island`, `spring-presets` (`27` springs), `holographic-foil`, `pip-stash`, `concentric`, `momentum`, `ycc-matrix`, `contrast` |
+| `compute_apple_math` | Deterministic Math | **14 modes:** `snell`, `vrr-velocity`, `dock-genie`, `fluid-curve`, `scroll-paging`, `rubber-band`, `dynamic-island`, `spring-presets` (`45` springs), `holographic-foil`, `pip-stash`, `concentric`, `momentum`, `ycc-matrix`, `contrast` |
 | `export_apple_tokens` | Token Codegen | Generates **W3C DTCG `2025.10`**, CSS `light-dark()`, Tailwind v4 `@theme`, or SwiftUI tokens directly from decoded 5-OS `.car` binaries |
 | `audit_apple_glass` | Verification | **`30` forensic rules (`AD01`–`AD30`)** with exact Apple code remediations |
-| `get_apple_evidence` | Provenance | `214` REA records (`0` unknowns), `103`-binary (`1,949,035` functions) `LC_FUNCTION_STARTS` SHA-256 proofs, `79` `.metallib` containers, `7`-shard manifest & live telemetry |
+| `get_apple_evidence` | Provenance | `220` REA records (`0` unknowns), `109`-binary (`2,171,169` functions) `LC_FUNCTION_STARTS` SHA-256 proofs, `79` `.metallib` containers, `7`-shard manifest & live telemetry |
 
 ---
 
 ## CLI Usage & Verification
 
 ```bash
-# Run built-in 141-check MCP self-test across all 15 tools & 7 lazy shards
+# Run built-in 161-check MCP self-test across all 15 tools & 7 lazy shards
 node mcp/server.mjs --self-test
+
+# Evaluate verbatim iOS 27.2.1 Fluidity Curves (UIKit Curve 7, SwiftUI bounce->zeta CSS linear()) & Scroll/Paging Physics
+node mcp/server.mjs --cli compute_apple_math '{"mode":"fluid-curve","preset":"keyboard-curve-7"}'
+node mcp/server.mjs --cli compute_apple_math '{"mode":"scroll-paging","velocity":1400,"overshoot":60,"dtMs":8.3333}'
 
 # Inspect real iOS/macOS 27.2.1 ObjC hex ivar offsets & selectors
 node mcp/server.mjs --cli inspect_apple_class '{"name":"ARUIMetricColors","kind":"objc"}'

@@ -5,7 +5,7 @@ description: Verbatim Apple iOS/macOS 27.2.1 (24B156 / 26B131) specialized platf
 
 # Apple 27.2.1 macOS Dock, SkyLight, UIKeyboard, Charts, RealityKit 3DGS & watchOS Faces
 
-> **Zero-Guesswork Law:** Never approximate Genie funnel math, Dock magnification curves, SkyLight window shadow blur tiers, UIKeyboard pop-up paddle geometry, SwiftUI `Chart3DPose` clamps, `CoreRE` PBR/3DGS constants, or Apple Watch OLED APL dimming. Query the offline `apple-design` MCP server (`v8.0.0`) first.
+> **Zero-Guesswork Law:** Never approximate Genie funnel math, Dock magnification curves, SkyLight window shadow blur tiers, UIKeyboard pop-up paddle geometry, SwiftUI `Chart3DPose` clamps, `CoreRE` PBR/3DGS constants, or Apple Watch OLED APL dimming. Query the offline `apple-design` MCP server (`v9.0.0`) first.
 
 ## 1. macOS `Dock.app` & `SkyLight` (`/apple/macos-dock-skylight`)
 
