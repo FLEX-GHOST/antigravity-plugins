@@ -6,13 +6,13 @@
 
 <p align="center">
   <strong>حزمة إضافات متكاملة لمنصة Google Antigravity</strong><br>
-  9 إضافات إنتاجية رسمية &bull; 323 أداة MCP برمجية &bull; 99 مهارة معزولة وموثّقة &bull; 155 قاعدة فحص ثابت
+  10 إضافات إنتاجية رسمية &bull; 338 أداة MCP برمجية &bull; 59 مهارة معزولة وموثّقة &bull; 185 قاعدة فحص ثابت
 </p>
 
 <p align="center">
   <img src="https://img.shields.io/badge/Platform-Antigravity%202.0%2B-blue?style=flat-square" alt="Antigravity 2.0+" />
-  <img src="https://img.shields.io/badge/Plugins-9%20Active-emerald?style=flat-square" alt="9 Plugins" />
-  <img src="https://img.shields.io/badge/Skills-99%20Verified-purple?style=flat-square" alt="99 Skills" />
+  <img src="https://img.shields.io/badge/Plugins-10%20Active-emerald?style=flat-square" alt="10 Plugins" />
+  <img src="https://img.shields.io/badge/Skills-59%20Verified-purple?style=flat-square" alt="59 Skills" />
   <img src="https://img.shields.io/badge/SVG%20%26%20UI-Built--in%20Linters-orange?style=flat-square" alt="Built-in Linters" />
   <img src="https://img.shields.io/badge/OS-Windows%20%7C%20Linux%20%7C%20macOS-lightgrey?style=flat-square" alt="Cross Platform" />
 </p>
@@ -23,7 +23,7 @@
 
 انسخ أحد البرومبتات التالية وأرسله مباشرة إلى **Google Antigravity** (أو أي وكيل ذكاء اصطناعي يمتلك صلاحية تشغيل الأوامر) ليتولّى تنزيل الحزمة وتثبيتها والتحقق منها بالكامل نيابةً عنك على **Windows** أو **Linux** أو **macOS**.
 
-### الخيار أ — تثبيت الحزمة الكاملة (جميع الـ 9 بلوقنات تلقائياً)
+### الخيار أ — تثبيت الحزمة الكاملة (جميع الـ 10 بلوقنات تلقائياً)
 
 ```text
 قم بتثبيت حزمة إضافات Antigravity Plugins Suite كاملةً من المستودع الرسمي:
@@ -37,7 +37,7 @@ https://github.com/FLEX-GHOST/antigravity-plugins.git
    - على Windows (PowerShell): `.\install.ps1`
    - على Linux / macOS: `chmod +x install.sh && ./install.sh`
 5. بعد انتهاء التثبيت، تحقّق عملياً وأعطني تقريراً مختصراً يثبت:
-   - وجود مجلدات البلوقنات التسعة كاملة داخل `~/.gemini/config/plugins/` (`context7`, `exa`, `frontend-taste`, `golang`, `rea`, `rust`, `serena`, `snyk`, `telegram-bot-api`).
+   - وجود مجلدات البلوقنات العشرة كاملة داخل `~/.gemini/config/plugins/` (`apple-design`, `context7`, `exa`, `frontend-taste`, `golang`, `rea`, `rust`, `serena`, `snyk`, `telegram-bot-api`).
    - وجود `68` مهارة داخل `~/.gemini/config/plugins/frontend-taste/skills/`.
    - نظافة المجلد العام `~/.gemini/config/skills/` (يجب أن يحتوي على `0` مهارات حرة غير معزولة).
    - صلاحية ملفات `mcp_config.json` المولّدة للبلوقنات التي تعتمد على MCP.
@@ -47,7 +47,7 @@ https://github.com/FLEX-GHOST/antigravity-plugins.git
 ### الخيار ب — تثبيت بلوقن محدّد فقط (Selective Install)
 
 استبدل `frontend-taste` بالبلوقن أو البلوقنات التي تريدها من القائمة:
-`frontend-taste` | `rust` | `golang` | `telegram-bot-api` | `rea` | `exa` | `context7` | `snyk` | `serena`
+`apple-design` | `frontend-taste` | `rust` | `golang` | `telegram-bot-api` | `rea` | `exa` | `context7` | `snyk` | `serena`
 
 ```text
 أريد تثبيت البلوقن التالي فقط: [frontend-taste] (يمكنك كتابة أكثر من اسم مفصول بفاصلة)
@@ -56,7 +56,7 @@ https://github.com/FLEX-GHOST/antigravity-plugins.git
 نفّذ الآتي بدقة:
 1. استنسخ المستودع إلى مجلد مؤقت أو محلي (`~/antigravity-plugins`) أو حدّثه إن كان موجوداً.
 2. انسخ مجلد البلوقن المطلوب فقط من `plugins/<name>` كمرآة نظيفة إلى `~/.gemini/config/plugins/<name>` دون المساس ببقية الإضافات المثبّتة ودون نسخ أي ملف إلى `~/.gemini/config/skills/`.
-3. إذا كان البلوقن المطلوب يعتمد على MCP (`context7`, `exa`, `rea`, `snyk`, `serena`)، ثبّت حزمة التشغيل الخاصة به فقط (حسب ما هو معرّف في `install.ps1` / `install.sh`) وولّد له `mcp_config.json` بمسارات جهازي الفعلية؛ أما البلوقنات المستقلة (`frontend-taste`, `rust`, `golang`, `telegram-bot-api`) فلا تحتاج أي حزم npm أو مفاتيح API.
+3. إذا كان البلوقن المطلوب يعتمد على MCP (`apple-design`, `context7`, `exa`, `rea`, `snyk`, `serena`)، فـ `apple-design` يعمل محلياً بالكامل بدون أي حزم npm أو مفاتيح (فقط `mcp_config.json` يشير إلى `mcp/server.mjs`)، أما الباقي فثبّت حزمة التشغيل الخاصة به وولّد له `mcp_config.json` بمسارات جهازي الفعلية؛ أما البلوقنات المستقلة (`frontend-taste`, `rust`, `golang`, `telegram-bot-api`) فلا تحتاج أي حزم npm أو مفاتيح API.
 4. تحقّق عملياً من وجود `plugin.json` و`rules/AGENTS.md` ومجلد `skills/` داخل `~/.gemini/config/plugins/<name>` ثم اطلب مني إعادة تحميل Antigravity عبر `Ctrl + R`.
 ```
 
@@ -83,6 +83,7 @@ https://github.com/FLEX-GHOST/antigravity-plugins.git
 
 | الملحق | الإصدار | محرك التشغيل | عدد المهارات | عدد الأدوات | نموذج المصادقة | الغرض الأساسي |
 |---|---|---|---|---|---|---|
+| **Apple Design & iOS 27 Liquid Glass** | `v5.0.0` | Offline MCP `2025-11-25` (`875 KB` 7-Shard Vault + 4-Plane Hybrid RRF) + Auditor | 5 | 15 | محلي بلا مفاتيح | منظومة هندسة عكسية وتصميم محلية شاملة (`2 ms` إقلاع) بـ `15` أداة MCP `2025-11-25` بمخرجات Markdown تحريرية غنية (`+` JSON `structuredContent` اختياري و`6` قوالب URI و`completion/complete`) من ثنائيات Apple `27.2.1`: **`18` مرجعاً**، **`1,287` تفريغ كلاس ObjC (`23,177` دالة و`3,781` ivar بإزاحات البايتات)**، **`1,749` بنية Swift5 `__swift5_fieldmd`**، `415` وصفة ثنائية (`17` `.visualstyleset` و`162` `.materialrecipe`)، `34` حافة أجهزة iPhone (`BoundingPathData`)، `1,537` شيدر AIR 2.9 مفكّك IEEE-754 + `88` شيدر `.ll` كامل (`CoreMaterial3D` PBR)، `36` ملف تفكيك ARM64e، `191` ملفاً افتراضياً، `10,398` SF Symbols، `531` لوناً فريداً على 5 أنظمة (`32` فهرساً)، حاسبة `compute_apple_math`، مولّد `export_apple_tokens`، أداة `inspect_apple_class`، ومدقق `apple_audit.py` (`30` قاعدة) |
 | **Frontend Taste** | `v3.6.0` | Native Directive + Offline Linters | 68 | — | بدون مفاتيح | هندسة المواقع بلا طيف AI (`Zero-AI-Aura`) وأداء `60/120fps`، 47 ثيم OKLCH + `21st.dev` (`ui_review.py` 27 قاعدة) + WebGL/Fluid Physics، SVG، GSAP وRTL (بلا Playwright) |
 | **REA** | `v7.0.0` | Node.js / REA Core | 5 | 274 | بيئة محلية | الهندسة العكسية الشاملة (Ghidra/IDA MCP/Kuna/Frida/Firmware/YARA/Web) |
 | **Exa Search** | `v3.5.1` | Node.js / Exa MCP | 5 | 3 | API Key | البحث الدلالي الذكي واستخراج المحتوى ووكيل البحث العميق |
@@ -162,6 +163,11 @@ https://github.com/FLEX-GHOST/antigravity-plugins.git
 * `go-data-and-storage`: **SQLite WAL** المزدوج، **PostgreSQL `pgx/v5`** (`pgx.Batch`/`CopyFrom`/`SKIP LOCKED`)، **ترحيلات Expand-Contract بلا توقف (`lock_timeout`, `CREATE INDEX CONCURRENTLY`, `NOT VALID`)**، **`singleflight`**، **Redis `go-redis/v9`**، و**Kafka (`twmb/franz-go`) + NATS JetStream (`PullConsumer`)**.
 * `go-testing-and-observability`: **`testing/synctest`** + `httptest`، **`testcontainers-go`**، `iotest`/fault chaos، **حارس Profiling الخماسي المقود بالأعراض (`FlightRecorder` + heap + `goroutineleak`)**، وسم **`runtime/pprof.Do`** وأمان طباعة الوسوم في Traceback بـ Go 1.27، و**`log/slog`** وOTEL.
 
+### 10. Apple Design & iOS/macOS 27 Liquid Glass (`v5.0.0`)
+منظومة **Apple Design** الكاملة بمعمارية **MCP `2025-11-25`** و**7 شظايا كسولة (`875 KB` Brotli-11 من أصل `9.74 MB` خام — ضغط `91.0%`)** ومحرك بحث هجين رباعي الطبقات **4-Plane Hybrid RRF (`BM25F + Positional Proximity + Character Trigram/Damerau-Levenshtein + Exact Symbol/Hex k=60`)** يعمل **بدون إنترنت أو مفاتيح API أو أي تبعيات npm** وبزمن إقلاع **`2 ms`** فقط ومخرجات **Markdown تحريرية غنية بالجداول والأكواد الجاهزة** (مع قناة `format: "json"` / `structuredContent` اختيارية) و`0` unknowns من `117` سجل REA:
+* **15 أداة MCP `2025-11-25` (`19` Resource + `6` قوالب URI + `6` Prompts + `completion/complete`):** `resolve_apple_topic` (`18` مرجعاً أساسياً `/apple/*`)، `query_apple_docs` (`6,000` توكن افتراضياً حتى `16,000` مع ربط تلقائي بالوصفات والكلاسات والشيدرات)، **`inspect_apple_class`** (تفريغ مباشر لـ **`1,287` كلاس ObjC بـ `23,177` دالة و`3,781` ivar بإزاحات البايتات** و**`1,749` بنية Swift5 `__swift5_fieldmd`**)، `glob_apple_source` (`191` ملفاً في `<1 ms`)، `grep_apple_source` و`read_apple_source` (`88` شيدر AIR 2.9 `.ll` عبر 13 إطاراً بما فيها `CoreMaterial3D` PBR و`36` ملف تفكيك ARM64e `.asm` و`34` حافة أجهزة iPhone `BoundingPathData`)، `find_apple_symbol`، `diff_apple_versions`، `get_apple_recipe` (`415` وصفة ثنائية)، `get_apple_shader` (`14` شيدر 1:1 + `1,537` AIR مفكّك الثوابت العشرية IEEE-754 + `88` `.ll` كامل)، `lookup_apple_asset` (`10,398` SF Symbols و`531` لوناً فريداً عبر `32` فهرساً على أنظمة Apple الخمسة مع كود CSS/SwiftUI جاهز)، `compute_apple_math` (جداول ومقارنة Regular/Clear ومسح الحافة وكود GLSL جاهز)، `export_apple_tokens` (`W3C DTCG 2025.10`/`CSS`/`Tailwind v4`/`SwiftUI`)، `audit_apple_glass` (`30` قاعدة مع إصلاح فوري لكل مخالفة)، و`get_apple_evidence`.
+* **5 مهارات معزولة (`skills/`) + توجيه دائم (`rules/AGENTS.md`) + مدقق `scripts/apple_audit.py` (`30` قاعدة `AD01`–`AD30`):** تغطي بصريات Snell/Fresnel/13-tap/CASDF/DarkSpecular/CoreMaterial3D، فيزياء `_UIFlexInteraction` و`_UILiquidLensView` و`ScrollPocket v8` و`GlassEffectContainer` و`NSGlassEffectView.contentView` و`BoundingPathData`، طقس `WeatherUI VFX136`، والخطوط العربية `SF Arabic` ومعايير الوصول.
+
 ---
 
 ## 3. نظام عزل المفاتيح (`keys/keys.json`)
@@ -176,7 +182,7 @@ https://github.com/FLEX-GHOST/antigravity-plugins.git
 }
 ```
 
-- المفاتيح اختيارية بالكامل؛ تعمل إضافات REA و Serena و Frontend Taste و Telegram Bot API و Rust Production Suite و Go Production Suite محلياً بالكامل دون الحاجة لأي مفتاح خارجي.
+- المفاتيح اختيارية بالكامل؛ تعمل إضافات Apple Design و REA و Serena و Frontend Taste و Telegram Bot API و Rust Production Suite و Go Production Suite محلياً بالكامل دون الحاجة لأي مفتاح خارجي.
 - تُحقن المفاتيح تلقائياً في ملفات تهيئة الـ MCP (`mcp_config.json`) الخاصة بكل ملحق أثناء التثبيت، وتظل محفوظة في بيئة المستخدم المحلية فقط.
 
 ---
@@ -260,6 +266,15 @@ chmod +x update.sh && ./update.sh
 ├── keys/
 │   └── keys.json                # ملف المفاتيح المعزولة (فارغ افتراضياً)
 ├── plugins/
+│   ├── apple-design/            # ملحق Apple Design & iOS/macOS 27 Liquid Glass (15 أداة MCP 2025-11-25 7-Shard Hybrid-RRF + 1,287 ObjC & 1,749 Swift5 Class-Dump + 88 AIR .ll + apple_audit.py / 30 قاعدة)
+│   │   ├── assets/logo.svg
+│   │   ├── mcp/                 # خادم MCP صفري التبعيات (server.mjs + lib/* + vault/*.br)
+│   │   ├── mcp_config.json
+│   │   ├── plugin.json
+│   │   ├── README.md
+│   │   ├── rules/AGENTS.md
+│   │   ├── scripts/apple_audit.py
+│   │   └── skills/              # 5 مهارات معزولة (MCP, Optics, Physics, Weather VFX, Assets/Typography/Haptics)
 │   ├── context7/                # ملحق جلب التوثيقات المحدثة
 │   ├── exa/                     # ملحق البحث الدلالي الذكي
 │   ├── frontend-taste/          # ملحق هندسة المواقع وSVG والواجهات (69 مهارة)
