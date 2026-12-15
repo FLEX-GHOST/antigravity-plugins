@@ -6,7 +6,7 @@ import {
   readResource, completeReference, PROMPTS, getPrompt
 } from "./lib/tools.mjs";
 
-const SERVER_INFO = { name: "apple-design", version: "8.0.0" };
+const SERVER_INFO = { name: "apple-design", version: "9.0.0" };
 const SUPPORTED_PROTOCOLS = new Set(["2025-11-25", "2025-06-18", "2025-03-26", "2024-11-05"]);
 
 const writeMessage = (obj) => process.stdout.write(`${JSON.stringify(obj)}\n`);
@@ -33,7 +33,7 @@ function handleRequest(msg) {
         },
         serverInfo: SERVER_INFO,
         instructions:
-          "Apple Design & iOS/macOS 27.2.1 offline 7-shard MCP server (v8.0.0, MCP 2025-11-25, 15 read-only tools with rich editorial Markdown default + optional JSON structuredContent, 36 resources + 6 URI templates, 10 prompts, completion/complete, 4-Plane Hybrid RRF search across 35 canonical bibles, 103 binaries / 1,949,035 verified functions, 5,986 ObjC class dumps / 106,173 methods / 40,680 ivars with hex byte offsets, 4,426 Swift5 field layouts, 499 binary recipes, 4,100 AIR 2.9 shaders + 194 verbatim .ll modules + 19 1:1 kits across 79 .metallib containers, 96 ARM64e .asm files / 182 functions, 378 virtual files, 12 deterministic math modes incl. Snell/Rubber-Band/Dynamic-Island/System-Springs/Wallet-Foil/PiP-Stash/VRR-Velocity/Dock-Genie/Concentric/Momentum/YCC/Contrast, and 30-rule forensic auditor)."
+          "Apple Design & iOS/macOS 27.2.1 offline 7-shard MCP server (v9.0.0, MCP 2025-11-25, 15 read-only tools with rich editorial Markdown default + optional JSON structuredContent, 39 resources + 6 URI templates, 10 prompts, completion/complete, 4-Plane Hybrid RRF search across 38 canonical bibles, 109 binaries / 2,171,169 verified functions, 5,986 ObjC class dumps / 106,173 methods / 40,680 ivars with hex byte offsets, 4,426 Swift5 field layouts, 521 binary recipes, 4,100 AIR 2.9 shaders + 194 verbatim .ll modules + 19 1:1 kits across 79 .metallib containers, 96 ARM64e .asm files / 182 functions, 381 virtual files, 14 deterministic math modes incl. Snell/VRR-Velocity/Fluid-Curve/Scroll-Paging/Dock-Genie/Rubber-Band/Dynamic-Island/System-Springs(45)/Wallet-Foil/PiP-Stash/Concentric/Momentum/YCC/Contrast, and 30-rule forensic auditor)."
       });
     }
     if (method === "ping") return sendResult(id, {});
@@ -214,7 +214,28 @@ function runSelfTest() {
     ["get_apple_shader", { query: "dock genie keyboard paddle chart3d apl", platform: "typescript" }],
     ["compute_apple_math", { mode: "dock-genie", progress: 0.5, windowWidth: 900, tileSize: 50, largeSize: 128, distancePx: 30 }],
     ["get_apple_evidence", { query: "CoreRE" }],
-    ["get_apple_evidence", { query: "Dock" }]
+    ["get_apple_evidence", { query: "Dock" }],
+    // v9.0.0 Wave-5 Deep Fluidity (WebKit/Safari 120Hz, SwiftUI/UIKit Curves & Sliders, QuartzCore Timing & SpringBoardHome) + Weather v8.1 Verification
+    ["resolve_apple_topic", { topic: "WebKit Safari 120Hz WKKeyboardScrollingAnimator ScrollAnimationKinetic", query: "displayLink" }],
+    ["resolve_apple_topic", { topic: "UIKit Keyboard Curve 7 SwiftUI bounce UIScrollView paging friction FluidSlider", query: "0.96682" }],
+    ["resolve_apple_topic", { topic: "QuartzCore CAMediaTimingFunction CAHighFrameRateReason SpringBoardHome folder launch", query: "0x0011000b" }],
+    ["query_apple_docs", { topicId: "/apple/webkit-safari-fluidity", query: "WKDisplayLinkHandler 80 120 0x002c0003 WKKeyboardScrollingAnimator 109 20" }],
+    ["query_apple_docs", { topicId: "/apple/swiftui-uikit-fluid-controls", query: "Curve 7 1000 500 0.3833 0.96682 187.5 _UIFluidSliderSettings" }],
+    ["query_apple_docs", { topicId: "/apple/quartzcore-springboard-launch-fluidity", query: "CAMediaTimingFunctionBuiltin 0x1846e788c SBHFolderOpenSettings 341.51 36.96" }],
+    ["get_apple_recipe", { name: "WKKeyboardScrollingAnimatorSpring", category: "webkit-fluidity", limit: 2 }],
+    ["get_apple_recipe", { name: "UIKitAnimationCurves0To7AndKeyboardSpring", category: "uikit-swiftui-curves", limit: 2 }],
+    ["get_apple_recipe", { name: "UIFluidSliderAndHardwareVolumeButton", category: "uikit-swiftui-curves", limit: 2 }],
+    ["get_apple_recipe", { name: "CAHighFrameRateReasonBinaryRegistry", category: "springboard-launch-fluidity", limit: 2 }],
+    ["get_apple_recipe", { name: "SBHAppLaunchAndSuspendZoomSprings", category: "springboard-launch-fluidity", limit: 2 }],
+    ["get_apple_recipe", { name: "WeatherCoreTemperatureScale", category: "weather-vfx", limit: 2 }],
+    ["get_apple_recipe", { name: "WeatherUIUVColorSpectrum", category: "weather-vfx", limit: 2 }],
+    ["compute_apple_math", { mode: "fluid-curve", preset: "keyboard-curve-7", progress: 0.5 }],
+    ["compute_apple_math", { mode: "fluid-curve", preset: "uikit-curve-4", progress: 0.5 }],
+    ["compute_apple_math", { mode: "fluid-curve", duration: 0.45, bounce: 0.15 }],
+    ["compute_apple_math", { mode: "scroll-paging", velocity: 1400, overshoot: 60, dtMs: 8.3333, progress: 0.35 }],
+    ["compute_apple_math", { mode: "spring-presets", system: "SpringBoardHome" }],
+    ["get_apple_evidence", { query: "WebCore" }],
+    ["get_apple_evidence", { query: "WebKit" }]
   ];
 
   const summary = [{ tool: "glob_apple_source(zero-shard)", ms: 0, chars: (globRes.content?.[0]?.text || "").length }];

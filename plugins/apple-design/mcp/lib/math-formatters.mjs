@@ -200,6 +200,62 @@ export function formatMathReport(res) {
       "",
       mdTable(["Row `u`", "Genie `s(u)`", "Funnel Width"], res.genieProfile.map((p) => [p.u, p.sCurve, `${p.funnelWidthPx} px`]))
     );
+  } else if (res.mode === "fluid-curve") {
+    if (res.curveKind === "bezier") {
+      out.push(
+        `### 1. Verbatim Apple Cubic Bézier — \`${res.preset}\` (${res.label})`,
+        mdTable(["Curve Parameter", "Exact iOS 27.2.1 Value"], [
+          ["Control Points `(x1, y1, x2, y2)`", `\`(${res.controlPoints.join(", ")})\``],
+          ["Evaluated `y(t)` at `t = " + res.progressInput + "`", `**${res.evaluatedY}** (8-iter Newton-Raphson, ε=1e-6)`],
+          ["Default Duration / CSS", `\`${res.durationSec} s\` · \`${res.cssEasing}\``]
+        ]),
+        "",
+        mdTable(["Normalized `t`", "Exact `y(t)`"], res.samples.map((s) => [s.t, s.y])),
+        "",
+        "```css",
+        `transition: transform ${Math.round(res.durationSec * 1000)}ms ${res.cssEasing};`,
+        "```"
+      );
+    } else {
+      out.push(
+        `### 1. Verbatim Apple Spring ODE — \`${res.preset}\` (${res.label})`,
+        mdTable(["Spring Parameter", "Exact iOS 27.2.1 Value"], [
+          ["Regime / `m, k, c`", `**${res.regime}** · m=\`${res.mass}\`, k=\`${res.stiffness}\`, c=\`${res.damping}\` · \`allowsOverdamping=${res.allowsOverdamping}\``],
+          ["`dampingRatio` (ζ) / Effective ζ / `bounce` / `response`", `ζ=\`${res.dampingRatio}\` (eff **${res.effectiveDampingRatio}**) · bounce=\`${res.bounce}\` · response=\`${res.responseSec} s\``],
+          ["SwiftUICore Internal `(γ, ω_d)`", `γ=\`${res.swiftUIInternal.gamma}\` · ω_d=\`${res.swiftUIInternal.omegaD}\``],
+          ["Sampled `y(t)` @ `t = " + res.progressInput + "`", `**${res.evaluatedY}** (window \`${res.durationSec} s\`)`]
+        ]),
+        "",
+        mdTable(["Normalized `t`", "Elapsed", "Exact ODE `y(t)`"], res.samples.map((s) => [s.t, `${s.timeMs} ms`, s.y])),
+        "",
+        "```css",
+        `transition: ${res.cssTransition};`,
+        "```"
+      );
+    }
+  } else if (res.mode === "scroll-paging") {
+    const u = res.uiScrollView, w = res.webKitAndWebCore, g = res.gestureClassifiers;
+    out.push(
+      "### 1. `UIScrollView` Paging, Touch Delay & Mid-Frame Bounce-Back",
+      mdTable(["UIKitCore Metric", "Exact iOS 27.2.1 Value"], [
+        ["Paging Friction / Touch Delay", `\`${u.defaultPagingFriction}\` (\`0x185ddc5e0\`) · \`${u.touchDelaySec} s\` (\`0x184e671dc\`)`],
+        ["Projected Travel (Paging / Fast / Normal)", `**${u.projectedPagingPt} pt** · Fast: \`${u.projectedFastPt} pt\` · Normal: \`${u.projectedNormalPt} pt\``],
+        [`Bounce-Back Decay @ \`${res.inputs.dtMs} ms\``, `\`e^(-0.01005·dt) = ${u.bounceBackMultiplier}\` → remaining **${u.remainingOvershootPt} pt** (from \`${res.inputs.overshootPt} pt\`)`]
+      ]),
+      "",
+      "### 2. `WebKit` Keyboard Spring & `WebCore` Kinetic Scroll",
+      mdTable(["Safari / WebCore Metric", "Exact iOS 27.2.1 Value"], [
+        ["`WKKeyboardScrollingAnimator` (`k=109, c=20`)", `Stop dist: **${w.wkKeyboardStopDistancePt} pt** (\`v²/109\`) · nextVel @ \`${res.inputs.dtMs}ms\`: \`${w.wkKeyboardNextVelAtDt} pt/s\``],
+        ["`WebCore::ScrollAnimationKinetic` (`λ=-4.0`)", `Total glide: **${w.webCoreKineticTotalGlidePt} pt** (\`0.25·v\`) · v(dt): \`${w.webCoreKineticVelAtDt} pt/s\` · Smooth base: \`${w.webCoreSmoothScrollBaseSec} s\``]
+      ]),
+      "",
+      "### 3. Interactive Gesture Commit Decisions",
+      mdTable(["Gesture System", "Decision", "Exact Binary Thresholds"], [
+        ["`UINavigation` Swipe-Back", `**${g.navigationSwipeBack.commits ? "COMMIT POP" : "CANCEL"}**`, `progress ≥ \`${g.navigationSwipeBack.progressThreshold}\` OR |v| ≥ \`${g.navigationSwipeBack.velocityThresholdPtPerSec} pt/s\` (slide \`${g.navigationSwipeBack.slideDurationSec} s\`)`],
+        ["`SBHAppLibrary` Swipe-to-Dismiss", `**${g.appLibraryDismiss.commits ? "DISMISS" : "SNAP BACK"}**`, `progress ≥ \`${g.appLibraryDismiss.progressThreshold}\` OR |v| ≥ \`${g.appLibraryDismiss.velocityThresholdPtPerSec} pt/s\``],
+        ["`SBHomeGesture` Home Bar", `**${g.homeBarGesture.classification}**`, `flick ≥ \`${g.homeBarGesture.flickThresholdPtPerSec} pt/s\` · pause ≤ \`${g.homeBarGesture.pauseThresholdPtPerSec} pt/s\``]
+      ])
+    );
   } else if (res.mode === "ycc-matrix") {
     out.push(`- Inputs: saturation=\`${res.inputs.saturation}\`, contrast=\`${res.inputs.contrast}\`, brightness=\`${res.inputs.brightness}\``, "", "```json", JSON.stringify(res.matrix4x5, null, 2), "```");
   } else if (res.mode === "contrast") {

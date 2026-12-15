@@ -61,7 +61,7 @@ export const PROMPTS = [
 ];
 
 export const RESOURCE_TEMPLATES = [
-  { uriTemplate: "apple://topic/{topicId}", name: "Apple Subsystem Bible", description: "Read full binary-verified docs for any of 35 /apple/* subsystems.", mimeType: "text/markdown" },
+  { uriTemplate: "apple://topic/{topicId}", name: "Apple Subsystem Bible", description: "Read full binary-verified docs for any of 38 /apple/* subsystems.", mimeType: "text/markdown" },
   { uriTemplate: "apple://class/{name}", name: "iOS/macOS 27.2.1 ObjC & Swift5 Class-Dump", description: "Read reconstructed ObjC @interface ivars/selectors & Swift5 field layouts.", mimeType: "text/markdown" },
   { uriTemplate: "apple://recipe/{category}/{name}", name: "Apple Binary Recipe JSON", description: "Read exact decoded iOS/macOS recipe, visualstyleset, or ARM64e physics table.", mimeType: "application/json" },
   { uriTemplate: "apple://air/{framework}/{shader}", name: "Metal AIR 2.9 Shader IR", description: "Read parsed AIR 2.9 metadata or verbatim .ll disassembly across bundled modules.", mimeType: "text/plain" },
@@ -72,7 +72,7 @@ export const RESOURCE_TEMPLATES = [
 export function listResources() {
   const { data } = loadManifest();
   return [
-    { uri: "apple://index", name: "Apple Design iOS/macOS 27.2.1 7-Shard Vault Index", description: "Master verified stats, 7-shard SHA-256 checksums, 35 topics, 103 binaries (1,949,035 functions), 79 metallibs (4,100 AIR 2.9 shaders), and capabilities.", mimeType: "application/json" },
+    { uri: "apple://index", name: "Apple Design iOS/macOS 27.2.1 7-Shard Vault Index", description: "Master verified stats, 7-shard SHA-256 checksums, 38 topics, 109 binaries (2,171,169 functions), 79 metallibs (4,100 AIR 2.9 shaders), and capabilities.", mimeType: "application/json" },
     ...data.topics.map((t) => ({ uri: `apple://topic${t.id}`, name: t.title, description: t.summary, mimeType: "text/markdown" }))
   ];
 }
@@ -143,10 +143,10 @@ export function completeReference(ref = {}, argument = {}) {
   };
   if (argName === "platform") return pick(ref.name === "export-design-tokens" ? ["ios", "macos", "tvos", "watchos", "carplay"] : ["webgl2", "msl", "swiftui", "uikit", "appkit", "visionos"]);
   if (argName === "format") return pick(["w3c-dtcg", "css-vars", "tailwind-v4", "swiftui"]);
-  if (argName === "mode") return pick(["snell", "concentric", "momentum", "rubber-band", "dynamic-island", "spring-presets", "holographic-foil", "pip-stash", "vrr-velocity", "dock-genie", "ycc-matrix", "contrast"]);
+  if (argName === "mode") return pick(["snell", "concentric", "momentum", "rubber-band", "dynamic-island", "spring-presets", "holographic-foil", "pip-stash", "vrr-velocity", "dock-genie", "fluid-curve", "scroll-paging", "ycc-matrix", "contrast"]);
   if (argName === "condition") return pick(["clear", "cloudy", "rain", "snow", "storm", "fog", "all"]);
   if (argName === "kind") return pick(["sf-symbol", "color", "font", "haptic", "weather-gradient", "weather-svg", "ca-atom"]);
-  if (argName === "category") return pick(["designlibrary", "designlibrary-binary", "corematerial", "macos-corematerial", "system-materialrecipe", "visualstyleset", "snell", "uniforms", "darkspecular", "casdf", "flex", "scrollpocket", "uikit-sheets-menus", "dynamic-island", "system-fluidity", "fluidity-hardware", "photos-studio", "now-playing", "notes-editor", "system-surfaces", "weather-vfx", "wallet-passkit", "apple-intelligence", "stickers-rings-mood", "pip-maps-clock", "macos-dock-skylight", "uikit-keyboard", "swiftui-charts", "realitykit-spatial", "watchos-faces", "swift5-types", "macho-proofs"]);
+  if (argName === "category") return pick(["designlibrary", "designlibrary-binary", "corematerial", "macos-corematerial", "system-materialrecipe", "visualstyleset", "snell", "uniforms", "darkspecular", "casdf", "flex", "scrollpocket", "uikit-sheets-menus", "dynamic-island", "system-fluidity", "fluidity-hardware", "webkit-fluidity", "uikit-swiftui-curves", "springboard-launch-fluidity", "photos-studio", "now-playing", "notes-editor", "system-surfaces", "weather-vfx", "wallet-passkit", "apple-intelligence", "stickers-rings-mood", "pip-maps-clock", "macos-dock-skylight", "uikit-keyboard", "swiftui-charts", "realitykit-spatial", "watchos-faces", "swift5-types", "macho-proofs"]);
   if (argName === "topicId") return pick(loadManifest().data.topics.map((t) => t.id.replace(/^\/apple\//, "")));
   if (argName === "framework") return pick(["QuartzCore", "CoreMaterial", "CoreMaterial3D", "CoreImageStitchable", "WeatherUI", "WeatherMaps", "VFX", "RenderBox", "IconRendering", "DesignLibrary", "MediaCoreUI", "MediaControls", "SpringBoard", "PhotosUICore", "PhotosUIPrivate", "PencilKit", "ChatKit", "CameraUI", "AppKit", "Dock", "SkyLight", "Charts", "CoreRE", "CoreRE3DGSFoundation", "RealityKit", "RealityFoundation", "ARKitUI", "NanoTimeKit", "ClockKitUI", "NTKUltraBezel", "PassKitUI", "PassKitUIFoundation", "SiriUICore", "VisionKitCore", "StickerKit", "ActivityRingsUI", "FitnessUI", "MentalHealthUI", "Pegasus", "VectorKit", "ContactsUICore", "TelephonyUI", "MobileTimerUI"]);
   if (argName === "name") return pick(["CABackdropLayer", "CASDFKeyFillHighlightEffect", "MTMaterialLayer", "UIGlassEffect", "_UILiquidLensView", "_UIFlexInteraction", "_UIContextMenuPlatformMetrics", "_UISheetPresentationMetrics", "SBSystemApertureSettings", "PXLemonadeSettings", "MRUWaveformSettings", "NSGlassEffectView", "DockGlassMaterialLayerController", "DockSDFElement", "UIKBRenderer", "ARCoachingOverlayView", "CLKUIAnalogHandConfiguration", "NTKFoghornFaceBezelView", "VKCImageSubjectGlowLayer", "PGStashView", "ARUIMetricColors", "SUICOrbView", "MTUIAnalogClockView", "TPNumberPadButton", "ConcentricRectangle", "SiriWaveUniforms"]);

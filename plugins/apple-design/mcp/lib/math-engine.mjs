@@ -233,7 +233,25 @@ const SYSTEM_SPRINGS = [
   { id: "wallet-transit-glide", system: "PassKitUI", label: "Apple Pay 02-TransitExpress Pass Glide (k=112.65, d=21.23)", dampingRatio: 1.0, response: 0.592, retargetImpulse: 0 },
   { id: "wallet-doubleclick", system: "PassKitUI", label: "Apple Pay 03-DoubleClick Nudge (k=157.91, d=35.90)", dampingRatio: 1.428, response: 0.5, retargetImpulse: 0 },
   { id: "wallet-autofill-hero", system: "PassKitUI", label: "Wallet AutoFillHero Reveal (m=2.5, k=300, d=35)", dampingRatio: 0.639, response: 0.573, retargetImpulse: 0 },
-  { id: "playground-blob", system: "ImagePlayground", label: "LoadingBlobAsset.ca Breathing Cloud (k=4.386, d=0.838)", dampingRatio: 0.2, response: 3.0, retargetImpulse: 0 }
+  { id: "playground-blob", system: "ImagePlayground", label: "LoadingBlobAsset.ca Breathing Cloud (k=4.386, d=0.838)", dampingRatio: 0.2, response: 3.0, retargetImpulse: 0 },
+  { id: "uikit-keyboard-curve7", system: "UIKitCore", label: "Secret Keyboard Curve 7 (m=3, k=1000, d=500, dur=0.3833s)", dampingRatio: 4.5644, response: 0.3441, retargetImpulse: 0 },
+  { id: "uikit-spring-prototype", system: "UIKitCore", label: "_UISpringAnimationPrototypeSettings Default", dampingRatio: 1.0, response: 0.3, retargetImpulse: 0 },
+  { id: "uikit-fluid-slider-prog", system: "UIKitCore", label: "_UIFluidSliderSettings Programmatic Update", dampingRatio: 0.8, response: 0.4, retargetImpulse: 0 },
+  { id: "uikit-fluid-slider-press", system: "UIKitCore", label: "_UIFluidSliderSettings Press Scale", dampingRatio: 0.9, response: 0.8, retargetImpulse: 0 },
+  { id: "uikit-fluid-slider-driver", system: "UIKitCore", label: "_UIFluidSliderDriverSettings Touch Update", dampingRatio: 1.0, response: 0.4, retargetImpulse: 0 },
+  { id: "uikit-fluid-slider-fast", system: "UIKitCore", label: "_UIFluidSliderDriverSettings Accelerated Update", dampingRatio: 1.0, response: 0.3, retargetImpulse: 0 },
+  { id: "uikit-volume-btn-settle", system: "UIKitCore", label: "_UIFluidSliderDiscreteButtonDriver Volume Settle", dampingRatio: 1.0, response: 0.6, retargetImpulse: 0 },
+  { id: "webkit-keyboard-scroll", system: "WebKit", label: "WKKeyboardScrollingAnimator (k=109, c=20, 120Hz)", dampingRatio: 0.9578, response: 0.6018, retargetImpulse: 0 },
+  { id: "sbh-folder-open-close", system: "SpringBoardHome", label: "SBHFolderOpen/Close (m=1, k=341.51, d=36.96)", dampingRatio: 1.0, response: 0.34, retargetImpulse: 0 },
+  { id: "sbh-library-wave", system: "SpringBoardHome", label: "SBHLibraryWaveOpen (m=1, k=323.401, d=28.78, v0=10)", dampingRatio: 0.8002, response: 0.3494, retargetImpulse: 0 },
+  { id: "sbh-center-app-launch", system: "SpringBoardHome", label: "SBHCenterAppLaunch Central (m=2.1, k=1100, d=500)", dampingRatio: 5.2016, response: 0.2745, retargetImpulse: 0 },
+  { id: "sbh-center-app-zoom", system: "SpringBoardHome", label: "SBHCenterAppLaunch AppZoom (m=2.5, k=1100, d=500)", dampingRatio: 4.7673, response: 0.2996, retargetImpulse: 0 },
+  { id: "sbh-crossfade-launch", system: "SpringBoardHome", label: "SBHCrossfadeAppLaunch (m=2.5, k=1500, d=500)", dampingRatio: 4.0825, response: 0.2565, retargetImpulse: 0 },
+  { id: "sbh-crossfade-suspend", system: "SpringBoardHome", label: "SBHCrossfadeAppSuspend (m=2.5, k=2000, d=500)", dampingRatio: 3.5355, response: 0.2221, retargetImpulse: 0 },
+  { id: "sbh-icon-nudge", system: "SpringBoardHome", label: "SBHIconEditingSettings Drag Nudge (Overdamped)", dampingRatio: 1.1, response: 0.6, retargetImpulse: 0 },
+  { id: "sbh-reduced-motion", system: "SpringBoardHome", label: "SBHReducedMotionFade (m=8, k=1560, d=600)", dampingRatio: 2.6852, response: 0.45, retargetImpulse: 0 },
+  { id: "sbh-widget-drop", system: "SpringBoardHome", label: "SBHWidgetSettings Drop Insertion", dampingRatio: 0.7, response: 0.36, retargetImpulse: 0 },
+  { id: "sbh-widget-edit-toggle", system: "SpringBoardHome", label: "SBHWidgetSettings Toggle Editing", dampingRatio: 0.845, response: 0.45, retargetImpulse: 0 }
 ];
 
 function solveSpring(response, dampingRatio) {
@@ -443,6 +461,223 @@ function computeDockGenie(args) {
   };
 }
 
+function solveCubicBezierApple(x1, y1, x2, y2, x) {
+  if (x <= 0) return 0;
+  if (x >= 1) return 1;
+  const cx = 3 * x1, bx = 3 * (x2 - x1) - cx, ax = 1 - cx - bx;
+  const cy = 3 * y1, by = 3 * (y2 - y1) - cy, ay = 1 - cy - by;
+  const sampleX = (t) => ((ax * t + bx) * t + cx) * t;
+  const sampleY = (t) => ((ay * t + by) * t + cy) * t;
+  const derivX = (t) => (3 * ax * t + 2 * bx) * t + cx;
+  let t = x;
+  for (let i = 0; i < 8; i++) {
+    const err = sampleX(t) - x;
+    if (Math.abs(err) < 1e-6) return sampleY(t);
+    const d = derivX(t);
+    if (Math.abs(d) < 1e-5) break;
+    t -= err / d;
+  }
+  let lo = 0, hi = 1;
+  t = x;
+  for (let i = 0; i < 24; i++) {
+    const cur = sampleX(t);
+    if (Math.abs(cur - x) < 1e-6) break;
+    if (cur < x) lo = t; else hi = t;
+    t = 0.5 * (lo + hi);
+  }
+  return sampleY(t);
+}
+
+function evalSpringODE(tSec, mass, stiffness, damping, v0 = 0, allowsOverdamping = true) {
+  if (tSec <= 0) return 0;
+  const omega0 = Math.sqrt(stiffness / mass);
+  const zeta = damping / (2 * Math.sqrt(stiffness * mass));
+  let x = 0;
+  // Verbatim QuartzCore CA::Render::SpringAnimation @ 0x1842fa650:
+  // `cbz w1, #0x1842fa65c` — when allowsOverdamping == NO, any zeta >= 1.0 clamps to critically damped (exp(-omega0 * t)).
+  if (zeta < 1 && Math.abs(zeta - 1) >= 1e-5) {
+    const wd = omega0 * Math.sqrt(1 - zeta * zeta);
+    const e = Math.exp(-zeta * omega0 * tSec);
+    x = 1 - e * (Math.cos(wd * tSec) + ((zeta * omega0 - v0) / wd) * Math.sin(wd * tSec));
+  } else if (!allowsOverdamping || Math.abs(zeta - 1) < 1e-5) {
+    const e = Math.exp(-omega0 * tSec);
+    x = 1 - e * (1 + (omega0 - v0) * tSec);
+  } else {
+    const disc = Math.sqrt(zeta * zeta - 1);
+    const r1 = -omega0 * (zeta - disc);
+    const r2 = -omega0 * (zeta + disc);
+    const c2 = (r1 + v0) / (r1 - r2);
+    const c1 = 1 - c2;
+    x = 1 - (c1 * Math.exp(r1 * tSec) + c2 * Math.exp(r2 * tSec));
+  }
+  return x;
+}
+
+const FLUID_CURVE_PRESETS = {
+  "ca-default": { kind: "bezier", label: "kCAMediaTimingFunctionDefault (UIKit Curve 5)", cp: [0.25, 0.1, 0.25, 1.0], duration: 0.35 },
+  "ca-linear": { kind: "bezier", label: "kCAMediaTimingFunctionLinear (UIKit Curve 3)", cp: [0.0, 0.0, 1.0, 1.0], duration: 0.35 },
+  "ca-ease-in": { kind: "bezier", label: "kCAMediaTimingFunctionEaseIn (UIKit Curve 1)", cp: [0.42, 0.0, 1.0, 1.0], duration: 0.35 },
+  "ca-ease-out": { kind: "bezier", label: "kCAMediaTimingFunctionEaseOut (UIKit Curve 2)", cp: [0.0, 0.0, 0.58, 1.0], duration: 0.35 },
+  "ca-ease-in-out": { kind: "bezier", label: "kCAMediaTimingFunctionEaseInEaseOut (SwiftUI UnitCurve.easeInOut)", cp: [0.42, 0.0, 0.58, 1.0], duration: 0.35 },
+  "uikit-curve-4": { kind: "bezier", label: "UIKitCore Private Curve 4 (EaseInOutStrong @ 0x1847c2f74)", cp: [0.66, 0.0, 0.33, 1.0], duration: 0.35 },
+  "keyboard-curve-7": { kind: "spring", label: "UIKitCore Secret Keyboard Curve 7 (0x1847f4038, allowsOverdamping=NO)", mass: 3.0, stiffness: 1000.0, damping: 500.0, duration: 0.3833, allowsOverdamping: false },
+  "swiftui-smooth": { kind: "spring", label: "SwiftUICore Spring.smooth (duration=0.5, bounce=0.0)", duration: 0.5, bounce: 0.0, allowsOverdamping: true },
+  "swiftui-snappy": { kind: "spring", label: "SwiftUICore Spring.snappy (duration=0.5, bounce=0.15)", duration: 0.5, bounce: 0.15, allowsOverdamping: true },
+  "swiftui-bouncy": { kind: "spring", label: "SwiftUICore Spring.bouncy (duration=0.5, bounce=0.30)", duration: 0.5, bounce: 0.30, allowsOverdamping: true },
+  "folder-open": { kind: "spring", label: "SpringBoardHome SBHFolderOpen/CloseSettings (0x1c5c72388)", mass: 1.0, stiffness: 341.51, damping: 36.96, duration: 0.45, allowsOverdamping: false },
+  "library-wave": { kind: "spring", label: "SpringBoardHome SBHLibraryWaveOpenSettings (0x1c5b8bbac)", mass: 1.0, stiffness: 323.401, damping: 28.78, v0: 10.0, duration: 0.55, allowsOverdamping: false },
+  "app-launch": { kind: "spring", label: "SpringBoardHome SBHCenterAppLaunchSettings (0x1c5c71190, allowsOverdamping=NO)", mass: 2.1, stiffness: 1100.0, damping: 500.0, duration: 0.5, allowsOverdamping: false },
+  "fluid-slider": { kind: "spring", label: "UIKitCore _UIFluidSliderSettings programmaticUpdate (0x185be05f4)", duration: 0.4, bounce: 0.2, allowsOverdamping: true }
+};
+
+function computeFluidCurve(args) {
+  const key = String(args.preset || "keyboard-curve-7").toLowerCase();
+  const base = FLUID_CURVE_PRESETS[key] || FLUID_CURVE_PRESETS["keyboard-curve-7"];
+  const progress = clamp(Number(args.progress ?? 0.5), 0, 1);
+  if (base.kind === "bezier" && args.mass === undefined && args.stiffness === undefined && args.bounce === undefined) {
+    const [x1, y1, x2, y2] = base.cp;
+    const dur = Number(args.duration) || base.duration;
+    const yAt = solveCubicBezierApple(x1, y1, x2, y2, progress);
+    const samples = [0, 0.125, 0.25, 0.375, 0.5, 0.625, 0.75, 0.875, 1.0].map((t) => ({
+      t, y: r4(solveCubicBezierApple(x1, y1, x2, y2, t))
+    }));
+    return {
+      mode: "fluid-curve",
+      curveKind: "bezier",
+      provenance: "iOS 27.2.1 (24B156) QuartzCore CAMediaTimingFunctionBuiltin @ 0x1846e788c + _solveForInput: @ 0x1842e3810 + UIKitCore __UIGetAnimationCurveSpline @ 0x1847c2f18",
+      preset: key in FLUID_CURVE_PRESETS ? key : "ca-default",
+      label: base.label,
+      controlPoints: base.cp,
+      durationSec: dur,
+      progressInput: progress,
+      evaluatedY: r4(yAt),
+      cssEasing: `cubic-bezier(${x1}, ${y1}, ${x2}, ${y2})`,
+      samples
+    };
+  }
+  let mass = Number(args.mass ?? base.mass ?? 1.0);
+  let stiffness = args.stiffness !== undefined ? Number(args.stiffness) : base.stiffness;
+  let damping = args.damping !== undefined ? Number(args.damping) : base.damping;
+  let duration = Number(args.duration ?? base.duration ?? 0.5);
+  const v0 = Number(args.initialVelocity ?? base.v0 ?? 0);
+  let bounce = args.bounce !== undefined ? Number(args.bounce) : base.bounce;
+  let zeta;
+  if (stiffness === undefined || damping === undefined) {
+    const b = bounce !== undefined ? clamp(bounce, -0.99, 1.0) : 0;
+    zeta = b < 0 ? 1.0 / (1.0 + b) : b === 0 ? 1.0 : 1.0 - Math.min(b, 1.0);
+    const w0 = (2 * Math.PI) / Math.max(0.02, duration);
+    mass = 1.0;
+    stiffness = w0 * w0;
+    damping = 2 * zeta * w0;
+  } else {
+    zeta = damping / (2 * Math.sqrt(stiffness * mass));
+    bounce = zeta <= 1 ? 1 - zeta : 1 / zeta - 1;
+  }
+  const omega0 = Math.sqrt(stiffness / mass);
+  const responseSec = (2 * Math.PI) / omega0;
+  const customPhysics = args.stiffness !== undefined || args.damping !== undefined || args.bounce !== undefined;
+  const allowsOverdamping = args.allowsOverdamping !== undefined
+    ? Boolean(args.allowsOverdamping)
+    : customPhysics ? true : (base.allowsOverdamping ?? true);
+  const effectiveZeta = (zeta > 1 && !allowsOverdamping) ? 1.0 : zeta;
+  const regime = Math.abs(effectiveZeta - 1) < 1e-3
+    ? (zeta > 1.001 && !allowsOverdamping ? "critically-damped (clamped via allowsOverdamping=NO @ 0x1842fa650)" : "critically-damped")
+    : effectiveZeta < 1 ? "underdamped" : "overdamped";
+  const gammaSwiftUI = effectiveZeta * omega0;
+  const omegaDSwiftUI = (effectiveZeta > 1 ? -1 : 1) * omega0 * Math.sqrt(Math.abs(1 - effectiveZeta * effectiveZeta));
+  const slowRoot = effectiveZeta > 1 ? omega0 * (effectiveZeta - Math.sqrt(effectiveZeta * effectiveZeta - 1)) : effectiveZeta * omega0;
+  const cssDurSec = args.duration !== undefined
+    ? Math.max(0.05, Number(args.duration))
+    : (!customPhysics && base.duration) || Math.min(4.0, Math.max(0.38, 5.5 / Math.max(0.25, slowRoot)));
+  const stops = 32;
+  const linearVals = [];
+  for (let i = 0; i <= stops; i++) {
+    const u = i / stops;
+    const val = i === 0 ? 0 : i === stops ? 1 : evalSpringODE(u * cssDurSec, mass, stiffness, damping, v0, allowsOverdamping);
+    linearVals.push(Number(val.toFixed(4)));
+  }
+  const samples = [0, 0.125, 0.25, 0.375, 0.5, 0.625, 0.75, 0.875, 1.0].map((u) => ({
+    t: u,
+    timeMs: Math.round(u * cssDurSec * 1000),
+    y: r4(u === 0 ? 0 : u === 1 ? 1 : evalSpringODE(u * cssDurSec, mass, stiffness, damping, v0, allowsOverdamping))
+  }));
+  return {
+    mode: "fluid-curve",
+    curveKind: "spring",
+    provenance: "iOS 27.2.1 (24B156) SwiftUICore Spring(duration:bounce:) @ 0x1884d5688 + UIKitCore Curve 7 @ 0x1847f4038 + QuartzCore CA::Render::SpringAnimation @ 0x1842fa624/0x1842fa650",
+    preset: key in FLUID_CURVE_PRESETS ? key : "custom-spring",
+    label: customPhysics ? "Custom Apple 27.2.1 Spring" : base.label,
+    regime,
+    allowsOverdamping,
+    mass: r4(mass),
+    stiffness: r4(stiffness),
+    damping: r4(damping),
+    dampingRatio: r4(zeta),
+    effectiveDampingRatio: r4(effectiveZeta),
+    bounce: r4(bounce),
+    responseSec: r4(responseSec),
+    swiftUIInternal: { gamma: r4(gammaSwiftUI), omegaD: r4(omegaDSwiftUI) },
+    durationSec: r4(cssDurSec),
+    progressInput: progress,
+    evaluatedY: r4(evalSpringODE(progress * cssDurSec, mass, stiffness, damping, v0, allowsOverdamping)),
+    cssLinearEasing: `linear(${linearVals.join(", ")})`,
+    cssTransition: `transform ${Math.round(cssDurSec * 1000)}ms linear(${linearVals.join(", ")})`,
+    samples
+  };
+}
+
+function computeScrollPaging(args) {
+  const velocity = Number(args.velocity ?? 1200);
+  const overshoot = Math.max(0, Number(args.overshoot ?? 80));
+  const dtMs = Math.max(0.5, Number(args.dtMs ?? 8.3333));
+  const progress = clamp(Number(args.progress ?? 0.35), 0, 1);
+  const pageWidth = Math.max(100, Number(args.pageWidth ?? 393));
+  const pagingFriction = 0.96682;
+  const projNormal = (velocity / 1000) * 0.998 / (1 - 0.998);
+  const projFast = (velocity / 1000) * 0.990 / (1 - 0.990);
+  const projPaging = (velocity / 1000) * pagingFriction / (1 - pagingFriction);
+  const bounceFactor = Math.exp(-0.01005 * dtMs);
+  const remainingOvershoot = overshoot * bounceFactor;
+  const wkStopDist = Math.sign(velocity) * velocity * velocity * 0.0091743115;
+  const dtSec = dtMs / 1000;
+  const wkNextVel = velocity + (-109.0 * overshoot - 20.0 * velocity) * dtSec;
+  const kineticGlideDist = 0.25 * velocity;
+  const kineticVelAtDt = velocity * Math.exp(-4.0 * dtSec);
+  const navCommits = progress >= 0.5 || Math.abs(velocity) >= 187.5;
+  const appLibDismissCommits = progress >= 0.25 || Math.abs(velocity) >= 450.0;
+  const absV = Math.abs(velocity);
+  const homeGestureClass = absV >= 204 ? "unconditional-home-flick" : absV <= 51 ? "pause-to-app-switcher" : "interactive-intermediate";
+  return {
+    mode: "scroll-paging",
+    provenance: "iOS 27.2.1 (24B156) UIKitCore UIScrollView @ 0x185ddc5e0/_touchDelay @ 0x184e671dc/_UINavigationInteractiveTransitionBase @ 0x185c69bdc + WebKit WKKeyboardScrollingAnimator @ 0x19d7a78d0 + WebCore ScrollAnimationKinetic @ 0x1a32ceac8 + SpringBoardHome",
+    inputs: { velocityPtPerSec: velocity, overshootPt: overshoot, dtMs: r4(dtMs), progress, pageWidthPt: pageWidth },
+    uiScrollView: {
+      defaultPagingFriction: pagingFriction,
+      touchDelaySec: 0.15,
+      projectedPagingPt: r4(projPaging),
+      projectedNormalPt: r4(projNormal),
+      projectedFastPt: r4(projFast),
+      bounceBackMultiplier: r4(bounceFactor),
+      remainingOvershootPt: r4(remainingOvershoot)
+    },
+    webKitAndWebCore: {
+      wkKeyboardStiffness: 109.0,
+      wkKeyboardDamping: 20.0,
+      wkKeyboardStopDistancePt: r4(wkStopDist),
+      wkKeyboardNextVelAtDt: r4(wkNextVel),
+      webCoreKineticDecayPerSec: -4.0,
+      webCoreKineticTotalGlidePt: r4(kineticGlideDist),
+      webCoreKineticVelAtDt: r4(kineticVelAtDt),
+      webCoreSmoothScrollBaseSec: 0.2
+    },
+    gestureClassifiers: {
+      navigationSwipeBack: { commits: navCommits, progressThreshold: 0.5, velocityThresholdPtPerSec: 187.5, slideDurationSec: 0.35 },
+      appLibraryDismiss: { commits: appLibDismissCommits, progressThreshold: 0.25, velocityThresholdPtPerSec: 450.0 },
+      homeBarGesture: { classification: homeGestureClass, flickThresholdPtPerSec: 204.0, pauseThresholdPtPerSec: 51.0 }
+    }
+  };
+}
+
 export function computeAppleMath(rawArgs = {}) {
   const mode = String(rawArgs.mode || "snell").toLowerCase();
   if (mode === "snell") return computeSnell(rawArgs);
@@ -457,5 +692,7 @@ export function computeAppleMath(rawArgs = {}) {
   if (mode === "pip-stash" || mode === "pip") return computePipStash(rawArgs);
   if (mode === "vrr-velocity" || mode === "vrr" || mode === "promotion") return computeVrrVelocity(rawArgs);
   if (mode === "dock-genie" || mode === "dock" || mode === "genie") return computeDockGenie(rawArgs);
-  return { error: `Unsupported mode '${mode}'. Valid: snell, concentric, momentum, rubber-band, dynamic-island, spring-presets, holographic-foil, pip-stash, vrr-velocity, dock-genie, ycc-matrix, contrast.` };
+  if (mode === "fluid-curve" || mode === "curve" || mode === "keyboard-curve") return computeFluidCurve(rawArgs);
+  if (mode === "scroll-paging" || mode === "paging" || mode === "webkit-scroll") return computeScrollPaging(rawArgs);
+  return { error: `Unsupported mode '${mode}'. Valid: snell, concentric, momentum, rubber-band, dynamic-island, spring-presets, holographic-foil, pip-stash, vrr-velocity, dock-genie, fluid-curve, scroll-paging, ycc-matrix, contrast.` };
 }
