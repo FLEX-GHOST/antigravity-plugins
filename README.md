@@ -83,7 +83,7 @@ https://github.com/FLEX-GHOST/antigravity-plugins.git
 
 | الملحق | الإصدار | محرك التشغيل | عدد المهارات | عدد الأدوات | نموذج المصادقة | الغرض الأساسي |
 |---|---|---|---|---|---|---|
-| **Apple Design & iOS 27 Liquid Glass** | `v5.0.0` | Offline MCP `2025-11-25` (`875 KB` 7-Shard Vault + 4-Plane Hybrid RRF) + Auditor | 5 | 15 | محلي بلا مفاتيح | منظومة هندسة عكسية وتصميم محلية شاملة (`2 ms` إقلاع) بـ `15` أداة MCP `2025-11-25` بمخرجات Markdown تحريرية غنية (`+` JSON `structuredContent` اختياري و`6` قوالب URI و`completion/complete`) من ثنائيات Apple `27.2.1`: **`18` مرجعاً**، **`1,287` تفريغ كلاس ObjC (`23,177` دالة و`3,781` ivar بإزاحات البايتات)**، **`1,749` بنية Swift5 `__swift5_fieldmd`**، `415` وصفة ثنائية (`17` `.visualstyleset` و`162` `.materialrecipe`)، `34` حافة أجهزة iPhone (`BoundingPathData`)، `1,537` شيدر AIR 2.9 مفكّك IEEE-754 + `88` شيدر `.ll` كامل (`CoreMaterial3D` PBR)، `36` ملف تفكيك ARM64e، `191` ملفاً افتراضياً، `10,398` SF Symbols، `531` لوناً فريداً على 5 أنظمة (`32` فهرساً)، حاسبة `compute_apple_math`، مولّد `export_apple_tokens`، أداة `inspect_apple_class`، ومدقق `apple_audit.py` (`30` قاعدة) |
+| **Apple Design & iOS/macOS 27 Full-OS** | `v8.0.0` | Offline MCP `2025-11-25` (`1.95 MB` 7-Shard Vault + 4-Plane Hybrid RRF) + Auditor | 8 | 15 | محلي بلا مفاتيح | منظومة هندسة عكسية وتصميم محلية شاملة (`4 ms` إقلاع) بـ `15` أداة MCP `2025-11-25` (`36` مورداً و`6` قوالب URI و`10` أوامر و`completion/complete`) من **`103` ثنائي ARM64e** على iOS/macOS `27.2.1` (**`1,949,035` دالة موثّقة REA**): **`35` مرجعاً** (Liquid Glass + سلاسة ProMotion VRR + الجزيرة الديناميكية + الاستوديو وحذف الصور + التشغيل الصوتي + الملاحظات وPencilKit + الطقس والمصادمات + Wallet Foil + Apple Intelligence/Siri + Lift Subject/Rings/State of Mind + PiP/Maps 3D + **macOS Dock Genie/SkyLight + UIKeyboard + SwiftUI Charts 3D + RealityKit/CoreRE 3DGS + وجوه ساعة watchOS/OLED APL**)، **`5,986` كلاس ObjC (`106,173` دالة و`40,680` ivar)**، **`4,426` بنية Swift5**، `499` وصفة ثنائية، **`4,100` شيدر AIR 2.9 (`79` `.metallib` + `194` `.ll` كامل)**، `96` ملف ARM64e، `378` ملفاً افتراضياً، `10,398` SF Symbols، `838` لوناً (`44` فهرساً / 5 أنظمة)، حاسبة `compute_apple_math` بـ **`12` وضعاً**، مولّد `export_apple_tokens`، ومدقق `apple_audit.py` (`30` قاعدة) |
 | **Frontend Taste** | `v3.6.0` | Native Directive + Offline Linters | 68 | — | بدون مفاتيح | هندسة المواقع بلا طيف AI (`Zero-AI-Aura`) وأداء `60/120fps`، 47 ثيم OKLCH + `21st.dev` (`ui_review.py` 27 قاعدة) + WebGL/Fluid Physics، SVG، GSAP وRTL (بلا Playwright) |
 | **REA** | `v7.0.0` | Node.js / REA Core | 5 | 274 | بيئة محلية | الهندسة العكسية الشاملة (Ghidra/IDA MCP/Kuna/Frida/Firmware/YARA/Web) |
 | **Exa Search** | `v3.5.1` | Node.js / Exa MCP | 5 | 3 | API Key | البحث الدلالي الذكي واستخراج المحتوى ووكيل البحث العميق |
@@ -266,7 +266,7 @@ chmod +x update.sh && ./update.sh
 ├── keys/
 │   └── keys.json                # ملف المفاتيح المعزولة (فارغ افتراضياً)
 ├── plugins/
-│   ├── apple-design/            # ملحق Apple Design & iOS/macOS 27 Liquid Glass (15 أداة MCP 2025-11-25 7-Shard Hybrid-RRF + 1,287 ObjC & 1,749 Swift5 Class-Dump + 88 AIR .ll + apple_audit.py / 30 قاعدة)
+│   ├── apple-design/            # ملحق Apple Design & iOS/macOS 27 Full-OS (v8.0.0: 15 أداة MCP 2025-11-25 7-Shard Hybrid-RRF + 103 ثنائيات / 1,949,035 دالة + 5,986 ObjC & 4,426 Swift5 + 4,100 AIR / 194 .ll + 12 وضع حساب + apple_audit.py / 30 قاعدة)
 │   │   ├── assets/logo.svg
 │   │   ├── mcp/                 # خادم MCP صفري التبعيات (server.mjs + lib/* + vault/*.br)
 │   │   ├── mcp_config.json
@@ -274,7 +274,7 @@ chmod +x update.sh && ./update.sh
 │   │   ├── README.md
 │   │   ├── rules/AGENTS.md
 │   │   ├── scripts/apple_audit.py
-│   │   └── skills/              # 5 مهارات معزولة (MCP, Optics, Physics, Weather VFX, Assets/Typography/Haptics)
+│   │   └── skills/              # 8 مهارات معزولة (MCP, Optics, Physics, Fluidity/Stock Apps, Creative FX/Wallet/AI, Dock/Keyboard/Charts/3DGS/watchOS, Weather VFX, Assets/Typography/Haptics)
 │   ├── context7/                # ملحق جلب التوثيقات المحدثة
 │   ├── exa/                     # ملحق البحث الدلالي الذكي
 │   ├── frontend-taste/          # ملحق هندسة المواقع وSVG والواجهات (69 مهارة)
