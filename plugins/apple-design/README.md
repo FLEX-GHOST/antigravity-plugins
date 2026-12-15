@@ -2,11 +2,20 @@
   <img src="assets/logo.svg" width="68" height="68" alt="Apple Design Plugin Logo" />
 </p>
 
-# Apple Design & iOS/macOS 27 Complete-OS Binary Intelligence (`v9.0.0`)
+# Apple Design & iOS/macOS 27 Complete-OS Binary Intelligence (`v9.1.0`)
 
-An offline, zero-dependency Antigravity **MCP `2025-11-25`** plugin providing the complete binary-extracted **Apple `iOS 27.2.1` (`24B156` `Calistoga`)**, **`macOS 27.2.1` (`26B131`)**, **`tvOS`**, **`watchOS`**, **`CarPlay`**, and **`visionOS`** optical, hardware-to-glass & WebKit/SpringBoardHome fluidity, macOS Dock/SkyLight, UIKeyboard, SwiftUI Charts, RealityKit 3DGS, watchOS faces, stock-app, Apple Intelligence, Wallet, creative GPU shader, ObjC runtime, and Swift5 ABI engineering intelligence suite.
+An offline, zero-dependency Antigravity **MCP `2025-11-25`** plugin providing the complete binary-extracted **Apple `iOS 27.2.1` (`24B156` `Calistoga`)**, **`macOS 27.2.1` (`26B131`)**, **`tvOS`**, **`watchOS`**, **`CarPlay`**, and **`visionOS`** optical, hardware-to-glass & WebKit/SpringBoardHome fluidity, `Weather.app` ("Parasol") UI/charts/gauges/compass, macOS Dock/SkyLight, UIKeyboard, SwiftUI Charts, RealityKit 3DGS, watchOS faces, stock-app, Apple Intelligence, Wallet, creative GPU shader, ObjC runtime, and Swift5 ABI engineering intelligence suite.
 
-Zero external API keys, zero `npm install`, **`3 ms` cold boot**, zero local host paths, and **zero guesswork** — backed by a **`1.96 MB` (`2,011.1 KB`) 7-shard lazy-loaded Brotli-11 vault (`89.9%` compression from `19.50 MB` raw)** distilled verbatim from **`109` shipped Apple ARM64e frameworks, WebKit/WebCore, CoreMotion, SpringBoardServices, UIKitServices, GraphicsServices, HID/Display daemons, stock apps & macOS `Dock.app` (`2,171,169` REA-verified functions)**, **`79` `.metallib` containers (`4,100` IEEE-754 decoded AIR 2.9 shaders + `194` verbatim `.ll` modules)**, **`5,986` ObjC class dumps (`106,173` methods · `40,680` ivars with exact hex byte offsets)**, **`4,426` resolved Swift5 `__swift5_fieldmd` layouts**, **`96` ARM64e `.asm` disassemblies (`182` functions)**, **`521` structured binary recipes**, **`44` `.car` color catalogs (`838` semantic RGBA8 colors across all `5` Apple OSes + stock apps)**, **`34` `BoundingPathData` hardware bezel contours**, and **`220` REA evidence records (`0` open unknowns)**.
+Zero external API keys, zero `npm install`, **`3 ms` cold boot**, zero local host paths, and **zero guesswork** — backed by a **`1.97 MB` (`2,017.0 KB`) 7-shard lazy-loaded Brotli-11 vault (`89.9%` compression from `19.53 MB` raw)** distilled verbatim from **`110` shipped Apple ARM64e frameworks, `WeatherAppSupport`, WebKit/WebCore, CoreMotion, SpringBoardServices, UIKitServices, GraphicsServices, HID/Display daemons, stock apps & macOS `Dock.app` (`2,186,037` REA-verified functions)**, **`79` `.metallib` containers (`4,100` IEEE-754 decoded AIR 2.9 shaders + `194` verbatim `.ll` modules)**, **`5,986` ObjC class dumps (`106,173` methods · `40,680` ivars with exact hex byte offsets)**, **`4,426` resolved Swift5 `__swift5_fieldmd` layouts**, **`96` ARM64e `.asm` disassemblies (`182` functions)**, **`527` structured binary recipes**, **`44` `.car` color catalogs (`838` semantic RGBA8 colors across all `5` Apple OSes + stock apps)**, **`34` `BoundingPathData` hardware bezel contours**, and **`221` REA evidence records (`0` open unknowns)**.
+
+---
+
+## What's New in `v9.1.0` (Wave-6 Deep `Weather.app` "Parasol" UI, Gauges, Compass & `WeatherAppSupport`)
+
+- **`WeatherAppSupport.framework` (`14,868` funcs, `733` Swift5 types, `4,987` exports) & Deep `Weather.app` Swift5 Witness Disassembly (`/apple/weather-app-parasol-ui`):** Total corpus reaches **`110` binaries / `2,186,037` REA-verified functions** (`39` canonical bibles, `40` MCP resources, `527` structured recipes).
+- **"Parasol" Unified 3-Mode Forecast Switcher (`0x1001cb7f4` / `0x204d2a80c`):** Synchronized Liquid Glass segmented switcher (`26 pt` height, `22 pt` icon, `10 pt` spacing) across `Conditions` / `Precipitation` / `Wind` for BOTH Hourly and 10-Day cards: hourly 3-tier intensity stacks (`0.363 / 0.28 / 0.2`), 10-day `12` two-hour rain timeline bins (`0x100776384`), `>= 10%` display rule (`0x204be4d74`), `5%` rounding, `< 1 mm` trace text (`0x20530f5ac`), `#4AAEF6`/`#8B89F7` rain colors (`0x204cf8dd4`), and 24h daily wind+gust sparklines (`0.7` opacity).
+- **Verbatim 13-Stop Beaufort Wind Hex Spectrum (`WeatherUI @ 0x204eb4b54`):** Exact jump-table hex palette from `#22b9d2` (Calm) through `#07c3c0`, `#00bc8b`, `#00b556`, `#24b426`, `#90b400`, `#d5b300`, `#dda500`, `#df9500`, `#e28400`, `#e65305`, `#e72d2e` to `#e81854` (Hurricane, `0..73 mph`).
+- **Verbatim Barometric Pressure Gauge (`0x100583598`) & Wind Compass (`0x204da8940..0x204da8b3c`):** `60`-slot / `43` visible ticks (`130°..230°` bottom cutout = `260°` sweep, `8 pt` tick / `11 pt` needle, `950..1075 hPa` bounds, RTL mirrored); Wind Compass with `108` (inline) / `168` (inside) ticks (`1.0 / 0.5 pt` widths, `9 / 7 pt` lengths, downwind `windDirDeg + 180°` arrow), `18.0 pt` card corner radii (`0x204c9a5cc`), and 3-pill floating Liquid Glass bottom toolbar.
 
 ---
 
@@ -50,32 +59,32 @@ Zero external API keys, zero `npm install`, **`3 ms` cold boot**, zero local hos
 
 ---
 
-## 7-Shard 4-Plane Hybrid-RRF MCP `2025-11-25` Architecture (`15` Tools · `39` Resources + `6` URI Templates · `10` Prompts)
+## 7-Shard 4-Plane Hybrid-RRF MCP `2025-11-25` Architecture (`15` Tools · `40` Resources + `6` URI Templates · `10` Prompts)
 
 | MCP Tool | Category | Coverage |
 | :--- | :--- | :--- |
-| `resolve_apple_topic` | Discovery | Ranks `38` canonical `/apple/*` bibles via 4-Plane Hybrid RRF (`manifest.br`-only `< 1 ms`) |
-| `query_apple_docs` | Documentation | Rich `6,000`-token default (up to `16,000`) chunks across `38` bibles + automatic cross-referenced recipes/classes/shaders |
+| `resolve_apple_topic` | Discovery | Ranks `39` canonical `/apple/*` bibles via 4-Plane Hybrid RRF (`manifest.br`-only `< 1 ms`) |
+| `query_apple_docs` | Documentation | Rich `6,000`-token default (up to `16,000`) chunks across `39` bibles + automatic cross-referenced recipes/classes/shaders |
 | `inspect_apple_class` | Binary Class-Dump | Full reconstructed `iOS/macOS 27.2.1` ObjC `@interface` headers (`5,986` classes / `106,173` methods / `40,680` ivars with exact hex byte offsets) & `4,426` resolved Swift5 `__swift5_fieldmd` layouts |
-| `grep_apple_source` | Source Nav | Shard-aware ripgrep across `381` Apple virtual source files (`194` AIR `.ll`, `96` ARM64e `.asm`, `38` bibles, CARs, symbols, WebKit) |
-| `glob_apple_source` | Source Nav | Zero-shard-load (`< 1 ms`) discovery across all `381` virtual files |
+| `grep_apple_source` | Source Nav | Shard-aware ripgrep across `382` Apple virtual source files (`194` AIR `.ll`, `96` ARM64e `.asm`, `39` bibles, CARs, symbols, WebKit) |
+| `glob_apple_source` | Source Nav | Zero-shard-load (`< 1 ms`) discovery across all `382` virtual files |
 | `read_apple_source` | Source Nav | Single-shard line-numbered reader (up to `250` lines) from any virtual file |
 | `find_apple_symbol` | Binary Atlas | Unified lookup across `4,426` Swift5 layouts, `5,986` ObjC classes, `1,002` Swift5 schemas, `4,100` decoded AIR 2.9 shaders, `182` ARM64e `.asm` functions & `805` CA atoms |
 | `diff_apple_versions` | Version Diff | Compare `Solarium (26.6.2)` → `Calistoga (iOS/macOS 27.2.1)` + `CAFilter` & `macOS` CoreMaterial parity |
-| `get_apple_recipe` | Exact Data | `521` binary recipes across Core Glass, Fluidity/VRR, WebKit 120 Hz, UIKit/SwiftUI Curves & Fluid Sliders, QuartzCore/SpringBoardHome Launch Atlas, WeatherCore Thermal/UV, macOS Dock/SkyLight, UIKeyboard, SwiftUI Charts, RealityKit 3DGS/ARKit, watchOS Faces, Dynamic Island, Photos, Now Playing, Notes, Weather VFX, Sheets/Menus, Wallet Foil, Apple Intelligence, Lift Subject/Rings/State-of-Mind & PiP/Maps/Clock |
+| `get_apple_recipe` | Exact Data | `527` binary recipes across Core Glass, Fluidity/VRR, WebKit 120 Hz, UIKit/SwiftUI Curves & Fluid Sliders, QuartzCore/SpringBoardHome Launch Atlas, Weather.app Parasol UI/Pressure Gauge/Wind Compass/Beaufort Spectrum & WeatherCore Thermal/UV, macOS Dock/SkyLight, UIKeyboard, SwiftUI Charts, RealityKit 3DGS/ARKit, watchOS Faces, Dynamic Island, Photos, Now Playing, Notes, Weather VFX, Sheets/Menus, Wallet Foil, Apple Intelligence, Lift Subject/Rings/State-of-Mind & PiP/Maps/Clock |
 | `get_apple_shader` | 1:1 & AIR 2.9 | `19` verified 1:1 kits + `194` verbatim `.ll` modules + `4,100` IEEE-754 decoded AIR index (`79` `.metallib` containers) |
 | `lookup_apple_asset` | 5-OS + App Assets | `10,398` SF Symbols · `838` RGBA8 colors (`44` catalogs across 5 OSes + stock apps) · `264` fonts (`28` `fvar`) · `277` `.ahap` · `375` WeatherUI stops · `15` SVGs · `805` CA atoms |
 | `compute_apple_math` | Deterministic Math | **14 modes:** `snell`, `vrr-velocity`, `dock-genie`, `fluid-curve`, `scroll-paging`, `rubber-band`, `dynamic-island`, `spring-presets` (`45` springs), `holographic-foil`, `pip-stash`, `concentric`, `momentum`, `ycc-matrix`, `contrast` |
 | `export_apple_tokens` | Token Codegen | Generates **W3C DTCG `2025.10`**, CSS `light-dark()`, Tailwind v4 `@theme`, or SwiftUI tokens directly from decoded 5-OS `.car` binaries |
 | `audit_apple_glass` | Verification | **`30` forensic rules (`AD01`–`AD30`)** with exact Apple code remediations |
-| `get_apple_evidence` | Provenance | `220` REA records (`0` unknowns), `109`-binary (`2,171,169` functions) `LC_FUNCTION_STARTS` SHA-256 proofs, `79` `.metallib` containers, `7`-shard manifest & live telemetry |
+| `get_apple_evidence` | Provenance | `221` REA records (`0` unknowns), `110`-binary (`2,186,037` functions) `LC_FUNCTION_STARTS` SHA-256 proofs, `79` `.metallib` containers, `7`-shard manifest & live telemetry |
 
 ---
 
 ## CLI Usage & Verification
 
 ```bash
-# Run built-in 161-check MCP self-test across all 15 tools & 7 lazy shards
+# Run built-in 167-check MCP self-test across all 15 tools & 7 lazy shards
 node mcp/server.mjs --self-test
 
 # Evaluate verbatim iOS 27.2.1 Fluidity Curves (UIKit Curve 7, SwiftUI bounce->zeta CSS linear()) & Scroll/Paging Physics
