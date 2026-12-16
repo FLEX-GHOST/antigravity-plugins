@@ -3,7 +3,7 @@ name: apple-design-mcp
 description: Offline Apple Design & iOS/macOS 27.2.1 Complete-OS MCP 2025-11-25 7-shard 4-Plane Hybrid-RRF retrieval (41 bibles, 110 binaries / 2,186,037 verified functions), ObjC/Swift5 binary class-dump inspector (5,986 ObjC classes / 40,680 ivars with hex byte offsets, 4,426 Swift5 layouts), 14-mode deterministic binary-math calculator (Snell, ProMotion VRR Velocity, macOS Dock Genie, Fluid-Curve, Scroll-Paging, Rubber-Band, Dynamic Island, 45 System Springs, Wallet Foil, PiP Stash, Concentric, Momentum, YCC, Contrast), W3C DTCG/CSS/Tailwind/SwiftUI token exporter, and 387-file virtual source-navigation workflow (15 tools, 42 resources + 6 URI templates, 10 prompts, completion/complete).
 ---
 
-# Apple Design Offline 7-Shard MCP `2025-11-25` Workflow (`v9.3.0`)
+# Apple Design Offline 7-Shard MCP `2025-11-25` Workflow (`v9.4.0`)
 
 The `apple-design` plugin ships a zero-dependency Node.js **MCP `2025-11-25`** server (`mcp/server.mjs`) backed by **7 immutable, content-addressed, lazy-loaded Brotli-11 shards (`1.97 MB` / `2,017.0 KB` total, `89.9%` reduction from `19.53 MB` raw)** and a **4-Plane Hybrid Retrieval Engine (`BM25F + Positional Proximity + Character Trigram / Damerau-Levenshtein + Exact Symbol/Hex` fused via `RRF k=60`)**. All 15 tools default to rich, human-readable **editorial Markdown** (`format: "markdown"`) and support optional machine-readable `structuredContent` via `format: "json"` (`responseFormat: "json"` on `export_apple_tokens`).
 

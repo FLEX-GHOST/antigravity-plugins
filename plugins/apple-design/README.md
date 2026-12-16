@@ -2,11 +2,23 @@
   <img src="assets/logo.svg" width="68" height="68" alt="Apple Design Plugin Logo" />
 </p>
 
-# Apple Design & iOS/macOS 27 Complete-OS Binary Intelligence (`v9.3.0`)
+# Apple Design & iOS/macOS 27 Complete-OS Binary Intelligence (`v9.4.0`)
 
-An offline, zero-dependency Antigravity **MCP `2025-11-25`** plugin providing the complete binary-extracted **Apple `iOS 27.2.1` (`24B156` `Calistoga`)**, **`macOS 27.2.1` (`26B131`)**, **`tvOS`**, **`watchOS`**, **`CarPlay`**, and **`visionOS`** optical, hardware-to-glass & WebKit/SpringBoardHome fluidity, `Weather.app` ("Parasol") UI/charts/gauges/compass, macOS Dock/SkyLight, UIKeyboard, SwiftUI Charts, RealityKit 3DGS, watchOS faces, stock-app, Apple Intelligence, Wallet, creative GPU shader, ObjC runtime, and Swift5 ABI engineering intelligence suite.
+An offline, zero-dependency Antigravity **MCP `2025-11-25`** plugin providing the complete binary-extracted **Apple `iOS 27.2.1` (`24B156` `Calistoga`)**, **`macOS 27.2.1` (`26B131`)**, **`tvOS`**, **`watchOS`**, **`CarPlay`**, and **`visionOS`** optical, hardware-to-glass & WebKit/SpringBoardHome fluidity, `Weather.app` ("Parasol") UI/charts/gauges/compass, `WeatherMaps` compositor/shaders/basemap/Liquid Glass controls, macOS Dock/SkyLight, UIKeyboard, SwiftUI Charts, RealityKit 3DGS, watchOS faces, stock-app, Apple Intelligence, Wallet, creative GPU shader, ObjC runtime, and Swift5 ABI engineering intelligence suite.
 
-Zero external API keys, zero `npm install`, **`3 ms` cold boot**, zero local host paths, and **zero guesswork** — backed by a **`1.97 MB` (`2,017.0 KB`) 7-shard lazy-loaded Brotli-11 vault (`89.9%` compression from `19.53 MB` raw)** distilled verbatim from **`110` shipped Apple ARM64e frameworks, `WeatherAppSupport`, WebKit/WebCore, CoreMotion, SpringBoardServices, UIKitServices, GraphicsServices, HID/Display daemons, stock apps & macOS `Dock.app` (`2,186,037` REA-verified functions)**, **`79` `.metallib` containers (`4,100` IEEE-754 decoded AIR 2.9 shaders + `194` verbatim `.ll` modules)**, **`5,986` ObjC class dumps (`106,173` methods · `40,680` ivars with exact hex byte offsets)**, **`4,426` resolved Swift5 `__swift5_fieldmd` layouts**, **`96` ARM64e `.asm` disassemblies (`182` functions)**, **`527` structured binary recipes**, **`44` `.car` color catalogs (`838` semantic RGBA8 colors across all `5` Apple OSes + stock apps)**, **`34` `BoundingPathData` hardware bezel contours**, and **`221` REA evidence records (`0` open unknowns)**.
+Zero external API keys, zero `npm install`, **`3 ms` cold boot**, zero local host paths, and **zero guesswork** — backed by a **`2.00 MB` 7-shard lazy-loaded Brotli-11 vault** distilled verbatim from **`110` shipped Apple ARM64e frameworks, `WeatherAppSupport`, `WeatherMaps`, `MapKit`, `VectorKit`, WebKit/WebCore, CoreMotion, SpringBoardServices, UIKitServices, GraphicsServices, HID/Display daemons, stock apps & macOS `Dock.app` (`2,186,037` REA-verified functions)**, **`79` `.metallib` containers (`4,100` IEEE-754 decoded AIR 2.9 shaders + `197` verbatim `.ll` modules)**, **`5,986` ObjC class dumps (`106,173` methods · `40,680` ivars with exact hex byte offsets)**, **`4,426` resolved Swift5 `__swift5_fieldmd` layouts**, **`96` ARM64e `.asm` disassemblies (`182` functions)**, **`540` structured binary recipes**, **`44` `.car` color catalogs (`838` semantic RGBA8 colors across all `5` Apple OSes + stock apps)**, **`34` `BoundingPathData` hardware bezel contours**, and **`221` REA evidence records (`0` open unknowns)**.
+
+---
+
+## What's New in `v9.4.0` (Wave-9 Deep `WeatherMaps` `OverlayRenderSettings` Blend Modes, `MKMapView(Weather)` Basemap & `ScaleView`/`ButtonGroupView` ARM64e Disassembly)
+
+- **Verbatim `OverlayRenderSettings` v1 (`0x228b35a90`) & v2 Enhanced Compositor (`0x228c0c3f8`, arrays `0x26bc49170..0x26bc49410`):**
+  - `labelPositions = 0 (.aboveOverlay)` (`0x228c0c5a4`) — map labels ALWAYS render ABOVE every weather layer.
+  - Wind unconditionally forces `baseMapUserInterfaceStyle = .dark (2)` (`0x228c0c524`).
+  - Exact dark-mode blend table: **Precipitation** `CGBlendMode.hardLight (9) @ 0.75` (`hash: plusDarker @ 0.50`), **Temperature** `hardLight (9) @ 0.75`, **Wind** intensity `overlay (3) @ 0.88` + streamlines `plusLighter (27) @ 0.90`, **Air Quality** `hardLight (9) @ 0.75` (Light mode uses `plusDarker (26) @ 0.75`).
+- **Exact `MKMapView(Weather)` Basemap, `ScaleView`, `ButtonGroupView` & `WeatherMapAnnotationPinView` ARM64e Disassembly (`540` structured recipes, `239` semantic chunks):**
+  - `_MKStandardMapEmphasisStyleWeatherStandard = 101`, `_MKStandardMapEmphasisStyleWeatherWind = 102`, `MKMapSnapshotOptions` `mapType = 109 / 110`, `InteractiveViewController` basemap stripping (`showsBuildings = false`, `_showsRoadLabels = false`, `pointOfInterestFilter = .excludingAll`, `showsHillshade = false`), `VectorKit` dark background `#2B2D2F` (`0x1b772f358`).
+  - `ScaleView._setContinuousCornerRadius:` verbatim **`16.0 pt`** (`0x4030000000000000` @ `0x228bcaf38`), `ButtonGroupView.layoutSubviews` verbatim `cornerRadius = min(w, h) * 0.5` capsule (`0x228b3b7fc`), `BackgroundEffectView` `.glass` (`UIGlassEffect` + `GlassTint` `0.56`), and `WeatherMapAnnotationPinView` `28.0 pt` live sky-gradient circle with `15.0 pt` digits **without `°`**.
 
 ---
 
