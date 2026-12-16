@@ -6,7 +6,7 @@ import {
   readResource, completeReference, PROMPTS, getPrompt
 } from "./lib/tools.mjs";
 
-const SERVER_INFO = { name: "apple-design", version: "9.5.0" };
+const SERVER_INFO = { name: "apple-design", version: "9.6.0" };
 const SUPPORTED_PROTOCOLS = new Set(["2025-11-25", "2025-06-18", "2025-03-26", "2024-11-05"]);
 
 const writeMessage = (obj) => process.stdout.write(`${JSON.stringify(obj)}\n`);
@@ -33,7 +33,7 @@ function handleRequest(msg) {
         },
         serverInfo: SERVER_INFO,
         instructions:
-          "Apple Design & iOS/macOS 27.2.1 offline 7-shard MCP server (v9.5.0, MCP 2025-11-25, 15 read-only tools with rich editorial Markdown default + optional JSON structuredContent, 42 resources + 6 URI templates, 10 prompts, completion/complete, 4-Plane Hybrid RRF search across 41 canonical bibles, 110 binaries / 2,186,037 verified functions, 5,986 ObjC class dumps / 106,173 methods / 40,680 ivars with hex byte offsets, 4,426 Swift5 field layouts, 542 binary recipes incl. WeatherMapBackground (#535559/#F4FAFF/#1260A0 @ 0x228be68f8), MapKit CGBlendMode->VKBlendMode LUT (0x1a7a932d0) & VectorKit Textured::texture_blend_fbf/Blending::blend shader, BackgroundEffectViewStyle 5-tag table (tag 0 ultraThinMaterial ScaleView r=16pt vs tag 4 UIGlassEffect ScrubberView r=40pt full capsule), Weather.app leading 44pt xmark button & trailing overlayMenu->currentLocation order, WeatherMaps OverlayRenderSettings v1/v2 blend modes (hardLight 0.75, overlay 0.88, plusLighter 0.90, labels aboveOverlay), MKMapView(Weather) emphasis 101/102 & basemap flags, ButtonGroupView 0.5*minDim capsule, WeatherMapsMetalLib 11/11 AIR shaders, ColorMaps, WindParticleSimulator, TrailEffectRenderer, HashOverlayRenderer, 11 smart zoom levels, VectorKit SDFGlyphHalo/Globe/TileBaseSurface, Weather.app Parasol UI + WeatherMaps & MapKit Liquid Glass annotations/scrubber/scales, 4,100 AIR 2.9 shaders + 197 verbatim .ll modules + 19 1:1 kits across 79 .metallib containers, 96 ARM64e .asm files / 182 functions, 387 virtual files, 14 deterministic math modes, and 30-rule forensic auditor)."
+          "Apple Design & iOS/macOS 27.2.1 offline 7-shard MCP server (v9.6.0, MCP 2025-11-25, 15 read-only tools with rich editorial Markdown default + optional JSON structuredContent, 42 resources + 6 URI templates, 10 prompts, completion/complete, 4-Plane Hybrid RRF search across 41 canonical bibles, 110 binaries / 2,186,037 verified functions, 5,986 ObjC class dumps / 106,173 methods / 40,680 ivars with hex byte offsets, 4,426 Swift5 field layouts, 543 binary recipes incl. WeatherMapAnnotationManager ZoomLevelCategory (<4/4..16/>=16) & VectorKit GridLogic/LabelManager, WeatherMapBackground (#535559/#F4FAFF/#1260A0 @ 0x228be68f8), MapKit CGBlendMode->VKBlendMode LUT (0x1a7a932d0) & VectorKit Textured::texture_blend_fbf/Blending::blend shader, BackgroundEffectViewStyle 5-tag table (tag 0 ultraThinMaterial ScaleView r=16pt vs tag 4 UIGlassEffect ScrubberView r=40pt full capsule), Weather.app leading 44pt xmark button & trailing overlayMenu->currentLocation order, WeatherMaps OverlayRenderSettings v1/v2 blend modes (hardLight 0.75, overlay 0.88, plusLighter 0.90, labels aboveOverlay), MKMapView(Weather) emphasis 101/102 & basemap flags, ButtonGroupView 0.5*minDim capsule, WeatherMapsMetalLib 11/11 AIR shaders, ColorMaps, WindParticleSimulator, TrailEffectRenderer, HashOverlayRenderer, 11 smart zoom levels, VectorKit SDFGlyphHalo/Globe/TileBaseSurface, Weather.app Parasol UI + WeatherMaps & MapKit Liquid Glass annotations/scrubber/scales, 4,100 AIR 2.9 shaders + 197 verbatim .ll modules + 19 1:1 kits across 79 .metallib containers, 96 ARM64e .asm files / 182 functions, 387 virtual files, 14 deterministic math modes, and 30-rule forensic auditor)."
       });
     }
     if (method === "ping") return sendResult(id, {});
@@ -268,7 +268,10 @@ function runSelfTest() {
     ["query_apple_docs", { topicId: "/apple/weathermaps-and-mapkit-ui", query: "WeatherMapBackground #535559 #1260A0 BackgroundEffectViewStyle 0x228abcd18 ScrubberView 40.0 xmark overlayMenu VariableBlurView" }],
     ["query_apple_docs", { topicId: "/apple/weathermaps-gpu-shaders-colormaps-wind", query: "0x1a7a932d0 VKBlendMode 10 Textured_texture_blend_fragment Blending::blend 0.0031308 #84E0FF" }],
     ["get_apple_recipe", { name: "WeatherMapBackgroundAndVectorKitBlendShader", category: "weather-vfx", limit: 2 }],
-    ["get_apple_recipe", { name: "WeatherAppMapChromeAndBackgroundEffectStyles", category: "weather-vfx", limit: 2 }]
+    ["get_apple_recipe", { name: "WeatherAppMapChromeAndBackgroundEffectStyles", category: "weather-vfx", limit: 2 }],
+    // v9.6.0 Wave-11 WeatherMapAnnotationManager ZoomLevelCategory (<4/4..16/>=16), displayPriority 750/1000 & VectorKit GridLogic/LabelManager
+    ["query_apple_docs", { topicId: "/apple/weathermaps-and-mapkit-ui", query: "ZoomLevelCategory 0x228bce74c farOut 4.0 16.0 displayPriority 750 GridLogic::defaultBackgroundColor #515151" }],
+    ["get_apple_recipe", { name: "WeatherMapAnnotationZoomCategoriesAndVectorKitGrid", category: "weather-vfx", limit: 2 }]
   ];
 
   const summary = [{ tool: "glob_apple_source(zero-shard)", ms: 0, chars: (globRes.content?.[0]?.text || "").length }];
