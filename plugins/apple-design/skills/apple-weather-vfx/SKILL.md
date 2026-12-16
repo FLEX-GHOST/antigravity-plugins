@@ -9,9 +9,9 @@ Use this skill whenever building Apple-authentic live weather experiences, atmos
 
 ## Mandatory MCP Lookups Before Coding
 
-1. **Full Weather.app Parasol UI Bible**: `query_apple_docs(topicId="/apple/weather-app-parasol-ui", query="<component>")`
+1. **Full Weather.app Parasol & WeatherMaps UI Bibles**: `query_apple_docs(topicId="/apple/weather-app-parasol-ui", query="<component>")` and `query_apple_docs(topicId="/apple/weathermaps-and-mapkit-ui", query="<pin|scrubber|scale|controls>")`
 2. **Sky Elevation Gradients (`375` exact RGB stops)**: `lookup_apple_asset(kind="weather-gradient", query="<condition>")` (`clear`, `rain`, `rainheavy`, `snow`, `haze`, `overcast_low`, `default_low`, `storm`, etc.).
-3. **Verbatim Weather Recipes**: `get_apple_recipe(name="WeatherParasolSegmentedForecastSwitcher")` · `WeatherParasolPrecipitationCharts` · `WeatherUIBeaufortWindSpectrum` · `WeatherAppPressureComponentGauge` · `WeatherAppSupportWindCompassDial` · `WeatherAppSupportCardContainerAndHeader` · `WeatherCoreTemperatureScale` · `WeatherUIUVColorSpectrum` · `WeatherUIAssetsCarVectors` · `WeatherV136CardColliders`.
+3. **Verbatim Weather & WeatherMaps Recipes**: `get_apple_recipe(name="WeatherParasolSegmentedForecastSwitcher")` · `WeatherMapsAnnotationPinAndCalloutGeometry` · `WeatherMapsScrubberOverlayAndBarGeometry` · `WeatherMapsControlsButtonsAndScaleOverlays` · `WeatherMapsWindThresholdsAndArabicLocalization` · `MapKitLiquidGlassControlsAndMarkers` · `WeatherParasolPrecipitationCharts` · `WeatherUIBeaufortWindSpectrum` · `WeatherAppPressureComponentGauge` · `WeatherAppSupportWindCompassDial` · `WeatherAppSupportCardContainerAndHeader` · `WeatherCoreTemperatureScale` · `WeatherUIUVColorSpectrum` · `WeatherUIAssetsCarVectors` · `WeatherV136CardColliders`.
 4. **Production WebGL2 Weather Shaders & SVGs**:
    - `get_apple_shader(query="weather sky celestial moon stars sun", platform="webgl2")`
    - `get_apple_shader(query="weather volumetric clouds droplets rain snow", platform="webgl2")`
@@ -36,6 +36,10 @@ Use this skill whenever building Apple-authentic live weather experiences, atmos
 - **Verbatim Wind Compass (`WindComponentCompassViewStyle @ 0x204da8940..0x204da8b3c`):**
   - Full-width `HorizontalABWithB1x1RatioLayout` (`16 pt` gap): 3 hairline rows (`Wind`, `Gusts`, `Direction`) beside a **`108`-tick** (compact) or **`168`-tick** (inside) dial (`1.0/0.5 pt` widths, `9.0/7.0 pt` lengths, north triangle `10.18×8 / 14×11 pt`); hollow tail ring at meteorological `windDirDeg` with notched chevron pointing downwind **`(windDirDeg + 180) % 360`**.
 - **Full Bento Card Set (`StandardAlgorithmicLayoutSpec`):** Hourly (Parasol) → 10-Day (Parasol) → Precipitation Map → Wind Compass (`2×1`) → Moon Phase (`2×1`, `1.42×` sprite scale + `mix-blend-mode: screen`) → `1×1` square pairs: **Sunrise/Sunset** (`SunriseSunsetChartView` sinusoid + day glow / night stroked dot), **UV Index** (`12`-stop `#34C759..#AA00FF` @ `0x205281d08`), **Feels Like**, **Averages** (`±Δ°` vs daily normal high), **Precipitation**, **Visibility**, **Humidity** (+ dew point), **Pressure** (`43`-tick arc).
+
+- **Verbatim `WeatherMaps` & `MapKit` Interactive Radar UI (`WeatherMaps @ 0x228c85cb8`, `0x228ad33d8..0x228c64d30`):**
+  - Pin circles (`WeatherMapAnnotationPinView.Size`): `verySmall = 8 pt`, `small = 12 pt`, `normal = 28 pt` (`56 pt` selected callout), `1 pt` stroke, `15 pt` title (`minScale 0.5`), outer shadow `black @ 0.2`, offset `(0, 4 pt)`, radius `3 pt`. Anchor the **circle geometric center** directly on `(lat, lon)` (`pinOffset 0 / -3 pt`) with `WeatherMapAnnotationLocationLabel` placed **`2 pt` (`1 pt` small) below** using a two-pass translucent outline halo (`0.9` text / `0.5` halo) and **NO black pill box**.
+  - Radar scrubber (`ScrubberView` `18 pt` radius, `550 / 640 / 938 pt` breakpoints, `MapScrubberOverlayBar` `6 pt` track `r=3 pt`, white `labelColor` elapsed fill, `2×6 pt` `r=0.5 pt` ticks, `12 pt` knob `z=10`, `6 pt` extra vertical hit area); floating buttons `clamp(title+24, 44, 120) pt`, `17 pt` SF Symbols, `16 pt` / full-pill group radius; `MapKit` `isGlassEnabled` `36/44(48)/60 pt` oval controls.
 
 ## 2. Sky LUTs, Volumetric Clouds, Droplets, Frost & Frame-Rate Budget
 

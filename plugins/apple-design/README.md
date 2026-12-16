@@ -2,11 +2,19 @@
   <img src="assets/logo.svg" width="68" height="68" alt="Apple Design Plugin Logo" />
 </p>
 
-# Apple Design & iOS/macOS 27 Complete-OS Binary Intelligence (`v9.1.0`)
+# Apple Design & iOS/macOS 27 Complete-OS Binary Intelligence (`v9.2.0`)
 
 An offline, zero-dependency Antigravity **MCP `2025-11-25`** plugin providing the complete binary-extracted **Apple `iOS 27.2.1` (`24B156` `Calistoga`)**, **`macOS 27.2.1` (`26B131`)**, **`tvOS`**, **`watchOS`**, **`CarPlay`**, and **`visionOS`** optical, hardware-to-glass & WebKit/SpringBoardHome fluidity, `Weather.app` ("Parasol") UI/charts/gauges/compass, macOS Dock/SkyLight, UIKeyboard, SwiftUI Charts, RealityKit 3DGS, watchOS faces, stock-app, Apple Intelligence, Wallet, creative GPU shader, ObjC runtime, and Swift5 ABI engineering intelligence suite.
 
 Zero external API keys, zero `npm install`, **`3 ms` cold boot**, zero local host paths, and **zero guesswork** — backed by a **`1.97 MB` (`2,017.0 KB`) 7-shard lazy-loaded Brotli-11 vault (`89.9%` compression from `19.53 MB` raw)** distilled verbatim from **`110` shipped Apple ARM64e frameworks, `WeatherAppSupport`, WebKit/WebCore, CoreMotion, SpringBoardServices, UIKitServices, GraphicsServices, HID/Display daemons, stock apps & macOS `Dock.app` (`2,186,037` REA-verified functions)**, **`79` `.metallib` containers (`4,100` IEEE-754 decoded AIR 2.9 shaders + `194` verbatim `.ll` modules)**, **`5,986` ObjC class dumps (`106,173` methods · `40,680` ivars with exact hex byte offsets)**, **`4,426` resolved Swift5 `__swift5_fieldmd` layouts**, **`96` ARM64e `.asm` disassemblies (`182` functions)**, **`527` structured binary recipes**, **`44` `.car` color catalogs (`838` semantic RGBA8 colors across all `5` Apple OSes + stock apps)**, **`34` `BoundingPathData` hardware bezel contours**, and **`221` REA evidence records (`0` open unknowns)**.
+
+---
+
+## What's New in `v9.2.0` (Wave-7 Deep `WeatherMaps` & `MapKit` Liquid Glass Annotations, Scrubber, Controls & Scales)
+
+- **Deep ARM64e Disassembly of `WeatherMaps.framework` (`11,665` funcs, `52` UI classes) & `MapKit.framework` (`15,080` funcs) (`/apple/weathermaps-and-mapkit-ui`):** `40` canonical bibles (`41` MCP resources), `232` semantic chunks, `532` structured binary recipes, `383` virtual files.
+- **Exact `WeatherMapAnnotationPinView` & `WeatherMapAnnotationView` Anchor Law (`0x228c85cb8`, `0x228ad33d8..0x228c373c8`):** Verbatim diameter table `verySmall = 8.0 pt`, `small = 12.0 pt`, `normal = 28.0 pt`, expanded `56.0 pt`; `1.0 pt` stroke; `15.0 pt` title (`minScale 0.5`, `-4.0 pt` text / `-8.0 pt` icon inset); outer shadow `black @ 0.2`, offset `(0, 4.0) pt`, radius `3.0 pt`; exact circle-center `(lat, lon)` anchoring (`pinOffset 0 / -3.0 pt`) with `WeatherMapAnnotationLocationLabel` placed **`2.0 pt` (`1.0 pt` small) strictly below** via two-pass stroke-halo (`0.9` label / `0.5` halo, ZERO pill box).
+- **Verbatim `MapScrubberOverlayBar`, `ScrubberView`, `ButtonView`, `ButtonGroupView`, `MapScaleOverlayUIView` & `MapKit` `isGlassEnabled` Controls:** `6.0 pt` track (`r=3.0 pt`), white `labelColor` elapsed fill, `2×6 pt` `r=0.5 pt` ticks, `12.0 pt` knob (`z=10`), `18.0 pt` `ScrubberView` radius (`550 / 640 / 938 pt` breakpoints), `ButtonView` `clamp(title+24, 44, 120) pt` (`17.0 pt` SF Symbol), `ButtonGroupView` `16.0 pt` / capsule radius, `MapScaleOverlayUIView` `85..144 pt` (`4.0 pt` continuous gradient bar), `WeatherMaps/Assets.car` `GlassTint`, `59`-locale Arabic `Localizable.loctable`, and `MapKit` `MKCompassView`/`MKPitchButton`/`MKUserTrackingButton` `isGlassEnabled` `36 / 44 (48 glass) / 60 pt` circular controls.
 
 ---
 

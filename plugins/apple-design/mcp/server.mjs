@@ -6,7 +6,7 @@ import {
   readResource, completeReference, PROMPTS, getPrompt
 } from "./lib/tools.mjs";
 
-const SERVER_INFO = { name: "apple-design", version: "9.1.0" };
+const SERVER_INFO = { name: "apple-design", version: "9.2.0" };
 const SUPPORTED_PROTOCOLS = new Set(["2025-11-25", "2025-06-18", "2025-03-26", "2024-11-05"]);
 
 const writeMessage = (obj) => process.stdout.write(`${JSON.stringify(obj)}\n`);
@@ -33,7 +33,7 @@ function handleRequest(msg) {
         },
         serverInfo: SERVER_INFO,
         instructions:
-          "Apple Design & iOS/macOS 27.2.1 offline 7-shard MCP server (v9.1.0, MCP 2025-11-25, 15 read-only tools with rich editorial Markdown default + optional JSON structuredContent, 40 resources + 6 URI templates, 10 prompts, completion/complete, 4-Plane Hybrid RRF search across 39 canonical bibles, 110 binaries / 2,186,037 verified functions, 5,986 ObjC class dumps / 106,173 methods / 40,680 ivars with hex byte offsets, 4,426 Swift5 field layouts, 527 binary recipes incl. Weather.app Parasol UI/Pressure Gauge/Wind Compass/Beaufort Spectrum, 4,100 AIR 2.9 shaders + 194 verbatim .ll modules + 19 1:1 kits across 79 .metallib containers, 96 ARM64e .asm files / 182 functions, 382 virtual files, 14 deterministic math modes, and 30-rule forensic auditor)."
+          "Apple Design & iOS/macOS 27.2.1 offline 7-shard MCP server (v9.2.0, MCP 2025-11-25, 15 read-only tools with rich editorial Markdown default + optional JSON structuredContent, 41 resources + 6 URI templates, 10 prompts, completion/complete, 4-Plane Hybrid RRF search across 40 canonical bibles, 110 binaries / 2,186,037 verified functions, 5,986 ObjC class dumps / 106,173 methods / 40,680 ivars with hex byte offsets, 4,426 Swift5 field layouts, 532 binary recipes incl. Weather.app Parasol UI + WeatherMaps & MapKit Liquid Glass annotations/scrubber/scales, 4,100 AIR 2.9 shaders + 194 verbatim .ll modules + 19 1:1 kits across 79 .metallib containers, 96 ARM64e .asm files / 182 functions, 383 virtual files, 14 deterministic math modes, and 30-rule forensic auditor)."
       });
     }
     if (method === "ping") return sendResult(id, {});
@@ -242,7 +242,13 @@ function runSelfTest() {
     ["get_apple_recipe", { name: "WeatherParasolSegmentedForecastSwitcher", category: "weather-vfx", limit: 2 }],
     ["get_apple_recipe", { name: "WeatherUIBeaufortWindSpectrum", category: "weather-vfx", limit: 2 }],
     ["get_apple_recipe", { name: "WeatherAppPressureComponentGauge", category: "weather-vfx", limit: 2 }],
-    ["get_apple_evidence", { query: "WeatherAppSupport" }]
+    ["get_apple_evidence", { query: "WeatherAppSupport" }],
+    // v9.2.0 Wave-7 Deep WeatherMaps & MapKit Liquid Glass Annotations, Scrubber, Controls & Scales Verification
+    ["resolve_apple_topic", { topic: "WeatherMaps WeatherMapAnnotationPinView MapScrubberOverlayBar MapKit MKCompassView", query: "0x228c85cb8 28pt" }],
+    ["query_apple_docs", { topicId: "/apple/weathermaps-and-mapkit-ui", query: "WeatherMapAnnotationPinView 28.0 8.0 12.0 MapScrubberOverlayBar 6.0 12.0 MKCompassView 48.0" }],
+    ["get_apple_recipe", { name: "WeatherMapsAnnotationPinAndCalloutGeometry", category: "weather-vfx", limit: 2 }],
+    ["get_apple_recipe", { name: "WeatherMapsScrubberOverlayAndBarGeometry", category: "weather-vfx", limit: 2 }],
+    ["get_apple_recipe", { name: "MapKitLiquidGlassControlsAndMarkers", category: "pip-maps-clock", limit: 2 }]
   ];
 
   const summary = [{ tool: "glob_apple_source(zero-shard)", ms: 0, chars: (globRes.content?.[0]?.text || "").length }];
