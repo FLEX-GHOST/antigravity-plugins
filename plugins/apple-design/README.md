@@ -2,11 +2,22 @@
   <img src="assets/logo.svg" width="68" height="68" alt="Apple Design Plugin Logo" />
 </p>
 
-# Apple Design & iOS/macOS 27 Complete-OS Binary Intelligence (`v9.2.0`)
+# Apple Design & iOS/macOS 27 Complete-OS Binary Intelligence (`v9.3.0`)
 
 An offline, zero-dependency Antigravity **MCP `2025-11-25`** plugin providing the complete binary-extracted **Apple `iOS 27.2.1` (`24B156` `Calistoga`)**, **`macOS 27.2.1` (`26B131`)**, **`tvOS`**, **`watchOS`**, **`CarPlay`**, and **`visionOS`** optical, hardware-to-glass & WebKit/SpringBoardHome fluidity, `Weather.app` ("Parasol") UI/charts/gauges/compass, macOS Dock/SkyLight, UIKeyboard, SwiftUI Charts, RealityKit 3DGS, watchOS faces, stock-app, Apple Intelligence, Wallet, creative GPU shader, ObjC runtime, and Swift5 ABI engineering intelligence suite.
 
 Zero external API keys, zero `npm install`, **`3 ms` cold boot**, zero local host paths, and **zero guesswork** — backed by a **`1.97 MB` (`2,017.0 KB`) 7-shard lazy-loaded Brotli-11 vault (`89.9%` compression from `19.53 MB` raw)** distilled verbatim from **`110` shipped Apple ARM64e frameworks, `WeatherAppSupport`, WebKit/WebCore, CoreMotion, SpringBoardServices, UIKitServices, GraphicsServices, HID/Display daemons, stock apps & macOS `Dock.app` (`2,186,037` REA-verified functions)**, **`79` `.metallib` containers (`4,100` IEEE-754 decoded AIR 2.9 shaders + `194` verbatim `.ll` modules)**, **`5,986` ObjC class dumps (`106,173` methods · `40,680` ivars with exact hex byte offsets)**, **`4,426` resolved Swift5 `__swift5_fieldmd` layouts**, **`96` ARM64e `.asm` disassemblies (`182` functions)**, **`527` structured binary recipes**, **`44` `.car` color catalogs (`838` semantic RGBA8 colors across all `5` Apple OSes + stock apps)**, **`34` `BoundingPathData` hardware bezel contours**, and **`221` REA evidence records (`0` open unknowns)**.
+
+---
+
+## What's New in `v9.3.0` (Wave-8 Deep `WeatherMaps` GPU Shaders, ColorMaps, Frame Tweening, Wind Streamlines, Radar Hash Coverage & `VectorKit` Compositing)
+
+- **All `11/11` `WeatherMapsMetalLib.metallib` AIR `2.9` Shaders + ARM64e ColorMaps & `VectorKit` (`59,028` REA-Verified Functions) (`/apple/weathermaps-gpu-shaders-colormaps-wind`):** `41` canonical bibles (`42` MCP resources), `238` semantic chunks, `537` structured binary recipes, `197` bundled `.ll` AIR modules, `387` virtual files.
+- **Verbatim GPU Tweening, 2D LUT Unpacking & Radar Hash Masking (`sample_composed_tweening_overlay`, `sample_tweening_overlay`, `sample_static_overlay`):** Sub-tile UV overzoom `clip_rect.min + (clip_rect.max - clip_rect.min) * uv`, continuous `mix(tex0.r, tex1.r, tween_factor)`, `256×1`/`256×256` 2D LUT index `idx = floor((W*H - 1)*v)`, exact `mask.r > 0.02` (`0x3F947AE140000000`) radar-coverage hatch switch (`HashOverlayRenderer` Light `rgba(0,0,0,0.15)` / Dark `rgba(0,0,0,0.10)`, fill `#767676/#3A3A3C @ 0.20`, `Assets.car` `GlassTint` `0.56`, mipmapped `RadarHashMap256/512`).
+- **Verbatim Hardcoded `WeatherMaps` ColorMaps & `WindParticleSimulator` Physics:**
+  - **14-Stop Temperature Map ColorMap (`-40.0 .. +55.0 °C`, `0x228b78f8c`/`0x228b78edc`):** `#30004D → #5856D6 → #3E61E2 → #007AFF → #5AC8FA → #5BC9F6 → #66D4CF → #F0CD15 → #FFCC00 → #FF9500 → #FF5F1D → #FF3B30 → #770700`.
+  - **13-Stop Beaufort Wind Map Legend (`0x228bab518`, `0.0..32.5 m/s`):** `#0078BD → #009DE0` + **9-Stop Cyan Streamline Ramp (`0x228bab2dc`):** `#66BEF0 → #CCF6FF`.
+  - **`WindOverlayRenderConfiguration` (`0x228b2f2fc`) & `TrailEffectRenderer` (`0x228ad29e4`):** `particleSpeed = 0.075`, `particleLifespan = 175.0` ticks, variance `0.5..1.1`, `baseTrailFactor = 0.97` (`1 - 0.03*dt`), `wind_particle_blend_fragment_shader` tail cutoff `prev.a < 0.095` (`0x3FB851EB80000000`), `1.70/1.60 pt` line widths, `11` verbatim smart zoom levels (`noRain = 5.0`, `wind = 7.0`, `temp = 8.5`, `radarThreshold = 9.0`, `isRaining = 9.5`), SF Symbol `square.3.stack.3d`, plus `VectorKit` `SDFGlyph::sdfGlyphHalo_fragment`, `DaVinci::globe_texture_fragment` & `TileBaseSurface::tileBaseSurface_fragment`.
 
 ---
 

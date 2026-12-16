@@ -5,7 +5,7 @@ export const TOOL_DEFINITIONS = [
   {
     name: "resolve_apple_topic",
     title: "Resolve Apple Subsystem Topic ID",
-    description: "Step 1: Resolve any Apple design, Liquid Glass, Snell refraction, 120 Hz ProMotion VRR & UpdateCycle fluidity, WebKit/Safari 120 Hz DisplayRefresh/Kinetic/Keyboard Scroll, SwiftUI Spring/UnitCurve & UIKit Secret Keyboard Curve 7/FluidSlider/Paging/Haptic Sync, QuartzCore CAMediaTimingFunction/CAHighFrameRateReason & SpringBoardHome Launch/Folder/Widget Atlas, Dynamic Island (Jindo), Photos Studio & delete animation, Now Playing 6-bar waveform, Notes/PencilKit 6-channel ink, Weather.app Parasol 3-mode Hourly/10-Day UI, Pressure Gauge, Wind Compass, Beaufort spectrum, VFX colliders, WeatherMaps annotations/scrubber/scales & MapKit Liquid Glass controls, Control Center, Lock Screen, Notifications, Messages, Safari, Camera shutter, AppKit Glass, macOS Dock Genie/Suck/Magnification & SkyLight window shadows, UIKeyboard keycap pop-up paddle bezier geometry, SwiftUI Charts 3D/splines, RealityKit/CoreRE/3DGS Gaussian Splatting & ARKitUI, watchOS NanoTimeKit/ClockKitUI OLED APL & NTKUltraBezel, UIKit Sheets/Menus/Alerts/Switch, Apple Wallet holographic foil, Apple Intelligence Edge Light & Siri Orb, Lift Subject, Activity Rings, State of Mind 3D, PiP, Maps 3D, SF Symbols, Fonts, or CoreHaptics request across 40 canonical `/apple/*` bibles using 4-Plane Hybrid RRF.",
+    description: "Step 1: Resolve any Apple design, Liquid Glass, Snell refraction, 120 Hz ProMotion VRR & UpdateCycle fluidity, WebKit/Safari 120 Hz DisplayRefresh/Kinetic/Keyboard Scroll, SwiftUI Spring/UnitCurve & UIKit Secret Keyboard Curve 7/FluidSlider/Paging/Haptic Sync, QuartzCore CAMediaTimingFunction/CAHighFrameRateReason & SpringBoardHome Launch/Folder/Widget Atlas, Dynamic Island (Jindo), Photos Studio & delete animation, Now Playing 6-bar waveform, Notes/PencilKit 6-channel ink, Weather.app Parasol 3-mode Hourly/10-Day UI, Pressure Gauge, Wind Compass, Beaufort spectrum, VFX colliders, WeatherMaps GPU shaders/colormaps/tweening/wind streamlines/hash coverage, annotations/scrubber/scales & MapKit/VectorKit Liquid Glass controls, Control Center, Lock Screen, Notifications, Messages, Safari, Camera shutter, AppKit Glass, macOS Dock Genie/Suck/Magnification & SkyLight window shadows, UIKeyboard keycap pop-up paddle bezier geometry, SwiftUI Charts 3D/splines, RealityKit/CoreRE/3DGS Gaussian Splatting & ARKitUI, watchOS NanoTimeKit/ClockKitUI OLED APL & NTKUltraBezel, UIKit Sheets/Menus/Alerts/Switch, Apple Wallet holographic foil, Apple Intelligence Edge Light & Siri Orb, Lift Subject, Activity Rings, State of Mind 3D, PiP, Maps 3D, SF Symbols, Fonts, or CoreHaptics request across 41 canonical `/apple/*` bibles using 4-Plane Hybrid RRF.",
     inputSchema: {
       type: "object",
       properties: { topic: { type: "string" }, query: { type: "string" } },
@@ -17,7 +17,7 @@ export const TOOL_DEFINITIONS = [
   {
     name: "query_apple_docs",
     title: "Query Apple iOS/macOS 27.2.1 Binary-Verified Documentation",
-    description: "Step 2: Fetch rich token-budgeted (default 6000, max 16000), 4-Plane Hybrid RRF sections with automatic cross-referenced binary recipes, ObjC/Swift5 classes & AIR shaders across 40 canonical Apple bibles.",
+    description: "Step 2: Fetch rich token-budgeted (default 6000, max 16000), 4-Plane Hybrid RRF sections with automatic cross-referenced binary recipes, ObjC/Swift5 classes & AIR shaders across 41 canonical Apple bibles.",
     inputSchema: {
       type: "object",
       properties: {
@@ -53,8 +53,8 @@ export const TOOL_DEFINITIONS = [
   },
   {
     name: "grep_apple_source",
-    title: "Grep 383 Apple Virtual Files (194 AIR 2.9 Shaders, 96 ARM64e ASMs, 40 Bibles, CARs)",
-    description: "Shard-aware ripgrep search across 383 Apple virtual source files (40 bibles, 19 1:1 kits, 194 verbatim AIR 2.9 .ll shaders, 96 ARM64e .asm disassemblies, 7 symbol/offset dumps, 5 WebKit bridges, 8 CAR/visualstyleset catalogs, 15 Weather SVGs).",
+    title: "Grep 387 Apple Virtual Files (197 AIR 2.9 Shaders, 96 ARM64e ASMs, 41 Bibles, CARs)",
+    description: "Shard-aware ripgrep search across 387 Apple virtual source files (41 bibles, 19 1:1 kits, 197 verbatim AIR 2.9 .ll shaders, 96 ARM64e .asm disassemblies, 7 symbol/offset dumps, 5 WebKit bridges, 8 CAR/visualstyleset catalogs, 15 Weather SVGs).",
     inputSchema: {
       type: "object",
       properties: {
@@ -72,7 +72,7 @@ export const TOOL_DEFINITIONS = [
   },
   {
     name: "glob_apple_source",
-    title: "List 383 Apple Virtual Repository Files (Zero-Shard-Load)",
+    title: "List 387 Apple Virtual Repository Files (Zero-Shard-Load)",
     description: "Discover virtual file paths across docs/, shaders/, air-ir/, asm/, symbols/, webkit/, catalogs/, and weather-svg/ directly from manifest.br in <1 ms.",
     inputSchema: {
       type: "object",
@@ -84,7 +84,7 @@ export const TOOL_DEFINITIONS = [
   {
     name: "read_apple_source",
     title: "Read Line-Numbered Apple Source, AIR 2.9 IR, or ARM64e Disassembly",
-    description: "Read exact line-numbered slices (up to 250 lines per call) from any of the 383 virtual files.",
+    description: "Read exact line-numbered slices (up to 250 lines per call) from any of the 387 virtual files.",
     inputSchema: {
       type: "object",
       properties: { file_path: { type: "string" }, offset: { type: "integer", minimum: 1 }, limit: { type: "integer", minimum: 1, maximum: 250 } },

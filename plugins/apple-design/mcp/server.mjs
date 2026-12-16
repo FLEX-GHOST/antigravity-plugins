@@ -6,7 +6,7 @@ import {
   readResource, completeReference, PROMPTS, getPrompt
 } from "./lib/tools.mjs";
 
-const SERVER_INFO = { name: "apple-design", version: "9.2.0" };
+const SERVER_INFO = { name: "apple-design", version: "9.3.0" };
 const SUPPORTED_PROTOCOLS = new Set(["2025-11-25", "2025-06-18", "2025-03-26", "2024-11-05"]);
 
 const writeMessage = (obj) => process.stdout.write(`${JSON.stringify(obj)}\n`);
@@ -33,7 +33,7 @@ function handleRequest(msg) {
         },
         serverInfo: SERVER_INFO,
         instructions:
-          "Apple Design & iOS/macOS 27.2.1 offline 7-shard MCP server (v9.2.0, MCP 2025-11-25, 15 read-only tools with rich editorial Markdown default + optional JSON structuredContent, 41 resources + 6 URI templates, 10 prompts, completion/complete, 4-Plane Hybrid RRF search across 40 canonical bibles, 110 binaries / 2,186,037 verified functions, 5,986 ObjC class dumps / 106,173 methods / 40,680 ivars with hex byte offsets, 4,426 Swift5 field layouts, 532 binary recipes incl. Weather.app Parasol UI + WeatherMaps & MapKit Liquid Glass annotations/scrubber/scales, 4,100 AIR 2.9 shaders + 194 verbatim .ll modules + 19 1:1 kits across 79 .metallib containers, 96 ARM64e .asm files / 182 functions, 383 virtual files, 14 deterministic math modes, and 30-rule forensic auditor)."
+          "Apple Design & iOS/macOS 27.2.1 offline 7-shard MCP server (v9.3.0, MCP 2025-11-25, 15 read-only tools with rich editorial Markdown default + optional JSON structuredContent, 42 resources + 6 URI templates, 10 prompts, completion/complete, 4-Plane Hybrid RRF search across 41 canonical bibles, 110 binaries / 2,186,037 verified functions, 5,986 ObjC class dumps / 106,173 methods / 40,680 ivars with hex byte offsets, 4,426 Swift5 field layouts, 537 binary recipes incl. WeatherMapsMetalLib 11/11 AIR shaders, ColorMaps, WindParticleSimulator, TrailEffectRenderer, HashOverlayRenderer, 11 smart zoom levels, VectorKit SDFGlyphHalo/Globe/TileBaseSurface, Weather.app Parasol UI + WeatherMaps & MapKit Liquid Glass annotations/scrubber/scales, 4,100 AIR 2.9 shaders + 197 verbatim .ll modules + 19 1:1 kits across 79 .metallib containers, 96 ARM64e .asm files / 182 functions, 387 virtual files, 14 deterministic math modes, and 30-rule forensic auditor)."
       });
     }
     if (method === "ping") return sendResult(id, {});
@@ -248,7 +248,16 @@ function runSelfTest() {
     ["query_apple_docs", { topicId: "/apple/weathermaps-and-mapkit-ui", query: "WeatherMapAnnotationPinView 28.0 8.0 12.0 MapScrubberOverlayBar 6.0 12.0 MKCompassView 48.0" }],
     ["get_apple_recipe", { name: "WeatherMapsAnnotationPinAndCalloutGeometry", category: "weather-vfx", limit: 2 }],
     ["get_apple_recipe", { name: "WeatherMapsScrubberOverlayAndBarGeometry", category: "weather-vfx", limit: 2 }],
-    ["get_apple_recipe", { name: "MapKitLiquidGlassControlsAndMarkers", category: "pip-maps-clock", limit: 2 }]
+    ["get_apple_recipe", { name: "MapKitLiquidGlassControlsAndMarkers", category: "pip-maps-clock", limit: 2 }],
+    // v9.3.0 Wave-8 Deep WeatherMaps GPU Shaders, ColorMaps, Tweening, Wind Streamlines, Hash Coverage & VectorKit Compositing Verification
+    ["resolve_apple_topic", { topic: "WeatherMapsMetalLib sample_composed_tweening_overlay wind_particle_blend_fragment_shader 0.095 0.97", query: "temperatureColorMap" }],
+    ["query_apple_docs", { topicId: "/apple/weathermaps-gpu-shaders-colormaps-wind", query: "0.02 0.095 0.97 175.0 0.075 #30004DFF #0078BD precipitationForecastNoRainZoomLevel" }],
+    ["get_apple_recipe", { name: "WeatherMapsOverlayColorMaps", category: "weather-vfx", limit: 2 }],
+    ["get_apple_recipe", { name: "WeatherMapsWindParticleSimulatorAndTrailShader", category: "weather-vfx", limit: 2 }],
+    ["get_apple_recipe", { name: "WeatherMapsHashCoverageAndSmartZoomLevels", category: "weather-vfx", limit: 2 }],
+    ["get_apple_recipe", { name: "VectorKitWeatherMapCompositingAndHalos", category: "pip-maps-clock", limit: 2 }],
+    ["get_apple_shader", { query: "SDFGlyph_sdfGlyphHalo_fragment", platform: "air-ir", lineStart: 1, lineCount: 25 }],
+    ["get_apple_evidence", { query: "VectorKit" }]
   ];
 
   const summary = [{ tool: "glob_apple_source(zero-shard)", ms: 0, chars: (globRes.content?.[0]?.text || "").length }];

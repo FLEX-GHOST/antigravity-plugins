@@ -61,7 +61,7 @@ export const PROMPTS = [
 ];
 
 export const RESOURCE_TEMPLATES = [
-  { uriTemplate: "apple://topic/{topicId}", name: "Apple Subsystem Bible", description: "Read full binary-verified docs for any of 40 /apple/* subsystems.", mimeType: "text/markdown" },
+  { uriTemplate: "apple://topic/{topicId}", name: "Apple Subsystem Bible", description: "Read full binary-verified docs for any of 41 /apple/* subsystems.", mimeType: "text/markdown" },
   { uriTemplate: "apple://class/{name}", name: "iOS/macOS 27.2.1 ObjC & Swift5 Class-Dump", description: "Read reconstructed ObjC @interface ivars/selectors & Swift5 field layouts.", mimeType: "text/markdown" },
   { uriTemplate: "apple://recipe/{category}/{name}", name: "Apple Binary Recipe JSON", description: "Read exact decoded iOS/macOS recipe, visualstyleset, or ARM64e physics table.", mimeType: "application/json" },
   { uriTemplate: "apple://air/{framework}/{shader}", name: "Metal AIR 2.9 Shader IR", description: "Read parsed AIR 2.9 metadata or verbatim .ll disassembly across bundled modules.", mimeType: "text/plain" },
@@ -72,7 +72,7 @@ export const RESOURCE_TEMPLATES = [
 export function listResources() {
   const { data } = loadManifest();
   return [
-    { uri: "apple://index", name: "Apple Design iOS/macOS 27.2.1 7-Shard Vault Index", description: "Master verified stats, 7-shard SHA-256 checksums, 40 topics, 110 binaries (2,186,037 functions), 79 metallibs (4,100 AIR 2.9 shaders), and capabilities.", mimeType: "application/json" },
+    { uri: "apple://index", name: "Apple Design iOS/macOS 27.2.1 7-Shard Vault Index", description: "Master verified stats, 7-shard SHA-256 checksums, 41 topics, 110 binaries (2,186,037 functions), 79 metallibs (4,100 AIR 2.9 shaders), and capabilities.", mimeType: "application/json" },
     ...data.topics.map((t) => ({ uri: `apple://topic${t.id}`, name: t.title, description: t.summary, mimeType: "text/markdown" }))
   ];
 }
