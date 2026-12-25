@@ -442,13 +442,13 @@ Verified directly from `td/telegram/net/NetQueryDelayer.cpp`:
 
 ## 10. Pre-Production Chaos & Acceptance Tests
 
-Run all checks against a local mock Bot API server (never intentionally flood Telegram production):
+Run live integration checks strictly against Official Telegram Test DC (`/bot<TEST_TOKEN>/test/<METHOD>`) or an isolated staging bot, paired with deterministic pure-state unit tests on your rate-limiter/classifier (never intentionally flood Telegram production):
 
 1. **Multi-worker cooldown race:** Two workers sharing one bot token receive `429 retry_after: 10` on Worker A — verify Worker B dispatches **zero** requests until `t + 10 s + jitter`.
 2. **Monotonic deadline ordering:** Worker A receives `retry_after: 30`, then an in-flight response on Worker B arrives with `retry_after: 5` — verify shared deadline stays at `t + 30 s` (never shortened).
 3. **Restart persistence:** Kill and restart worker processes mid-cooldown — verify resumed workers still honor Redis `not_before_ms`.
 4. **Missing `retry_after`:** Return `429` with empty `parameters` — verify worker applies bounded fallback backoff instead of a `0 ms` spin loop.
-5. **Lost response / timeout isolation:** Delay mock server past client timeout after recording delivery — verify worker flags `UncertainTimeout` instead of blindly resending duplicates.
+5. **Lost response / timeout isolation:** Verify transport timeout errors flag `UncertainTimeout` in the delivery state machine instead of blindly resending duplicate messages.
 6. **Per-chat WAR ordering:** Fire 10 simultaneous webhook POSTs for the same `chat_id` — verify sequential execution and zero lost session updates while distinct `chat_id`s run concurrently.
 7. **Priority starvation test:** Enqueue 50,000 `P3` broadcast jobs, then inject a `P0` `pre_checkout_query` — verify `P0` dispatches in `< 100 ms`.
 8. **Expiry cancellation:** Queue a job with `expires_at = now + 5 s`, trigger `retry_after: 15` — verify the job is discarded after cooldown without sending stale data.

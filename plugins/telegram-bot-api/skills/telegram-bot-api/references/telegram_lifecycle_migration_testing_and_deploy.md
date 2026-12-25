@@ -1,6 +1,6 @@
 # Telegram Bot Lifecycle, Error Taxonomy, Migration, Testing & Zero-Downtime Deploy
 
-> **Scope**: Official Telegram Bot API update transport lifecycle (`setWebhook` / `deleteWebhook` / `getUpdates` / `getWebhookInfo`), complete HTTP & API error recovery matrix (`400`, `401`, `403`, `409`, `413`, `429`, `502`, `504`), HTML-safe 4096-char message splitting, `migrate_to_chat_id` atomic DB migration, offline Mock Bot API testing harnesses, and `SIGTERM` graceful-drain deployment.
+> **Scope**: Official Telegram Bot API update transport lifecycle (`setWebhook` / `deleteWebhook` / `getUpdates` / `getWebhookInfo`), complete HTTP & API error recovery matrix (`400`, `401`, `403`, `409`, `413`, `429`, `502`, `504`), HTML-safe 4096-char message splitting, `migrate_to_chat_id` atomic DB migration, official Telegram Test DC & real-database verification, and `SIGTERM` graceful-drain deployment.
 
 ---
 
@@ -77,14 +77,14 @@ In long-polling mode, true zero-gap restarts are impossible because Telegram all
 
 ---
 
-## 4. Offline Automated Bot Testing Harnesses (Zero Live Telegram Calls)
+## 4. Official Telegram Test Environment (Test DC) & Real-State Verification
 
-Never rely on manual chat clicks to verify multi-tenant billing, `429` backoff, or group moderation regressions:
+Verify Telegram integration against real official Telegram infrastructure (Test DC) paired with deterministic real-database unit checks:
 
-1. **Point Bot API Base URL to a Local Mock Server**: Make the Bot API base URL injectable (`https://api.telegram.org` in prod -> `http://127.0.0.1:{port}` in tests via `wiremock` / `axum` / `httptest` / Python `aiohttp`).
-2. **Deterministic Fault Injection**:
-   - Assert `429` with `{"ok":false,"error_code":429,"parameters":{"retry_after":2}}` honors exact cooldown without blocking sibling chats.
-   - Assert `403` blocked-user responses mark dunning reminders terminal instead of looping.
-   - Assert `400` with `parameters.migrate_to_chat_id` atomically re-keys SQLite group settings.
-   - Assert `unbanChatMember` payloads always include `"only_if_banned": true` and `restrictChatMember` always includes `"use_independent_chat_permissions": true`.
-3. **In-Memory SQLite Isolation Tests**: Execute the full 6-scenario multi-factory isolation & Day-8/9/10 idle reclamation tests against `:memory:` SQLite with deterministic injected `now` timestamps (zero real sleeps!).
+1. **Official Telegram Test DC (`https://api.telegram.org/bot<TOKEN>/test/<METHOD>`)**:
+   - Create dedicated test bots via `@BotFather` inside Telegram's official Test Environment (iOS/macOS/Android debug menu -> Test DC).
+   - Route test bot requests to `https://api.telegram.org/bot<TEST_TOKEN>/test/<METHOD>` (or boot a local Bot API server with `--test`) so webhooks, `sendRichMessage`, `banChatMember` / `unbanChatMember(only_if_banned=true)`, `restrictChatMember(use_independent_chat_permissions=true)`, `deleteMessages`, and Stars flows run against real Telegram datacenters without impacting production bots or live user chats.
+2. **Real-Parser & Error-Classifier Verification**:
+   - Run direct unit tests on your response classifier against verbatim official Telegram JSON payloads (`429 parameters.retry_after`, `403 Forbidden: bot was blocked by the user`, `400 parameters.migrate_to_chat_id`, `401 Unauthorized`, `502/504`) to prove exact branch transitions with zero external network flakiness.
+3. **Real In-Memory SQLite Isolation Tests**:
+   - Execute the full 6-scenario multi-factory isolation, `migrate_to_chat_id` re-keying, and Day-8/9/10 idle reclamation tests against real `:memory:` SQLite with deterministic timestamps (`now`) and delete temporary test files after verification passes.

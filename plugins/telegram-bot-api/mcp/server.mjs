@@ -184,7 +184,7 @@ function runSelfTest() {
     ["validate_telegram_payload", { mode: "idle-reclamation", factoryId: "acme", senderTokenScope: "parent-factory", lastActivityAt: 1800000000, now: 1800700000, currentWarnStage: 0, isPaid: false }],
     ["resolve_telegram_topic", { topic: "FSM finite state machine pagination 64-byte callback_data Forum Topics message_thread_id sendPaidMedia" }],
     ["resolve_telegram_topic", { topic: "group protection anti-raid anti-flood mass-ban guard until_date 30s only_if_banned use_independent_chat_permissions deleteMessages 100" }],
-    ["resolve_telegram_topic", { topic: "Bot API error taxonomy 409 Conflict migrate_to_chat_id 4096 HTML split SIGTERM drain Type=notify wiremock testing" }],
+    ["resolve_telegram_topic", { topic: "Bot API error taxonomy 409 Conflict migrate_to_chat_id 4096 HTML split SIGTERM drain Type=notify Telegram Test DC" }],
     ["query_telegram_docs", { topicId: "/telegram/fsm-pagination-interactive-flows", query: "FsmKey event serialization 64-byte callback pagination message_thread_id sendPaidMedia 25000" }],
     ["query_telegram_docs", { topicId: "/telegram/group-protection-and-moderation", query: "until_date 30s only_if_banned use_independent_chat_permissions promoteChatMember deleteMessages 100 Night Mode" }],
     ["query_telegram_docs", { topicId: "/telegram/lifecycle-migration-testing-deploy", query: "allowed_updates chat_member 409 Conflict migrate_to_chat_id 4096 HTML split SIGTERM Type=notify" }],

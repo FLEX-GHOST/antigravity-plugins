@@ -119,7 +119,7 @@ export const TOOL_DEFINITIONS = [
   {
     name: "get_telegram_recipe",
     title: "Get Verbatim Production Telegram Code & Payload Recipes (Rust/Go/Python/TS/HTML/Nginx)",
-    description: "Zero-guesswork production recipes (59 total) across 14 categories: meta-factory, rich-ui, buttons, widgets, serverless, media-streaming, mtproto-auth, web-auth-gateway, floodwait, bot-factory, payments-stars, mini-apps, local-bot-api, and security-edge (incl. FSM serialization, safe moderation/anti-raid, HTML-safe 4096-char splitter, SIGTERM graceful drain, and offline Mock Bot API testing).",
+    description: "Zero-guesswork production recipes (59 total) across 14 categories: meta-factory, rich-ui, buttons, widgets, serverless, media-streaming, mtproto-auth, web-auth-gateway, floodwait, bot-factory, payments-stars, mini-apps, local-bot-api, and security-edge (incl. FSM serialization, safe moderation/anti-raid, HTML-safe 4096-char splitter, SIGTERM graceful drain, and official Telegram Test DC & error classification).",
     inputSchema: {
       type: "object",
       properties: {
