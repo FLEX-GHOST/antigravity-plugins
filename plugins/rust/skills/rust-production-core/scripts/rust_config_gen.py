@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Production configuration template generator for Rust Edition 2024 / 1.85-1.100+ projects."""
+"""Production configuration template generator for Rust Edition 2024 / 1.85-1.101.0 projects."""
 
 from __future__ import annotations
 
@@ -17,6 +17,7 @@ opt-level = 3
 lto = "thin"
 codegen-units = 1
 strip = true
+trim-paths = "object"
 overflow-checks = true
 # Keep `panic = "unwind"` for multi-tenant Tokio services relying on task isolation;
 # set `panic = "abort"` strictly for single-responsibility supervised daemons.
@@ -76,7 +77,7 @@ future-size-threshold = 16384
     "toolchain": (
         "rust-toolchain.toml",
         """[toolchain]
-channel = "1.100.1"
+channel = "1.101.0"
 profile = "minimal"
 components = ["clippy", "rustfmt"]
 """,

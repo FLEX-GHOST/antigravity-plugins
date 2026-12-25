@@ -294,6 +294,25 @@ def audit_cargo_toml(path: Path, root: Path) -> list[Finding]:
             "Prefer stdlib `std::sync::OnceLock` / `std::sync::LazyLock` in Rust 1.80+."
         ))
 
+    # Exa-verified Rust 1.101 / Reqwest 0.13 / Tokio 1.55 / OTel 0.33 Cargo rules (RS-059, RS-061, RS-062)
+    if re.search(r'reqwest\s*=\s*\{[^}]*["\']0\.13[^}]*rustls-tls', text):
+        m = re.search(r'rustls-tls', text)
+        line_no = text[:m.start()].count("\n") + 1 if m else 1
+        findings.append(Finding(
+            "RS-059", "ERROR", rel, line_no,
+            "`reqwest 0.13` removed the `rustls-tls` feature (renamed to `rustls`, now enabled by default with `aws-lc-rs`).",
+            "Replace `rustls-tls` with `rustls` (or default features) and explicitly opt into `query`/`form` if needed."
+        ))
+
+    if re.search(r'\[profile\.release\]', text) and "trim-paths" not in text:
+        m = re.search(r'\[profile\.release\]', text)
+        line_no = text[:m.start()].count("\n") + 1 if m else 1
+        findings.append(Finding(
+            "RS-062", "INFO", rel, line_no,
+            "`[profile.release]` missing `trim-paths = \"object\"` (stabilized in Rust 1.101.0, RFC 3127).",
+            "Add `trim-paths = \"object\"` in `[profile.release]` to prevent leaking local build paths and improve binary reproducibility."
+        ))
+
     # Architecture boundary rule: pure domain crate must not depend on web/DB frameworks
     if "domain" in path.parent.name.lower():
         for fw in ("axum", "tonic", "sqlx", "reqwest", "actix-web", "diesel", "sea-orm"):
@@ -658,6 +677,40 @@ def audit_rs_file(path: Path, root: Path) -> list[Finding]:
                     "Gate concurrent file I/O behind an `Arc<Semaphore>` (`acquire_owned()`) or evaluate completion-based `io_uring` for high-IOPS storage."
                 ))
 
+        # Exa-verified v5.0.0 rules (RS-056..RS-061)
+        if "pool_idle_timeout" in line and "http1_only" in raw:
+            m_idle = re.search(r"from_secs\s*\(\s*(\d+)\s*\)", line)
+            if m_idle and int(m_idle.group(1)) >= 60:
+                findings.append(Finding(
+                    "RS-056", "WARN", rel, idx,
+                    f"HTTP/1.1 `pool_idle_timeout({m_idle.group(1)}s)` risks `hyper::Error(IncompleteMessage)` stale-socket races behind nginx (65–75s) or AWS ALB (60s).",
+                    "Set `pool_idle_timeout` strictly below upstream idle timeout (e.g. `Duration::from_secs(50)` or `55s`)."
+                ))
+        if "http2_keep_alive_while_idle(true)" in line and "http2_keep_alive_interval" not in "\n".join(clean_lines[max(0, idx - 8):min(len(clean_lines), idx + 8)]):
+            findings.append(Finding(
+                "RS-057", "WARN", rel, idx,
+                "`http2_keep_alive_while_idle(true)` has NO effect without `http2_keep_alive_interval(Some(...))`.",
+                "Set `http2_keep_alive_interval(Some(Duration::from_secs(30)))` alongside `http2_keep_alive_while_idle(true)`."
+            ))
+        if re.search(r"(?:let\s+_\s*=\s*|^\s*)(?:core::mem::|std::mem::)?DropGuard::new\s*\(", line):
+            findings.append(Finding(
+                "RS-058", "ERROR", rel, idx,
+                "`DropGuard::new(...)` immediately discarded (`let _ =` or bare statement) — runs cleanup immediately instead of at scope exit!",
+                "Bind to a named variable (`let _guard = DropGuard::new(...)`) and disarm via `DropGuard::dismiss(_guard)` on commit."
+            ))
+        if re.search(r"\b(?:ClientConfig|ServerConfig)::builder\s*\(\s*\)", line) and "rustls" in raw:
+            findings.append(Finding(
+                "RS-060", "INFO", rel, idx,
+                "Implicit-provider `rustls` `ClientConfig::builder()`/`ServerConfig::builder()` is deprecated in `rustls 0.23.49`.",
+                "Prefer explicit `builder_with_provider(Arc::new(rustls::crypto::aws_lc_rs::default_provider()))`."
+            ))
+        if "otel.status_message" in raw_line:
+            findings.append(Finding(
+                "RS-061", "WARN", rel, idx,
+                "Deprecated/removed `otel.status_message` attribute detected (renamed in `tracing-opentelemetry 0.32+`).",
+                "Use `otel.status_description` and verify `tracing-opentelemetry 0.34.0` ↔ `opentelemetry 0.33.1` pairing."
+            ))
+
     # Suppress unused variable warning for future cross-file checks
     _ = has_rustls_install
     return findings
@@ -692,7 +745,7 @@ def run_external_tools(root: Path) -> list[dict[str, object]]:
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(description="55-rule offline static auditor for production Rust codebases.")
+    parser = argparse.ArgumentParser(description="62-rule offline static auditor for production Rust codebases.")
     parser.add_argument("path", nargs="?", default=".", help="Path to Rust crate or workspace")
     parser.add_argument("--strict", action="store_true", help="Exit non-zero on WARN as well as ERROR")
     parser.add_argument("--json", action="store_true", help="Emit JSON report")

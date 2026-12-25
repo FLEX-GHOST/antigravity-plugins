@@ -1,24 +1,30 @@
-# Rustls 0.23+, Reqwest 0.13+ 5-Layer SSRF Defense & Cryptography
+# Rustls `0.23.49`, Reqwest `0.13.5` 5-Layer SSRF Defense & Cryptography
 
-## 1. Rustls `0.23.45+` Single CryptoProvider Rule
+## 1. Rustls `0.23.49` (Dec 11, 2026) Single CryptoProvider & PQ TLS Rules
 
-Default `rustls 0.23` enables `aws-lc-rs` (with post-quantum `X25519MLKEM768` preferred by default), whereas `reqwest 0.12` (`rustls-tls`) or older transitive deps often enable `ring`. If both features are unified in one binary, `ClientConfig::builder()` **panics at runtime**:
-`Could not automatically determine the process-level CryptoProvider from Rustls crate features.`
+Default `rustls 0.23` enables `aws-lc-rs`:
+- **`0.23.48`:** `X25519MLKEM768` post-quantum hybrid key exchange is preferred by default under `aws-lc-rs` (regardless of the obsolete `prefer-post-quantum` feature).
+- **`0.23.49`:** Default client shares send BOTH **`X25519MLKEM768` and `SECP384R1`** for `aws-lc-rs`, adds non-default `SECP384R1MLKEM1024`, and **deprecates implicit-provider builder constructors** (`ClientConfig::builder()` / `ServerConfig::builder()`) in favor of explicit **`builder_with_provider(...)`**!
+- If both `aws-lc-rs` and `ring` features are unified in one binary via transitive deps, implicit `ClientConfig::builder()` panics at runtime (`Could not automatically determine the process-level CryptoProvider`).
 
 ### Mandatory Prevention
 1. Audit unified features: `cargo tree -e features -i rustls`.
 2. Disable conflicting defaults (`default-features = false`) to converge on **one** provider (`aws-lc-rs` recommended; `reqwest 0.13` defaults to `rustls` with `aws-lc-rs`).
-3. Explicitly install the provider **once** at the very start of `main()` and handle errors explicitly (never silently discard `Err` unless already installed by test harness):
+3. Prefer explicit `ClientConfig::builder_with_provider(Arc::new(rustls::crypto::aws_lc_rs::default_provider()))` (avoids dependency-feature ambiguity and `0.23.49` deprecations). If any dependency still uses the process default, install it **once** at startup and check the `Result`:
    ```rust
    rustls::crypto::aws_lc_rs::default_provider()
        .install_default()
        .map_err(|_| anyhow::anyhow!("rustls CryptoProvider already installed"))?;
    ```
-4. **Absolute Ban:** Never enable `danger_accept_invalid_certs(true)` or `danger_accept_invalid_hostnames(true)`.
+4. **Absolute Ban:** Never enable `danger_accept_invalid_certs(true)` or `danger_accept_invalid_hostnames(true)`. Note: using `rustls` + `aws-lc-rs` alone does not constitute FIPS 140-3 validation unless explicitly built with the documented FIPS provider configuration.
 
-## 2. Outbound HTTP (`reqwest`) & 5-Layer SSRF Defense
+## 2. Outbound HTTP (`reqwest 0.13.5`) & 5-Layer SSRF Defense
 
-Share **one** `reqwest::Client` across the entire application (async defaults have **NO timeouts** and unbounded idle pools). Always configure `connect_timeout`, `read_timeout`, `timeout`, `pool_idle_timeout`, and `pool_max_idle_per_host`.
+### `reqwest 0.13.x` Verified Breaking Changes (`0.13.0` Dec 2025 → `0.13.5` Sep 2026)
+- **TLS Default:** Switched from `native-tls` to **`rustls` (`aws-lc-rs`)**; feature `rustls-tls` renamed to **`rustls`**; platform verifier replaces legacy root-selection flags.
+- **Opt-In `query` & `form`:** `RequestBuilder::query()` and `.form()` are **disabled by default** — enable `features = ["query", "form", "json"]` explicitly (lets non-serde callers drop `serde`).
+- **Diagnostics & DNS (`0.13.3–0.13.5`):** Added `Error::is_dns()`, negotiated TLS-version info, Hickory resolver `0.26`, and IPv6/IPv4 lookup-strategy fixes (note: Hickory is opt-in, not default).
+- **Keep-Alive Pool Cap:** Share **one** `reqwest::Client` across the application (async defaults have NO request timeout and `pool_idle_timeout = 90s`). Always configure `connect_timeout`, `read_timeout`, `timeout`, `pool_max_idle_per_host`, and set `pool_idle_timeout` strictly **below** upstream nginx/ALB keepalive (`50s–55s`) to mitigate `hyper::Error(IncompleteMessage)` stale-socket races.
 
 Never call unbounded `.bytes().await` or `.text().await` on untrusted responses — stream via `response.bytes_stream()`, inspect `content_length()` as an early reject hint, count actual yielded bytes against `max_bytes`, and spill large downloads to per-job temp files.
 

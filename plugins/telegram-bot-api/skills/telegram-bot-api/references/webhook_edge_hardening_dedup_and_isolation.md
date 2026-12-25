@@ -65,19 +65,19 @@ Execute these four cheap gates **in exact order** before touching any database o
 1. **Stage 1 — Constant-Time Secret Verification:** Compare `X-Telegram-Bot-Api-Secret-Token` using `subtle::ConstantTimeEq` / `subtle.ConstantTimeCompare` / `hmac.compare_digest` **before** parsing JSON. Return `401 Unauthorized` on mismatch.
 2. **Stage 2 — Unpoisoned Negative Token-Hash Cache:** Check `NEGATIVE_TOKEN_HASH_CACHE` (`60s` TTL, `1,000` entry cap) for unknown/deleted `/webhook/{sha256_token}` paths → return `200 OK` immediately with zero DB load.
    - **Rule:** Clear the negative entry immediately on bot registration (`register_bot_token_hash`), and **NEVER** insert into the negative cache when a DB lookup fails with a transient error!
-3. **Stage 3 — Message Age Gate (Exempting Interactive Updates):**
-   - Extract `date` / `edit_date` from non-interactive updates (`message`, `edited_message`, `channel_post`, `message_reaction`, `chat_join_request`, `chat_member`).
+3. **Stage 3 — Message Age Gate (Exempting Interactive, Payment & Membership Updates):**
+   - Extract `date` / `edit_date` from regular chat updates (`message`, `edited_message`, `channel_post`, `message_reaction`, `chat_join_request`).
    - Drop updates older than `WEBHOOK_MAX_MESSAGE_AGE_SECS` (`60s`) to prevent restart backlog stampedes.
-   - **CRITICAL EXEMPTION:** **NEVER** apply the message age gate to `callback_query`, `inline_query`, `chosen_inline_result`, `pre_checkout_query`, or `widget_query` — they are live user interactions and `callback_query.message.date` is the original message's creation date (which may be weeks old!).
+   - **CRITICAL EXEMPTION:** **NEVER** apply the message age gate to `callback_query`, `inline_query`, `chosen_inline_result`, `pre_checkout_query`, `chat_member`, `my_chat_member`, or `widget_query` — callbacks/payments are live user interactions (`callback_query.message.date` is the original message creation timestamp, which may be weeks old!), and `chat_member`/`my_chat_member` maintain authoritative membership and bot-admin state.
 4. **Stage 4 — Post-Activation Watermark (`upd_date < activation_ts`):**
    - Record `activation_ts` whenever a tenant or scope transitions from stopped → active.
    - Drop any incoming non-interactive update whose `upd_date < activation_ts` so re-enabling a suspended bot never replays hours of queued spam.
 
 ### 2.1 Dual-Lane `ResourceGovernor` Semaphores
 
-Never mix interactive clicks and bulk group chatter in a single concurrency semaphore:
+Never mix interactive clicks, payments, or live membership state updates behind bulk group chatter in a single concurrency semaphore:
 - `update_processing`: `(cpus * 128).clamp(512, 2048)` permits for regular chat messages, media, and moderation.
-- `interactive_processing`: dedicated `256–512` permits exclusively for `callback_query`, `inline_query`, and `chosen_inline_result` so inline button clicks remain snappy even during massive group raid bursts!
+- `interactive_processing`: dedicated `256–512` permits exclusively for `callback_query`, `inline_query`, `chosen_inline_result`, `pre_checkout_query`, `chat_member`, `my_chat_member`, and `widget_query` so button clicks, checkout handshakes, and real-time force-sub updates remain instant even during massive group raid bursts!
 
 ### 2.2 Idempotent Webhook Registry Hash & Parallel Command Scope Setup
 
@@ -137,3 +137,20 @@ Every multi-tenant host (supporting multiple isolated scopes/resellers/sub-bots 
 - **Prepared Multi-Tenant Mini App `initData` Verification:** Parse URL-decoding, `auth_date` (`|now - auth_date| <= 86400`), `user` JSON, and sorted `data_check_string` **once** into `PreparedInitData`, then run raw constant-time HMAC-SHA256 (`HMAC_SHA256("WebAppData", bot_token)`) across candidate tokens. Cache verified results keyed by `sha256(init_data)` for `min(300s, auth_date + 86400 - now)` in a bounded `8,192`-entry map.
 - **Bot-Scoped Self-Healing Media `file_id` Cache:** Telegram `file_id`s are **strictly per-bot** — always prefix cache keys with `{bot_numeric_id}:{source_channel}:{msg_id}` (bounded `2,048` entries). If sending with a cached `file_id` fails, evict the stale key, retry once using the source URL/file, and store the newly returned `file_id`.
 - **Safe Non-Regex `<tg-emoji>` Fallback Stripper:** When downgrading custom emoji HTML for bots without Premium emoji privileges, strip `<tg-emoji ...>inner</tg-emoji>` to `inner` in a single linear `O(N)` scan (`find("<tg-emoji")` → `find('>')` → `find("</tg-emoji>")`) with zero regex DoS risk, while keeping all other HTML tags and button `style` intact.
+
+### 4.4 Real-Time Force-Subscription Race Protection (`getChatMember` + `chat_member`)
+
+Force-subscription gates combining live `getChatMember` probes with real-time `chat_member` webhook events suffer two subtle production failure modes unless explicitly guarded:
+
+1. **Out-of-Order Probe Overwrite Race:**
+   - At `t = 0 ms`, an HTTP `getChatMember` probe starts while the user has not joined yet.
+   - At `t = 35 ms`, the user joins the channel and Telegram pushes a live `chat_member` webhook event (`joined = true`, `updated_at = 35 ms`).
+   - At `t = 80 ms`, the older HTTP `getChatMember` response returns `NotSubscribed` (`left`) — blindly writing it to the live cache would overwrite the newer `joined = true` state!
+   - **Mandatory Fix:** Capture `let probe_started_at = Instant::now();` **before** dispatching the HTTP request and write via `record_channel_member_event_if_newer(..., probe_started_at)` (`if existing.updated_at > observed_at { return; }`).
+2. **Repeated Probing of Broken/Unprivileged Channels (`ChannelInaccessible`):**
+   - `getChatMember` only works reliably for other users when the bot is an administrator in the target channel. If a channel returns `member list is inaccessible`, `chat not found`, `bot was kicked`, or `not enough rights`, hammering `getChatMember` on every group message floods logs and wastes sockets.
+   - **Mandatory Fix:** Maintain a bounded `60s` negative cache `INACCESSIBLE_CHANNELS` (`(token_hash, api_chat) -> Instant`, max `512` entries) that short-circuits to `ChannelInaccessible` with zero HTTP calls, and **immediately clear** the entry when any live `chat_member` event arrives for that channel (e.g., right after the owner promotes the bot to admin!).
+3. **Exact `restricted` Member Semantics & Single-Flight:**
+   - Treat `creator`, `administrator`, `member`, and (`restricted && is_member == true`) as subscribed; never rely on status string alone for `restricted`.
+   - Coalesce concurrent `getChatMember` lookups for the same `(token_hash, channel, user_id)` behind a single-flight `watch::channel` leader so simultaneous messages from the same user fire only **1** HTTP call.
+   - Never cache HTTP `429` or transport errors as `NotSubscribed` — distinguish confirmed non-membership from transient unknown state.

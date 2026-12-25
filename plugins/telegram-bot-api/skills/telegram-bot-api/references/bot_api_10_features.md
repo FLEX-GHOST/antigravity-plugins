@@ -78,6 +78,16 @@ Bot API 10.0 significantly overhauled the polls architecture:
 
 ### 4.3 Single-Option Polls:
 - The minimum number of options was decreased from 2 to **1** (allowing single-action confirmation polls and petition buttons).
+- **Bot API 9.6 Quiz Breaking Change (`correct_option_ids`):** `sendPoll` and `Poll` replaced singular `correct_option_id` with array `correct_option_ids`.
+
+## 4.4 Ephemeral Messages & Mini App Origin Protection (Bot API 10.2–10.5)
+
+- **Mini App Same-Origin Enforcement (Bot API 10.2, active July 20, 2026):** Telegram switched on origin protection for all Mini Apps on **20 July 2026** — WebApp bridge methods invoked from a different origin fail unless the bot owner explicitly opts out in the `@BotFather` Mini App.
+- **Unified `ephemeral_message_parameters` (Bot API 10.3 → 10.4 → 10.5):**
+  - Replaced legacy top-level `receiver_user_id` and `callback_query_id` parameters across 13+ send methods (`sendMessage`, `sendRichMessage`, `sendPhoto`, `sendVideo`, etc.).
+  - **Bot API 10.4 (Nov 9, 2026):** Bots can send an ephemeral reply to a `callback_query` in any chat (except channel direct-messages chats) by specifying `ephemeral_message_parameters.callback_query_id` **without** `receiver_user_id` (and `chat_id` becomes optional). Must be sent within **15 seconds** of the callback query.
+  - **Bot API 10.5 (Nov 22, 2026):** Added `deleteEphemeralMessage` and `t.me/botinvite/<bot_username>` (allowing bot owners to invite up to 10 users at once to private chats with the bot, tracked via `WriteAccessAllowed.inviter`).
+  - **Delivery Guarantee Warning (Official Docs):** Telegram explicitly warns *"It is not guaranteed that the ephemeral message will be received, especially if the user is offline."* Use ephemeral messages for transient per-user feedback, NOT for mission-critical durable audit logs or persistent admin panels.
 
 ---
 

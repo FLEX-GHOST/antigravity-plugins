@@ -88,8 +88,16 @@ Methods for modifying group metadata, avatars, and pinned messages:
 ### 4.2 Restricting Permissions (`restrictChatMember`)
 
 Applies granular permissions via `ChatPermissions`:
-- `can_send_messages`, `can_send_audios`, `can_send_documents`, `can_send_photos`, `can_send_videos`, `can_send_video_notes`, `can_send_voice_notes`, `can_send_polls`, `can_send_other_messages` *(includes HTML widgets since Bot API 10.4)*, `can_add_web_page_previews`, `can_change_info`, `can_invite_users`, `can_pin_messages`, `can_manage_topics`.
+- `can_send_messages`, `can_send_audios`, `can_send_documents`, `can_send_photos`, `can_send_videos`, `can_send_video_notes`, `can_send_voice_notes`, `can_send_polls`, `can_send_other_messages` *(includes HTML widgets since Bot API 10.4)*, `can_add_web_page_previews`, `can_react_to_messages` *(Bot API 10.0)*, `can_change_info`, `can_invite_users`, `can_pin_messages`, `can_manage_topics`.
 - **`use_independent_chat_permissions: true`**: Evaluates individual granular media permissions (`can_send_photos`, `can_send_videos`) independently rather than falling back to the broad `can_send_messages` gatekeeper.
+
+### 4.2.1 Chat Reaction Boundaries (`400 BOT_METHOD_INVALID` vs Bot API 10.0)
+
+- **Do NOT invoke MTProto `messages.setChatAvailableReactions` from bot accounts:** Verified against official `core.telegram.org/api/errors.json` and `tdlib/telegram-bot-api#817`, `messages.setChatAvailableReactions` is **permanently prohibited for bots** and always fails with `400 BOT_METHOD_INVALID: The specified method cannot be used by bots` regardless of administrator rights. Chat-wide allowed reaction lists must be configured by a regular human chat administrator.
+- **Supported Bot API Reaction Controls (Bot API 10.0+):**
+  - `ChatPermissions.can_react_to_messages`: Restrict or grant member reaction privileges via `setChatPermissions` / `restrictChatMember`.
+  - `deleteAllMessageReactions(chat_id, message_id)` & `deleteMessageReaction(chat_id, message_id, user_id)`: Remove reactions on specific messages.
+  - `setMessageReaction`: Set the bot's own reaction on a message (not chat-wide reaction settings).
 
 ### 4.3 Administrator Promotion (`promoteChatMember`)
 Promotes a member and configures any of the 18 granular privileges (`can_manage_chat`, `can_post_messages`, `can_edit_messages`, `can_delete_messages`, `can_manage_video_chats`, `can_restrict_members`, `can_promote_members`, `can_change_info`, `can_invite_users`, `can_post_stories`, `can_edit_stories`, `can_delete_stories`, `can_pin_messages`, `can_manage_topics`, `can_manage_bots`).

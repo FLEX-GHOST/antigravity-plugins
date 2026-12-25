@@ -26,13 +26,18 @@ pub fn attach_parent_trace(span: &tracing::Span, carrier: &HashMap<String, Strin
 }
 ```
 
-## 2. Production `tracing` + `opentelemetry-otlp` Rules
+## 2. Production `tracing` + `opentelemetry-otlp` Rules & Version Pairing (Dec 2026)
 
-1. **Always `#[tracing::instrument(skip_all, fields(...))]`** — bare `#[instrument]` leaks tokens, cookies, passwords, and multi-megabyte buffers into spans!
-2. **Preserve `WorkerGuard` AND Flush TracerProvider on Shutdown:**
+1. **Exact Version Pairing Trap (NEVER assume matching minor numbers!):**
+   Per official `tracing-opentelemetry` release notes (Dec 2026):
+   - `tracing-opentelemetry 0.34.0` ↔ **`opentelemetry 0.33.1`** (latest verified Dec 2026!)
+   - `tracing-opentelemetry 0.32.x` ↔ `opentelemetry 0.31.x` (breaking: renamed `otel.status_message` → **`otel.status_description`**, removed `metrics_gauge_unstable`, changed context activation)
+   - `tracing-opentelemetry 0.31.x` ↔ `opentelemetry 0.30.x`
+2. **Always `#[tracing::instrument(skip_all, fields(...))]`** — bare `#[instrument]` leaks tokens, cookies, passwords, and multi-megabyte buffers into spans!
+3. **Preserve `WorkerGuard` AND Flush TracerProvider on Shutdown:**
    - Bind `tracing_appender::non_blocking`'s guard to `let _log_guard = guard;` for the entire lifetime of `main()`.
    - During Stage 4 of graceful shutdown (after HTTP/workers drain), call `tracer_provider.shutdown()?` before exiting so the final batch of spans exports cleanly.
-3. **Structured Output:** Emit JSON (`tracing_subscriber::fmt::layer().json()`) in containers or `tracing_journald::layer()` under systemd; disable regex in untrusted `EnvFilter` (`with_regex(false)`).
+4. **Structured Output:** Emit JSON (`tracing_subscriber::fmt::layer().json()`) in containers or `tracing_journald::layer()` under systemd; disable regex in untrusted `EnvFilter` (`with_regex(false)`).
 
 ## 3. RED / USE Metrics With Strict Label Cardinality (`metrics` + Prometheus)
 

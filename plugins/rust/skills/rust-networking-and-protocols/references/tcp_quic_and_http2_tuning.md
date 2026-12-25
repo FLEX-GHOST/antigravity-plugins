@@ -51,9 +51,17 @@ let codec = LengthDelimitedCodec::builder()
 let framed = Framed::new(tcp_stream, codec);
 ```
 
-## 3. HTTP/2 Production Tuning (Hyper / Reqwest / Tonic)
+## 3. HTTP/1.1 Keep-Alive Pools & HTTP/2 Production Tuning (Hyper / Reqwest / Tonic)
 
-- **Keepalive Pings:** Enable `http2_keep_alive_interval(Some(Duration::from_secs(30)))` + `http2_keep_alive_timeout(Duration::from_secs(10))` + `http2_keep_alive_while_idle(true)` so intermediaries don't silently sever idle pooled HTTP/2 sockets.
+### 3.1 HTTP/1.1 `pool_idle_timeout` vs Server Keep-Alive Race (`hyperium/hyper#2136`)
+
+`reqwest`'s default `pool_idle_timeout` is **90 seconds**, whereas common reverse proxies and load balancers close idle HTTP/1.1 connections earlier (AWS ALB: `60s`, nginx default: `65s–75s`). When `pool_idle_timeout >= server_keepalive_timeout`, `hyper` can reuse a pooled socket at the exact instant the upstream sends `FIN`, failing requests with `hyper::Error(IncompleteMessage): connection closed before message completed`:
+- **Mitigation:** Set `pool_idle_timeout` strictly **below** the upstream server/LB idle timeout (e.g., `Duration::from_secs(50)` or `55s` behind nginx/ALB; keep `tcp_keepalive(Duration::from_secs(15))`).
+- **Retry Discipline:** Only retry idempotent `GET`/idempotency-key requests on `IncompleteMessage`; never blindly replay non-idempotent writes (`POST /sendMessage` or payment mutations) without verifying server state.
+
+### 3.2 HTTP/2 Production Tuning
+
+- **Keepalive Pings:** Enable `http2_keep_alive_interval(Some(Duration::from_secs(30)))` + `http2_keep_alive_timeout(Duration::from_secs(10))` + `http2_keep_alive_while_idle(true)` so intermediaries don't silently sever idle pooled HTTP/2 sockets. **Critical:** `http2_keep_alive_while_idle(true)` defaults to `false` and is a **silent no-op** unless `http2_keep_alive_interval` is also set!
 - **Flow-Control Windows:** Use Hyper's `http2_adaptive_window(true)` for variable-RTT internet traffic, or explicit fixed windows (e.g., `initial_stream_window_size = 2–16 MiB`, `initial_connection_window_size = 4–32 MiB`) on high-bandwidth internal links (BDP = Bandwidth $\times$ RTT).
 - **Rapid-Reset DoS Hardening (CVE-2023-44487):** Always cap `http2_max_concurrent_streams` (e.g., `100`–`256`), `http2_max_header_list_size` (`16 KiB`), and `http2_max_pending_accept_reset_streams` (`<= 50`) on public HTTP/2 listeners.
 

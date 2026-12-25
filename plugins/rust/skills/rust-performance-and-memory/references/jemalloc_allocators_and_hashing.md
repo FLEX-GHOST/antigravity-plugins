@@ -1,8 +1,8 @@
-# Allocator Hygiene (`tikv-jemallocator`), `Allocator` API & Fast Hashing
+# Allocator Hygiene (`tikv-jemallocator 0.8.0` / `jemalloc 5.4.0`), Core `Allocator` API & Fast Hashing
 
-## 1. `tikv-jemallocator` Production Tuning (Linux x86_64 & ARM64)
+## 1. `tikv-jemallocator 0.8.0` Production Tuning (Linux x86_64 & ARM64)
 
-Long-running multi-threaded Tokio services using glibc `malloc` often retain fragmented arenas and never return freed RSS pages promptly to the OS. Register `tikv-jemallocator` after bounding queues, caches, and worker pools:
+Long-running multi-threaded Tokio services using glibc `malloc` often retain fragmented arenas and never return freed RSS pages promptly to the OS. `tikv-jemallocator 0.8.0` bundles **`jemalloc 5.4.0`** (paired with `jemalloc_pprof 0.10.0` for sampled live profiling — never enable per-allocation profiling in production and always secure the profiling endpoint!). Register `tikv-jemallocator` after bounding queues, caches, and worker pools:
 
 ```rust
 #[cfg(not(target_env = "msvc"))]

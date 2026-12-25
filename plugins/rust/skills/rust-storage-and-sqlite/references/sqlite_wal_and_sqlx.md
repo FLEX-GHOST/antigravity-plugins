@@ -1,14 +1,12 @@
-# SQLite WAL Production Contract (`sqlx` & `rusqlite`)
+# SQLite `3.55.0` WAL Production Contract (`sqlx 0.9.1`, `rusqlite 0.44.0` & `libsql 0.10.0`)
 
 ## 1. Linked SQLite Version Check at Startup
 
-SQLite versions `3.7.0` through `3.51.2` contained a subtle WAL-reset corruption bug under specific interrupted checkpoint conditions, and `3.52.0` was withdrawn upstream.
-
-At service startup, always log and verify:
+SQLite versions `3.7.0` through `3.51.2` contained a subtle WAL-reset corruption bug under specific interrupted checkpoint conditions, and `3.52.0` was withdrawn upstream. As of December 2026, `rusqlite 0.44.0` bundles **SQLite `3.55.0`** (with `sqlx 0.9.1` and `libsql 0.10.0` as current stable bindings). Always log and verify at startup (never assume dynamically linked system SQLite matches wrapper versions):
 ```sql
 SELECT sqlite_version();
 ```
-Ensure linked/bundled SQLite is **`>= 3.51.3`** (or patched LTS `3.44.6` / `3.50.7`, never withdrawn `3.52.0`). Prefer `rusqlite` `bundled` or `sqlx` linking an audited SQLite build.
+Ensure linked/bundled SQLite is **`>= 3.51.3`** (never withdrawn `3.52.0`).
 
 ## 2. Mandatory Per-Connection PRAGMAs
 
@@ -44,11 +42,16 @@ tx.commit().await?;
 ```
 In `rusqlite`, use `conn.transaction_with_behavior(TransactionBehavior::Immediate)?`.
 
-## 4. Preventing WAL Starvation & Clean Shutdown
+## 4. Preventing WAL Starvation, Planner Optimization (`PRAGMA optimize`) & Memory Bounds
 
-1. **Drop Read Transactions & Streams Immediately:** A long-lived open read transaction or unconsumed `sqlx::query(...).fetch(...)` stream pins the WAL snapshot, blocking checkpoints until the `-wal` file fills the disk!
-2. **Never Manually Delete `-wal` or `-shm` Files:** Deleting `-wal` destroys uncommitted/uncheckpointed transactions and corrupts the database.
-3. **Graceful Shutdown Checkpoint:** After all request handlers and workers have drained (Stage 4 of shutdown):
+1. **Drop Read Transactions & Streams Immediately:** A long-lived open read transaction or continuously overlapping readers pin the WAL snapshot and cause **checkpoint starvation** (auto-checkpoint triggers at `1,000` pages, but cannot reset the WAL until readers release; `PASSIVE`, `FULL`, `RESTART`, and `TRUNCATE` have distinct blocking/reset semantics!).
+2. **Planner Optimization (`PRAGMA optimize` — official SQLite docs):** `PRAGMA optimize` is **NOT** a checkpoint or compaction command. Run **`PRAGMA optimize=0x10002`** once on opening long-lived connections, and run `PRAGMA optimize` periodically (e.g., daily / after schema migrations) or right before closing short-lived connections.
+3. **Low-RAM Bounds (`LOOKASIDE`, `mmap_size`, `soft_heap_limit`):**
+   - `SQLITE_CONFIG_LOOKASIDE` is a process-global startup default (set before opening DBs), whereas `SQLITE_DBCONFIG_LOOKASIDE` configures an individual connection — neither is a hot-swappable per-request PRAGMA.
+   - `PRAGMA mmap_size = 0` disables memory-mapped I/O (changing it may not take effect while mappings are active).
+   - `sqlite3_soft_heap_limit64` is a **soft** SQLite page-cache hint, **not** a hard process-RSS cap and does not bound Rust heap allocations.
+4. **Never Manually Delete `-wal` or `-shm` Files:** Deleting `-wal` destroys uncommitted/uncheckpointed transactions and corrupts the database.
+5. **Graceful Shutdown Checkpoint:** After all request handlers and workers have drained (Stage 4 of shutdown):
    ```rust
    let (busy, log, checkpointed): (i64, i64, i64) =
        sqlx::query_as("PRAGMA wal_checkpoint(TRUNCATE)")

@@ -386,7 +386,7 @@ def audit_file(path: Path, root: Path) -> list[Finding]:
                 findings.append(Finding(
                     "TG-033", "WARN", rel, idx,
                     "Callback `editMessage*` without panel edit coalescing or benign `message is not modified` handling.",
-                    "Route callback panel edits through a single-flight coalesced edit slot (25ms window + revision guard) and silence `message is not modified`."
+                    "Route callback panel edits through a 0ms single-flight coalesced edit slot with `PANEL_LAST_HASH` dedup and silence `message is not modified`."
                 ))
 
         # TG-035: setWebhook called inside a multi-bot startup loop without registry hash check
@@ -398,14 +398,14 @@ def audit_file(path: Path, root: Path) -> list[Finding]:
                     "Compute `sha256(url|secret|token_hash|version)` and skip `setWebhook` whenever the persisted hash matches."
                 ))
 
-        # TG-036: Webhook message age gate without exempting interactive updates nearby
+        # TG-036: Webhook message age gate without exempting interactive/payment/membership updates nearby
         if re.search(r"\b(?:age_secs\b\s*>|max_message_age\b)", low) and "webhook" in lower_raw:
-            age_win = "\n".join(lines[max(0, idx - 12):min(len(lines), idx + 4)]).lower()
+            age_win = "\n".join(lines[max(0, idx - 14):min(len(lines), idx + 4)]).lower()
             if not any(k in age_win for k in ("callback_query", "inline_query", "is_interactive")):
                 findings.append(Finding(
                     "TG-036", "WARN", rel, idx,
                     "Webhook message age gate drops updates without exempting interactive updates (`callback_query` / `inline_query`).",
-                    "Exempt `callback_query`, `inline_query`, `chosen_inline_result`, `pre_checkout_query`, and `widget_query` from message age drops."
+                    "Exempt `callback_query`, `inline_query`, `chosen_inline_result`, `pre_checkout_query`, `chat_member`, `my_chat_member`, and `widget_query` from message age drops."
                 ))
 
         # TG-037: Logging raw HTTP client error inside Bot API call without token redaction
@@ -489,11 +489,76 @@ def audit_file(path: Path, root: Path) -> list[Finding]:
                     "In `--local` mode `getFile` returns an absolute filesystem path; branch on `file_path.starts_with('/')` and read via contained `cap-std`/`os.Root`."
                 ))
 
+        # Exa-verified v12.0.0 rules (TG-046..TG-052)
+        # TG-046: Bot invoking MTProto messages.setChatAvailableReactions (guaranteed 400 BOT_METHOD_INVALID)
+        if ("setchatavailablereactions" in low or "set_chat_available_reactions" in low) and not low.lstrip().startswith(("//", "#", "*")):
+            findings.append(Finding(
+                "TG-046", "ERROR", rel, idx,
+                "Bot invoking `setChatAvailableReactions` always fails with `400 BOT_METHOD_INVALID` (`tdlib/telegram-bot-api#817`).",
+                "Remove `setChatAvailableReactions` from bot code; use Bot API 10.0 `ChatPermissions.can_react_to_messages`, `deleteAllMessageReactions`, or `deleteMessageReaction`."
+            ))
+
+        # TG-047: HTTP/1.1 Telegram Bot API client with pool_idle_timeout >= 65s (nginx keepalive race)
+        if "pool_idle_timeout" in low and any(k in lower_raw for k in ("api.telegram.org", "telegram_api_url", "botapi")):
+            m_idle = re.search(r"from_secs\s*\(\s*(\d+)\s*\)", low)
+            if m_idle and int(m_idle.group(1)) >= 65 and "http1_only" in lower_raw:
+                findings.append(Finding(
+                    "TG-047", "WARN", rel, idx,
+                    f"HTTP/1.1 Telegram client `pool_idle_timeout({m_idle.group(1)}s)` exceeds `api.telegram.org` `nginx` keepalive (`65–75s`, `hyper#2136`).",
+                    "Set `pool_idle_timeout(Duration::from_secs(55))` (strictly `< 60s`) for cloud `api.telegram.org` to prevent `IncompleteMessage` stale-socket races."
+                ))
+
+        # TG-048: Pushing synthetic GCRA TAT by `deadline + burst` on 429 (causes 90s self-inflicted blackouts)
+        if re.search(r"min_tat\s*=\s*deadline\s*\+\s*.*burst", low) or ("chat_gcra_tat" in low and "normal_burst" in low):
+            findings.append(Finding(
+                "TG-048", "WARN", rel, idx,
+                "Inflating local `chat_gcra_tat` by `deadline + burst` on `429` turns a short FloodWait into a 90s self-inflicted blackout.",
+                "Honor ONLY Telegram's real per-chat `retry_after` deadline (`CHAT_FLOOD_UNTIL`) for interactive chats; reserve proactive GCRA strictly for mass broadcasts."
+            ))
+
+        # TG-049: Webhook age gate exempting callbacks but forgetting pre_checkout_query / chat_member / my_chat_member
+        if "is_interactive" in low and "callback_query" in low_win and "webhook" in lower_raw:
+            gate_win = "\n".join(lines[max(0, idx - 2):min(len(lines), idx + 8)]).lower()
+            if "callback_query" in gate_win and not any(k in gate_win for k in ("pre_checkout_query", "chat_member")):
+                findings.append(Finding(
+                    "TG-049", "WARN", rel, idx,
+                    "Webhook interactive age-gate exemption misses `pre_checkout_query`, `chat_member`, or `my_chat_member`.",
+                    "Exempt `pre_checkout_query`, `chat_member`, and `my_chat_member` alongside `callback_query` so payments and live membership events are never dropped."
+                ))
+
+        # TG-050: Live force-sub getChatMember updating membership cache without probe_started_at monotonic check
+        if "getchatmember" in low and "record_channel_member_event(" in "\n".join(lines[idx - 1:min(len(lines), idx + 45)]).lower():
+            probe_win = "\n".join(lines[max(0, idx - 10):min(len(lines), idx + 45)]).lower()
+            if "probe_started" not in probe_win and "if_newer" not in probe_win and "observed_at" not in probe_win:
+                findings.append(Finding(
+                    "TG-050", "WARN", rel, idx,
+                    "`getChatMember` probe overwrites live membership cache without monotonic `probe_started_at` guard.",
+                    "Record `probe_started_at` before sending `getChatMember` and skip cache writes if a newer `chat_member` webhook event already arrived."
+                ))
+
+        # TG-051: Sequential editMessage* awaited BEFORE answerCallbackQuery inside callback handler (#636)
+        if any(k in low for k in ("editmessagetext", "editmessagereplymarkup")) and ".await" in low and "callback" in lower_raw:
+            after_win = "\n".join(lines[idx:min(len(lines), idx + 8)]).lower()
+            if "answercallbackquery" in after_win and "join!" not in "\n".join(lines[max(0, idx - 5):min(len(lines), idx + 8)]).lower():
+                findings.append(Finding(
+                    "TG-051", "WARN", rel, idx,
+                    "`answerCallbackQuery` awaited sequentially AFTER `editMessage*` (blocks Telegram from delivering user's next click — `tdlib/telegram-bot-api#636`).",
+                    "Run `answerCallbackQuery` concurrently (`tokio::join!`) or BEFORE editing the message."
+                ))
+
+        # TG-052: Bot API 10.5 setMySettings(callback_query_mode) used without handling inline_message_id on CallbackQuery
+        if "callback_query_mode" in low and "inline_message_id" not in lower_raw:
+            findings.append(Finding(
+                "TG-052", "WARN", rel, idx,
+                "Bot API 10.5 `callback_query_mode` configured without handling `CallbackQuery.inline_message_id`.",
+                "When `callback_query_mode` is `\"auto\"` or `\"inline\"`, bot-sent button callbacks may carry `inline_message_id` instead of `message`."
+            ))
+
     return findings
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(description="45-rule offline static auditor for Telegram Bot API codebases (Rust/Go/Python/TS/Nginx).")
+    parser = argparse.ArgumentParser(description="52-rule offline static auditor for Telegram Bot API codebases (Rust/Go/Python/TS/Nginx).")
     parser.add_argument("path", nargs="?", default=".", help="Path to Telegram bot project")
     parser.add_argument("--strict", action="store_true", help="Exit non-zero on WARN as well as ERROR")
     parser.add_argument("--json", action="store_true", help="Emit JSON report")

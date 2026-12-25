@@ -4,15 +4,13 @@ Exa-verified 2025–2026 Linux production hardening standard for Rust daemons, A
 
 ---
 
-## 1. Post-Quantum Hybrid TLS 1.3 (`rustls 0.23.27+` + `aws-lc-rs`)
+## 1. Post-Quantum Hybrid TLS 1.3 (`rustls 0.23.49` + `aws-lc-rs`)
 
-Per `docs.rs/rustls` and `pqshift` verification:
-- **`rustls 0.23.27+` with `aws-lc-rs`** (the default provider) negotiates hybrid post-quantum key exchange **`X25519MLKEM768` by default and first** in `DEFAULT_KX_GROUPS`:
-  - `DEFAULT_KX_GROUPS`: `X25519MLKEM768`, `SECP384R1`, `X25519`, `SECP256R1`
-  - `ALL_KX_GROUPS`: adds `SECP256R1MLKEM768`, `MLKEM768`, `MLKEM1024`
+Per `docs.rs/rustls` (`0.23.48` / `0.23.49`, Dec 11, 2026):
+- **`rustls 0.23.49` with `aws-lc-rs`** (the default provider) prefers hybrid post-quantum **`X25519MLKEM768`** by default, sends **both `X25519MLKEM768` and `SECP384R1`** as default client key shares, and adds non-default `SECP384R1MLKEM1024`.
 - **`ring` provider limitation:** Using `ring` does **NOT** include ML-KEM post-quantum key exchange; choose `aws-lc-rs` for PQ TLS 1.3 and FIPS 140-3 readiness.
-- **Obsolete feature flag:** `rustls`'s `prefer-post-quantum` Cargo feature is now obsolete (no-op) because `X25519MLKEM768` is already preferred by default under `aws-lc-rs`.
-- **Startup invariant:** Explicitly install and assert the provider once at startup — NEVER discard the `Result` silently with `let _ = ...`:
+- **Obsolete feature flag & deprecated builders:** `prefer-post-quantum` is obsolete; `0.23.49` also deprecates implicit-provider `ClientConfig::builder()`/`ServerConfig::builder()` in favor of explicit **`builder_with_provider(...)`**.
+- **Startup invariant:** Prefer explicit `builder_with_provider(...)`, and if calling `install_default()`, never silently discard `Err` with `let _ = ...`:
   ```rust
   rustls::crypto::aws_lc_rs::default_provider()
       .install_default()
@@ -25,9 +23,11 @@ Per `docs.rs/rustls` and `pqshift` verification:
 
 ---
 
-## 2. In-Process Linux Sandboxing with `landlock` (Defense-in-Depth)
+## 2. In-Process Linux Sandboxing with `landlock` (ABI `1–12` Negotiation)
 
-Linux **Landlock LSM** (kernel `>= 5.13`) lets an unprivileged Rust daemon permanently restrict its own filesystem (and on newer ABIs, TCP bind/connect & IPC scope) rights at runtime — neutralizing arbitrary file-read/write exploits even inside a compromised handler.
+Linux **Landlock LSM** (`docs.kernel.org/userspace-api/landlock.html`, ABI **v1–v12**) lets an unprivileged Rust daemon permanently restrict its own filesystem, networking, and IPC rights at runtime — neutralizing arbitrary file/network exploits even inside a compromised handler:
+- **Kernel ABI Progression:** v1 basic FS, v2 `REFER`, v3 `TRUNCATE`, v4 TCP bind/connect, v5 device `ioctl`, v6 abstract UNIX socket & signal scopes, v7 logging controls, v8 thread sync, v9 pathname UNIX sockets, v10 UDP, v11 integrated `no-new-privileges`, v12 capability/namespace restrictions.
+- **Mandatory Kernel Negotiation:** Always query `LANDLOCK_CREATE_RULESET_VERSION` (via `rust-landlock`'s `CompatLevel` negotiation), mask unsupported rights on older distro kernels, and explicitly decide (`HardRequirement` vs `BestEffort`) whether degraded enforcement is acceptable — never assume host kernels support ABI 12!
 
 ### 2.1 Production `landlock` Ruleset Pattern (`landlock.io/rust-landlock`)
 
