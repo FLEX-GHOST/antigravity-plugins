@@ -27,6 +27,7 @@ static GLOBAL: tikv_jemallocator::Jemalloc = tikv_jemallocator::Jemalloc;
    ```bash
    AARCH64_UNKNOWN_LINUX_GNU_JEMALLOC_SYS_WITH_LG_PAGE=16 cargo build --release --locked
    ```
+5. **Off-Worker Periodic Arena Purge in Multi-Tenant Daemons:** After clearing tenant caches or evicting LRU entries, trigger jemalloc arena purge (`epoch`, `arena.4096.purge`/`decay`, `thread.tcache.flush`) and Linux glibc `malloc_trim(0)` strictly inside `tokio::task::spawn_blocking` — NEVER directly on Tokio async worker threads! For per-tenant structs, prefer `RwLock<AHashMap<K, V>>` + `OnceLock` over per-tenant `DashMap::new()` (`CPU*4` shard bloat). See [`multi_tenant_hyperscale_daemon_architecture.md`](../../rust-architecture-and-clean-code/references/multi_tenant_hyperscale_daemon_architecture.md).
 
 ## 2. Stabilized `std::alloc::Allocator` API (Rust 1.100+)
 

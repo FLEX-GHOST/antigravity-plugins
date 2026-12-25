@@ -26,7 +26,8 @@ pub async fn run_cpu_job(
 }
 ```
 
-- **Cooperative Yielding (`M-YIELD-POINTS`):** Tokio schedules in 128-tick cooperative budgets. In long CPU loops without I/O, periodically call `tokio::task::yield_now().await` so sibling tasks on the worker thread are not starved.
+- **Cooperative Yielding (`M-YIELD-POINTS`):** Tokio schedules in 128-tick cooperative budgets. In long CPU loops or multi-tenant sweepers without I/O, periodically call `tokio::task::yield_now().await` (e.g., every 8 tenants) so sibling tasks on the worker thread are not starved.
+- **Task-Local Scope Propagation Across `tokio::spawn`:** Spawned tasks do **NOT** inherit `tokio::task_local!` values! Always read task-locals with safe `.try_with()` (never panicking `.with()` in shared library helpers) and propagate explicitly via `TENANT_SCOPE.scope(scope, fut)` when spawning background work. See [`multi_tenant_hyperscale_daemon_architecture.md`](../../rust-architecture-and-clean-code/references/multi_tenant_hyperscale_daemon_architecture.md).
 
 ## 2. Subprocess Safety (`ffmpeg`, `yt-dlp`, CLI Workers)
 

@@ -1,6 +1,6 @@
 # Multi-Tenant 100K+ Bot Factory & Stateless Webhook Automation
 
-Authoritative architecture manual for hosting **thousands to 100,000+ independent Telegram bots** on a single Rust or Go infrastructure cluster with near-zero idle RAM, sub-5ms webhook ACK latency, noisy-neighbor isolation, and cryptographic security.
+Authoritative architecture manual for hosting **thousands to 100,000+ registered Telegram bots** on a single Rust, Go, Python, or Node.js cluster with a strictly bounded active working set, sub-5ms webhook ACK latency, noisy-neighbor isolation, and cryptographic security. For the full cross-language blueprint (0-RTT delete fast-path, AEAD token vault, inode-verified SQLite migrations, lease-pinned LRU working sets, and verified Rust/Go/Python/Node recipes), see [`bot_factory_architecture_blueprint.md`](bot_factory_architecture_blueprint.md).
 
 ---
 
@@ -34,12 +34,13 @@ Telegram DCs (149.154.160.0/20, 91.108.4.0/22)
 ```
 
 ### Core 100K-Scale Invariants
-1. **Zero-RAM Idle Tenants:** Inactive bots consume **0 bytes of heap RAM**. Store bot configurations, encrypted tokens, and feature flags in SQLite WAL (single node) or PostgreSQL (multi-node) fronted by a strictly bounded `moka` / LRU cache (`max_capacity`, `time_to_idle = 5m`).
-2. **One Global HTTP/2 Client Pool:** All 100,000 tenant bots talk to the exact same host (`https://api.telegram.org` or local `telegram-bot-api` cluster). Instantiate **ONE** shared `reqwest::Client` (Rust) or `*http.Client` with `http.Transport{MaxIdleConns: 10_000, MaxIdleConnsPerHost: 512, IdleConnTimeout: 90s}` (Go). Never create an HTTP client per bot or per update!
-3. **Opaque Path Identifiers (No Token Leaks in Access Logs):** Prefer `/webhook/{opaque_bot_slug}` (or HMAC-derived path ID) paired with `X-Telegram-Bot-Api-Secret-Token` rather than putting the raw `<id>:<secret>` bot token in the URL where Nginx access logs, APM traces, and reverse-proxy telemetry persist it in plaintext!
-4. **Noisy-Neighbor Isolation:**
-   - Every bot gets its own Redis cooldown key (`tg:cool:{bot_id}`) and per-bot GCRA token bucket (`tg:gcra:{bot_id}`).
-   - Enforce a **per-bot in-flight queue cap** (fair queuing / Deficit Round Robin): if one sub-bot gets hit with a 50,000-message spam burst, shed or throttle *only that bot's queue* without starving the other 99,999 bots!
+1. **Registered Tenants vs. Bounded Active Working Set:** Inactive bots consume **0 bytes of heap RAM** and **0 open DB file descriptors**. Store 100,000+ tenant configs and AEAD-encrypted tokens (`XChaCha20-Poly1305` / `AES-256-GCM`) on disk, while keeping a **strictly bounded, lease-pinned LRU active working set** in RAM derived dynamically from `MemAvailable` and `RLIMIT_NOFILE`.
+2. **One Global HTTP Client Pool (`<= 50–55s` Idle Timeout):** All tenant bots talk to the exact same host (`https://api.telegram.org` or local `telegram-bot-api` cluster). Instantiate **ONE** shared `reqwest::Client` (`pool_idle_timeout(50s)`), Go `*http.Client` (`IdleConnTimeout: 50 * time.Second`, `MaxIdleConns: 256`, `MaxIdleConnsPerHost: 64` — never leave `MaxIdleConnsPerHost` at `0`!), Python `aiohttp`/`httpx` (`keepalive_timeout=50.0`), or Node `undici` (`keepAliveTimeout: 50_000, keepAliveMaxTimeout: 50_000`). Keeping idle timeout `< 60s` prevents stale-socket races against `api.telegram.org` `nginx` keepalive (`65–75s`). Never create an HTTP client per bot or per update!
+3. **Domain-Separated Keyed HMAC Route Identifiers (No Token Leaks in Access Logs):** Derive webhook routes with a separate routing key (`HMAC_SHA256(K_route, "telegram-webhook-v1:" || token)`) instead of raw `<id>:<secret>` tokens or unkeyed SHA-256 in URLs where Nginx access logs and APM traces persist paths in plaintext — always paired with constant-time `X-Telegram-Bot-Api-Secret-Token` authentication!
+4. **Noisy-Neighbor Isolation & Heavy Work Offloading:**
+   - Every bot gets its own isolated reactive `429` cooldown map (`(bot_hash, bare_chat_id)`) for interactive chats, plus a per-bot GCRA token bucket (`tg:gcra:{bot_id}`) reserved strictly for outbound mass broadcasts.
+   - Offload heavy external media downloads, audio fingerprinting, or transcoding behind a `Semaphore`-bounded background task **explicitly propagating tenant scope** so webhook workers never stall.
+   - Enforce a **per-bot in-flight queue cap** (fair queuing / Deficit Round Robin): if one sub-bot gets hit with a 50,000-message spam burst, shed or throttle *only that bot's queue* without starving other tenants!
    - When Telegram returns `401 Unauthorized` (bot token revoked in `@BotFather`), automatically mark the tenant `status = 'revoked'` and stop dispatching queued jobs.
 
 ---

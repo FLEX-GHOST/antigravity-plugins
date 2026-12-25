@@ -1,7 +1,7 @@
 ---
 name: telegram-bot-api
-version: 12.0.0
-description: 'Production Telegram Bot API 7.x-10.5 (Nov 2026) & MTProto standard: zero-synthetic-cap reactive 429, 0ms panel coalescing, fast-ACK webhooks, force-sub race safety, low-RAM multi-tenant bots, Stars XTR, Local Bot API --local, Mini Apps Ed25519, and 52-rule tg_audit.py.'
+version: 13.0.0
+description: 'Production Telegram Bot API 7.x-10.5 (Nov 2026), MTProto & Multi-Tenant Bot Factory standard (Rust/Go/Python/TS): zero-synthetic-cap reactive 429, 0ms panel coalescing, 0-RTT fast-ACK webhooks, AEAD token vault, bounded SQLite-per-tenant working sets, force-sub race safety, Stars XTR, Local Bot API --local, Mini Apps Ed25519, and 62-rule tg_audit.py.'
 license: MIT
 ---
 # Telegram Bot API Universal Master Standard & Architecture Manual
@@ -10,9 +10,9 @@ This skill is the single source of truth for Telegram Bot API engineering, cover
 
 ---
 
-## 1. Quick Navigation: The 33 Dedicated Reference Manuals
+## 1. Quick Navigation: The 34 Dedicated Reference Manuals
 
-Exhaustive, production-grade documentation is organized across 33 specialized manuals in [`references/`](references/) plus a 52-rule offline CLI auditor in [`scripts/tg_audit.py`](scripts/tg_audit.py):
+Exhaustive, production-grade documentation is organized across 34 specialized manuals in [`references/`](references/) plus a 62-rule offline CLI auditor in [`scripts/tg_audit.py`](scripts/tg_audit.py):
 
 | Manual | Scope & Core Topics | Direct Link |
 | :--- | :--- | :--- |
@@ -49,8 +49,9 @@ Exhaustive, production-grade documentation is organized across 33 specialized ma
 | **31. Local Bot API Server Ops & Migration** | Exact `tdlib/telegram-bot-api` flags (`--local` 2 GB/`file://`, `--http-ip-address`, `--http-stat-port`, `--filter=rem/mod`, `--log-max-file-size`), absolute local `file_path` handling, cloud→local (`logOut`) & zero-loss local→local (`deleteWebhook`→`close`→move `<bot_id>/`) migrations, and disk hygiene. | [`local_bot_api_server_ops_and_migration.md`](references/local_bot_api_server_ops_and_migration.md) |
 | **32. Stars (`XTR`) Idempotent Payments** | Official `XTR` rules (`provider_token=""`, exact 1 `LabeledPrice`), 10-second `pre_checkout_query` `P0` SLA (never fulfill here!), atomic `UNIQUE(telegram_payment_charge_id)` fulfillment ledger, multi-use invoice replay defense, `refundStarPayment`, `editUserStarSubscription`, and 24h outage reconciliation. | [`stars_payments_idempotency_and_refund_architecture.md`](references/stars_payments_idempotency_and_refund_architecture.md) |
 | **33. Mini Apps Ed25519 Auth & Storage** | Official third-party zero-`bot_token` Ed25519 `signature` verification (`<bot_id>:WebAppData\n`, official prod/test pubkeys, unpadded base64url trap in Go & Rust), `DeviceStorage`, `SecureStorage`, `CloudStorage`, and banning `initDataUnsafe`. | [`mini_apps_ed25519_third_party_auth_and_storage.md`](references/mini_apps_ed25519_third_party_auth_and_storage.md) |
+| **34. Multi-Tenant Bot Factory Blueprint** | End-to-end first-shot multi-tenant Telegram Bot Factory manual for **Rust `1.101`, Go `1.26–1.27`, Python `3.13/3.14`, and TypeScript/Node `22/24`**: 4-level sovereign isolation, Linux/Nginx/Cloudflare scoped WAF + 0-RTT webhook delete fast-path, lease-pinned bounded SQLite working sets + inode-verified migrations, `XChaCha20-Poly1305` AEAD vault + keyed HMAC routing, MTProto receiver drop, rotating lock-free logger, live port probing, heavy work offloading, and dual stress verification. | [`bot_factory_architecture_blueprint.md`](references/bot_factory_architecture_blueprint.md) |
 
-### Built-In Offline CLI Auditor (`scripts/tg_audit.py` — 52 Rules)
+### Built-In Offline CLI Auditor (`scripts/tg_audit.py` — 62 Rules)
 ```bash
 python3 scripts/tg_audit.py /path/to/bot-repo --strict
 ```

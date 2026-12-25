@@ -1,8 +1,8 @@
 ---
 name: rust-production-core
-version: 5.0.0
+version: 5.5.0
 description: >-
-  Rust Edition 2024 & 1.85–1.101.0 (Dec 2026) core standard: SyncView, #[optimize], trim-paths, strict zero-panic lints, thiserror/anyhow, API guidelines, Cargo zero-bloat, plus rust_audit.py (62 rules) and rust_config_gen.py.
+  Rust Edition 2024 & 1.85–1.101.0 (Dec 2026) core standard: SyncView, #[optimize], trim-paths, strict zero-panic lints, thiserror/anyhow, API guidelines, Cargo zero-bloat, plus rust_audit.py (70 rules) and rust_config_gen.py (multi-tenant-daemon template).
 license: MIT
 ---
 
@@ -21,15 +21,15 @@ Master engineering guide for idiomatic, zero-panic, supply-chain-hardened Rust c
 
 ## 2. Built-In Deterministic CLI Tools
 
-- **62-Rule Offline Static Auditor:** `scripts/rust_audit.py`
+- **70-Rule Offline Static Auditor:** `scripts/rust_audit.py`
   ```bash
   python3 scripts/rust_audit.py <project_dir> --strict
   python3 scripts/rust_audit.py <project_dir> --json --run-tools
   ```
-- **Production Config Scaffolder:** `scripts/rust_config_gen.py`
+- **Production Config & Daemon Scaffolder:** `scripts/rust_config_gen.py`
   ```bash
   python3 scripts/rust_config_gen.py --list
-  python3 scripts/rust_config_gen.py --template cargo-lints
+  python3 scripts/rust_config_gen.py --template multi-tenant-daemon
   python3 scripts/rust_config_gen.py --template all --out <project_dir>
   ```
 

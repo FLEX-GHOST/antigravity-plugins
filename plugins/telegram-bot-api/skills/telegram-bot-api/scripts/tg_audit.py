@@ -1,12 +1,13 @@
 #!/usr/bin/env python3
-"""Deterministic 45-rule offline static auditor for Telegram Bot API codebases.
+"""Deterministic 62-rule offline static auditor for Telegram Bot API codebases.
 
 Supports Rust (.rs), Go (.go), Python (.py), TypeScript/JavaScript (.ts/.js),
 and Nginx configs (.conf). Zero external dependencies (Python 3 stdlib only).
-Audits FloodWait/429 resilience, priority GCRA, callback edit coalescing,
-webhook & Nginx edge security, ultra-low-RAM multi-tenant hygiene, local Bot
-API server safety, Stars (XTR) payment idempotency, Ed25519/HMAC Mini App
-auth, formatting pipelines, broadcasts, button styling, and token redaction.
+Audits FloodWait/429 resilience, reactive zero-synthetic-cap pacing, 0ms panel
+coalescing, webhook & Nginx edge security, multi-tenant bot-factory isolation,
+AEAD token vaults, scope propagation, bounded rotating logs, Local Bot API
+server safety, Stars (XTR) payment idempotency, Ed25519/HMAC Mini App auth,
+formatting pipelines, broadcasts, button styling, and token redaction.
 """
 
 from __future__ import annotations
@@ -72,29 +73,11 @@ def audit_file(path: Path, root: Path) -> list[Finding]:
         "edited_message", "messageedited", "bot_token", "media_cache", "file_id",
         "sqlite3_release_memory", "purge_memory_to_os", "malloc_trim",
         "sendinvoice", "createinvoicelink", "initdataunsafe", "ed25519", "getfile",
+        "sub_bots", "bot_scope", "senderpool", "miniapp", "webhook",
     ))
 
     # TG-001: Hardcoded Telegram bot token anywhere
     token_re = re.compile(r'["\']\d{8,10}:[A-Za-z0-9_-]{35}["\']')
-    # File-level hyperscale & isolation checks (TG-034, TG-038)
-    if path.suffix == ".rs":
-        for m in re.finditer(r"\bstruct\s+[A-Za-z0-9_]*(?:AppContext|BotContext|TenantContext|BotState)\s*\{([^}]*)\}", raw, re.DOTALL):
-            if "DashMap<" in m.group(1) or "FastDashMap<" in m.group(1):
-                line_no = raw[:m.start()].count("\n") + 1
-                findings.append(Finding(
-                    "TG-034", "WARN", rel, line_no,
-                    "Per-bot context struct embeds `DashMap` directly (allocates `CPU*4` shards per map × every active bot).",
-                    "Use `RwLock<AHashMap<K, V>>` (`CompactMap`) and `OnceLock<CompactMap>` for lazy zero-byte optional caches."
-                ))
-
-    if any(k in lower_raw for k in ("media_cache", "file_id_cache")) and "file_id" in lower_raw:
-        if not any(k in lower_raw for k in ("bot_ns", "bot_id", "bot_hash", "bot_key", "scoped_key", "bot_token.split")):
-            findings.append(Finding(
-                "TG-038", "WARN", rel, 1,
-                "Media `file_id` cache appears unscoped by bot ID (`file_id` is strictly bot-scoped in Telegram).",
-                "Prefix cache keys with `{bot_numeric_id}:{source}:{id}` and auto-evict + retry on stale `file_id` errors."
-            ))
-
     for idx, line in enumerate(lines, start=1):
         if token_re.search(line) and "example" not in line.lower() and "dummy" not in line.lower():
             findings.append(Finding(
@@ -554,11 +537,110 @@ def audit_file(path: Path, root: Path) -> list[Finding]:
                 "When `callback_query_mode` is `\"auto\"` or `\"inline\"`, bot-sent button callbacks may carry `inline_message_id` instead of `message`."
             ))
 
+        # Bot Factory Blueprint v13.0.0 rules (TG-053..TG-062)
+        # TG-053: Plaintext bot_token stored in multi-tenant SQL INSERT/UPDATE without AEAD encryption
+        if re.search(r"\b(?:insert\s+into|update)\s+(?:sub_bots|bots|meta_factories|tenants)\b", low) and "bot_token" in low_win:
+            if not any(k in lower_raw for k in ("encrypt_token", "encrypted_token", "xchacha", "chacha20", "aes_gcm", "aead", "ciphertext")):
+                findings.append(Finding(
+                    "TG-053", "WARN", rel, idx,
+                    "Multi-tenant SQL write persists `bot_token` without AEAD encryption at rest.",
+                    "Encrypt bot tokens at rest using XChaCha20-Poly1305 (24-byte nonce) or AES-256-GCM with versioned envelope + tenant AAD."
+                ))
+
+        # TG-054: Dedicated multi-tenant MiniApp/panel HTTP bind without AddrInUse recovery or port probing
+        if any(k in lower_raw for k in ("miniapp", "factory_port", "tenant_port")) and re.search(
+            r"(?:TcpListener::bind|TcpSocket::new_v4|net\.Listen\s*\()", line
+        ):
+            if not any(k in lower_raw for k in ("addrinuse", "eaddrinuse", "probe_port", "allocate_next", "is_port_available")):
+                findings.append(Finding(
+                    "TG-054", "WARN", rel, idx,
+                    "Dedicated tenant HTTP port bind lacks live port probing or `AddrInUse` auto-migration.",
+                    "Probe port availability via `TcpListener::bind` on allocation and auto-migrate persisted ports on `ErrorKind::AddrInUse`."
+                ))
+
+        # TG-055: Heavy media/audio/download/ffmpeg awaited inline inside webhook/command handler without Semaphore-gated spawn
+        if re.search(r"(?:download_media|recognize_audio|resolve_track|yt_dlp|ffmpeg)", low) and ".await" in low:
+            if any(k in lower_raw for k in ("webhook", "handle_update", "process_message", "handle_command")):
+                if not any(k in low_win for k in ("tokio::spawn", "spawn_scoped", "with_bot_scope", "semaphore", "acquire_owned", "try_acquire")):
+                    findings.append(Finding(
+                        "TG-055", "WARN", rel, idx,
+                        "Heavy media/audio/external download awaited inline inside update/webhook path without bounded background offloading.",
+                        "Offload slow media/external-API commands behind a `Semaphore`-gated spawned task while explicitly propagating tenant scope."
+                    ))
+
+        # TG-056: tokio::spawn in Rust bot-scoped module without propagating BOT_SCOPE
+        if path.suffix == ".rs" and "tokio::spawn(" in line and any(k in lower_raw for k in ("bot_scope", "scoped_key")):
+            spawn_win = "\n".join(lines[max(0, idx - 3):min(len(lines), idx + 4)]).lower()
+            if not any(k in spawn_win for k in ("bot_scope.scope", "with_bot_scope", "spawn_scoped")):
+                findings.append(Finding(
+                    "TG-056", "WARN", rel, idx,
+                    "`tokio::spawn` inside bot-scoped module omits `BOT_SCOPE` propagation (spawned tasks do NOT inherit Tokio task-locals!).",
+                    "Wrap spawned futures with `BOT_SCOPE.scope(scope, fut)` / `with_bot_scope(...)` to prevent cross-tenant `__unscoped__` cache collisions."
+                ))
+
+        # TG-057: Unbounded append-only log file without size-capped rotation
+        if re.search(r"(?:append\s*\(\s*true\s*\)|O_APPEND|open\s*\([^)]*\.log[\"'][^)]*[\"']a)", line) and ".log" in low_win:
+            if not any(k in lower_raw for k in ("rotate", "max_bytes", "max_log_size", "max_size", "rolling", "rotatingfilehandler", "rename(")):
+                findings.append(Finding(
+                    "TG-057", "WARN", rel, idx,
+                    "Append-only `.log` file opened without hard size-capped rotation (can exhaust VPS disk on traffic/error spikes).",
+                    "Ship log lines via a lock-free bounded channel to a dedicated writer thread that rotates atomically at a cap (e.g. `15 MiB`)."
+                ))
+
+        # TG-058: Webhook-mode MTProto SenderPool retaining unconsumed updates receiver
+        if "senderpool::new" in low and "webhook" in lower_raw:
+            pool_win = "\n".join(lines[max(0, idx - 2):min(len(lines), idx + 6)]).lower()
+            if "updates" in pool_win and "drop(updates)" not in pool_win and ".." not in pool_win and "stream_updates" not in lower_raw:
+                findings.append(Finding(
+                    "TG-058", "WARN", rel, idx,
+                    "MTProto `SenderPool::new` retains `updates` receiver in webhook mode without dropping it (causes unbounded RAM growth).",
+                    "Immediately drop the MTProto `updates` receiver (`let SenderPool { runner, handle, .. } = ...`) in webhook mode."
+                ))
+
+        # TG-059: Sequential N+1 DB lookups inside a for loop in a callback/panel builder
+        if re.search(r"\bfor\b", low) and any(k in lower_raw for k in ("callback", "panel", "keyboard", "settings_menu")):
+            loop_win = "\n".join(lines[idx - 1:min(len(lines), idx + 6)]).lower()
+            if re.search(r"(?:get_rank_permission|get_chat_setting|get_setting)\s*\([^)]*\)\.await", loop_win):
+                findings.append(Finding(
+                    "TG-059", "WARN", rel, idx,
+                    "Sequential `for` loop executes N+1 per-key DB queries inside a callback/panel builder.",
+                    "Replace the loop with a single batched SQL query (`SELECT key, value FROM ... WHERE chat_id = ?1`) returning a map."
+                ))
+
+        # TG-060: Node.js undici Agent setting keepAliveTimeout without keepAliveMaxTimeout
+        if path.suffix in {".ts", ".tsx", ".js", ".mjs", ".cjs"} and "keepalivetimeout" in low and "undici" in lower_raw:
+            agent_win = "\n".join(lines[max(0, idx - 4):min(len(lines), idx + 8)]).lower()
+            if "keepalivemaxtimeout" not in agent_win:
+                findings.append(Finding(
+                    "TG-060", "ERROR", rel, idx,
+                    "`undici` sets `keepAliveTimeout` without `keepAliveMaxTimeout` (server Keep-Alive hints extend connections up to 600s!).",
+                    "Set BOTH `keepAliveTimeout: 50_000` and `keepAliveMaxTimeout: 50_000` (`< api.telegram.org` `nginx` keepalive)."
+                ))
+
+        # TG-061: Python aiosqlite.connect opened per tenant/loop without bounded LRU working set / Semaphore
+        if path.suffix == ".py" and "aiosqlite.connect" in low and any(k in lower_raw for k in ("tenant", "sub_bot", "bot_id", "factory")):
+            if not any(k in lower_raw for k in ("lru", "semaphore", "max_open", "working_set", "evict")):
+                findings.append(Finding(
+                    "TG-061", "WARN", rel, idx,
+                    "`aiosqlite.connect` used in multi-tenant code without a bounded LRU working set (each connection spawns 1 OS thread!).",
+                    "Enforce a strictly bounded lease-pinned LRU connection pool (`<= 64-128` open DBs) or use PostgreSQL/Rust/Go at high tenant density."
+                ))
+
+        # TG-062: Global static DashMap/HashMap keyed only by bare chat_id (i64) in multi-bot file
+        if path.suffix == ".rs" and re.search(r"\bstatic\s+[A-Z0-9_]+.*(?:DashMap|HashMap|AHashMap)\s*<\s*i64\s*,", line):
+            if any(k in lower_raw for k in ("sub_bot", "bot_id", "bot_scope", "factory_id", "multi_tenant")):
+                if not any(k in low for k in ("bot_id", "factory", "user_rate", "global_admin")):
+                    findings.append(Finding(
+                        "TG-062", "WARN", rel, idx,
+                        "Global static map keyed solely by bare `i64` in multi-tenant bot code risks cross-bot chat state collisions.",
+                        "Key process-global per-chat state by `(bot_id, bare_chat_id)` or `scoped_key(bare_chat_id)`."
+                    ))
+
     return findings
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(description="52-rule offline static auditor for Telegram Bot API codebases (Rust/Go/Python/TS/Nginx).")
+    parser = argparse.ArgumentParser(description="62-rule offline static auditor for Telegram Bot API codebases (Rust/Go/Python/TS/Nginx).")
     parser.add_argument("path", nargs="?", default=".", help="Path to Telegram bot project")
     parser.add_argument("--strict", action="store_true", help="Exit non-zero on WARN as well as ERROR")
     parser.add_argument("--json", action="store_true", help="Emit JSON report")

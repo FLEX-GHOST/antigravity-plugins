@@ -6,17 +6,15 @@ Battle-tested edge networking, reverse-proxy/WAF survival, multi-tenant sovereig
 
 ## 1. Edge & Reverse-Proxy Survival (Cloudflare + Nginx + UDS Workers)
 
-### 1.1 Cloudflare `Under Attack Mode` Compatibility (ASN Allowlist)
+### 1.1 Cloudflare `Under Attack Mode` Compatibility (Scoped Custom WAF Rule)
 
 Enabling Cloudflare **Under Attack Mode** challenges Telegram's webhook POSTs with JavaScript CAPTCHA (`403 Forbidden`), silently halting all bots.
 
-**Production Fix (keeps origin IP hidden & DDoS protection active for Web/Mini App):**
-In Cloudflare Dashboard → **Security → WAF → Tools → IP Access Rules**, add **Allow** rules for Telegram Messenger Inc's official RIPE NCC Autonomous System Numbers:
-
-| Value | Action | Scope | Official RIPE NCC Ownership |
-| :--- | :---: | :--- | :--- |
-| **`AS62041`** | **Allow** | Zone / Website | `Telegram Messenger Inc` (primary Bot API & webhook egress, covers `149.154.160.0/20` & `91.108.4.0/22`) |
-| **`AS44907`** | **Allow** | Zone / Website | `Telegram Messenger Inc` (backup routing & edge network) |
+**Production Fix (keeps origin IP hidden & avoids disabling WAF across the entire site):**
+Prefer a **Cloudflare Custom WAF Rule** scoped strictly to `/webhook/` (rather than a broad IP Access **Allow** rule that bypasses WAF protections globally!):
+- **Rule Expression:** `starts_with(http.request.uri.path, "/webhook/") and (ip.src in {149.154.160.0/20 91.108.4.0/22} or ip.src.asnum in {62041 44907})`
+- **Action:** **Skip** (JS Challenge / Managed Challenge / Under Attack Mode).
+- **Source Ranges vs. Operational ASNs:** `149.154.160.0/20` and `91.108.4.0/22` are Telegram's published webhook CIDR blocks (`core.telegram.org/bots/webhooks`, subject to change); **`AS62041`** & **`AS44907`** are operational RIPE NCC ASNs owned by `Telegram Messenger Inc` (not an official Telegram SLA). Neither replaces constant-time **`X-Telegram-Bot-Api-Secret-Token`** verification!
 
 Verify live delivery immediately via:
 ```bash
@@ -50,7 +48,9 @@ location /webhook/ {
 
 ### 1.3 High-Throughput Listener Topology & Panel Load Shedding
 
-- **Multi-Worker UDS + `SO_REUSEPORT`:** Bind internal Unix Domain Socket workers (`/run/<service>/node_01..16.sock`, skipping TCP loopback overhead behind Nginx) and/or TCP sockets with `SO_REUSEADDR`, `SO_REUSEPORT`, and high kernel accept backlog (`listen(262144)` paired with `net.core.somaxconn`).
+- **Multi-Worker UDS + `SO_REUSEPORT`:** Bind internal Unix Domain Socket workers (`/run/<service>/node_01..16.sock`) behind Nginx to eliminate TCP ephemeral source-port exhaustion on the single Nginx→localhost loopback hop and skip TCP loopback overhead (still consuming FDs and remaining single-host), paired with `SO_REUSEADDR`, `SO_REUSEPORT`, and high kernel accept backlog (`listen(262144)` matching `net.core.somaxconn`; tune `net.ipv4.tcp_max_syn_backlog` separately for incomplete SYNs).
+- **Dedicated Tenant HTTP Port Probing & `AddrInUse` Auto-Migration:** When per-tenant Mini App / dashboard servers bind local ports, probe live OS availability with `TcpListener::bind` before allocation, and automatically migrate persisted ports on `ErrorKind::AddrInUse` so a single host port conflict never wedges a tenant.
+- **0-RTT Synchronous Webhook Delete Fast-Path:** For in-memory lock violations verifiable without DB/network awaits, return `{"method":"deleteMessage","chat_id":...,"message_id":...}` directly in the HTTP `200 OK` webhook response body (saves one full outbound HTTPS roundtrip; strictly one Bot API call per update).
 - **Isolate Panel/Mini App Routes from Webhook Ingress:** Wrap dashboard/Mini App API routers in a dedicated concurrency-shedding middleware (`semaphore.try_acquire_owned()` → `503 Service Unavailable` at e.g. `256` concurrent requests) so web traffic spikes can never exhaust webhook worker permits.
 - **Self-Healing Local Health Watchdog:** Spawn an internal loopback watchdog probing `GET /webhook/health` every `20s` (with `2s` connect / `3s` total timeout):
   - At **3 consecutive failures**: trigger off-worker OS memory purge (`spawn_blocking(purge_memory_to_os)`).
@@ -90,8 +90,8 @@ Never mix interactive clicks, payments, or live membership state updates behind 
 
 Every multi-tenant host (supporting multiple isolated scopes/resellers/sub-bots inside one binary) must treat each tenant scope as an **Isolated Sovereign Black Box**:
 
-1. **Storage & Filesystem Isolation:** Every SQL query MUST filter by `WHERE scope_id = ?1`. Isolate per-bot data directories on disk; at 10K+ bots, use **3-tier SHA-256 directory sharding** (`sub_bots/{h[0..2]}/{h[2..4]}/{h[4..6]}/{bot_id}/`) to prevent ext4/XFS single-directory inode degradation.
-2. **Task-Local Runtime Scope (`tokio::task_local!` / Go `context.Value`):** Propagate `BOT_SCOPE: Arc<str>` and `CHAT_KIND` across every handler future so every helper builds collision-proof keys (`scoped_key(id) -> "{bot_id}:{id}"`, `scoped_pair(chat, user) -> "{bot_id}:{chat}:{user}"`).
+1. **Storage & Filesystem Isolation:** Every SQL query MUST filter by `WHERE scope_id = ?1`. Isolate per-bot data directories on disk; at 10K+ bots, optional **3-tier SHA-256 directory sharding** (`sub_bots/{h[0..2]}/{h[2..4]}/{h[4..6]}/{bot_id}/`) improves `ls`/`rsync`/backup operational ergonomics alongside ext4 HTree / XFS directory indexing.
+2. **Task-Local Runtime Scope (`tokio::task_local!` / Go `context.Value` / Python `ContextVar` / Node `AsyncLocalStorage`):** Propagate `BOT_SCOPE: Arc<str>` and `CHAT_KIND` across every handler future AND explicitly across every spawned background task (`spawn_scoped`) so every helper builds collision-proof keys (`scoped_key(id) -> "{bot_id}:{id}"`, `scoped_pair(chat, user) -> "{bot_id}:{chat}:{user}"`). Remember in-process async locals guard against accidental mixing, not malicious in-process reads — always pair with explicit `WHERE scope_id = ?1` capabilities.
 3. **Zero Cross-Tenant Authority:** An owner or admin of Tenant Scope A MUST be treated as an ordinary unprivileged user (`is_admin = false`) inside any bot belonging to Tenant Scope B.
 4. **Silent Out-of-Scope Rejection:** Accessing a resource outside the caller's `scope_id` returns exact `Entity Not Found` with zero leakage of cross-tenant existence or apologetic details.
 5. **Real Lock-Free Telemetry (Zero Fake/Synthetic Metrics):** Track lifecycle transitions with RAII drop guards (`RuntimeStartupGuard::activate() -> ActiveRuntimeGuard` automatically counts startup failures on early return; `RpcGuard` tracks per-tenant `in_flight`, `peak_in_flight`, `avg/max` latency and cleans up on bot eviction) plus fixed atomic latency buckets (`<1ms`, `<5ms`, `<25ms`, `<100ms`, `>=100ms`).

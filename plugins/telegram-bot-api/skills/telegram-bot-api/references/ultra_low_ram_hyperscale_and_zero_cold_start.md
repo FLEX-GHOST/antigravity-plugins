@@ -57,6 +57,8 @@ pub fn init_sqlite_low_ram() {
         const SQLITE_CONFIG_LOOKASIDE: std::ffi::c_int = 13;
         const SQLITE_CONFIG_MMAP_SIZE: std::ffi::c_int = 22;
         const SQLITE_CONFIG_SMALL_MALLOC: std::ffi::c_int = 27;
+        // Must execute BEFORE first SQLite initialization (returns SQLITE_MISUSE otherwise); check rc == 0 (SQLITE_OK).
+        // Per-connection fallback when global config is unavailable: sqlite3_db_config(db, SQLITE_DBCONFIG_LOOKASIDE, NULL, 0, 0).
         let _ = sqlite3_config(SQLITE_CONFIG_LOOKASIDE, 0 as std::ffi::c_int, 0 as std::ffi::c_int);
         let _ = sqlite3_config(SQLITE_CONFIG_SMALL_MALLOC, 1 as std::ffi::c_int);
         let _ = sqlite3_config(SQLITE_CONFIG_MMAP_SIZE, 0i64, 0i64);
@@ -79,8 +81,8 @@ Apply tailored PRAGMAs per tier:
   PRAGMA journal_size_limit = 8388608;
   ```
 - **Control-plane DB:** identical, with `PRAGMA cache_size = -512;` (`512 KiB`) and `journal_size_limit = 16777216;`.
-- **Global Soft Heap Limit (set once):** Compute from `/proc/meminfo` `MemTotal`: `clamp(MemTotal / 256, 16 MiB, 32 MiB)` and execute `PRAGMA soft_heap_limit = <bytes>;` so SQLite automatically reclaims page caches across ALL open connections before heap growth can threaten OOM.
-- **Migrated-DB Path-Hash Cache (`PRAGMA user_version`):** Hash each migrated DB path into a bounded `AHash` set (`131,072` cap) and persist schema version in `PRAGMA user_version = N;` so re-hydrating a tenant skips DDL checks completely (`0` extra schema queries on cold load!).
+- **Global Soft Heap Limit (set once):** Compute from `/proc/meminfo` `MemTotal`: `clamp(MemTotal / 256, 16 MiB, 32 MiB)` and execute `PRAGMA soft_heap_limit = <bytes>;` (advisory library-wide SQLite ceiling — NOT a hard process RSS cap!). Never place WAL databases on NFS/network filesystems.
+- **Inode-Verified Migrated-DB Cache (`(dev, ino)` + `PRAGMA user_version`):** Cache `(st_dev, st_ino)` per DB path only when `file_size >= 16 KiB` and `PRAGMA user_version == CURRENT_VERSION` (never write `schema_version`!). Re-hydrating a warm tenant runs `0` DDL queries, while a deleted-and-recreated DB file gets a new inode and automatically re-runs migrations!
 
 ---
 
@@ -109,9 +111,10 @@ When active webhook contexts exceed `hot_budget`:
 - Yield cooperatively every 8 tenants (`if idx % 8 == 7 { tokio::task::yield_now().await; }`) so sweeping thousands of tenants never causes event-loop p99 latency spikes.
 - Checkpoint WAL (`PRAGMA wal_checkpoint(PASSIVE); PRAGMA shrink_memory;`) **only** when `ctx.db_dirty.swap(false, AcqRel) == true`.
 - Reclaim OS pages **off async worker threads** (`tokio::task::spawn_blocking`):
-  - `sqlite3_release_memory(i32::MAX)` every tick.
+  - `sqlite3_release_memory(i32::MAX)` (requires `SQLITE_ENABLE_MEMORY_MANAGEMENT`; always pair with per-connection `PRAGMA shrink_memory` / `sqlite3_db_release_memory` for portable reclamation).
   - Every 10 ticks (`~5 min`): flush allocator arenas back to the OS (`jemalloc` `epoch` + `arena.4096.purge`/`decay` + `thread.tcache.flush`, plus glibc `malloc_trim(0)`).
   - At process boot (Linux GNU): tune glibc fallback arenas (`mallopt(M_ARENA_MAX, 2)`, `M_TRIM_THRESHOLD = 128 KiB`, `M_MMAP_THRESHOLD = 128 KiB`) to eliminate glibc per-thread 64 MiB arena fragmentation.
+- **Lock-Free Bounded Rotating Logger:** Never log synchronously to an unbounded `.log` file on async workers; ship log entries through a bounded non-blocking channel (`try_send`) to a dedicated OS writer thread rotating atomically at `15 MiB` (`.log.1`).
 
 ---
 
@@ -136,4 +139,5 @@ When active webhook contexts exceed `hot_budget`:
    - Guard repetitive per-message `UPSERT`s (`register_or_update_group`) behind a `known_groups_cache` TTL check (invalidated immediately on group activation/purge).
    - Run independent DB + Bot API reads concurrently via `tokio::join!` / Go `errgroup` instead of sequential waterfalls.
    - Never re-run moderation/lock filters twice when an update was already screened at webhook ingestion.
-   - Keep `pool_idle_timeout >= 180s` on the shared HTTP client so post-idle Telegram calls reuse warm TLS sockets.
+   - **Immediate Webhook-Mode MTProto Receiver Drop:** Whenever an optional MTProto client is opened in webhook mode (e.g., for `@username` resolution or voice), immediately drop its incoming `updates` channel receiver so its network runner never accumulates unread update packets in RAM!
+   - Keep `pool_idle_timeout <= 55s` (`50s` recommended) on the shared cloud `api.telegram.org` HTTP/1.1 client so idle sockets close cleanly before `api.telegram.org` `nginx` terminates them (`65–75s` keepalive race). Use longer keep-alive timeouts only against a self-hosted local Bot API server whose upstream keepalive timeout you control.

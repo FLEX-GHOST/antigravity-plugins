@@ -46,10 +46,12 @@ In `rusqlite`, use `conn.transaction_with_behavior(TransactionBehavior::Immediat
 
 1. **Drop Read Transactions & Streams Immediately:** A long-lived open read transaction or continuously overlapping readers pin the WAL snapshot and cause **checkpoint starvation** (auto-checkpoint triggers at `1,000` pages, but cannot reset the WAL until readers release; `PASSIVE`, `FULL`, `RESTART`, and `TRUNCATE` have distinct blocking/reset semantics!).
 2. **Planner Optimization (`PRAGMA optimize` — official SQLite docs):** `PRAGMA optimize` is **NOT** a checkpoint or compaction command. Run **`PRAGMA optimize=0x10002`** once on opening long-lived connections, and run `PRAGMA optimize` periodically (e.g., daily / after schema migrations) or right before closing short-lived connections.
-3. **Low-RAM Bounds (`LOOKASIDE`, `mmap_size`, `soft_heap_limit`):**
-   - `SQLITE_CONFIG_LOOKASIDE` is a process-global startup default (set before opening DBs), whereas `SQLITE_DBCONFIG_LOOKASIDE` configures an individual connection — neither is a hot-swappable per-request PRAGMA.
-   - `PRAGMA mmap_size = 0` disables memory-mapped I/O (changing it may not take effect while mappings are active).
-   - `sqlite3_soft_heap_limit64` is a **soft** SQLite page-cache hint, **not** a hard process-RSS cap and does not bound Rust heap allocations.
+3. **Low-RAM Bounds (`LOOKASIDE`, `mmap_size`, `soft_heap_limit`, `release_memory`) & Inode Fast-Path:**
+   - `SQLITE_CONFIG_LOOKASIDE` is a process-global startup default (set via `sqlite3_config` before first DB init and check `rc == SQLITE_OK`), whereas `SQLITE_DBCONFIG_LOOKASIDE` configures an individual connection — neither is a hot-swappable per-request PRAGMA.
+   - `PRAGMA mmap_size = 0` disables memory-mapped I/O (changing it may not take effect while mappings are active). Never place WAL databases on NFS or network filesystems.
+   - `sqlite3_soft_heap_limit64` is a **soft** library-wide SQLite hint, **not** a hard process-RSS cap and does not bound Rust heap allocations.
+   - `sqlite3_release_memory(N)` requires SQLite compiled with `SQLITE_ENABLE_MEMORY_MANAGEMENT` (otherwise a no-op); pair with per-connection `PRAGMA shrink_memory` (`sqlite3_db_release_memory(db)`) for portable reclamation.
+   - **Multi-Tenant Inode Migration Fast-Path:** Cache `(st_dev, st_ino)` for migrated DB files alongside `PRAGMA user_version` (never write `schema_version`) and a minimum file size check so warm re-hydration runs `0` DDL queries while deleted-and-recreated DB files automatically migrate cleanly! See [`multi_tenant_hyperscale_daemon_architecture.md`](../../rust-architecture-and-clean-code/references/multi_tenant_hyperscale_daemon_architecture.md).
 4. **Never Manually Delete `-wal` or `-shm` Files:** Deleting `-wal` destroys uncommitted/uncheckpointed transactions and corrupts the database.
 5. **Graceful Shutdown Checkpoint:** After all request handlers and workers have drained (Stage 4 of shutdown):
    ```rust

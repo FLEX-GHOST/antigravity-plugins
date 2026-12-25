@@ -6,7 +6,7 @@
 
 <p align="center">
   <strong>حزمة إضافات متكاملة لمنصة Google Antigravity</strong><br>
-  10 إضافات إنتاجية رسمية &bull; 338 أداة MCP برمجية &bull; 59 مهارة معزولة وموثّقة &bull; 185 قاعدة فحص ثابت
+  10 إضافات إنتاجية رسمية &bull; 338 أداة MCP برمجية &bull; 59 مهارة معزولة وموثّقة &bull; 217 قاعدة فحص ثابت
 </p>
 
 <p align="center">
@@ -90,8 +90,8 @@ https://github.com/FLEX-GHOST/antigravity-plugins.git
 | **Snyk Security** | `v2.1.0` *(CLI `1.1309.1`)* | Node.js / Snyk CLI | 1 | 14 | Token | فحص الثغرات (SAST/SCA/SBOM/AIBOM/IaC/Containers/Secrets) |
 | **Serena** | `v2.1.0` | UVX / LSP Server | 1 | 30 | بيئة محلية | التنقل الدلالي في الكود وإعادة الهيكلة (GPL-3.0-or-later) |
 | **Context7** | `v4.9.7` | Node.js / Context7 | 1 | 2 | API Key / حر | جلب التوثيقات البرمجية المحدثة مع دعم معامل `version` |
-| **Telegram Bot API** | `v12.0.0` | Directive + 33 Specs + CLI Auditor | 1 | — | بدون مفاتيح | المرجع الشامل لبوتات تيليجرام (7.x–10.5، نوفمبر 2026): 33 دليلاً + توجيه دائم + مدقق `tg_audit.py` (52 قاعدة) + استجابة `429` صفرية القيود الوهمية + دمج لوحات `0ms` و`PANEL_LAST_HASH` وفك قفل `#636` + سباق `force_sub` + `pool_idle_timeout <= 55s` + Cloudflare/Nginx + Local Bot API + مدفوعات Stars الذرية + مصادقة Mini App بـ Ed25519 |
-| **Rust Production Suite** | `v5.0.0` | Native Directive + CLI Auditors | 9 | — | بدون مفاتيح | هندسة Rust الإنتاجية (Edition 2024 / **1.85–1.101.0**، ديسمبر 2026): 32 دليلاً + مدقق `rust_audit.py` (62 قاعدة) + `SyncView`/`#[optimize]`/`trim-paths` + Tokio `1.55.0` + Axum `0.8.9` + Reqwest `0.13.5` + Rustls `0.23.49` PQ + Landlock ABI `1–12` + SQLite `3.55.0` + `jemalloc 5.4`/`jemalloc_pprof 0.10` + OTel `0.33.1`↔`0.34.0` |
+| **Telegram Bot API** | `v13.0.0` | Directive + 34 Specs + CLI Auditor | 1 | — | بدون مفاتيح | المرجع الشامل لبوتات تيليجرام ومصانع البوتات متعددة المستأجرين (7.x–10.5، Rust/Go/Python/TS): 34 دليلاً (شامل مخطط بناء مصنع البوتات من أول ضربة) + توجيه دائم + مدقق `tg_audit.py` (62 قاعدة) + استجابة `429` صفرية القيود الوهمية + دمج لوحات `0ms` و`PANEL_LAST_HASH` وفك قفل `#636` + حذف `0-RTT` عبر Webhook + خزينة `XChaCha20-Poly1305` و`HMAC` + SQLite لكل مستأجر + سباق `force_sub` + Cloudflare WAF/Nginx + Local Bot API + Stars الذرية + Mini App Ed25519 |
+| **Rust Production Suite** | `v5.5.0` | Native Directive + CLI Auditors | 9 | — | بدون مفاتيح | هندسة Rust الإنتاجية (Edition 2024 / **1.85–1.101.0**، ديسمبر 2026): 33 دليلاً (شامل معمارية خوادم Multi-Tenant Hyperscale) + مدقق `rust_audit.py` (70 قاعدة) + مولّد `multi-tenant-daemon` + `SyncView`/`#[optimize]`/`trim-paths` + Tokio `1.55.0` + Axum `0.8.9` + Reqwest `0.13.5` + Rustls `0.23.49` PQ + Landlock ABI `1–12` + SQLite `3.55.0` + `jemalloc 5.4`/`jemalloc_pprof 0.10` + OTel `0.33.1`↔`0.34.0` |
 | **Go Production Suite** | `v4.0.0` | Native Directive + CLI Auditors | 8 | — | بدون مفاتيح | هندسة Go الإنتاجية (Go 1.24–1.27+): 32 دليلاً + مدقق `go_audit.py` (55 قاعدة) + `go-landlock`/`systemd`/PQ TLS + Kafka (`franz-go`)/JetStream/Expand-Contract DDL + حارس Profiling التلقائي و`pprof` Go 1.27 + Modular Monolith + `synctest`/`testcontainers` |
 
 ---
@@ -133,19 +133,20 @@ https://github.com/FLEX-GHOST/antigravity-plugins.git
 ### 6. Context7 (`v4.9.7`)
 أداة استدعاء التوثيقات الرسمية المحدثة للمكتبات والأطر البرمجية (**أداتان MCP**: `resolve-library-id` و`query-docs` مع دعم معامل `version` الصريح بدلاً من إلحاقه بالمعرّف) لمنع الاعتماد على توثيقات قديمة أو واجهات ملغاة.
 
-### 7. Telegram Bot API (`v12.0.0`)
-المرجع الهندسي الشامل لتطوير بوتات تيليجرام (**Bot API 7.x – 10.5**، نوفمبر 2026 و**MTProto Layer 233**) ومنصات البوتات متعددة المستأجرين بمقياس Hyperscale مع توجيه دائم (`rules/AGENTS.md`) ومدقق ثابت متعدد اللغات **`tg_audit.py` (52 قاعدة لـ Rust وGo وPython وTS وNginx)**. يضم مهارة معزولة بنمط Progressive Disclosure مدعومة بـ **33 دليلاً مرجعياً موثقاً بـ Exa** تغطي:
-* **استجابة `429` صفرية القيود الوهمية ودمج لوحات `0ms`:** إلغاء حدود الدردشة المحلية الوهمية وإرسال الأوامر والردود بـ `0ms` مع احترام `parameters.retry_after` الحقيقي لكل مجموعة على حدة فقط (وحصر GCRA بالبث الجماعي)، محرك دمج تعديلات لوحات الـ Callback بـ `0ms` مع `PANEL_LAST_HASH` (صفر HTTP للوحات المتطابقة) والتنفيذ المتوازي لـ `answerCallbackQuery` لفك قفل تيليجرام (`tdlib/telegram-bot-api#636`)، وضبط `pool_idle_timeout <= 55s` لتفادي سباق إغلاق `nginx` في `api.telegram.org` (`hyper#2136`).
-* **هندسة الذاكرة فائقة الانخفاض (All-Active) وحماية سباق الاشتراك الإجباري:** عمود فقري رشيق بـ `CompactMap` و`OnceLock`، تهيئة SQLite منخفضة الذاكرة (`LOOKASIDE=0`، `cache_size=-64`، `soft_heap_limit`)، حماية سباق `getChatMember` أمام `chat_member` عبر الطابع الزمني `probe_started_at` مع كاش سالب `60s` للقنوات غير المتاحة، وتوضيح حظر `messages.setChatAvailableReactions` (`400 BOT_METHOD_INVALID`) مقابل صلاحيات التفاعل في Bot API 10.0.
-* **تحصين الحافة (Cloudflare/Nginx) وسيرفر Bot API المحلي والعزل السيادي:** استثناء `AS62041`/`AS44907` لـ Cloudflare Under Attack، فخ `proxy_intercept_errors off` في Nginx على `/webhook/`، استثناء `pre_checkout_query` و`chat_member` و`my_chat_member` من بوابة العمر، تشغيل وتقسيم **`tdlib/telegram-bot-api`** (`--local` حتى `2 GB`/`file://`، `--filter`)، العزل السيادي سداسي الأبعاد، وبصمة `edit_fingerprint` والطرد الآمن (`until_date = now + 35s`).
+### 7. Telegram Bot API (`v13.0.0`)
+المرجع الهندسي الشامل لتطوير بوتات تيليجرام (**Bot API 7.x – 10.5**، نوفمبر 2026 و**MTProto Layer 233**) وبناء **مصانع البوتات متعددة المستأجرين بأي لغة (Rust / Go / Python / TypeScript)** بمقياس Hyperscale مع توجيه دائم (`rules/AGENTS.md`) ومدقق ثابت متعدد اللغات **`tg_audit.py` (62 قاعدة لـ Rust وGo وPython وTS وNginx)**. يضم مهارة معزولة بنمط Progressive Disclosure مدعومة بـ **34 دليلاً مرجعياً موثقاً بـ Exa** تغطي:
+* **مخطط مصنع البوتات المتكامل (`bot_factory_architecture_blueprint.md`):** بناء مصنع بوتات متعدد المستأجرين بعزل سيادي سداسي الأبعاد في Rust (`1.101`) أو Go (`1.26–1.27`) أو Python (`3.13/3.14`) أو Node (`22/24`)، تمييز 100 ألف مستأجر مسجّل على القرص عن مجموعة العمل المقيدة بالذاكرة و`RLIMIT_NOFILE` مع تأجير/تثبيت المقابض، خزينة التوكنات `XChaCha20-Poly1305` وتوجيه `HMAC-SHA-256` المفصول نطاقياً، حذف `0-RTT` المتزامن في رد Webhook، فحص وتهجير منافذ MiniApp عند `AddrInUse`، إزاحة المهام الثقيلة بـ `Semaphore` مع تمرير نطاق المستأجر، إسقاط قناة `updates` في MTProto بوضع Webhook، ومسجّل ملفات غير حاجز بتدوير `15 MiB`.
+* **استجابة `429` صفرية القيود الوهمية ودمج لوحات `0ms`:** إلغاء حدود الدردشة المحلية الوهمية وإرسال الأوامر والردود بـ `0ms` مع احترام `parameters.retry_after` الحقيقي لكل مجموعة على حدة فقط (وحصر GCRA بالبث الجماعي)، محرك دمج تعديلات لوحات الـ Callback بـ `0ms` مع `PANEL_LAST_HASH` (صفر HTTP للوحات المتطابقة) والتنفيذ المتوازي لـ `answerCallbackQuery` لفك قفل تيليجرام (`tdlib/telegram-bot-api#636`)، وضبط `keep-alive <= 50–55s` عبر اللغات الأربع (بما في ذلك `keepAliveMaxTimeout` في `undici` و`MaxIdleConnsPerHost` في Go) لتفادي سباق إغلاق `nginx` في `api.telegram.org`.
+* **هندسة الذاكرة فائقة الانخفاض (All-Active) وحماية سباق الاشتراك الإجباري:** عمود فقري رشيق بـ `CompactMap` و`OnceLock`، تهيئة SQLite منخفضة الذاكرة (`sqlite3_config(LOOKASIDE, 0, 0)`، `cache_size=-64`، `soft_heap_limit`، وتخطي الترحيل عبر `(dev, ino)` + `PRAGMA user_version`)، حماية سباق `getChatMember` أمام `chat_member` عبر الطابع الزمني `probe_started_at` مع كاش سالب `60s` للقنوات غير المتاحة، وتوضيح حظر `messages.setChatAvailableReactions` (`400 BOT_METHOD_INVALID`) مقابل صلاحيات التفاعل في Bot API 10.0.
+* **تحصين الحافة (Cloudflare/Nginx) وسيرفر Bot API المحلي والعزل السيادي:** قاعدة Cloudflare WAF المقيّدة بمسار `/webhook/` لنطاقات `149.154.160.0/20` و`91.108.4.0/22` و`AS62041`/`AS44907`، فخ `proxy_intercept_errors off` في Nginx على `/webhook/`، استثناء `pre_checkout_query` و`chat_member` و`my_chat_member` من بوابة العمر، تشغيل وتقسيم **`tdlib/telegram-bot-api`** (`--local` حتى `2 GB`/`file://`، `--filter`)، وبصمة `edit_fingerprint` والطرد الآمن (`until_date = now + 35s`).
 * **المدفوعات الذرية (Stars `XTR`) ومصادقة Mini App بلا توكن والواجهات الحديثة:** مهلة الـ 10 ثوانٍ الصارمة لـ `pre_checkout_query` مع دفتر `UNIQUE(telegram_payment_charge_id)` و`refundStarPayment`، مصادقة الطرف الثالث عبر **Ed25519 `signature`** وحماية نفس الأصل (يوليو 2026)، `setMySettings`/`BotFullInfo`/`deleteEphemeralMessage`/`t.me/botinvite`، `sendRichMessage`، وودجات Layer 233.
 
-### 8. Rust Production Suite (`v5.0.0` — Edition 2024 / Rust 1.85–1.101.0)
-حزمة هندسة الأنظمة الإنتاجية بلغة **Rust** على مستوى شركات الإنتاج العملاقة (موثّقة عبر Exa حتى **ديسمبر 2026**)، مبنية على توجيه دائم (`rules/AGENTS.md`) و**9 مهارات معزولة** مدعومة بـ **32 دليلاً مرجعياً موثقاً بـ Exa** وأداتين محليتين (`rust_audit.py` بـ **62 قاعدة فحص ثابت** + `rust_config_gen.py`):
+### 8. Rust Production Suite (`v5.5.0` — Edition 2024 / Rust 1.85–1.101.0)
+حزمة هندسة الأنظمة الإنتاجية بلغة **Rust** على مستوى شركات الإنتاج العملاقة (موثّقة عبر Exa حتى **ديسمبر 2026**)، مبنية على توجيه دائم (`rules/AGENTS.md`) و**9 مهارات معزولة** مدعومة بـ **33 دليلاً مرجعياً موثقاً بـ Exa** وأداتين محليتين (`rust_audit.py` بـ **70 قاعدة فحص ثابت** + `rust_config_gen.py` مع قالب `multi-tenant-daemon`):
 * `rust-production-core`: عقد **Rust Edition 2024 و1.85–1.101.0** (`SyncView`, `#[optimize(size|speed|none)]`, `profile.trim-paths = "object"`, `build.profile`/`install.profile`, `!`, نواة `Allocator`, `DropGuard` + تحذير إسقاطه، `let` chains لـ Ed. 2024، `NumBuffer`, `cargo::unused_dependencies`, `global-min-publish-age`، وتمييز دقيق لـ Nightly-Only و`rust-lld` على `x86_64` فقط).
 * `rust-tokio-async`: **Tokio `1.48–1.55.0`** (إخراج `parking_lot` من `full` في `1.55.0`، استقرار `LocalRuntime`، وتفصيل `RuntimeMetrics` المستقر مقابل `tokio_unstable`)، منع الـ Blocking، `select!` الآمن للإلغاء، الإغلاق بـ 5 مراحل، و**Linux `io_uring` / Thread-per-Core (`compio`/`monoio`)**.
 * `rust-networking-and-protocols`: ضبط TCP (`TCP_NODELAY`/`TCP_USER_TIMEOUT`)، `Framed`، تفادي سباق `IncompleteMessage` في HTTP/1.1 (`pool_idle_timeout < nginx/ALB`)، HTTP/2، QUIC/HTTP/3 (`quinn`)، **gRPC (`tonic`)**، **WebSockets**، وصمود SRE (ميزانية Retry 10% و**Transactional Outbox**).
-* `rust-architecture-and-clean-code`: معمارية **Cargo Virtual Workspace** المسطّحة (`crates/*`) و**Hexagonal Modular Monolith** بحدود المترجم، **Functional Core / Imperative Shell**، `cargo xtask` و`ADRs`.
+* `rust-architecture-and-clean-code`: معمارية **Cargo Virtual Workspace** المسطّحة (`crates/*`) و**Hexagonal Modular Monolith** بحدود المترجم، **Functional Core / Imperative Shell**، `cargo xtask` و`ADRs`، ومعمارية **خوادم Multi-Tenant Hyperscale** (`CompactMap`+`OnceLock`، `task_local!` الآمن، SQLite منخفض الذاكرة + مسار `(dev, ino)`، خزينة `XChaCha20-Poly1305`، UDS/`SO_REUSEPORT`، ومسجّل ملفات بتدوير `15 MiB`).
 * `rust-concurrency-and-unsafe`: الذريات (`Atomic*::update`)، `SyncView` (`1.101.0`)، منع Deadlock في `DashMap`، سلامة `unsafe`/FFI، و**Miri وTSan وASan وLoom وKani**.
 * `rust-axum-and-security`: **Axum `0.8.9`** وميزانيات الرفع الثلاثية، **Post-Quantum TLS 1.3 (`rustls 0.23.49` + `aws-lc-rs` بحصص `X25519MLKEM768` + `SECP384R1` وبنّاء `builder_with_provider`)**، **`reqwest 0.13.5`** (`rustls` افتراضي و`query`/`form` اختياري ودفاع **SSRF خماسي الطبقات**)، `cap-std`، عزل **Linux `landlock` (ABI `1–12`)**، وحدات **`systemd` (`Type=notify`/`WatchdogSec`)**، وسلسلة التوريد (`cargo-auditable 0.7.8`/`cargo-vet 0.10.5`/`cargo-deny 0.22.3`).
 * `rust-performance-and-memory`: Zero-Copy (`Bytes`/`Cow`/`NumBuffer`)، محاذاة الحقول، **`tikv-jemallocator 0.8.0` (`jemalloc 5.4.0`)**، **Live Heap Profiling بـ `jemalloc_pprof 0.10.0`**، مؤشرات الإطار `-C force-frame-pointers=yes` لـ `perf`/eBPF، ومقاييس **`tokio::runtime::RuntimeMetrics`**.
@@ -284,7 +285,7 @@ chmod +x update.sh && ./update.sh
 │   │   ├── rules/AGENTS.md
 │   │   └── skills/              # المهارات الـ 69 المعزولة بالكامل مع أدوات الفحص
 │   ├── rea/                     # ملحق الهندسة العكسية (274 أداة — v7.0.0)
-│   ├── rust/                    # ملحق هندسة Rust الإنتاجية (9 مهارات + 32 دليلاً + أداتا CLI / 62 قاعدة)
+│   ├── rust/                    # ملحق هندسة Rust الإنتاجية (v5.5.0: 9 مهارات + 33 دليلاً + أداتا CLI / 70 قاعدة)
 │   │   ├── assets/logo.svg
 │   │   ├── plugin.json
 │   │   ├── README.md
@@ -298,7 +299,7 @@ chmod +x update.sh && ./update.sh
 │   │   └── skills/              # go-production-core (مع go_audit.py و go_config_gen.py) + 7 مهارات
 │   ├── serena/                  # ملحق التنقل الدلالي للأكواد (LSP)
 │   ├── snyk/                    # ملحق الفحص والحماية الأمنية
-│   └── telegram-bot-api/        # ملحق المرجع الشامل لـ Telegram Bot API (33 دليلاً + AGENTS.md + tg_audit.py / 52 قاعدة)
+│   └── telegram-bot-api/        # ملحق المرجع الشامل لـ Telegram Bot API (v13.0.0: 34 دليلاً + AGENTS.md + tg_audit.py / 62 قاعدة)
 │       ├── assets/logo.svg
 │       ├── plugin.json
 │       ├── README.md

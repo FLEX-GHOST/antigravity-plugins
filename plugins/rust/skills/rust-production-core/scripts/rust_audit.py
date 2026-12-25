@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
-"""Deterministic 55-rule offline static auditor for production Rust crates & workspaces.
+"""Deterministic 70-rule offline static auditor for production Rust crates & workspaces.
 
 Zero external dependencies (Python 3 stdlib only). Scans Cargo manifests and Rust
 source files (excluding test modules and test directories for production-only rules)
-covering zero-panic discipline, Edition 2024/1.100 safety, Tokio async, cancellation
-safety, networking, security, SQL/UTF-8 safety, clean-code hygiene, and enterprise
-Cargo workspace boundaries.
+covering zero-panic discipline, Edition 2024/1.101 safety, Tokio 1.55 async,
+cancellation safety, networking, security, SQL/UTF-8 safety, multi-tenant
+hyperscale daemon hygiene, clean-code rules, and enterprise workspace boundaries.
 """
 
 from __future__ import annotations
@@ -364,6 +364,31 @@ def audit_rs_file(path: Path, root: Path) -> list[Finding]:
 
     is_config_or_main = path.stem.lower() in {"main", "config", "settings", "env", "cli", "app"} or "config" in rel_parts_lower
 
+    # Multi-tenant hyperscale daemon file-level check (RS-063)
+    for m in re.finditer(r"\bstruct\s+[A-Za-z0-9_]*(?:TenantContext|AppContext|BotContext|TenantState)\s*\{([^}]*)\}", raw, re.DOTALL):
+        if "DashMap<" in m.group(1) or "FastDashMap<" in m.group(1):
+            line_no = raw[:m.start()].count("\n") + 1
+            if line_no not in test_lines:
+                findings.append(Finding(
+                    "RS-063", "WARN", rel, line_no,
+                    "Per-tenant context struct embeds `DashMap` directly (`CPU*4` shards per map × every active tenant).",
+                    "Use `RwLock<AHashMap<K, V>>` (`CompactMap`) and `OnceLock<CompactMap>` for lazy zero-byte optional caches."
+                ))
+
+    # Track global cache statics without eviction/cap (RS-069)
+    has_cache_hygiene = any(k in raw for k in ("max_cap", "MAX_", "retain(", "shrink_to_fit(", "evict", "moka::", "lru::"))
+    for m in re.finditer(r"\bstatic\s+([A-Z0-9_]*CACHE[A-Z0-9_]*)\s*:\s*[^=]*(?:DashMap|HashMap|AHashMap)\b", raw):
+        cache_name = m.group(1)
+        line_no = raw[:m.start()].count("\n") + 1
+        if line_no not in test_lines and f"{cache_name}.insert(" in raw and not has_cache_hygiene:
+            findings.append(Finding(
+                "RS-069", "WARN", rel, line_no,
+                f"Global static cache `{cache_name}` inserts entries without visible capacity cap, `retain()`, or `shrink_to_fit()`.",
+                "Bound global static caches with a hard entry cap, periodic expiry `retain()`, and `shrink_to_fit()` (or use `moka`)."
+            ))
+
+    uses_task_local = "task_local!" in raw or "TENANT_SCOPE" in raw or "BOT_SCOPE" in raw
+
     for idx, line in enumerate(clean_lines, start=1):
         if idx in test_lines:
             continue
@@ -711,6 +736,54 @@ def audit_rs_file(path: Path, root: Path) -> list[Finding]:
                 "Use `otel.status_description` and verify `tracing-opentelemetry 0.34.0` ↔ `opentelemetry 0.33.1` pairing."
             ))
 
+        # Multi-tenant hyperscale daemon v5.5.0 rules (RS-064..RS-068, RS-070)
+        if uses_task_local and "tokio::spawn(" in line:
+            spawn_win = "\n".join(clean_lines[max(0, idx - 3):min(len(clean_lines), idx + 4)])
+            if not any(k in spawn_win for k in (".scope(", "spawn_scoped", "with_bot_scope", "with_tenant_scope")):
+                findings.append(Finding(
+                    "RS-064", "WARN", rel, idx,
+                    "`tokio::spawn` inside a `task_local!` module does not propagate scope (spawned tasks do NOT inherit Tokio task-locals!).",
+                    "Wrap spawned futures in `SCOPE.scope(scope, fut)` or use a `spawn_scoped(...)` helper."
+                ))
+        if ".append(true)" in line and ".log" in "\n".join(raw_lines[max(0, idx - 4):min(len(raw_lines), idx + 6)]).lower():
+            if not any(k in raw.lower() for k in ("rotate", "max_bytes", "max_log_size", "max_size", "rolling", "rename(", "truncate(")):
+                findings.append(Finding(
+                    "RS-065", "WARN", rel, idx,
+                    "Append-only `.log` file opened without size-capped log rotation (unbounded disk exhaustion risk).",
+                    "Route logs through a bounded non-blocking channel to a dedicated writer thread rotating atomically at e.g. `15 MiB`."
+                ))
+        if any(k in raw.lower() for k in ("tenant_port", "miniapp_port", "factory_port", "dynamic_port")) and re.search(
+            r"(?:TcpListener::bind|TcpSocket::new_v4)", line
+        ):
+            if not any(k in raw for k in ("AddrInUse", "probe_port", "allocate_next", "is_port_available")):
+                findings.append(Finding(
+                    "RS-066", "WARN", rel, idx,
+                    "Dynamic per-tenant TCP bind lacks live port probing or `ErrorKind::AddrInUse` recovery.",
+                    "Probe live OS port availability via `TcpListener::bind` and auto-migrate persisted ports on `ErrorKind::AddrInUse`."
+                ))
+        if idx in async_lines and re.search(r"\bfor\b", line):
+            loop_win = "\n".join(clean_lines[idx - 1:min(len(clean_lines), idx + 6)])
+            if re.search(r"(?:get_setting|get_chat_setting|get_permission|get_rank_permission|query_row)\s*\([^)]*\)\.await", loop_win):
+                findings.append(Finding(
+                    "RS-067", "WARN", rel, idx,
+                    "Sequential `for` loop awaits N+1 per-key DB queries inside `async fn`.",
+                    "Replace with a single batched SQL query (`SELECT key, value FROM ... WHERE scope_id = ?1`) returning a map."
+                ))
+        if uses_task_local and re.search(r"\b(?:TENANT_SCOPE|BOT_SCOPE|[A-Z0-9_]*SCOPE)\s*\.\s*with\s*\(", line):
+            findings.append(Finding(
+                "RS-068", "WARN", rel, idx,
+                "Tokio `task_local!` accessed via panicking `.with(...)` instead of `.try_with(...)`.",
+                "Use `.try_with(...).ok()` so helper calls outside a task-local scope never panic at runtime."
+            ))
+        if idx in async_lines and "reqwest::Client::builder()" in line:
+            builder_win = "\n".join(clean_lines[max(0, idx - 6):min(len(clean_lines), idx + 4)])
+            if not any(k in builder_win for k in ("OnceLock", "LazyLock", "get_or_init")):
+                findings.append(Finding(
+                    "RS-070", "WARN", rel, idx,
+                    "`reqwest::Client::builder()` invoked inside `async fn` without `OnceLock`/`LazyLock` (rebuilds TLS/connection pools per call!).",
+                    "Share ONE process-wide `OnceLock<reqwest::Client>` with `pool_idle_timeout(Duration::from_secs(50))`."
+                ))
+
     # Suppress unused variable warning for future cross-file checks
     _ = has_rustls_install
     return findings
@@ -745,7 +818,7 @@ def run_external_tools(root: Path) -> list[dict[str, object]]:
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(description="62-rule offline static auditor for production Rust codebases.")
+    parser = argparse.ArgumentParser(description="70-rule offline static auditor for production Rust codebases.")
     parser.add_argument("path", nargs="?", default=".", help="Path to Rust crate or workspace")
     parser.add_argument("--strict", action="store_true", help="Exit non-zero on WARN as well as ERROR")
     parser.add_argument("--json", action="store_true", help="Emit JSON report")

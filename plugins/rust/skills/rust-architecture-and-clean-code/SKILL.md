@@ -1,8 +1,8 @@
 ---
 name: rust-architecture-and-clean-code
-version: 3.0.0
+version: 3.5.0
 description: >-
-  Enterprise Rust architecture: flat virtual Cargo workspaces (crates/*), Hexagonal Modular Monolith, Functional Core / Imperative Shell, Parse Don't Validate, xtask, and ADRs.
+  Enterprise Rust architecture: flat virtual Cargo workspaces (crates/*), Hexagonal Modular Monolith, Functional Core / Imperative Shell, Parse Don't Validate, xtask, ADRs, and multi-tenant hyperscale daemon architecture.
 license: MIT
 ---
 
@@ -18,6 +18,7 @@ Hyperscaler blueprint for structuring Rust repositories so boundaries are enforc
 | **2. Clean Code & Module Design** | Functional Core / Imperative Shell (pure sync domain vs thin async shell), Parse Don't Validate, `pub(crate)`/`pub(super)` strict encapsulation, modern `foo.rs` + `foo/` layout, guard clauses (max nesting <= 3), banning `utils`/`helpers`/`common` buckets, reader locality. | [`clean_code_and_module_design.md`](references/clean_code_and_module_design.md) |
 | **3. Team Scalability & Code Reviews** | Onboarding ergonomics, ADRs (`docs/adr/`), error taxonomy across crate boundaries, avoiding premature traits & proc-macro bloat, concrete-first vs trait-seam rules, production PR review checklist. | [`team_scalability_and_code_review.md`](references/team_scalability_and_code_review.md) |
 | **4. Composition Root, DI & Config** | Typed validated startup config (parse once at boot), zero-magic constructor DI (generics vs `Arc<dyn Trait>` trade-off), clean `server/src/main.rs` wiring, multi-service orchestration & feature flags. | [`configuration_di_and_lifecycle.md`](references/configuration_di_and_lifecycle.md) |
+| **5. Multi-Tenant Hyperscale Daemons** | Single-binary multi-tenant daemon blueprint: lease-pinned bounded working set (`MemAvailable`/`RLIMIT_NOFILE`), `CompactMap` + `OnceLock` vs `DashMap::new()`, `tokio::task_local!` `try_with` + `spawn_scoped`, SQLite `3.55.0` low-RAM + inode `(dev, ino)` migration fast-path, `XChaCha20-Poly1305` vault + keyed HMAC routing, UDS/`SO_REUSEPORT` + dual-lane `ResourceGovernor`, live port probing + `AddrInUse` auto-migration, lock-free `15 MiB` rotating logger, and off-worker OS memory purge. | [`multi_tenant_hyperscale_daemon_architecture.md`](references/multi_tenant_hyperscale_daemon_architecture.md) |
 
 ## 2. Core Architectural Laws
 

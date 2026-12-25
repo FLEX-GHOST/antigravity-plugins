@@ -216,6 +216,122 @@ Use a flat virtual Cargo workspace under `crates/*` with compiler-enforced inwar
 - `rust_audit.py --strict` and `cargo deny check` gate every pull request.
 """,
     ),
+    "multi-tenant-daemon": (
+        "src/daemon_primitives.rs",
+        """//! Production multi-tenant hyperscale daemon primitives (Rust Edition 2024 / Tokio 1.55).
+//! Requires crates: `ahash`, `reqwest` (0.13+), `tokio`.
+
+use ahash::AHashMap;
+use std::fs::{self, OpenOptions};
+use std::io::Write;
+use std::path::PathBuf;
+use std::sync::atomic::{AtomicU64, Ordering};
+use std::sync::{mpsc, Arc, OnceLock, RwLock};
+use std::time::Duration;
+use tokio::sync::Semaphore;
+
+/// Low-RAM per-tenant map (zero DashMap shard overhead; shrinks back to 0 when empty).
+pub type CompactMap<K, V> = RwLock<AHashMap<K, V>>;
+
+tokio::task_local! {
+    pub static TENANT_SCOPE: Arc<str>;
+}
+
+/// Non-panicking scope read (always prefer `.try_with()` over `.with()`).
+pub fn current_tenant_scope() -> Option<Arc<str>> {
+    TENANT_SCOPE.try_with(Arc::clone).ok()
+}
+
+/// Spawn a Tokio task while explicitly propagating `TENANT_SCOPE`.
+pub fn spawn_scoped<F>(fut: F) -> tokio::task::JoinHandle<F::Output>
+where
+    F: std::future::Future + Send + 'static,
+    F::Output: Send + 'static,
+{
+    match current_tenant_scope() {
+        Some(scope) => tokio::spawn(TENANT_SCOPE.scope(scope, fut)),
+        None => tokio::spawn(fut),
+    }
+}
+
+/// Dual-lane concurrency governor keeping interactive traffic instant under bulk load.
+#[derive(Debug)]
+pub struct ResourceGovernor {
+    pub update_processing: Arc<Semaphore>,
+    pub interactive_processing: Arc<Semaphore>,
+}
+
+impl ResourceGovernor {
+    pub fn new(cpus: usize) -> Self {
+        let update_permits = cpus.saturating_mul(128).clamp(512, 2048);
+        Self {
+            update_processing: Arc::new(Semaphore::new(update_permits)),
+            interactive_processing: Arc::new(Semaphore::new(256)),
+        }
+    }
+}
+
+/// Process-wide shared HTTP client with keep-alive timeout strictly below nginx/ALB (60-75s).
+pub fn shared_http_client() -> Result<&'static reqwest::Client, reqwest::Error> {
+    static CLIENT: OnceLock<reqwest::Client> = OnceLock::new();
+    if let Some(c) = CLIENT.get() {
+        return Ok(c);
+    }
+    let built = reqwest::Client::builder()
+        .pool_idle_timeout(Duration::from_secs(50))
+        .pool_max_idle_per_host(256)
+        .connect_timeout(Duration::from_secs(5))
+        .timeout(Duration::from_secs(20))
+        .build()?;
+    Ok(CLIENT.get_or_init(|| built))
+}
+
+/// Lock-free bounded rotating file logger (15 MiB cap) offloaded to a dedicated OS thread.
+#[derive(Debug)]
+pub struct RotatingLogger {
+    tx: mpsc::SyncSender<String>,
+    dropped: Arc<AtomicU64>,
+}
+
+impl RotatingLogger {
+    pub fn start(path: PathBuf, max_bytes: u64) -> Self {
+        let (tx, rx) = mpsc::sync_channel::<String>(16_384);
+        let dropped = Arc::new(AtomicU64::new(0));
+        let backup = path.with_extension("log.1");
+        let _ = std::thread::Builder::new()
+            .name("rotating-logger".to_string())
+            .spawn(move || {
+                let mut written = fs::metadata(&path).map_or(0, |m| m.len());
+                let mut file = OpenOptions::new().create(true).append(true).open(&path).ok();
+                while let Ok(line) = rx.recv() {
+                    if written >= max_bytes {
+                        drop(file.take());
+                        let _ = fs::rename(&path, &backup);
+                        written = 0;
+                        file = OpenOptions::new().create(true).append(true).open(&path).ok();
+                    }
+                    if let Some(f) = file.as_mut() {
+                        if f.write_all(line.as_bytes()).is_ok() {
+                            written = written.saturating_add(line.len() as u64);
+                        }
+                    }
+                }
+            });
+        Self { tx, dropped }
+    }
+
+    pub fn log_line(&self, line: String) {
+        if self.tx.try_send(line).is_err() {
+            self.dropped.fetch_add(1, Ordering::Relaxed);
+        }
+    }
+
+    pub fn dropped_count(&self) -> u64 {
+        self.dropped.load(Ordering::Relaxed)
+    }
+}
+""",
+    ),
 }
 
 
