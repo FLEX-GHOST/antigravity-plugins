@@ -685,11 +685,84 @@ def audit_file(path: Path, root: Path) -> list[Finding]:
                 "Enforce Zero Duplicate Emoji Exclusivity: emit ONLY `<tg-emoji>` when Premium is active, or ONLY plain Unicode when inactive."
             ))
 
+        # TG-069..TG-078: Media file_id, Telegram Serverless (tgcloud), Edge Webhooks, MTProto Streaming & Bot API 10.x
+        if "api.telegram.org/file/bot" in low and re.search(r"(?:insert\s+into|update\s+|save|store|persist|cache)", low_win):
+            findings.append(Finding(
+                "TG-069", "ERROR", rel, idx,
+                "Persisting full Telegram `/file/bot<token>/<file_path>` download URL (leaks bot token and expires after >= 1h or token revoke).",
+                "Persist `file_id` only and call `getFile` on demand, refreshing automatically on HTTP 404."
+            ))
+
+        if re.search(r"(?:primary\s+key|unique)\s*\(\s*file_id\s*\)|file_id\s+text\s+primary\s+key", low):
+            findings.append(Finding(
+                "TG-070", "WARN", rel, idx,
+                "Using `file_id` as a PRIMARY KEY / deduplication key (one file has multiple valid `file_id`s and breaks on bot swap).",
+                "Deduplicate by `file_unique_id` and key per-bot caches by `(bot_id, content_key, media_type)` or a Shared Cache Channel `(channel, message_id)`."
+            ))
+
+        if re.search(r"\.references\s*\(|\bforeignkey\s*\(", low) and ("sdk/db" in lower_raw or "tgcloud" in lower_raw):
+            findings.append(Finding(
+                "TG-071", "ERROR", rel, idx,
+                "Telegram Serverless (`tgcloud`) schema declares `.references()` or `foreignKey()` (`PRAGMA foreign_keys` is OFF and deploy fails).",
+                "Model relations with plain columns and enforce integrity in application code."
+            ))
+
+        if "tasks.enqueue" in low and "date.now()" in low_win and "/ 1000" not in low_win and "/1000" not in low_win:
+            findings.append(Finding(
+                "TG-072", "ERROR", rel, idx,
+                "`tasks.enqueue({ at: Date.now() ... })` passes milliseconds instead of Unix seconds.",
+                "Pass Unix seconds (`Math.floor(Date.now() / 1000) + secs` or `message.date + secs`, max 24h ahead)."
+            ))
+
+        if re.search(r"\b(?:settimeout|setinterval)\s*\(|\bbuffer\.(?:from|alloc)\b|x-frame-options", low) and (re.search(r"['\"]sdk(?:/|['\"])", lower_raw) or "tgcloud" in lower_raw):
+            findings.append(Finding(
+                "TG-073", "ERROR", rel, idx,
+                "Unsupported primitive (`setTimeout`, Node `Buffer`, or `X-Frame-Options`) in Telegram Serverless (`tgcloud`) sandbox.",
+                "Use `tasks.enqueue`/cron schedules instead of timers, `Uint8Array` instead of `Buffer`, and omit `X-Frame-Options` for Mini App iframes."
+            ))
+
+        if re.search(r"async\s+fetch\s*\(\s*request\s*,\s*env", low) and any(k in lower_raw for k in ("telegram", "webhook", "update_id")):
+            if not re.search(r'\b(?:waituntil|queue|queues|sqs|kafka)\b|\{\s*"method"', lower_raw):
+                findings.append(Finding(
+                    "TG-074", "WARN", rel, idx,
+                    "Serverless/Edge webhook `fetch()` awaits processing without `ctx.waitUntil` or queue early-ACK (risks Telegram webhook retry storms).",
+                    "Acknowledge HTTP `200 OK` immediately via `ctx.waitUntil(...)` or queue offload and catch all background errors."
+                ))
+
+        if re.search(r"upload::getfile|upload\.getfile", low) and not any(k in lower_raw for k in ("file_migrate", "file_reference_expired")):
+            findings.append(Finding(
+                "TG-075", "WARN", rel, idx,
+                "MTProto `upload.getFile` streaming lacks `FILE_MIGRATE` (303) DC routing or `FILE_REFERENCE_EXPIRED` auto-refresh.",
+                "Handle `303 FILE_MIGRATE_X` (`auth.exportAuthorization`/`importAuthorization`) and single-flight `get_messages_by_id` `file_reference` refresh."
+            ))
+
+        if "getuserprofilephotos" in low and any(k in lower_raw for k in ("sendrichmessage", "slideshow")):
+            if not any(k in lower_raw for k in ("awej", ">= 65", ">=65")):
+                findings.append(Finding(
+                    "TG-076", "WARN", rel, idx,
+                    "Profile photos passed to `sendRichMessage` slideshow without filtering legacy MTProto 1.0 `file_id`s (`len < 65` or `AwEj`).",
+                    "Filter in-memory (`file_id.len() >= 65 && !file_id.contains(\"AwEj\")`) to prevent 60s 504 hangs."
+                ))
+
+        if re.search(r"send(?:rich)?messagedraft", low) and not re.search(r"send(?:rich)?message\b(?!draft)", lower_raw):
+            findings.append(Finding(
+                "TG-077", "WARN", rel, idx,
+                "Streaming draft (`sendMessageDraft`/`sendRichMessageDraft`) without finalizing via persistent `sendMessage`/`sendRichMessage` (drafts vanish after 30s).",
+                "Always persist the final output with `sendMessage` or `sendRichMessage` once generation completes."
+            ))
+
+        if re.search(r"copymessages?", low) and any(k in low_win for k in ("sendwidget", "widget_id", "message.widget")):
+            findings.append(Finding(
+                "TG-078", "ERROR", rel, idx,
+                "`copyMessage`/`copyMessages` called on HTML widget message (Telegram refuses copying widget messages).",
+                "Reuse shared widgets via `sendSharedWidget(widget_id)` or re-send via `sendWidget`."
+            ))
+
     return findings
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(description="68-rule offline static auditor for Telegram Bot API codebases (Rust/Go/Python/TS/Nginx).")
+    parser = argparse.ArgumentParser(description="78-rule offline static auditor for Telegram Bot API codebases (Rust/Go/Python/TS/Nginx).")
     parser.add_argument("path", nargs="?", default=".", help="Path to Telegram bot project")
     parser.add_argument("--strict", action="store_true", help="Exit non-zero on WARN as well as ERROR")
     parser.add_argument("--json", action="store_true", help="Emit JSON report")

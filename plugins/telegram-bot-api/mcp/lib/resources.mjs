@@ -40,18 +40,28 @@ export const PROMPTS = [
     arguments: [{ name: "shared", description: "true | false", required: false }]
   },
   {
+    name: "build-telegram-serverless",
+    description: "Build a native Telegram Serverless (`tgcloud`) bot + Mini App with SQLite Drizzle DSL, `cache`/`kv`, `tasks.enqueue`, cron `schedules`, and verified `endpoints/` (or external Cloudflare Workers edge webhook).",
+    arguments: [{ name: "mode", description: "tgcloud | edge-worker", required: false }]
+  },
+  {
+    name: "build-zero-disk-media-stream",
+    description: "Architect zero-disk Telegram media caching & streaming: `file_id` token-rotation isolation, Shared Cache Channel + `copyMessage`, and loopback HTTP 206 Range streaming over MTProto `upload.getFile` (512 KiB, `FILE_MIGRATE`, `FILE_REFERENCE_EXPIRED`).",
+    arguments: [{ name: "language", description: "rust | go | python | typescript", required: false }]
+  },
+  {
     name: "audit-telegram-bot",
-    description: "Run 68-rule offline Telegram Bot API & Bot Factory security, FloodWait, Rich HTML, and multi-tenant isolation audit.",
+    description: "Run 78-rule offline Telegram Bot API, Serverless, Media Streaming & Bot Factory security, FloodWait, Rich HTML, and multi-tenant isolation audit.",
     arguments: [{ name: "target", description: "Target directory or file", required: false }]
   }
 ];
 
 export const RESOURCE_TEMPLATES = [
-  { uriTemplate: "telegram://topic/{topicId}", name: "Telegram Architecture Bible", description: "Read any of 35 canonical /telegram/* reference bibles.", mimeType: "text/markdown" },
+  { uriTemplate: "telegram://topic/{topicId}", name: "Telegram Architecture Bible", description: "Read any of 45 canonical /telegram/* reference bibles (39 engineering + 6 official Telegram docs).", mimeType: "text/markdown" },
   { uriTemplate: "telegram://method/{name}", name: "Official Bot API 10.5 Method Schema", description: "Verbatim official method parameters & return type from core.telegram.org/bots/api.", mimeType: "text/markdown" },
   { uriTemplate: "telegram://type/{name}", name: "Official Bot API 10.5 Type Schema", description: "Verbatim official type fields & union members from core.telegram.org/bots/api.", mimeType: "text/markdown" },
-  { uriTemplate: "telegram://recipe/{category}/{name}", name: "Telegram Production Recipe JSON", description: "Copy-paste production code & payloads across 9 domains.", mimeType: "application/json" },
-  { uriTemplate: "telegram://spec/{kind}/{query}", name: "Telegram Spec Table Query", description: "Direct lookup for rich-block, rich-text, button-type, update-type, limit, error-code, or mtproto-map.", mimeType: "application/json" },
+  { uriTemplate: "telegram://recipe/{category}/{name}", name: "Telegram Production Recipe JSON", description: "Copy-paste production code & payloads across 11 domains.", mimeType: "application/json" },
+  { uriTemplate: "telegram://spec/{kind}/{query}", name: "Telegram Spec Table Query", description: "Direct lookup for rich-block, rich-text, heading-scale, button-type, update-type, serverless-sdk, media-limits, limit, error-code, or mtproto-map.", mimeType: "application/json" },
   { uriTemplate: "telegram://file/{filePath}", name: "Telegram Virtual Vault File", description: "Read any virtual doc or script file directly.", mimeType: "text/plain" }
 ];
 
@@ -61,7 +71,7 @@ export function listResources() {
     {
       uri: "telegram://index",
       name: "Telegram Bot API 10.5 6-Shard Vault Index",
-      description: "Verified Bot API 10.5 counts (194 methods, 426 types, 35 bibles, 68 audit rules), 6-shard Brotli-11 SHA-256 checksums, and topic catalog.",
+      description: "Verified Bot API 10.5 counts (194 methods, 426 types, 45 bibles, 31 recipes, 78 audit rules), 6-shard Brotli-11 SHA-256 checksums, and topic catalog.",
       mimeType: "application/json"
     },
     ...data.topics.map((t) => ({
@@ -115,7 +125,7 @@ export function readResource(uri) {
     const [kind, ...rest] = uri.slice("telegram://spec/".length).split("/");
     const q = decodeURIComponent(rest.join("/")).toLowerCase();
     const sp = loadSpecsShard().data;
-    const map = { "rich-block": sp.richBlocks, "rich-text": sp.richTexts, "rich-html-tag": sp.richHtmlTags, "heading-scale": sp.headingScale, "button-type": sp.buttonTypes, "update-type": sp.updateTypes, limit: sp.limits, "error-code": sp.errorCodes, "mtproto-map": sp.mtprotoMap };
+    const map = { "rich-block": sp.richBlocks, "rich-text": sp.richTexts, "rich-html-tag": sp.richHtmlTags, "heading-scale": sp.headingScale, "button-type": sp.buttonTypes, "update-type": sp.updateTypes, "serverless-sdk": sp.serverlessSdk, "media-limits": sp.mediaLimits, limit: sp.limits, "error-code": sp.errorCodes, "mtproto-map": sp.mtprotoMap };
     const arr = map[kind];
     if (!arr) return null;
     const rows = q ? arr.filter((r) => JSON.stringify(r).toLowerCase().includes(q)) : arr;
@@ -137,9 +147,9 @@ export function completeReference(_ref = {}, argument = {}) {
     return { completion: { values: vals, total: vals.length, hasMore: false } };
   };
   if (argName === "language") return pick(["rust", "go", "python", "typescript", "html", "json", "nginx", "sql"]);
-  if (argName === "mode") return pick(["rich-html", "rich-ast", "widget-html", "callback-data", "utf16-offsets", "chat-id", "stars-math", "factory-budget", "hmac", "ed25519"]);
-  if (argName === "kind") return pick(["rich-block", "rich-text", "rich-html-tag", "heading-scale", "button-type", "update-type", "limit", "error-code", "mtproto-map"]);
-  if (argName === "category") return pick(["rich-ui", "buttons", "widgets", "floodwait", "bot-factory", "payments-stars", "mini-apps", "local-bot-api", "security-edge"]);
+  if (argName === "mode") return pick(["rich-html", "rich-ast", "widget-html", "callback-data", "utf16-offsets", "chat-id", "stars-math", "factory-budget", "mtproto-range", "tgcloud-config", "hmac", "ed25519", "tgcloud", "edge-worker"]);
+  if (argName === "kind") return pick(["rich-block", "rich-text", "rich-html-tag", "heading-scale", "button-type", "update-type", "serverless-sdk", "media-limits", "limit", "error-code", "mtproto-map"]);
+  if (argName === "category") return pick(["rich-ui", "buttons", "widgets", "serverless", "media-streaming", "floodwait", "bot-factory", "payments-stars", "mini-apps", "local-bot-api", "security-edge"]);
   if (argName === "topicId") return pick(loadManifest().data.topics.map((t) => t.id.replace(/^\/telegram\//, "")));
   if (argName === "name") return pick(["sendRichMessage", "editMessageText", "sendRichMessageDraft", "sendWidget", "setMySettings", "RichMessageButton", "RichTextButton", "InputRichBlockButtons", "InputRichBlockTable", "BotFullInfo", "InlineKeyboardButton", "EphemeralMessageParameters"]);
   return { completion: { values: [], total: 0, hasMore: false } };
@@ -167,8 +177,14 @@ export function getPrompt(name, args = {}) {
   if (name === "implement-widget-mini-html") {
     return { description: "Build & validate Bot API 10.4 Layer 233 Mini-HTML widget", messages: [{ role: "user", content: { type: "text", text: `Call query_telegram_docs(topicId="/telegram/widgets-mini-html", query="sendWidget zlib 4KB 32KB chat_data public_data") and validate_telegram_payload(mode="widget-html", html=...).` } }] };
   }
+  if (name === "build-telegram-serverless") {
+    return { description: "Build Telegram Serverless (tgcloud) or external Edge Webhook bot", messages: [{ role: "user", content: { type: "text", text: `Call query_telegram_docs(topicId="/telegram/serverless-and-edge", query="tgcloud schema kv cache tasks schedules endpoints waitUntil"), lookup_telegram_spec(kind="serverless-sdk"), get_telegram_recipe(name="tgcloud", category="serverless"), and validate_telegram_payload(mode="tgcloud-config", code=...).` } }] };
+  }
+  if (name === "build-zero-disk-media-stream") {
+    return { description: "Build zero-disk Telegram media caching & HTTP 206 MTProto streaming", messages: [{ role: "user", content: { type: "text", text: `Call query_telegram_docs(topicId="/telegram/zero-disk-media-streaming", query="upload.getFile 512 KiB FILE_MIGRATE FILE_REFERENCE_EXPIRED HTTP 206"), query_telegram_docs(topicId="/telegram/media-caching-and-file-id-lifecycle", query="file_id token change copyMessage shared cache channel"), get_telegram_recipe(name="zero-disk", category="media-streaming"), and validate_telegram_payload(mode="mtproto-range", totalSize=10485760, rangeHeader="bytes=0-65535").` } }] };
+  }
   if (name === "audit-telegram-bot") {
-    return { description: "Audit Telegram codebase against all 68 production rules", messages: [{ role: "user", content: { type: "text", text: `Audit ${args.target || "the target bot"} via audit_telegram_code(code=..., strict=true) and scripts/tg_audit.py --strict.` } }] };
+    return { description: "Audit Telegram codebase against all 78 production rules", messages: [{ role: "user", content: { type: "text", text: `Audit ${args.target || "the target bot"} via audit_telegram_code(code=..., strict=true) and scripts/tg_audit.py --strict.` } }] };
   }
   return null;
 }

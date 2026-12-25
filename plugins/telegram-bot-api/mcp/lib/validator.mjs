@@ -391,5 +391,163 @@ export function validateTelegramPayload(args = {}) {
     };
   }
 
-  return { error: `Unknown validation mode '${mode}'. Valid: rich-html, rich-ast, widget-html, callback-data, utf16-offsets, chat-id, stars-math, factory-budget.` };
+  if (mode === "mtproto-range") {
+    const totalSize = Math.max(0, Number(args.totalSize) || 0);
+    const precise = Boolean(args.precise);
+    const chunkSize = Number(args.chunkSize) || 524288;
+    const errors = [];
+    const warnings = [];
+    const align = precise ? 1024 : 4096;
+
+    if (chunkSize <= 0 || chunkSize % align !== 0) {
+      errors.push(`MTProto upload.getFile limit=${chunkSize} must be divisible by ${align} B (${precise ? "precise=true" : "precise=false"}).`);
+    }
+    if (!precise && 1048576 % chunkSize !== 0) {
+      errors.push(`With precise=false, 1,048,576 (1 MiB) must be evenly divisible by limit=${chunkSize} (recommended: 524288 = 512 KiB).`);
+    }
+    if (precise && chunkSize > 1048576) {
+      errors.push(`With precise=true, limit=${chunkSize} must not exceed 1,048,576 (1 MiB).`);
+    }
+
+    let rangeStart = 0;
+    let rangeEnd = totalSize;
+    let httpStatus = 200;
+    let contentRange = null;
+
+    if (args.rangeHeader) {
+      const raw = String(args.rangeHeader).trim();
+      const spec = raw.startsWith("bytes=") ? raw.slice(6).trim() : null;
+      if (!spec || spec.includes(",")) {
+        errors.push(`Unsupported or multi-part HTTP Range header '${raw}' (use single 'bytes=start-end').`);
+      } else if (totalSize === 0) {
+        httpStatus = 416;
+        contentRange = "bytes */0";
+        errors.push("Range unsatisfiable on 0-byte file (HTTP 416).");
+      } else {
+        const [sRaw, eRaw] = spec.split("-");
+        if (sRaw === "") {
+          const suffix = Number(eRaw);
+          if (!Number.isInteger(suffix) || suffix <= 0) {
+            httpStatus = 416;
+            contentRange = `bytes */${totalSize}`;
+            errors.push("Invalid suffix byte range (HTTP 416).");
+          } else {
+            rangeStart = Math.max(0, totalSize - suffix);
+            rangeEnd = totalSize;
+            httpStatus = 206;
+          }
+        } else {
+          const s = Number(sRaw);
+          const e = eRaw === "" ? totalSize - 1 : Number(eRaw);
+          if (!Number.isInteger(s) || !Number.isInteger(e) || s < 0 || s >= totalSize || e < s) {
+            httpStatus = 416;
+            contentRange = `bytes */${totalSize}`;
+            errors.push(`Unsatisfiable byte range '${raw}' for totalSize=${totalSize} (HTTP 416).`);
+          } else {
+            rangeStart = s;
+            rangeEnd = Math.min(totalSize, e + 1);
+            httpStatus = 206;
+          }
+        }
+        if (httpStatus === 206) {
+          contentRange = `bytes ${rangeStart}-${rangeEnd - 1}/${totalSize}`;
+        }
+      }
+    }
+
+    let offset = args.offset !== undefined ? Number(args.offset) : Math.floor(rangeStart / chunkSize) * chunkSize;
+    if (offset < 0 || offset % align !== 0) {
+      errors.push(`MTProto upload.getFile offset=${offset} must be non-negative and divisible by ${align} B.`);
+    }
+    if (errors.length === 0 && Math.floor(offset / 1048576) !== Math.floor((offset + chunkSize - 1) / 1048576)) {
+      errors.push(`1 MiB boundary violation: offset=${offset} + limit=${chunkSize} crosses a 1,048,576-byte boundary (returns 400 OFFSET_INVALID/LIMIT_INVALID).`);
+    }
+
+    const firstAlignedOffset = chunkSize > 0 ? Math.floor(rangeStart / chunkSize) * chunkSize : 0;
+    const chunkCount = totalSize > 0 && chunkSize > 0 ? Math.ceil(Math.max(0, rangeEnd - firstAlignedOffset) / chunkSize) : 0;
+    if (chunkSize !== 524288) {
+      warnings.push("524,288 B (512 KiB) is the recommended MTProto chunk size for zero-disk pipelined streaming.");
+    }
+
+    return {
+      mode,
+      valid: errors.length === 0,
+      httpStatus,
+      contentLength: Math.max(0, rangeEnd - rangeStart),
+      contentRange,
+      mtprotoPlan: {
+        precise,
+        alignmentBytes: align,
+        chunkSizeBytes: chunkSize,
+        firstAlignedOffset,
+        initialSliceSkipBytes: Math.max(0, rangeStart - firstAlignedOffset),
+        chunksToFetch: chunkCount,
+        singleChunkBoundaryCheck: `${Math.floor(offset / 1048576)} == ${Math.floor((offset + chunkSize - 1) / 1048576)}`
+      },
+      errors,
+      warnings
+    };
+  }
+
+  if (mode === "tgcloud-config") {
+    const errors = [];
+    const warnings = [];
+    const code = String(args.code || "");
+    const kvKey = args.kvKey !== undefined ? String(args.kvKey) : null;
+    const kvValue = args.kvValue;
+    const kvTtl = args.kvTtl !== undefined ? Number(args.kvTtl) : null;
+    const taskDelay = args.taskDelay !== undefined ? Number(args.taskDelay) : null;
+    const taskAt = args.taskAt !== undefined ? Number(args.taskAt) : null;
+
+    if (kvKey !== null) {
+      if (kvKey.length < 1 || kvKey.length > 128) {
+        errors.push(`tgcloud cache/kv key length (${kvKey.length}) must be 1–128 characters -> LIMIT_EXCEEDED.`);
+      }
+      if (!/^[A-Za-z0-9_.\-:/]+$/.test(kvKey)) {
+        errors.push(`tgcloud cache/kv key '${kvKey}' contains forbidden characters (allowed: A-Z a-z 0-9 _ - . : /) -> INVALID_REQUEST.`);
+      }
+    }
+    if (kvValue !== undefined) {
+      if (kvValue === null) {
+        errors.push("tgcloud cache/kv cannot store null (get returns null exclusively on cache miss).");
+      } else {
+        const bytes = Buffer.byteLength(JSON.stringify(kvValue), "utf8");
+        if (bytes > 65536) errors.push(`tgcloud cache/kv JSON value (${bytes} B) exceeds 64 KB (65,536 B) cap -> LIMIT_EXCEEDED.`);
+      }
+    }
+    if (kvTtl !== null && (!Number.isInteger(kvTtl) || kvTtl < 1 || kvTtl > 2592000)) {
+      errors.push(`tgcloud ttl=${kvTtl} must be an integer between 1 and 2,592,000 seconds (30 days) -> LIMIT_EXCEEDED.`);
+    }
+    if (taskDelay !== null && (taskDelay < 0 || taskDelay > 86400)) {
+      errors.push(`tgcloud tasks.enqueue delay=${taskDelay}s exceeds maximum 24-hour (86,400s) lookahead.`);
+    }
+    if (taskAt !== null && taskAt > 4102444800) {
+      errors.push(`tgcloud tasks.enqueue at=${taskAt} looks like milliseconds (Date.now()); official API requires Unix SECONDS!`);
+    }
+    if (code) {
+      if (/\.(?:references)\s*\(|\bforeignKey\s*\(/.test(code)) {
+        errors.push("Telegram Serverless disables PRAGMA foreign_keys: .references() / foreignKey() throw and block deploy!");
+      }
+      if (/\b(?:setTimeout|setInterval)\s*\(/.test(code)) {
+        errors.push("Telegram Serverless V8 sandbox has NO timers (setTimeout/setInterval): use tasks.enqueue() or cron schedules.");
+      }
+      if (/\bBuffer\.(?:from|alloc|concat)\b/.test(code)) {
+        errors.push("Telegram Serverless has NO Node Buffer: use standard Uint8Array.");
+      }
+      if (/X-Frame-Options/i.test(code)) {
+        warnings.push("Do not set X-Frame-Options in tgcloud.jsonc static headers — Telegram Web opens Mini Apps inside an iframe.");
+      }
+      if (/from\s+["']\.\.?\/[^"']+["']/.test(code)) {
+        for (const m of code.matchAll(/from\s+["'](\.\.?\/[^"']+)["']/g)) {
+          if (!m[1].endsWith(".js")) errors.push(`Relative tgcloud import '${m[1]}' MUST include explicit '.js' extension.`);
+        }
+      }
+      if (/tasks\.enqueue\s*\([^)]*Date\.now\s*\(\s*\)/.test(code)) {
+        errors.push("tasks.enqueue({ at: Date.now() ... }) passes milliseconds instead of Unix seconds (use Math.floor(Date.now()/1000) or message.date).");
+      }
+    }
+    return { mode, valid: errors.length === 0, errors, warnings };
+  }
+
+  return { error: `Unknown validation mode '${mode}'. Valid: rich-html, rich-ast, widget-html, callback-data, utf16-offsets, chat-id, stars-math, factory-budget, mtproto-range, tgcloud-config.` };
 }

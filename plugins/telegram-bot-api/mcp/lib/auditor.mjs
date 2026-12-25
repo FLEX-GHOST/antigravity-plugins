@@ -75,6 +75,37 @@ export function auditTelegramCode(code, language = "all", strict = false) {
     if (/<tg-emoji\b[^>]*>[^<]*<\/tg-emoji>\s*[\u2600-\u27BF\u{1F300}-\u{1FAFF}]/u.test(line)) {
       add("TG-068", "WARN", ln, "Plain Unicode emoji immediately follows `<tg-emoji>` (Zero Duplicate Emoji violation).", "Render ONLY `<tg-emoji>` when Premium is active, or ONLY plain Unicode when inactive.");
     }
+    // TG-069..TG-078: Media file_id, Telegram Serverless (tgcloud), Edge Webhooks, MTProto Streaming & Bot API 10.x
+    if (/api\.telegram\.org\/file\/bot/i.test(line) && /(?:insert\s+into|update\s+|set\s+|save|store|persist|cache)/i.test(win)) {
+      add("TG-069", "ERROR", ln, "Persisting full Telegram `/file/bot<token>/<file_path>` download URL (leaks token and expires after >= 1h or token revoke).", "Persist `file_id` only and call `getFile` on demand (refresh on 404).");
+    }
+    if (/(?:primary\s+key|unique)\s*\(\s*file_id\s*\)|file_id\s+text\s+primary\s+key/i.test(line)) {
+      add("TG-070", "WARN", ln, "Using `file_id` as a deduplication/primary key (one file has multiple valid `file_id`s and breaks on bot swap).", "Deduplicate with `file_unique_id` and key per-bot send caches by `(bot_id, content_key, media_type)` or a Shared Cache Channel `(channel, message_id)`.");
+    }
+    if ((/\.(?:references)\s*\(|\bforeignKey\s*\(/.test(line)) && (lower.includes("sdk/db") || lower.includes("tgcloud"))) {
+      add("TG-071", "ERROR", ln, "Telegram Serverless (`tgcloud`) schema declares `.references()` or `foreignKey()` (PRAGMA foreign_keys is OFF and deploy fails).", "Model relations with plain columns and enforce integrity in application code.");
+    }
+    if (/tasks\.enqueue\s*\(/.test(line) && /date\.now\s*\(\s*\)/i.test(win) && !/\/\s*1000/.test(win)) {
+      add("TG-072", "ERROR", ln, "`tasks.enqueue({ at: Date.now() ... })` passes milliseconds instead of Unix seconds.", "Pass Unix seconds (`Math.floor(Date.now() / 1000) + secs` or `message.date + secs`, max 24h ahead).");
+    }
+    if ((/\b(?:settimeout|setinterval)\s*\(|\bbuffer\.(?:from|alloc)\b|x-frame-options/i.test(line)) && (/['"]sdk(?:\/|['"])/.test(lower) || lower.includes("tgcloud"))) {
+      add("TG-073", "ERROR", ln, "Unsupported primitive (`setTimeout`, Node `Buffer`, or `X-Frame-Options`) in Telegram Serverless (`tgcloud`) sandbox.", "Use `tasks.enqueue`/cron schedules instead of timers, `Uint8Array` instead of `Buffer`, and omit `X-Frame-Options` for Mini App iframes.");
+    }
+    if (/async\s+fetch\s*\(\s*request\s*,\s*env/.test(low) && /telegram|webhook|update_id/i.test(lower) && !/\b(?:waituntil|queue|queues|sqs|kafka)\b|\{"method"/i.test(lower)) {
+      add("TG-074", "WARN", ln, "Edge/Serverless webhook handler awaits processing without `ctx.waitUntil` / queue early-ACK (risks Telegram webhook retry storms).", "Acknowledge HTTP `200 OK` immediately via `ctx.waitUntil(...)` or queue offload and catch all background errors.");
+    }
+    if (/upload::getfile|upload\.getfile/i.test(line) && !/file_migrate|file_reference_expired/i.test(lower)) {
+      add("TG-075", "WARN", ln, "MTProto `upload.getFile` streaming lacks `FILE_MIGRATE` (303) DC routing or `FILE_REFERENCE_EXPIRED` auto-refresh.", "Handle `303 FILE_MIGRATE_X` (`auth.exportAuthorization`/`importAuthorization`) and single-flight `get_messages_by_id` `file_reference` refresh.");
+    }
+    if (/getuserprofilephotos/i.test(line) && /sendrichmessage|slideshow/i.test(lower) && !/awej|len\s*\(\s*\)\s*>=\s*65|\.length\s*>=\s*65/i.test(lower)) {
+      add("TG-076", "WARN", ln, "Profile photos passed to `sendRichMessage` slideshow without filtering legacy MTProto 1.0 `file_id`s (`len < 65` or `AwEj`).", "Filter in-memory (`file_id.len() >= 65 && !file_id.contains(\"AwEj\")`) to prevent 60s 504 hangs.");
+    }
+    if (/send(?:rich)?messagedraft/i.test(line) && !/send(?:rich)?message\b(?!draft)/i.test(lower)) {
+      add("TG-077", "WARN", ln, "Streaming draft (`sendMessageDraft`/`sendRichMessageDraft`) without finalizing via persistent `sendMessage`/`sendRichMessage` (drafts vanish after 30s).", "Always persist the final output with `sendMessage` or `sendRichMessage` once generation completes.");
+    }
+    if (/copymessages?/i.test(line) && /sendwidget|widget_id|message\.widget/i.test(win)) {
+      add("TG-078", "ERROR", ln, "`copyMessage`/`copyMessages` called on HTML widget message (Telegram refuses copying widget messages).", "Reuse shared widgets via `sendSharedWidget(widget_id)` or re-send via `sendWidget`.");
+    }
   });
 
   const errors = findings.filter((f) => f.severity === "ERROR").length;

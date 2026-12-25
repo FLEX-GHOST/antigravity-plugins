@@ -6,7 +6,7 @@ import {
   readResource, completeReference, PROMPTS, getPrompt
 } from "./lib/tools.mjs";
 
-const SERVER_INFO = { name: "telegram-bot-api", version: "14.0.0" };
+const SERVER_INFO = { name: "telegram-bot-api", version: "15.0.0" };
 const SUPPORTED_PROTOCOLS = new Set(["2025-11-25", "2025-06-18", "2025-03-26", "2024-11-05"]);
 
 const writeMessage = (obj) => process.stdout.write(`${JSON.stringify(obj)}\n`);
@@ -33,7 +33,7 @@ function handleRequest(msg) {
         },
         serverInfo: SERVER_INFO,
         instructions:
-          "Telegram Bot API 10.5 (Nov 2026) & MTProto Layer 233 offline 6-shard MCP server (v14.0.0, MCP 2025-11-25, 15 read-only tools with rich editorial Markdown default + optional JSON structuredContent, 40 resources + 6 URI templates, 8 prompts, completion/complete, 4-Plane Hybrid RRF search across 194 verbatim official Bot API methods, 426 verbatim official types, full Telegram Mini Apps JS SDK, Bot API 7.0–10.5 changelogs, 39 canonical architecture & official bibles, tdesktop iv.style h1–h6/table/button typography metrics, MTProto Layer 233 hex constructors, cross-language Multi-Tenant Bot Factory recipes, 8-mode deterministic payload validator/calculator including real RFC 1950 zlib-9 widget compression & Rich HTML/AST validation, and 68-rule offline auditor)."
+          "Telegram Bot API 10.5 (Nov 2026), Telegram Serverless (tgcloud Dec 2026) & MTProto Layer 233 offline 6-shard MCP server (v15.0.0, MCP 2025-11-25, 15 read-only tools with rich editorial Markdown default + optional JSON structuredContent, 46 resources + 6 URI templates, 10 prompts, completion/complete, 4-Plane Hybrid RRF search across 194 verbatim official Bot API methods, 426 verbatim official types, 34 Mini Apps JS SDK tables, 29 Bot API 7.0–10.5 changelogs, 45 canonical architecture & official bibles incl. Telegram Serverless/Managed Bots/Media file_id Token-Rotation/Zero-Disk MTProto Streaming/Widgets, 31 cross-language recipes, 10-mode deterministic payload validator incl. mtproto-range & tgcloud-config & RFC 1950 zlib-9 widget check, and 78-rule offline auditor)."
       });
     }
     if (method === "ping") return sendResult(id, {});
@@ -113,6 +113,20 @@ function runSelfTest() {
     ["grep_telegram_source", { pattern: "pageBlockButtonRow", path: "docs/" }],
     ["read_telegram_source", { file_path: "docs/rich_interactive_ui_and_buttons_cookbook.md", offset: 1, limit: 25 }],
     ["audit_telegram_code", { code: '<table border="1"><tg-button type="web_app" web_app_url="https://x.com" style="link">Bad</tg-button></table>', strict: true }],
+    ["resolve_telegram_topic", { topic: "telegram serverless tgcloud kv cache tasks schedules" }],
+    ["resolve_telegram_topic", { topic: "managed bots getManagedBotToken replaceManagedBotToken setMySettings" }],
+    ["resolve_telegram_topic", { topic: "file_id token change copyMessage cache channel zero disk mtproto stream" }],
+    ["query_telegram_docs", { topicId: "/telegram/serverless-and-edge", query: "tgcloud kv cache tasks.enqueue schedules foreign keys" }],
+    ["query_telegram_docs", { topicId: "/telegram/bot-management-and-ai-platform", query: "getManagedBotToken replaceManagedBotToken sendRichMessageDraft can_stop" }],
+    ["query_telegram_docs", { topicId: "/telegram/media-caching-and-file-id-lifecycle", query: "file_id token revoke different bot copyMessage shared cache channel" }],
+    ["query_telegram_docs", { topicId: "/telegram/zero-disk-media-streaming", query: "upload.getFile 512 KiB FILE_MIGRATE exportAuthorization FILE_REFERENCE_EXPIRED" }],
+    ["get_telegram_recipe", { name: "tgcloud", category: "serverless" }],
+    ["get_telegram_recipe", { name: "zero-disk-mtproto", category: "media-streaming" }],
+    ["get_telegram_recipe", { name: "shared-cache-channel", category: "media-streaming" }],
+    ["lookup_telegram_spec", { kind: "serverless-sdk" }],
+    ["lookup_telegram_spec", { kind: "media-limits" }],
+    ["validate_telegram_payload", { mode: "mtproto-range", totalSize: 10485760, rangeHeader: "bytes=524288-1048575" }],
+    ["validate_telegram_payload", { mode: "tgcloud-config", kvKey: "state:12345", kvValue: { step: "confirm" }, kvTtl: 3600, taskDelay: 300 }],
     ["get_telegram_evidence", {}]
   ];
 

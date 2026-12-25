@@ -1,7 +1,7 @@
 ---
 name: telegram-bot-api
-version: 14.0.0
-description: 'Offline Telegram Bot API 7.x-10.5 & MTProto Layer 233 Suite with 15-tool MCP 2025-11-25 server (2 ms boot, 6-shard Brotli-11 vault, 194 official methods, 426 types, 34 Mini Apps JS SDK tables, 29 Bot API 7.0-10.5 changelogs, 39 bibles, tdesktop iv.style h1-h6/table/button metrics, 8-mode payload validator), 35 reference manuals, and 68-rule tg_audit.py.'
+version: 15.0.0
+description: 'Offline Telegram Bot API 7.x-10.5, Telegram Serverless (tgcloud) & MTProto Layer 233 Suite with 15-tool MCP 2025-11-25 server (2 ms boot, 6-shard Brotli-11 vault, 194 official methods, 426 types, 34 Mini Apps JS SDK tables, 29 changelogs, 45 bibles, 31 recipes, 10-mode payload validator), 39 reference manuals, and 78-rule tg_audit.py.'
 license: MIT
 ---
 # Telegram Bot API Universal Master Standard & Architecture Manual
@@ -10,9 +10,9 @@ This skill is the single source of truth for Telegram Bot API engineering, cover
 
 ---
 
-## 1. Quick Navigation: Offline MCP Server (`15` Tools) & `35` Dedicated Reference Manuals
+## 1. Quick Navigation: Offline MCP Server (`15` Tools) & `39` Dedicated Reference Manuals
 
-Query live official schemas (`194` methods, `426` types, `34` Mini Apps JS SDK tables, `29` Bot API 7.0–10.5 changelogs) and validate payloads offline via the bundled zero-dependency **`telegram-bot-api` MCP server (`v14.0.0`, `2 ms` boot)** — or read any of the **35 specialized manuals** in [`references/`](references/) plus the **68-rule offline CLI auditor** in [`scripts/tg_audit.py`](scripts/tg_audit.py):
+Query live official schemas (`194` methods, `426` types, `34` Mini Apps JS SDK tables, `29` Bot API 7.0–10.5 changelogs) and validate payloads offline via the bundled zero-dependency **`telegram-bot-api` MCP server (`v15.0.0`, `2 ms` boot)** — or read any of the **39 specialized manuals** in [`references/`](references/) plus the **78-rule offline CLI auditor** in [`scripts/tg_audit.py`](scripts/tg_audit.py):
 
 | Manual | Scope & Core Topics | Direct Link |
 | :--- | :--- | :--- |
@@ -51,8 +51,12 @@ Query live official schemas (`194` methods, `426` types, `34` Mini Apps JS SDK t
 | **33. Mini Apps Ed25519 Auth & Storage** | Official third-party zero-`bot_token` Ed25519 `signature` verification (`<bot_id>:WebAppData\n`, official prod/test pubkeys, unpadded base64url trap in Go & Rust), `DeviceStorage`, `SecureStorage`, `CloudStorage`, and banning `initDataUnsafe`. | [`mini_apps_ed25519_third_party_auth_and_storage.md`](references/mini_apps_ed25519_third_party_auth_and_storage.md) |
 | **34. Multi-Tenant Bot Factory Blueprint** | End-to-end first-shot multi-tenant Telegram Bot Factory manual for **Rust `1.101`, Go `1.26–1.27`, Python `3.13/3.14`, and TypeScript/Node `22/24`**: 4-level sovereign isolation, Linux/Nginx/Cloudflare scoped WAF + 0-RTT webhook delete fast-path, lease-pinned bounded SQLite working sets + inode-verified migrations, `XChaCha20-Poly1305` AEAD vault + keyed HMAC routing, MTProto receiver drop, rotating lock-free logger, live port probing, heavy work offloading, and dual stress verification. | [`bot_factory_architecture_blueprint.md`](references/bot_factory_architecture_blueprint.md) |
 | **35. Interactive Rich UI, `h1`–`h6`, Tables & Buttons** | Verbatim Bot API 10.5 / Layer 233 / `tdesktop/iv/iv.style` guide: `h1`–`h6` exact font scale (`19px..14px` chat / `30px..15px` IV), all 3 in-message button patterns (`<tg-button-row>` `pageBlockButtonRow#6d640318`, inline `<p><tg-button>` `textButton#afc79cd6`, framed table-cell `<table bordered><tr><th><tg-button>`), all 9 official `<tg-button>` types, `<table bordered striped compact>`, `<details>`, `<blockquote><cite>`, `<footer>`, `is_rtl`, and live `editMessageText(rich_message)`. | [`rich_interactive_ui_and_buttons_cookbook.md`](references/rich_interactive_ui_and_buttons_cookbook.md) |
+| **36. Telegram Serverless (`tgcloud`) & Edge Webhooks** | Official Telegram Serverless (`core.telegram.org/bots/serverless`, CLI `v0.3.0` Dec 2026): V8 sandbox, Drizzle-like SQLite `db` (no FKs!), two-step `push`/`migrate`, `cache` vs `kv` (64 KB, atomic CAS/incr, BigInt), `tasks.enqueue` (unix seconds, 24h, self-chaining), UTC cron `schedules`, `app<id>.tgcloud.ai` Mini App hosting & `endpoints/`, plus Cloudflare Workers/Lambda early-ACK `waitUntil` & 0-RTT webhooks. | [`telegram_serverless_and_edge.md`](references/telegram_serverless_and_edge.md) |
+| **37. Bot Management & AI Agent Platform** | Native Managed Bots (`can_manage_bots`, `t.me/newbot/...`, `KeyboardButtonRequestManagedBot` + Premium secondary suffixes, `ManagedBotUpdated`, `getManagedBotToken`, `replaceManagedBotToken`, `BotAccessSettings`), `setMySettings` & `BotFullInfo` split (10.5), `callback_query_mode`, `t.me/botinvite/`, AI streaming drafts (`can_stop`, `stopped_message_generation`), Guest Mode, Guard Bots (10s SLA), Business Checklists, Communities & Suggested Posts. | [`bot_management_and_ai_platform.md`](references/bot_management_and_ai_platform.md) |
+| **38. Media Uploads, `file_id` Caching & Token Rotation** | Three upload paths & limits, `file_id` vs `file_unique_id` reuse & deduplication, exact Token Revocation (same `bot_id`: valid) vs Bot Swap (new `bot_id`: 100% invalid) & Cloud vs Local Bot API session matrix, legacy MTProto 1.0 `AwEj` filter, and Multi-Bot Shared Cache Channel + `copyMessage` + Single-Flight `Notify` architecture. | [`media_uploading_caching_and_file_id_lifecycle.md`](references/media_uploading_caching_and_file_id_lifecycle.md) |
+| **39. Zero-Disk Telegram Media Streaming** | Loopback `127.0.0.1:0` HTTP/1.1 `HEAD` + RFC 9110 `206 Partial Content` Range Proxy for FFmpeg & voice calls (`tgcalls`): bounded `mpsc` backpressure, Tier 1 Bot API stream (1h `404` refresh + in-memory Range slice), Tier 2 Local Bot API zero-copy seek, Tier 3 MTProto `upload.getFile` (`512 KiB` alignment, 1 MiB boundary rule, pipelined prefetch, `303 FILE_MIGRATE_X`, `auth.exportAuthorization`/`importAuthorization`, single-flight `FILE_REFERENCE_EXPIRED` refresh). | [`zero_disk_media_streaming_architecture.md`](references/zero_disk_media_streaming_architecture.md) |
 
-### Built-In Offline CLI Auditor (`scripts/tg_audit.py` — 68 Rules)
+### Built-In Offline CLI Auditor (`scripts/tg_audit.py` — 78 Rules)
 ```bash
 python3 scripts/tg_audit.py /path/to/bot-repo --strict
 ```

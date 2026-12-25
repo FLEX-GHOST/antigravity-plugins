@@ -135,6 +135,8 @@ export function executeTool(name, rawArgs = {}) {
       "heading-scale": sp.headingScale,
       "button-type": sp.buttonTypes,
       "update-type": sp.updateTypes,
+      "serverless-sdk": sp.serverlessSdk,
+      "media-limits": sp.mediaLimits,
       limit: sp.limits,
       "error-code": sp.errorCodes,
       "mtproto-map": sp.mtprotoMap
