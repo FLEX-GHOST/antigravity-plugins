@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Deterministic 108-rule offline static auditor for Telegram Bot API, 3-Tier Meta-Factory, 4-Layer Subscription Isolation, Serverless, MTProto & OIDC codebases.
+"""Deterministic 120-rule offline static auditor for Telegram Bot API, 3-Tier Meta-Factory, 4-Layer Subscription Isolation, 10-Day Idle Free-Bot Reclamation, Runtime Supervisors, Serverless, MTProto & OIDC codebases.
 
 Supports Rust (.rs), Go (.go), Python (.py), TypeScript/JavaScript (.ts/.js),
 and Nginx configs (.conf). Zero external dependencies (Python 3 stdlib only).
@@ -8,12 +8,17 @@ coalescing, webhook & Nginx edge security, 3-tier Meta-Factory ("Factory of
 Factories") isolation, 4-layer subscription & owner sovereignty (B2B plans,
 per-factory force-sub channels, per-user per-bot paid subscriptions, smart
 add-on renewal retention, atomic ownership transfer, parent-factory-token
-alerts, IDOR & cache-key poisoning defense), cascading offboarding, online
-VACUUM INTO backups, AEAD token vaults, scope propagation, bounded rotating
-logs, Local Bot API server safety, Stars (XTR) payment idempotency, Ed25519/HMAC
-Mini App auth, Bot API 10.5 Rich HTML & in-message buttons, Telegram Serverless
-(tgcloud), zero-disk MTProto streaming, MTProto QR/Phone/SRP session hygiene,
-Telegram Login OIDC & Gateway API, placeholder system IDs, stickers, and tokens.
+alerts, IDOR & cache-key poisoning defense), 10-day inactive free-bot
+reclamation (60s RAM activity throttle, keyset sweeps, 4-step anti-race
+double-check, parent-token warnings, terminal 403 dunning hygiene), runtime
+supervisors (dual-lane ResourceGovernor, MemAvailable LRU, webhook fencing,
+negative-hash poisoning, safe orphan reconciliation, MissedTickBehavior::Skip),
+cascading offboarding, online VACUUM INTO backups, AEAD token vaults, scope
+propagation, bounded rotating logs, Local Bot API server safety, Stars (XTR)
+payment idempotency, Ed25519/HMAC Mini App auth, Bot API 10.5 Rich HTML &
+in-message buttons, Telegram Serverless (tgcloud), zero-disk MTProto streaming,
+MTProto QR/Phone/SRP session hygiene, Telegram Login OIDC & Gateway API,
+placeholder system IDs, stickers, and tokens.
 """
 
 from __future__ import annotations
@@ -96,6 +101,10 @@ def audit_file(path: Path, root: Path) -> list[Finding]:
         "transfer_tenant_owner", "paid_reminder", "paid_grace",
         "handle_bot_action", "handle_save_bot_setting", "handle_bot_broadcast",
         "handle_transfer_bot", "/app-api/bots/",
+        "cleanup_inactive_free_bots", "idle_warn_stage", "last_command_at",
+        "reconcile_and_purge_orphaned", "resourcegovernor", "set_factory_active",
+        "record_negative_token_hash", "/proc/meminfo", "mark_paid_reminder_sent",
+        "reclaim_idle", "tenant_dir", "bot_dir", "run_sweeper",
     ))
 
     # TG-001: Hardcoded Telegram bot token anywhere
@@ -879,7 +888,7 @@ def audit_file(path: Path, root: Path) -> list[Finding]:
             re.search(r"(?:select\b|update\b|delete\b)", low)
             and re.search(r"\b(?:factory_tenants|factory_admins_scoped|factory_paid_subscriptions|factory_scoped_settings|factory_bot_custom_rights|factory_subscription_channels_scoped)\b", low)
             and not re.search(r"factory_id\s*=|where\b[^;]*\bfactory_id\b", sql_span)
-            and not any(k in lower_raw for k in ("meta_fleet", "global_fleet", "warm_tenant_route_cache", "list_runtime_tenants_keyset"))
+            and not any(k in lower_raw for k in ("meta_fleet", "global_fleet", "warm_tenant_route_cache", "list_runtime_tenants_keyset", "flush_tenant_command_activity_batch", "list_due_idle_tenants", "list_untracked_idle_tenants", "cleanup_inactive_free_bots"))
         ):
             findings.append(Finding(
                 "TG-089", "ERROR", rel, idx,
@@ -1087,11 +1096,135 @@ def audit_file(path: Path, root: Path) -> list[Finding]:
                 "Resolve `(parent_factory_token, parent_factory_owner, scoped_admins)` via `resolve_factory_subscription_context(tenant_id)` for white-label isolation."
             ))
 
+        # TG-109..TG-120: Multi-Factory Dunning/403 Hygiene, 10-Day Idle Free-Bot Reclamation & Runtime Supervisors
+        if (
+            re.search(r"(?:cleanup_inactive_free_bots|idle_warn_stage|free_bot_idle|free_bot_warn)", lower_raw)
+            and re.search(r"(?:send_factory_user_notification|factory_bot_api_token|primary_bot_token)", low)
+            and not re.search(r"(?:resolve_factory_subscription_context|parent_factory_token|target_factory_token|tenant\.factory_id)", low_win)
+        ):
+            findings.append(Finding(
+                "TG-109", "ERROR", rel, idx,
+                "Idle free-bot warning/deletion alert uses Primary Factory bot token instead of resolving owning parent factory token (`tenant.factory_id`) — causes white-label leak & 403 failures!",
+                "Select `factory_id` in `IdleTenantCheckRecord` and dispatch Day-8/9/10 alerts strictly via `resolve_factory_subscription_context(tenant.factory_id)`."
+            ))
+
+        if (
+            re.search(r"update\s+factory_tenants\s+set\s+[^;]*last_command_at", low)
+            and re.search(r"(?:handle_message|process_update|dispatch_sub_bot|on_message|incoming_message)", lower_raw)
+            and not re.search(r"(?:flush_tenant_command_activity_batch|record_command_activity_mem|begin\s+immediate|dirty_command_activity)", lower_raw)
+        ):
+            findings.append(Finding(
+                "TG-110", "ERROR", rel, idx,
+                "Per-message direct SQLite `UPDATE factory_tenants SET last_command_at` on hot message path causes WAL lock contention and SSD write amplification!",
+                "Coalesce activity in RAM (`record_command_activity_mem` throttled >= 60s) and flush in one batched `BEGIN IMMEDIATE` transaction."
+            ))
+
+        if re.search(r"(?:cleanup_inactive_free_bots|reclaim_idle_free_bots|purge_idle_bots)", low):
+            reclaim_win = "\n".join(lines[idx - 1:min(len(lines), idx + 44)]).lower()
+            if re.search(r"(?:delete_any|delete\s+from\s+factory_tenants|remove_dir_all)", reclaim_win) and (
+                not re.search(r"(?:paid_ids|all_paid_tenant_ids|factory_paid_subscriptions)", reclaim_win)
+                or not re.search(r"(?:cached_command_activity|latest_command|bot_last_command|recheck)", reclaim_win)
+            ):
+                findings.append(Finding(
+                    "TG-111", "ERROR", rel, idx,
+                    "Inactive free-bot deletion sweeper lacks paid/grace exemption check or fresh-activity anti-race double-check right before deletion!",
+                    "Exclude all active/grace paid bots AND run the 4-step anti-race re-check (RAM cache + single candidate `bot.db` + fresh paid check) before deleting."
+                ))
+
+        if (
+            re.search(r"(?:mark_paid_reminder_sent|paid_reminder|dunning_notice|expiry_reminder)", lower_raw)
+            and re.search(r"if\s+(?:sent|ok)\s*\{", low)
+            and "mark_paid_reminder_sent" in low_win
+            and not re.search(r"(?:403|blocked|forbidden|undeliverable|retry_count|max_attempts|parent_factory|sub_ctx\.factory_token)", lower_raw)
+        ):
+            findings.append(Finding(
+                "TG-112", "ERROR", rel, idx,
+                "Subscription/dunning notifier only stamps sent on `ok == true` without handling permanent `403 Forbidden` (blocked user) — causes infinite 60s retry loops!",
+                "Classify `403`/`400 chat not found` as permanent unreachable (optional single retry via same-factory parent token, then stamp terminal undeliverable)."
+            ))
+
+        if (
+            re.search(r"(?:cleanup_inactive_free_bots|sweep_idle_bots|check_idle_tenants)", lower_raw)
+            and re.search(r"(?:select\b[^;]*from\s+factory_tenants\b)", low)
+            and not re.search(r"(?:last_command_at\s*<=|last_command_at\s*=\s*0|idx_factory_tenants_idle)", sql_span)
+            and re.search(r"(?:get_bot_pool|connection::open|bot\.db)", lower_raw)
+        ):
+            findings.append(Finding(
+                "TG-113", "ERROR", rel, idx,
+                "Periodic idle sweeper scans all `factory_tenants` and opens per-bot `bot.db` files O(N) instead of using indexed `last_command_at` keyset pagination!",
+                "Index `factory_tenants(last_command_at, tenant_id)` and query ONLY `WHERE last_command_at <= ?1` with keyset pagination (0 idle `bot.db` opens)."
+            ))
+
+        if (
+            re.search(r"(?:remove_dir_all|rm\s+-rf|fs\.rmsync|shutil\.rmtree)", low)
+            and re.search(r"(?:sub_bots|tenant_dir|data_dir|bot_dir)", low_win)
+            and re.search(r"(?:idle|cleanup|reclaim|delete_bot|offboard)", lower_raw)
+            and not re.search(r"(?:tenant_runtime_is_active|shutdown_and_evict_bot|stop_worker_and_cleanup|reconcile_and_purge_orphaned)", lower_raw)
+        ):
+            findings.append(Finding(
+                "TG-114", "ERROR", rel, idx,
+                "Deleting sub-bot directory on disk without confirming active worker/runtime stopped and calling `deleteWebhook` risks corrupting live WAL files!",
+                "Call `deleteWebhook(drop_pending_updates=true)`, evict runtime, and verify `tenant_runtime_is_active == false` before `remove_dir_all`."
+            ))
+
+        if (
+            re.search(r"tokio::time::interval\s*\(", low)
+            and re.search(r"(?:supervise|sweeper|cleanup|check_and_expire|sync_all_factory|periodic)", lower_raw)
+            and "missedtickbehavior::skip" not in low_win
+        ):
+            findings.append(Finding(
+                "TG-115", "WARN", rel, idx,
+                "Background `tokio::time::interval` supervisor omits `MissedTickBehavior::Skip` (causes burst catch-up storms after slow ticks or GC pauses).",
+                "Set `interval.set_missed_tick_behavior(tokio::time::MissedTickBehavior::Skip);` on every background supervisor interval."
+            ))
+
+        if re.search(r"(?:fn\s+reconcile_and_purge_orphaned|purge_orphaned_sub_bots|clean_orphan_bot_dirs)", low):
+            orph_win = "\n".join(lines[idx - 1:min(len(lines), idx + 29)]).lower()
+            if re.search(r"remove_dir_all|rmtree|rmsync", orph_win) and not re.search(r"(?:is_empty\s*\(\s*\)|len\s*\(\s*\)\s*==\s*0|not\s+active_bots|length\s*===?\s*0)", orph_win):
+                findings.append(Finding(
+                    "TG-116", "ERROR", rel, idx,
+                    "Orphan sub-bot directory reconciler deletes disk folders without an empty-DB-set circuit breaker (`if active_bots.is_empty() { return; }`)!",
+                    "Abort orphan disk cleanup immediately if the active tenant set from DB is empty to prevent catastrophic disk wipe on transient DB errors."
+                ))
+
+        if "/proc/meminfo" in lower_raw and "memfree:" in low and "memavailable:" not in lower_raw:
+            findings.append(Finding(
+                "TG-117", "ERROR", rel, idx,
+                "Dynamic LRU working-set calculator reads `MemFree:` instead of `MemAvailable:` from `/proc/meminfo` (ignores Linux reclaimable page cache and thrashes contexts!).",
+                "Always parse `MemAvailable:` from `/proc/meminfo` (with `MemTotal / 2` fallback only if absent)."
+            ))
+
+        if (
+            re.search(r"(?:struct\s+resourcegovernor|update_processing\s*:\s*arc<semaphore>)", low)
+            and not re.search(r"(?:interactive_processing|interactive_permits|callback_semaphore|priority_lane)", lower_raw)
+        ):
+            findings.append(Finding(
+                "TG-118", "WARN", rel, idx,
+                "Multi-tenant `ResourceGovernor` shares a single semaphore across bulk group messages and interactive `callback_query` presses!",
+                "Isolate `interactive_processing` permits from `update_processing` permits so inline button taps never queue behind chat bursts."
+            ))
+
+        if re.search(r"fn\s+set_factory_active\b", low):
+            act_win = "\n".join(lines[idx - 1:min(len(lines), idx + 14)]).lower()
+            if not re.search(r"(?:activation_time|record_factory_activation|activated_at)", act_win):
+                findings.append(Finding(
+                    "TG-119", "WARN", rel, idx,
+                    "`set_factory_active(..., true)` omits activation timestamp fencing (`FACTORY_ACTIVATION_TIMES`), risking stale queued webhook replay after reactivation!",
+                    "Record `activation_ts` on reactivation and drop incoming updates where `upd_date < activation_ts`."
+                ))
+
+        if re.search(r"record_negative_token_hash\s*\(", low) and not re.search(r"(?:!db_error|if\s+!db_err|ok\s*\(\s*none\s*\))", low_win):
+            findings.append(Finding(
+                "TG-120", "WARN", rel, idx,
+                "Recording `NEGATIVE_TOKEN_HASH_CACHE` without guarding against transient `db_error` can blackhole valid bot webhooks during brief SQLite busy spikes!",
+                "Cache negative token hashes ONLY on confirmed `Ok(None)` lookups (`if !db_error`), never on transient DB errors, and clear immediately on bot registration."
+            ))
+
     return findings
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(description="108-rule offline static auditor for Telegram Bot API, 3-Tier Meta-Factory, 4-Layer Subscription Isolation, Serverless, MTProto & OIDC codebases (Rust/Go/Python/TS/Nginx).")
+    parser = argparse.ArgumentParser(description="120-rule offline static auditor for Telegram Bot API, 3-Tier Meta-Factory, 4-Layer Subscription Isolation, 10-Day Idle Reclamation, Runtime Supervisors, Serverless, MTProto & OIDC codebases (Rust/Go/Python/TS/Nginx).")
     parser.add_argument("path", nargs="?", default=".", help="Path to Telegram bot project")
     parser.add_argument("--strict", action="store_true", help="Exit non-zero on WARN as well as ERROR")
     parser.add_argument("--json", action="store_true", help="Emit JSON report")

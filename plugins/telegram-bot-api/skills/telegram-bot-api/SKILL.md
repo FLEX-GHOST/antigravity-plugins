@@ -1,7 +1,7 @@
 ---
 name: telegram-bot-api
-version: 18.0.0
-description: 'Offline Telegram Bot API 7.x-10.5, Telegram Serverless (tgcloud), MTProto Layer 233 Auth/Calls, Telegram Login OIDC/Gateway & 3-Tier Meta-Factory ("Factory of Factories") + 4-Layer Subscription/Ownership Isolation Suite with 15-tool MCP 2025-11-25 server (2 ms boot, 6-shard Brotli-11 vault, 194 official methods, 426 types, 34 Mini Apps JS SDK tables, 29 changelogs, 61 bibles, 49 recipes across 14 categories, 16 spec tables, 14-mode payload validator), 51 reference manuals, and 108-rule tg_audit.py.'
+version: 19.0.0
+description: 'Offline Telegram Bot API 7.x-10.5, Telegram Serverless (tgcloud), MTProto Layer 233 Auth/Calls, Telegram Login OIDC/Gateway & 3-Tier Meta-Factory ("Factory of Factories") + 4-Layer Subscription Isolation + Dunning/10-Day Idle Reclamation + Runtime Supervisors Suite with 15-tool MCP 2025-11-25 server (2 ms boot, 6-shard Brotli-11 vault, 194 official methods, 426 types, 34 Mini Apps JS SDK tables, 29 changelogs, 64 bibles, 54 recipes across 14 categories, 17 spec tables, 15-mode payload validator), 54 reference manuals, and 120-rule tg_audit.py.'
 license: MIT
 ---
 # Telegram Bot API Universal Master Standard & Architecture Manual
@@ -10,9 +10,9 @@ This skill is the single source of truth for Telegram Bot API engineering, cover
 
 ---
 
-## 1. Quick Navigation: Offline MCP Server (`15` Tools) & `51` Dedicated Reference Manuals
+## 1. Quick Navigation: Offline MCP Server (`15` Tools) & `54` Dedicated Reference Manuals
 
-Query live official schemas (`194` methods, `426` types, `34` Mini Apps JS SDK tables, `29` Bot API 7.0–10.5 changelogs) and validate payloads offline via the bundled zero-dependency **`telegram-bot-api` MCP server (`v18.0.0`, `2 ms` boot)** — or read any of the **51 specialized manuals** in [`references/`](references/) plus the **108-rule offline CLI auditor** in [`scripts/tg_audit.py`](scripts/tg_audit.py):
+Query live official schemas (`194` methods, `426` types, `34` Mini Apps JS SDK tables, `29` Bot API 7.0–10.5 changelogs) and validate payloads offline via the bundled zero-dependency **`telegram-bot-api` MCP server (`v19.0.0`, `2 ms` boot)** — or read any of the **54 specialized manuals** in [`references/`](references/) plus the **120-rule offline CLI auditor** in [`scripts/tg_audit.py`](scripts/tg_audit.py):
 
 | Manual | Scope & Core Topics | Direct Link |
 | :--- | :--- | :--- |
@@ -67,8 +67,11 @@ Query live official schemas (`194` methods, `426` types, `34` Mini Apps JS SDK t
 | **49. 4-Layer Subscription Isolation & B2B2C Ledger** | Deep separation of Layer 1 (Platform→Factory B2B plans), Layer 2 (Per-Factory Force-Sub Channels `UNIQUE(factory_id,chat_id)` + `token_scope_hash` probe cache), Layer 3 (Per-Factory Per-User Per-Bot Paid Subscriptions keyed strictly by `(factory_id,tenant_id)`), and Layer 4 (Sub-Bot DB + `UNIQUE(factory_id,bot_id,charge_id)` Stars append-only ledger). | [`meta_factory_four_layer_subscription_isolation.md`](references/meta_factory_four_layer_subscription_isolation.md) |
 | **50. Factory Owner Sovereignty & IDOR Defense** | `is_scoped_factory_owner`, `factory_admins_scoped(factory_id,user_id)`, all 6 multi-tier horizontal/vertical IDOR vectors, `list_owned_for_factory`, atomic dual-table bot ownership transfer (`factory_tenants` + `factory_paid_subscriptions` + `SUB_BOT_ROUTES`), and OWASP multi-tenant cache-key poisoning prevention. | [`meta_factory_owner_sovereignty_and_idor_defense.md`](references/meta_factory_owner_sovereignty_and_idor_defense.md) |
 | **51. Subscription Lifecycle State Machine & CI Matrix** | Complete 5-state idempotent subscription lifecycle (`ACTIVE` → `24h Reminder` → `72h Grace` → `Expired/Free-or-Stopped` → `Smart Renewal` retaining durable `music_allowed`), `DeductPaidOutcome`, parent-factory-token notification routing, grace-aware `free_bots_enabled`, and 6-scenario automated isolation test matrix. | [`meta_factory_subscription_lifecycle_and_state_machine.md`](references/meta_factory_subscription_lifecycle_and_state_machine.md) |
+| **52. Multi-Factory Notification Routing & Dunning Engine** | Exact T-24h / T+0h 72h grace / T+72h expiry alert pipeline, `resolve_factory_subscription_context` parent-token white-label dispatch, 1-click renewal keyboards, terminal `403`/`400` blocked-user classification & transactional outbox idempotency, Layer 1 B2B 30s factory expiry guard preserving child plans, and custom duration/deduction semantics. | [`meta_factory_notification_routing_and_dunning_engine.md`](references/meta_factory_notification_routing_and_dunning_engine.md) |
+| **53. 10-Day Inactive Free-Bot Reclamation Engine** | Zero-write-amplification 60s RAM activity throttle (`record_command_activity_mem`) + batched `BEGIN IMMEDIATE` flush, keyset `idx_factory_tenants_idle` zero-idle-DB-open sweeps, Day 8 (48h) / Day 9 (24h) / Day 10 escalating warnings via parent factory token, Paid/Grace exemptions, and 4-step anti-race barrier before deletion. | [`meta_factory_idle_free_bot_reclamation.md`](references/meta_factory_idle_free_bot_reclamation.md) |
+| **54. Runtime Supervisors, Webhook Fencing & Hygiene** | Dual-lane `ResourceGovernor` interactive vs standard permits, `FACTORY_ACTIVATION_TIMES` stale-update fencing, unpoisoned `NEGATIVE_TOKEN_HASH_CACHE`, cross-factory `bot_user_id UNIQUE` + single-flight install locks, dynamic `MemAvailable` + `RLIMIT_NOFILE` LRU eviction, bounded dedup & `edit_fingerprint`, safe orphan directory reconciler, and flood-safe broadcasts. | [`meta_factory_runtime_supervisors_and_hygiene.md`](references/meta_factory_runtime_supervisors_and_hygiene.md) |
 
-### Built-In Offline CLI Auditor (`scripts/tg_audit.py` — 108 Rules)
+### Built-In Offline CLI Auditor (`scripts/tg_audit.py` — 120 Rules)
 ```bash
 python3 scripts/tg_audit.py /path/to/bot-repo --strict
 ```

@@ -146,7 +146,7 @@ export function auditTelegramCode(code, language = "all", strict = false) {
     }
     // TG-089..TG-098: 3-Tier Meta-Factory ("Factory of Factories") Isolation, Governance, Provisioning & DR
     const sqlSpan = lines.slice(idx, Math.min(lines.length, idx + 3)).join(" ").toLowerCase();
-    if (/(?:select\b|update\b|delete\b)/i.test(line) && /\b(?:factory_tenants|factory_admins_scoped|factory_paid_subscriptions|factory_scoped_settings|factory_bot_custom_rights|factory_subscription_channels_scoped)\b/i.test(line) && !/factory_id\s*=|where\b[^;]*\bfactory_id\b/i.test(sqlSpan) && !/(?:meta_fleet|global_fleet|warm_tenant_route_cache|list_runtime_tenants_keyset)/i.test(lower)) {
+    if (/(?:select\b|update\b|delete\b)/i.test(line) && /\b(?:factory_tenants|factory_admins_scoped|factory_paid_subscriptions|factory_scoped_settings|factory_bot_custom_rights|factory_subscription_channels_scoped)\b/i.test(line) && !/factory_id\s*=|where\b[^;]*\bfactory_id\b/i.test(sqlSpan) && !/(?:meta_fleet|global_fleet|warm_tenant_route_cache|list_runtime_tenants_keyset|flush_tenant_command_activity_batch|list_due_idle_tenants|list_untracked_idle_tenants|cleanup_inactive_free_bots)/i.test(lower)) {
       add("TG-089", "ERROR", ln, "Control-plane query on multi-tenant table omits `WHERE factory_id = ?1` scope filter (cross-tenant data leak!).", "Scope every tenant-facing SELECT/UPDATE/DELETE explicitly by `factory_id` (composite key `(factory_id, ...)`).");
     }
     if (/(?:is_sudo|is_admin)/i.test(line) && /(?:primary_developer_id|meta_owner_id|platform_owner_id|global_sudo)/i.test(line) && !/(?:factory_id\s*==|same_factory|is_system_primary|impersonation_grant)/i.test(win)) {
@@ -212,6 +212,52 @@ export function auditTelegramCode(code, language = "all", strict = false) {
     }
     if (/(?:paid_reminder|paid_grace|paid_expired|supervise_paid_subscription|expiry_notice)/i.test(lower) && /sendmessage/i.test(win) && /(?:ctx\.config\.telegram\.bot_token|primary_bot_token|primary_token)/i.test(line) && !/(?:resolve_factory_subscription_context|parent_factory_token|target_factory_token)/i.test(win)) {
       add("TG-108", "ERROR", ln, "Subscription expiry/grace notification uses hardcoded Primary Factory bot token instead of resolving the parent Tenant Factory's bot token!", "Resolve `(parent_factory_token, parent_factory_owner, scoped_admins)` via `resolve_factory_subscription_context(tenant_id)` for white-label isolation.");
+    }
+    // TG-109..TG-120: Multi-Factory Dunning/403 Hygiene, 10-Day Idle Free-Bot Reclamation & Runtime Supervisors
+    if (/(?:cleanup_inactive_free_bots|idle_warn_stage|free_bot_idle|free_bot_warn)/i.test(lower) && /(?:send_factory_user_notification|factory_bot_api_token|primary_bot_token)/i.test(line) && !/(?:resolve_factory_subscription_context|parent_factory_token|target_factory_token|tenant\.factory_id)/i.test(win)) {
+      add("TG-109", "ERROR", ln, "Idle free-bot warning/deletion alert uses Primary Factory bot token instead of resolving owning parent factory token (`tenant.factory_id`) — causes white-label leak & 403 failures!", "Select `factory_id` in `IdleTenantCheckRecord` and dispatch Day-8/9/10 alerts strictly via `resolve_factory_subscription_context(tenant.factory_id)`.");
+    }
+    if (/update\s+factory_tenants\s+set\s+[^;]*last_command_at/i.test(line) && /(?:handle_message|process_update|dispatch_sub_bot|on_message|incoming_message)/i.test(lower) && !/(?:flush_tenant_command_activity_batch|record_command_activity_mem|begin\s+immediate|dirty_command_activity)/i.test(lower)) {
+      add("TG-110", "ERROR", ln, "Per-message direct SQLite `UPDATE factory_tenants SET last_command_at` on hot message path causes WAL lock contention and SSD write amplification!", "Coalesce activity in RAM (`record_command_activity_mem` throttled >= 60s) and flush in one batched `BEGIN IMMEDIATE` transaction.");
+    }
+    if (/(?:cleanup_inactive_free_bots|reclaim_idle_free_bots|purge_idle_bots)/i.test(line)) {
+      const reclaimWin = lines.slice(idx, Math.min(lines.length, idx + 45)).join("\n").toLowerCase();
+      if (/(?:delete_any|delete\s+from\s+factory_tenants|remove_dir_all)/.test(reclaimWin) && (!/(?:paid_ids|all_paid_tenant_ids|factory_paid_subscriptions)/.test(reclaimWin) || !/(?:cached_command_activity|latest_command|bot_last_command|recheck)/.test(reclaimWin))) {
+        add("TG-111", "ERROR", ln, "Inactive free-bot deletion sweeper lacks paid/grace exemption check or fresh-activity anti-race double-check right before deletion!", "Exclude all active/grace paid bots AND run the 4-step anti-race re-check (RAM cache + single candidate `bot.db` + fresh paid check) before deleting.");
+      }
+    }
+    if (/(?:mark_paid_reminder_sent|paid_reminder|dunning_notice|expiry_reminder)/i.test(lower) && /if\s+(?:sent|ok)\s*\{/.test(low) && /mark_paid_reminder_sent/.test(win) && !/(?:403|blocked|forbidden|undeliverable|retry_count|max_attempts|parent_factory|sub_ctx\.factory_token)/i.test(lower)) {
+      add("TG-112", "ERROR", ln, "Subscription/dunning notifier only stamps sent on `ok == true` without handling permanent `403 Forbidden` (blocked user) — causes infinite 60s retry loops!", "Classify `403`/`400 chat not found` as permanent unreachable (optional single retry via same-factory parent token, then stamp terminal undeliverable).");
+    }
+    if (/(?:cleanup_inactive_free_bots|sweep_idle_bots|check_idle_tenants)/i.test(lower) && /(?:select\b[^;]*from\s+factory_tenants\b)/i.test(line) && !/(?:last_command_at\s*<=|last_command_at\s*=\s*0|idx_factory_tenants_idle)/i.test(sqlSpan) && /(?:get_bot_pool|connection::open|bot\.db)/i.test(lower)) {
+      add("TG-113", "ERROR", ln, "Periodic idle sweeper scans all `factory_tenants` and opens per-bot `bot.db` files O(N) instead of using indexed `last_command_at` keyset pagination!", "Index `factory_tenants(last_command_at, tenant_id)` and query ONLY `WHERE last_command_at <= ?1` with keyset pagination (0 idle `bot.db` opens).");
+    }
+    if (/(?:remove_dir_all|rm\s+-rf|fs\.rmsync|shutil\.rmtree)/i.test(line) && /(?:sub_bots|tenant_dir|data_dir|bot_dir)/i.test(win) && /(?:idle|cleanup|reclaim|delete_bot|offboard)/i.test(lower) && !/(?:tenant_runtime_is_active|shutdown_and_evict_bot|stop_worker_and_cleanup|reconcile_and_purge_orphaned)/i.test(lower)) {
+      add("TG-114", "ERROR", ln, "Deleting sub-bot directory on disk without confirming active worker/runtime stopped and calling `deleteWebhook` risks corrupting live WAL files!", "Call `deleteWebhook(drop_pending_updates=true)`, evict runtime, and verify `tenant_runtime_is_active == false` before `remove_dir_all`.");
+    }
+    if (/tokio::time::interval\s*\(/i.test(line) && /(?:supervise|sweeper|cleanup|check_and_expire|sync_all_factory|periodic)/i.test(lower) && !/missedtickbehavior::skip/i.test(win)) {
+      add("TG-115", "WARN", ln, "Background `tokio::time::interval` supervisor omits `MissedTickBehavior::Skip` (causes burst catch-up storms after slow ticks or GC pauses).", "Set `interval.set_missed_tick_behavior(tokio::time::MissedTickBehavior::Skip);` on every background supervisor interval.");
+    }
+    if (/(?:fn\s+reconcile_and_purge_orphaned|purge_orphaned_sub_bots|clean_orphan_bot_dirs)/i.test(line)) {
+      const orphWin = lines.slice(idx, Math.min(lines.length, idx + 30)).join("\n").toLowerCase();
+      if (/remove_dir_all|rmtree|rmsync/.test(orphWin) && !/(?:is_empty\s*\(\s*\)|len\s*\(\s*\)\s*==\s*0|not\s+active_bots|length\s*===?\s*0)/.test(orphWin)) {
+        add("TG-116", "ERROR", ln, "Orphan sub-bot directory reconciler deletes disk folders without an empty-DB-set circuit breaker (`if active_bots.is_empty() { return; }`)!", "Abort orphan disk cleanup immediately if the active tenant set from DB is empty to prevent catastrophic disk wipe on transient DB errors.");
+      }
+    }
+    if (/\/proc\/meminfo/i.test(lower) && /memfree:/i.test(line) && !/memavailable:/i.test(lower)) {
+      add("TG-117", "ERROR", ln, "Dynamic LRU working-set calculator reads `MemFree:` instead of `MemAvailable:` from `/proc/meminfo` (ignores Linux reclaimable page cache and thrashes contexts!).", "Always parse `MemAvailable:` from `/proc/meminfo` (with `MemTotal / 2` fallback only if absent).");
+    }
+    if (/(?:struct\s+resourcegovernor|update_processing\s*:\s*arc<semaphore>)/i.test(line) && !/(?:interactive_processing|interactive_permits|callback_semaphore|priority_lane)/i.test(lower)) {
+      add("TG-118", "WARN", ln, "Multi-tenant `ResourceGovernor` shares a single semaphore across bulk group messages and interactive `callback_query` presses!", "Isolate `interactive_processing` permits from `update_processing` permits so inline button taps never queue behind chat bursts.");
+    }
+    if (/fn\s+set_factory_active\b/i.test(line)) {
+      const actWin = lines.slice(idx, Math.min(lines.length, idx + 15)).join("\n").toLowerCase();
+      if (!/(?:activation_time|record_factory_activation|activated_at)/.test(actWin)) {
+        add("TG-119", "WARN", ln, "`set_factory_active(..., true)` omits activation timestamp fencing (`FACTORY_ACTIVATION_TIMES`), risking stale queued webhook replay after reactivation!", "Record `activation_ts` on reactivation and drop incoming updates where `upd_date < activation_ts`.");
+      }
+    }
+    if (/record_negative_token_hash\s*\(/i.test(line) && !/(?:!db_error|if\s+!db_err|ok\s*\(\s*none\s*\))/i.test(win)) {
+      add("TG-120", "WARN", ln, "Recording `NEGATIVE_TOKEN_HASH_CACHE` without guarding against transient `db_error` can blackhole valid bot webhooks during brief SQLite busy spikes!", "Cache negative token hashes ONLY on confirmed `Ok(None)` lookups (`if !db_error`), never on transient DB errors, and clear immediately on bot registration.");
     }
   });
 

@@ -823,6 +823,101 @@ function validateSubscriptionIsolation(args = {}) {
   return out;
 }
 
+function validateIdleReclamation(args = {}) {
+  const errors = [];
+  const warnings = [];
+  const now = Number(args.now) || Math.floor(Date.now() / 1000);
+  const lastActivityAt = Number(args.lastActivityAt) || 0;
+  const warn2DaysSecs = args.warn2DaysSecs !== undefined ? Number(args.warn2DaysSecs) : 8 * 86400;
+  const warn1DaySecs = args.warn1DaySecs !== undefined ? Number(args.warn1DaySecs) : 9 * 86400;
+  const idleDeleteSecs = args.idleDeleteSecs !== undefined ? Number(args.idleDeleteSecs) : 10 * 86400;
+  const currentWarnStage = Number(args.currentWarnStage) || 0;
+  const isPaid = Boolean(args.isPaid);
+  const paidExpiresAt = Number(args.paidExpiresAt) || 0;
+  const gracePeriodSecs = args.gracePeriodSecs !== undefined ? Math.max(0, Number(args.gracePeriodSecs)) : 3 * 86400;
+  const factoryId = String(args.factoryId || "acme").trim().toLowerCase();
+  const primaryFactoryId = String(args.primaryFactoryId || "primary").trim().toLowerCase();
+  const senderTokenScope = String(args.senderTokenScope || "parent-factory").trim().toLowerCase();
+
+  if (warn2DaysSecs >= warn1DaySecs || warn1DaySecs >= idleDeleteSecs) {
+    errors.push(`Invalid escalation thresholds: require warn2DaysSecs (${warn2DaysSecs}) < warn1DaySecs (${warn1DaySecs}) < idleDeleteSecs (${idleDeleteSecs}).`);
+  }
+
+  if (factoryId !== primaryFactoryId && senderTokenScope === "primary-factory") {
+    errors.push(`White-label isolation & 403 violation (TG-109): non-primary factory '${factoryId}' MUST NOT send idle warnings via Primary Factory token; resolve parent factory token for '${factoryId}'.`);
+  }
+
+  if (args.activityWriteIntervalSecs !== undefined && Number(args.activityWriteIntervalSecs) < 30) {
+    warnings.push(`activityWriteIntervalSecs=${args.activityWriteIntervalSecs}s risks SQLite WAL write amplification (TG-110); throttle RAM activity persistence to >= 60s and flush in batched BEGIN IMMEDIATE transactions.`);
+  }
+
+  let deliveryClassification = null;
+  if (args.telegramHttpStatus !== undefined) {
+    const code = Number(args.telegramHttpStatus);
+    if (code === 200) deliveryClassification = { httpStatus: code, kind: "DELIVERED", action: "Stamp idempotency column (reminder_sent_at / grace_notified_at / idle_warn_stage)." };
+    else if (code === 403 || code === 400) {
+      deliveryClassification = { httpStatus: code, kind: "PERMANENT_UNREACHABLE", action: "Attempt once via same-factory parent token if sub-bot failed, then stamp terminal undeliverable (NEVER infinite 60s retry loop — TG-112)." };
+    } else if (code === 429) {
+      deliveryClassification = { httpStatus: code, kind: "TRANSIENT_RATE_LIMIT", action: "Honor parameters.retry_after (clamped 1..30s + 200ms jitter), max 3 attempts." };
+    } else {
+      deliveryClassification = { httpStatus: code, kind: "TRANSIENT_ERROR", action: "Bounded retry (max 3 passes), expire stale outbox notices after 7 days." };
+    }
+  }
+
+  let stage = "ACTIVE";
+  let action = "NOOP";
+  let nextStageAt = lastActivityAt > 0 ? lastActivityAt + warn2DaysSecs : now + warn2DaysSecs;
+  let antiRaceChecklist = null;
+
+  const withinPaidGrace = isPaid && (paidExpiresAt === 0 || paidExpiresAt + gracePeriodSecs > now);
+  if (withinPaidGrace) {
+    stage = paidExpiresAt > 0 && paidExpiresAt <= now ? "EXEMPT_GRACE" : "EXEMPT_PAID";
+    action = "SKIP_EXEMPT_PAID_BOT";
+    nextStageAt = null;
+  } else if (lastActivityAt === 0) {
+    stage = "UNTRACKED_BACKFILL";
+    action = "INITIALIZE_CLOCK_TO_NOW (never delete untracked legacy bots!)";
+  } else if (lastActivityAt > now) {
+    stage = "CLOCK_SKEW_SKIP";
+    action = "SKIP_CLOCK_SKEW";
+  } else {
+    const idleSecs = now - lastActivityAt;
+    if (idleSecs < warn2DaysSecs) {
+      stage = "ACTIVE";
+      action = "NOOP";
+      nextStageAt = lastActivityAt + warn2DaysSecs;
+    } else if (idleSecs < warn1DaySecs) {
+      stage = currentWarnStage < 8 ? "WARN_48H_DUE" : "WARN_48H_ALREADY_SENT";
+      action = currentWarnStage < 8 ? "STAMP_STAGE_8_AND_SEND_48H_WARNING_VIA_PARENT_FACTORY_TOKEN" : "WAIT_FOR_DAY_9";
+      nextStageAt = lastActivityAt + warn1DaySecs;
+    } else if (idleSecs < idleDeleteSecs) {
+      stage = currentWarnStage < 9 ? "WARN_24H_DUE" : "WARN_24H_ALREADY_SENT";
+      action = currentWarnStage < 9 ? "STAMP_STAGE_9_AND_SEND_24H_WARNING_VIA_PARENT_FACTORY_TOKEN" : "WAIT_FOR_DAY_10";
+      nextStageAt = lastActivityAt + idleDeleteSecs;
+    } else {
+      stage = "RECLAIM_DELETE_DUE";
+      action = "EXECUTE_4_STEP_ANTI_RACE_BARRIER_AND_TEARDOWN";
+      nextStageAt = null;
+      antiRaceChecklist = [
+        "1. Sleep 1s & re-check RAM get_cached_command_activity_at(tenant_id)",
+        "2. Open ONLY this candidate's bot.db -> verify BOT_LAST_COMMAND_SETTING -> PRAGMA shrink_memory -> drop",
+        "3. Re-query factory_paid_subscriptions (active + 72h grace) to abort if newly upgraded",
+        "4. Ordered teardown: status='stopped' -> unregister_bot_token_hash + deleteWebhook(drop_pending_updates=true) -> wait tenant_runtime_is_active==false (15s cap) -> rm -rf -> delete DB row -> clear RAM activity -> notify via parent factory token"
+      ];
+    }
+  }
+
+  return {
+    mode: "idle-reclamation",
+    valid: errors.length === 0,
+    inputs: { factoryId, senderTokenScope, now, lastActivityAt, idleSecs: Math.max(0, now - lastActivityAt), currentWarnStage, isPaid, paidExpiresAt, gracePeriodSecs },
+    evaluation: { stage, action, nextStageAt, antiRaceChecklist },
+    deliveryClassification,
+    errors,
+    warnings
+  };
+}
+
 export function validateTelegramPayload(args = {}) {
   const mode = String(args.mode || "").toLowerCase();
   if (mode === "rich-html") return validateRichHtml(args.html, Boolean(args.isDraft));
@@ -832,6 +927,7 @@ export function validateTelegramPayload(args = {}) {
   if (mode === "deep-link") return validateDeepLink(args.url);
   if (mode === "meta-factory-capacity") return validateMetaFactoryCapacity(args);
   if (mode === "subscription-isolation") return validateSubscriptionIsolation(args);
+  if (mode === "idle-reclamation") return validateIdleReclamation(args);
 
   if (mode === "callback-data") {
     const data = String(args.data ?? "");
@@ -1114,5 +1210,5 @@ export function validateTelegramPayload(args = {}) {
     return { mode, valid: errors.length === 0, errors, warnings };
   }
 
-  return { error: `Unknown validation mode '${mode}'. Valid: rich-html, rich-ast, widget-html, callback-data, utf16-offsets, chat-id, stars-math, factory-budget, mtproto-range, tgcloud-config, phone-e164, deep-link, meta-factory-capacity, subscription-isolation.` };
+  return { error: `Unknown validation mode '${mode}'. Valid: rich-html, rich-ast, widget-html, callback-data, utf16-offsets, chat-id, stars-math, factory-budget, mtproto-range, tgcloud-config, phone-e164, deep-link, meta-factory-capacity, subscription-isolation, idle-reclamation.` };
 }
