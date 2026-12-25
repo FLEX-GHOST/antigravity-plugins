@@ -9,7 +9,7 @@ export const TOOL_DEFINITIONS = [
   {
     name: "resolve_telegram_topic",
     title: "Resolve Telegram Bot API & Architecture Topic ID",
-    description: "Step 1: Resolve any Telegram Bot API 7.x–10.5, 3-Tier Meta-Factory ('Factory of Factories' white-label SaaS: control-plane + per-bot SQLite WAL, non-transitive RBAC, live onboarding/offboarding, Cloudflare Custom Hostnames, smart renewal retention, VACUUM INTO/Litestream backups, KEK/DEK rotation), Telegram Serverless (`tgcloud`), Managed Bots, Media Caching & Zero-Disk MTProto Streaming, MTProto Session/QR/Phone Auth, Group Calls & RTMP, Telegram Login OIDC & Gateway API, Deep Links/Stickers/StarRef/Test Env, Special System IDs & `ChatMember` Lifecycle, Rich Messages, Widgets, Stars, Mini Apps, or FloodWait/429 request across 58 canonical `/telegram/*` bibles using 4-Plane Hybrid RRF.",
+    description: "Step 1: Resolve any Telegram Bot API 7.x–10.5, 3-Tier Meta-Factory ('Factory of Factories' white-label SaaS + 4-Layer Subscription & Ownership Isolation: control-plane + per-bot SQLite WAL, non-transitive RBAC, per-factory force-sub channels, per-user per-bot paid subscriptions with 72h grace & smart renewal retention, atomic dual-table ownership transfer, IDOR/cache-poisoning defense, live onboarding/offboarding, Cloudflare Custom Hostnames, VACUUM INTO/Litestream backups, KEK/DEK rotation), Telegram Serverless (`tgcloud`), Managed Bots, Media Caching & Zero-Disk MTProto Streaming, MTProto Session/QR/Phone Auth, Group Calls & RTMP, Telegram Login OIDC & Gateway API, Deep Links/Stickers/StarRef/Test Env, Special System IDs & `ChatMember` Lifecycle, Rich Messages, Widgets, Stars, Mini Apps, or FloodWait/429 request across 61 canonical `/telegram/*` bibles using 4-Plane Hybrid RRF.",
     inputSchema: {
       type: "object",
       properties: { topic: { type: "string" }, query: { type: "string" } },
@@ -21,7 +21,7 @@ export const TOOL_DEFINITIONS = [
   {
     name: "query_telegram_docs",
     title: "Query Official Telegram Bot API 10.5 & Production Architecture Docs",
-    description: "Step 2: Fetch token-budgeted (default 6000, max 16000) 4-Plane Hybrid RRF sections with automatic cross-referenced official Bot API methods, types, and production recipes across 58 canonical bibles (48 engineering bibles incl. 4 complete 3-Tier Meta-Factory manuals + 10 verbatim official Telegram docs).",
+    description: "Step 2: Fetch token-budgeted (default 6000, max 16000) 4-Plane Hybrid RRF sections with automatic cross-referenced official Bot API methods, types, and production recipes across 61 canonical bibles (51 engineering bibles incl. 7 complete 3-Tier Meta-Factory & 4-Layer Subscription Isolation manuals + 10 verbatim official Telegram docs).",
     inputSchema: {
       type: "object",
       properties: {
@@ -119,7 +119,7 @@ export const TOOL_DEFINITIONS = [
   {
     name: "get_telegram_recipe",
     title: "Get Verbatim Production Telegram Code & Payload Recipes (Rust/Go/Python/TS/HTML/Nginx)",
-    description: "Zero-guesswork production recipes across 14 categories: meta-factory (3-tier control-plane schema, non-transitive RBAC, live tenant provisioning & cascade teardown, smart renewal entitlement retention, scoped MiniApp auth/proxy, online VACUUM INTO backup & fleet telemetry), rich-ui, buttons, widgets, serverless, media-streaming, mtproto-auth, web-auth-gateway, floodwait, bot-factory, payments-stars, mini-apps, local-bot-api, and security-edge.",
+    description: "Zero-guesswork production recipes (49 total) across 14 categories: meta-factory (3-tier control-plane schema, non-transitive RBAC, live tenant provisioning & cascade teardown, smart renewal entitlement retention, 4-layer force-sub isolation, atomic dual-table owner transfer & IDOR guard, 5-state subscription lifecycle & parent-token alerts, B2B2C Stars append-only ledger, 6-scenario isolation CI test suite, scoped MiniApp auth/proxy, online VACUUM INTO backup & fleet telemetry), rich-ui, buttons, widgets, serverless, media-streaming, mtproto-auth, web-auth-gateway, floodwait, bot-factory, payments-stars, mini-apps, local-bot-api, and security-edge.",
     inputSchema: {
       type: "object",
       properties: {
@@ -139,14 +139,14 @@ export const TOOL_DEFINITIONS = [
   },
   {
     name: "lookup_telegram_spec",
-    title: "Lookup Official Telegram Specs: Meta-Factory, Rich Blocks, h1-h6, Buttons, Updates, Serverless, Media, Auth, Links, Stickers, Errors & MTProto Maps",
-    description: "Instant deterministic table lookup across 15 official spec tables: meta-factory-specs (3-tier isolation, RBAC, provisioning, offboarding, KEK/DEK, backup), rich-block, rich-text, rich-html-tag, heading-scale (`tdesktop/iv/iv.style`), button-type, update-type, serverless-sdk, media-limits, auth-flows, deep-links, system-ids-stickers, limit, error-code, and mtproto-map.",
+    title: "Lookup Official Telegram Specs: Subscription Isolation, Meta-Factory, Rich Blocks, h1-h6, Buttons, Updates, Serverless, Media, Auth, Links, Stickers, Errors & MTProto Maps",
+    description: "Instant deterministic table lookup across 16 official spec tables: subscription-isolation (4-layer B2B2C subscription & ownership isolation, composite keys, 5-state grace FSM, IDOR/cache-key matrices), meta-factory-specs (3-tier isolation, RBAC, provisioning, offboarding, KEK/DEK, backup), rich-block, rich-text, rich-html-tag, heading-scale (`tdesktop/iv/iv.style`), button-type, update-type, serverless-sdk, media-limits, auth-flows, deep-links, system-ids-stickers, limit, error-code, and mtproto-map.",
     inputSchema: {
       type: "object",
       properties: {
         kind: {
           type: "string",
-          enum: ["meta-factory-specs", "rich-block", "rich-text", "rich-html-tag", "heading-scale", "button-type", "update-type", "serverless-sdk", "media-limits", "auth-flows", "deep-links", "system-ids-stickers", "limit", "error-code", "mtproto-map"]
+          enum: ["subscription-isolation", "meta-factory-specs", "rich-block", "rich-text", "rich-html-tag", "heading-scale", "button-type", "update-type", "serverless-sdk", "media-limits", "auth-flows", "deep-links", "system-ids-stickers", "limit", "error-code", "mtproto-map"]
         },
         query: { type: "string" },
         limit: { type: "integer", minimum: 1, maximum: 60 },
@@ -159,14 +159,14 @@ export const TOOL_DEFINITIONS = [
   },
   {
     name: "validate_telegram_payload",
-    title: "Deterministic Telegram Payload Validator & Capacity Calculator (13 Modes)",
-    description: "Zero-guesswork offline validator & calculator: 'meta-factory-capacity' (3-tier Meta-Factory RAM/FD/LRU/port/cell-sharding sizing), 'rich-html', 'rich-ast', 'widget-html' (RFC 1950 zlib-9 vs 4KB/32KB), 'callback-data' (1-64B), 'utf16-offsets', 'chat-id', 'stars-math', 'factory-budget', 'mtproto-range', 'tgcloud-config', 'phone-e164', and 'deep-link'.",
+    title: "Deterministic Telegram Payload Validator & Capacity Calculator (14 Modes)",
+    description: "Zero-guesswork offline validator & calculator: 'subscription-isolation' (4-layer cross/intra-factory authority & IDOR check, 5-state grace/smart-renewal evaluation, cache-key & SQL scope audit), 'meta-factory-capacity' (3-tier Meta-Factory RAM/FD/LRU/port/cell-sharding sizing), 'rich-html', 'rich-ast', 'widget-html' (RFC 1950 zlib-9 vs 4KB/32KB), 'callback-data' (1-64B), 'utf16-offsets', 'chat-id', 'stars-math', 'factory-budget', 'mtproto-range', 'tgcloud-config', 'phone-e164', and 'deep-link'.",
     inputSchema: {
       type: "object",
       properties: {
         mode: {
           type: "string",
-          enum: ["rich-html", "rich-ast", "widget-html", "callback-data", "utf16-offsets", "chat-id", "stars-math", "factory-budget", "mtproto-range", "tgcloud-config", "phone-e164", "deep-link", "meta-factory-capacity"]
+          enum: ["rich-html", "rich-ast", "widget-html", "callback-data", "utf16-offsets", "chat-id", "stars-math", "factory-budget", "mtproto-range", "tgcloud-config", "phone-e164", "deep-link", "meta-factory-capacity", "subscription-isolation"]
         },
         html: { type: "string" },
         ast: { type: "object" },
@@ -203,6 +203,22 @@ export const TOOL_DEFINITIONS = [
         kibPerHotBot: { type: "number" },
         kibPerHotFactory: { type: "number" },
         kibPerRegisteredRoute: { type: "number" },
+        callerFactoryId: { type: "string", description: "Caller's authenticated factory_id for mode='subscription-isolation'." },
+        targetFactoryId: { type: "string", description: "Target resource's owning factory_id for mode='subscription-isolation'." },
+        callerUserId: { type: "integer", description: "Caller Telegram user_id for mode='subscription-isolation'." },
+        factoryOwnerId: { type: "integer", description: "Target factory's sovereign meta_factories.owner_id for mode='subscription-isolation'." },
+        isFactoryAdmin: { type: "boolean", description: "Whether caller is in factory_admins_scoped(targetFactoryId, callerUserId)." },
+        botOwnerId: { type: "integer", description: "Target sub-bot's factory_tenants.owner_id for mode='subscription-isolation'." },
+        isMetaOperator: { type: "boolean", description: "Whether caller is a Meta-Platform operator (tests non-transitive zero-sudo boundary)." },
+        action: { type: "string", enum: ["manage-factory", "manage-admins", "manage-paid", "manage-force-sub", "manage-bot", "transfer-bot", "view-owned"], description: "Operation to evaluate under 4-layer RBAC." },
+        expiresAt: { type: "integer", description: "Subscription expires_at Unix seconds for mode='subscription-isolation'." },
+        now: { type: "integer", description: "Current Unix seconds timestamp for deterministic lifecycle evaluation." },
+        gracePeriodSecs: { type: "integer", minimum: 0, description: "Grace window in seconds (default 259200 = 72h)." },
+        freeBotsEnabled: { type: "boolean", description: "Per-factory scoped free_bots_enabled flag controlling post-grace downgrade vs stop." },
+        durableMusicAllowed: { type: "boolean", description: "Durable add-on grant flag stored on factory_tenants.music_allowed." },
+        renewSeconds: { type: "integer", minimum: 1, description: "Renewal duration in seconds to evaluate smart stacked renewal & add-on retention." },
+        cacheKey: { type: "string", description: "Cache key string to audit for raw bot tokens & tenant/factory scoping." },
+        sql: { type: "string", description: "SQL statement/DDL to audit for factory_id scoping & UNIQUE(factory_id, chat_id)." },
         format: FMT
       },
       required: ["mode"],
@@ -229,7 +245,7 @@ export const TOOL_DEFINITIONS = [
   {
     name: "grep_telegram_source",
     title: "Grep Telegram Virtual Documentation & Scripts",
-    description: "Shard-aware regex/literal search across all 58 canonical bibles, auditor script, and code recipes.",
+    description: "Shard-aware regex/literal search across all 61 canonical bibles, 108-rule auditor script, and 49 code recipes.",
     inputSchema: {
       type: "object",
       properties: {
@@ -266,8 +282,8 @@ export const TOOL_DEFINITIONS = [
   },
   {
     name: "audit_telegram_code",
-    title: "Audit Telegram Bot / Factory / Nginx Code Against Production Rules",
-    description: "Run offline deterministic static checks on Rust, Go, Python, TypeScript, Rich HTML, or Nginx code covering FloodWait/429, `#636` callback unlock, keep-alive races, Rich HTML `<tg-button>` & `<table>` specs, Mini-HTML widgets, Stars XTR, Mini App Ed25519/HMAC auth, multi-tenant isolation, and security.",
+    title: "Audit Telegram Bot / Factory / Nginx Code Against 108 Production Rules",
+    description: "Run offline deterministic static checks (TG-001..TG-108) on Rust, Go, Python, TypeScript, Rich HTML, or Nginx code covering 3-Tier Meta-Factory & 4-Layer Subscription/Ownership Isolation, FloodWait/429, `#636` callback unlock, keep-alive races, Rich HTML `<tg-button>` & `<table>` specs, Mini-HTML widgets, Stars XTR, Mini App Ed25519/HMAC auth, Serverless/MTProto, and security.",
     inputSchema: {
       type: "object",
       properties: {
@@ -284,7 +300,7 @@ export const TOOL_DEFINITIONS = [
   {
     name: "get_telegram_evidence",
     title: "Inspect Telegram Bot API 10.5 Vault Integrity, Official Spec Stats & 6-Shard Telemetry",
-    description: "Inspect verified counts (194 methods, 426 types, 58 bibles, 44 recipes, 98 audit rules), 6-shard Brotli-11 SHA-256 checksums, byte sizes, and lazy-load runtime timings.",
+    description: "Inspect verified counts (194 methods, 426 types, 61 bibles, 49 recipes, 16 spec tables, 14 validator modes, 108 audit rules), 6-shard Brotli-11 SHA-256 checksums, byte sizes, and lazy-load runtime timings.",
     inputSchema: {
       type: "object",
       properties: { query: { type: "string" }, format: FMT },

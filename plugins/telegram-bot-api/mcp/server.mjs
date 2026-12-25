@@ -6,7 +6,7 @@ import {
   readResource, completeReference, PROMPTS, getPrompt
 } from "./lib/tools.mjs";
 
-const SERVER_INFO = { name: "telegram-bot-api", version: "17.0.0" };
+const SERVER_INFO = { name: "telegram-bot-api", version: "18.0.0" };
 const SUPPORTED_PROTOCOLS = new Set(["2025-11-25", "2025-06-18", "2025-03-26", "2024-11-05"]);
 
 const writeMessage = (obj) => process.stdout.write(`${JSON.stringify(obj)}\n`);
@@ -33,7 +33,7 @@ function handleRequest(msg) {
         },
         serverInfo: SERVER_INFO,
         instructions:
-          "Telegram Bot API 10.5 (Nov 2026), 3-Tier Meta-Factory ('Factory of Factories' White-Label SaaS), Telegram Serverless (tgcloud Dec 2026), MTProto Layer 233 Auth/Calls, Telegram Login OIDC & Gateway API offline 6-shard MCP server (v17.0.0, MCP 2025-11-25, 15 read-only tools with rich editorial Markdown default + optional JSON structuredContent, 59 resources + 6 URI templates, 13 prompts, completion/complete, 4-Plane Hybrid RRF search across 194 verbatim official Bot API methods, 426 verbatim official types, 34 Mini Apps JS SDK tables, 29 Bot API 7.0–10.5 changelogs, 58 canonical architecture & official bibles, 44 cross-language recipes across 14 categories, 15 spec tables, 13-mode deterministic payload validator incl. meta-factory-capacity, phone-e164, deep-link, mtproto-range, tgcloud-config & RFC 1950 zlib-9 widget check, and 98-rule offline auditor)."
+          "Telegram Bot API 10.5 (Nov 2026), 3-Tier Meta-Factory ('Factory of Factories') + 4-Layer Subscription/Ownership Isolation, Telegram Serverless (tgcloud Dec 2026), MTProto Layer 233 Auth/Calls, Telegram Login OIDC & Gateway API offline 6-shard MCP server (v18.0.0, MCP 2025-11-25, 15 read-only tools with rich editorial Markdown default + optional JSON structuredContent, 62 resources + 6 URI templates, 14 prompts, completion/complete, 4-Plane Hybrid RRF search across 194 verbatim official Bot API methods, 426 verbatim official types, 34 Mini Apps JS SDK tables, 29 Bot API 7.0–10.5 changelogs, 61 canonical architecture & official bibles, 49 cross-language recipes across 14 categories, 16 spec tables, 14-mode deterministic payload validator incl. subscription-isolation, meta-factory-capacity, phone-e164, deep-link, mtproto-range, tgcloud-config & RFC 1950 zlib-9 widget check, and 108-rule offline auditor)."
       });
     }
     if (method === "ping") return sendResult(id, {});
@@ -160,6 +160,17 @@ function runSelfTest() {
     ["get_telegram_recipe", { name: "online-tenant-backup", category: "meta-factory" }],
     ["lookup_telegram_spec", { kind: "meta-factory-specs" }],
     ["validate_telegram_payload", { mode: "meta-factory-capacity", factories: 100, botsPerFactory: 200, memAvailableMb: 4096 }],
+    ["resolve_telegram_topic", { topic: "four layer subscription isolation factory_subscription_channels_scoped token_scope_hash paid subscriptions" }],
+    ["resolve_telegram_topic", { topic: "factory owner sovereignty IDOR transfer_tenant_owner transfer_paid_subscription_developer cache key poisoning" }],
+    ["resolve_telegram_topic", { topic: "subscription lifecycle state machine grace period reminder smart renewal parent factory token" }],
+    ["query_telegram_docs", { topicId: "/telegram/meta-factory-four-layer-subscriptions", query: "UNIQUE factory_id chat_id token_scope_hash payment_ledger" }],
+    ["query_telegram_docs", { topicId: "/telegram/meta-factory-owner-sovereignty", query: "is_scoped_factory_owner IDOR list_owned_for_factory transfer_tenant_owner" }],
+    ["query_telegram_docs", { topicId: "/telegram/meta-factory-subscription-lifecycle", query: "72h grace period reminder_sent_at DeductPaidOutcome resolve_factory_subscription_context" }],
+    ["get_telegram_recipe", { name: "four-layer-force-sub", category: "meta-factory" }],
+    ["get_telegram_recipe", { name: "owner-transfer", category: "meta-factory" }],
+    ["get_telegram_recipe", { name: "five-state-subscription", category: "meta-factory" }],
+    ["lookup_telegram_spec", { kind: "subscription-isolation" }],
+    ["validate_telegram_payload", { mode: "subscription-isolation", callerFactoryId: "acme", targetFactoryId: "acme", callerUserId: 1001, factoryOwnerId: 1001, action: "manage-paid", expiresAt: 1800000000, now: 1800050000, durableMusicAllowed: true, renewSeconds: 2592000 }],
     ["get_telegram_evidence", {}]
   ];
 

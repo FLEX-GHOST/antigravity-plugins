@@ -1,11 +1,14 @@
 #!/usr/bin/env python3
-"""Deterministic 98-rule offline static auditor for Telegram Bot API, Meta-Factory, Serverless, MTProto & OIDC codebases.
+"""Deterministic 108-rule offline static auditor for Telegram Bot API, 3-Tier Meta-Factory, 4-Layer Subscription Isolation, Serverless, MTProto & OIDC codebases.
 
 Supports Rust (.rs), Go (.go), Python (.py), TypeScript/JavaScript (.ts/.js),
 and Nginx configs (.conf). Zero external dependencies (Python 3 stdlib only).
 Audits FloodWait/429 resilience, reactive zero-synthetic-cap pacing, 0ms panel
 coalescing, webhook & Nginx edge security, 3-tier Meta-Factory ("Factory of
-Factories") isolation, non-transitive RBAC, cascading offboarding, online
+Factories") isolation, 4-layer subscription & owner sovereignty (B2B plans,
+per-factory force-sub channels, per-user per-bot paid subscriptions, smart
+add-on renewal retention, atomic ownership transfer, parent-factory-token
+alerts, IDOR & cache-key poisoning defense), cascading offboarding, online
 VACUUM INTO backups, AEAD token vaults, scope propagation, bounded rotating
 logs, Local Bot API server safety, Stars (XTR) payment idempotency, Ed25519/HMAC
 Mini App auth, Bot API 10.5 Rich HTML & in-message buttons, Telegram Serverless
@@ -39,6 +42,10 @@ class Finding:
 
 
 def iter_code_files(root: Path) -> Iterable[Path]:
+    if root.is_file():
+        if root.suffix in CODE_EXTS:
+            yield root
+        return
     for dirpath, dirnames, filenames in os.walk(root):
         dirnames[:] = sorted(d for d in dirnames if d not in SKIP_DIRS)
         for fname in sorted(filenames):
@@ -49,7 +56,7 @@ def iter_code_files(root: Path) -> Iterable[Path]:
 
 def audit_file(path: Path, root: Path) -> list[Finding]:
     findings: list[Finding] = []
-    rel = str(path.relative_to(root))
+    rel = path.name if path == root else str(path.relative_to(root))
     raw = path.read_text(encoding="utf-8", errors="replace")
     lines = raw.splitlines()
     lower_raw = raw.lower()
@@ -83,6 +90,12 @@ def audit_file(path: Path, root: Path) -> list[Finding]:
         "sendverificationmessage", "custom_emoji", "1087968824", "136817688",
         "meta_factories", "factory_tenants", "factory_id", "miniapp_port",
         "music_allowed", "platform.db", "bot.db", "factory_overview",
+        "factory_subscription_channels_scoped", "factory_paid_subscriptions",
+        "live_channel_events", "in_flight_probes", "inaccessible_channels",
+        "force_sub_cache", "memberkey", "init_data_digest",
+        "transfer_tenant_owner", "paid_reminder", "paid_grace",
+        "handle_bot_action", "handle_save_bot_setting", "handle_bot_broadcast",
+        "handle_transfer_bot", "/app-api/bots/",
     ))
 
     # TG-001: Hardcoded Telegram bot token anywhere
@@ -969,11 +982,116 @@ def audit_file(path: Path, root: Path) -> list[Finding]:
                 "Use SQLite `VACUUM INTO '/path/snapshot.db'` (verified read-only with `PRAGMA integrity_check`), SQLite Online Backup API, or Litestream."
             ))
 
+        # TG-099..TG-108: 4-Layer Subscription Isolation, Factory Owner Sovereignty & IDOR / Cache-Poisoning Defense
+        if (
+            ("factory_subscription_channels_scoped" in lower_raw and re.search(r"\bunique\s*\(\s*chat_id\s*\)", low))
+            or (re.search(r"(?:delete\s+from|update)\s+factory_subscription_channels_scoped", low) and not re.search(r"factory_id\s*=|where\b[^;]*\bfactory_id\b", sql_span))
+        ):
+            findings.append(Finding(
+                "TG-099", "ERROR", rel, idx,
+                "Per-factory forced-subscription channel schema/query omits `factory_id` (`UNIQUE(chat_id)` or unscoped DELETE/UPDATE leaks/deletes sibling factory channels!).",
+                "Use `UNIQUE(factory_id, chat_id)` and strictly filter every mutation by `WHERE factory_id = ?1 AND id = ?2`."
+            ))
+
+        if (
+            re.search(r"(?:struct\s+memberkey|live_channel_events|in_flight_probes|inaccessible_channels|force_sub_cache)", low)
+            and re.search(r"(?:channel_id|target_chat)", low_win)
+            and not re.search(r"(?:token_hash|token_scope_hash|bot_id|factory_id)", low_win)
+        ):
+            findings.append(Finding(
+                "TG-100", "ERROR", rel, idx,
+                "Force-subscription membership/probe cache omits `token_scope_hash`/`bot_id` (one factory's `ChannelInaccessible` or 429 cooldown poisons sibling factories!).",
+                "Key every force-sub cache map by `(token_scope_hash(bot_token), canonical_bare_channel_id(channel_id), user_id)`."
+            ))
+
+        if (
+            re.search(r"\b(?:list_paid_subscriptions|count_paid_subscriptions|get_active_paid_subscription|set_paid_subscription_music_allowed|is_paid_subscription_music_allowed)\s*\(", low)
+            and re.search(r"(?:factory_id|meta_factories|app-api/factory)", lower_raw)
+            and not re.search(r"(?:_scoped|_for_factory)", low)
+        ):
+            findings.append(Finding(
+                "TG-101", "ERROR", rel, idx,
+                "Calling unscoped paid-subscription helper inside multi-factory handler (cross-factory billing/entitlement leak!).",
+                "Use the strictly scoped `*_for_factory(pool, factory_id)` or `*_scoped(pool, tenant_id, factory_id)` API."
+            ))
+
+        if (
+            re.search(r"factory_paid_subscriptions|paid_subscriptions", low_win)
+            and re.search(r"(?:developer_id\s+integer\s+primary\s+key|owner_id\s+integer\s+primary\s+key|primary\s+key\s*\(\s*factory_id\s*,\s*(?:developer_id|owner_id|user_id)\s*\))", low)
+        ):
+            findings.append(Finding(
+                "TG-102", "ERROR", rel, idx,
+                "Paid subscriptions keyed by `(factory_id, user_id/developer_id)` instead of per-bot `(factory_id, tenant_id)` (bleeds paid perks across one user's free & paid bots!).",
+                "Key `factory_paid_subscriptions` strictly per bot instance `(factory_id, tenant_id)` so each bot's subscription is isolated."
+            ))
+
+        if (
+            (re.search(r"insert\s+into\s+factory_paid_subscriptions", low) or re.search(r"sub_bot_routes\s*\(\s*\)\.insert", low))
+            and re.search(r"(?:req\.tenant_id|raw_tenant_id)", low_win)
+            and not re.search(r"(?:canonical_bot_id|canonicalize|starts_with\s*\(\s*['\"]bot_['\"])", lower_raw)
+        ):
+            findings.append(Finding(
+                "TG-103", "WARN", rel, idx,
+                "Writing unnormalized `tenant_id` into paid subscriptions or route cache without canonicalizing `bot_<id>` risks split-brain paid/free state.",
+                "Always normalize via `canonical_bot_id(...)` at every DB write and route insertion boundary."
+            ))
+
+        if re.search(r"(?:fn\s+handle_(?:bot_action|save_bot_setting|bot_broadcast|transfer_bot)|/app-api/bots/(?:action|save-setting|broadcast|transfer))", low):
+            idor_win = "\n".join(lines[idx - 1:min(len(lines), idx + 25)]).lower()
+            if "tenant_id" in idor_win and not re.search(r"(?:is_owner|owner_of|owner_id|has_scoped_factory_panel_access|is_scoped_factory_owner|assert_owner|assert_same_factory)", idor_win):
+                findings.append(Finding(
+                    "TG-104", "ERROR", rel, idx,
+                    "User-facing Mini App bot mutation endpoint acts on `tenant_id` without verifying ownership or scoped factory admin access (Horizontal IDOR!).",
+                    "Verify BOTH `bot.factory_id == req_factory_id` AND (`bot.owner_id == verified_user.id` || `has_scoped_factory_panel_access`)."
+                ))
+
+        if re.search(r"(?:fn\s+init_data_digest|verified_init_data_cache|init_data_cache)", low) and re.search(r"(?:factory_id|meta_factories)", lower_raw):
+            init_win = "\n".join(lines[idx - 1:min(len(lines), idx + 5)]).lower()
+            if not re.search(r"(?:factory_id|scoped_init_data_cache_key)", init_win):
+                findings.append(Finding(
+                    "TG-105", "ERROR", rel, idx,
+                    "Mini App verified `initData` cache key omits `factory_id` (valid `initData` from Factory A can bypass HMAC verification on Factory B!).",
+                    "Hash `factory_id + '\\0' + raw_init_data` as the verified session cache key."
+                ))
+
+        if (
+            (re.search(r"select\b[^;]*from\s+factory_tenants\b[^;]*where\b[^;]*owner_id", low) or re.search(r"\blist_owned\s*\(", low))
+            and re.search(r"(?:factory_id|meta_factories|app-api/bots)", lower_raw)
+            and not re.search(r"factory_id\s*=|list_owned_for_factory", sql_span)
+        ):
+            findings.append(Finding(
+                "TG-106", "ERROR", rel, idx,
+                "User bot listing filters by `owner_id` without `factory_id` (leaks the user's bots from sibling factories inside this factory!).",
+                "Use `list_owned_for_factory(pool, factory_id, owner_id)` with explicit `AND factory_id = ?2`."
+            ))
+
+        if (
+            re.search(r"(?:update\s+factory_tenants\s+set\s+[^;]*owner_id\s*=|\bfn\s+transfer_tenant_owner\b)", low)
+            and not re.search(r"(?:transfer_paid_subscription_developer|update\s+factory_paid_subscriptions\s+set\s+[^;]*developer_id)", lower_raw)
+        ):
+            findings.append(Finding(
+                "TG-107", "ERROR", rel, idx,
+                "Bot ownership transfer updates `factory_tenants.owner_id` without syncing `factory_paid_subscriptions.developer_id` (old owner retains billing alerts & access!).",
+                "Atomically update BOTH `factory_tenants` AND `factory_paid_subscriptions` inside one `BEGIN IMMEDIATE` transaction + `update_sub_bot_route_owner`."
+            ))
+
+        if (
+            re.search(r"(?:paid_reminder|paid_grace|paid_expired|supervise_paid_subscription|expiry_notice)", lower_raw)
+            and "sendmessage" in low_win
+            and re.search(r"(?:ctx\.config\.telegram\.bot_token|primary_bot_token|primary_token)", low)
+            and not re.search(r"(?:resolve_factory_subscription_context|parent_factory_token|target_factory_token)", low_win)
+        ):
+            findings.append(Finding(
+                "TG-108", "ERROR", rel, idx,
+                "Subscription expiry/grace notification uses hardcoded Primary Factory bot token instead of resolving the parent Tenant Factory's bot token!",
+                "Resolve `(parent_factory_token, parent_factory_owner, scoped_admins)` via `resolve_factory_subscription_context(tenant_id)` for white-label isolation."
+            ))
+
     return findings
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(description="98-rule offline static auditor for Telegram Bot API, 3-Tier Meta-Factory, Serverless, MTProto & OIDC codebases (Rust/Go/Python/TS/Nginx).")
+    parser = argparse.ArgumentParser(description="108-rule offline static auditor for Telegram Bot API, 3-Tier Meta-Factory, 4-Layer Subscription Isolation, Serverless, MTProto & OIDC codebases (Rust/Go/Python/TS/Nginx).")
     parser.add_argument("path", nargs="?", default=".", help="Path to Telegram bot project")
     parser.add_argument("--strict", action="store_true", help="Exit non-zero on WARN as well as ERROR")
     parser.add_argument("--json", action="store_true", help="Emit JSON report")

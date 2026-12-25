@@ -176,6 +176,43 @@ export function auditTelegramCode(code, language = "all", strict = false) {
     if (/(?:fs::copy|copyfile|copyfilesync|shutil\.copy2?|command::new\s*\(\s*["']cp["']|\bcp\s+-)/i.test(line) && /(?:\.db\b|\.sqlite|bot_db|factory_db|platform_db)/i.test(win) && !/(?:vacuum\s+into|sqlite3_backup|\.backup)/i.test(win)) {
       add("TG-098", "ERROR", ln, "Raw filesystem copy (`fs::copy`/`cp`) of a live SQLite WAL database risks torn pages and corrupted backups.", "Use SQLite `VACUUM INTO '/path/snapshot.db'` (verified read-only with `PRAGMA integrity_check`), SQLite Online Backup API, or Litestream.");
     }
+    // TG-099..TG-108: 4-Layer Subscription Isolation, Factory Owner Sovereignty & IDOR / Cache-Poisoning Defense
+    if ((/factory_subscription_channels_scoped/i.test(lower) && /\bunique\s*\(\s*chat_id\s*\)/i.test(line)) || (/(?:delete\s+from|update)\s+factory_subscription_channels_scoped/i.test(line) && !/factory_id\s*=|where\b[^;]*\bfactory_id\b/i.test(sqlSpan))) {
+      add("TG-099", "ERROR", ln, "Per-factory forced-subscription channel schema/query omits `factory_id` (`UNIQUE(chat_id)` or unscoped DELETE/UPDATE leaks/deletes sibling factory channels!).", "Use `UNIQUE(factory_id, chat_id)` and strictly filter every mutation by `WHERE factory_id = ?1 AND id = ?2`.");
+    }
+    if (/(?:struct\s+memberkey|live_channel_events|in_flight_probes|inaccessible_channels|force_sub_cache)/i.test(line) && /(?:channel_id|target_chat)/i.test(win) && !/(?:token_hash|token_scope_hash|bot_id|factory_id)/i.test(win)) {
+      add("TG-100", "ERROR", ln, "Force-subscription membership/probe cache omits `token_scope_hash`/`bot_id` (one factory's `ChannelInaccessible` or 429 cooldown poisons sibling factories!).", "Key every force-sub cache map by `(token_scope_hash(bot_token), canonical_bare_channel_id(channel_id), user_id)`.");
+    }
+    if (/\b(?:list_paid_subscriptions|count_paid_subscriptions|get_active_paid_subscription|set_paid_subscription_music_allowed|is_paid_subscription_music_allowed)\s*\(/i.test(line) && /(?:factory_id|meta_factories|app-api\/factory)/i.test(lower) && !/(?:_scoped|_for_factory)/i.test(line)) {
+      add("TG-101", "ERROR", ln, "Calling unscoped paid-subscription helper inside multi-factory handler (cross-factory billing/entitlement leak!).", "Use the strictly scoped `*_for_factory(pool, factory_id)` or `*_scoped(pool, tenant_id, factory_id)` API.");
+    }
+    if (/factory_paid_subscriptions|paid_subscriptions/i.test(win) && /(?:developer_id\s+integer\s+primary\s+key|owner_id\s+integer\s+primary\s+key|primary\s+key\s*\(\s*factory_id\s*,\s*(?:developer_id|owner_id|user_id)\s*\))/i.test(line)) {
+      add("TG-102", "ERROR", ln, "Paid subscriptions keyed by `(factory_id, user_id/developer_id)` instead of per-bot `(factory_id, tenant_id)` (bleeds paid perks across one user's free & paid bots!).", "Key `factory_paid_subscriptions` strictly per bot instance `(factory_id, tenant_id)` so each bot's subscription is isolated.");
+    }
+    if ((/insert\s+into\s+factory_paid_subscriptions/i.test(line) || /sub_bot_routes\s*\(\s*\)\.insert/i.test(line)) && /(?:req\.tenant_id|raw_tenant_id)/i.test(win) && !/(?:canonical_bot_id|canonicalize|starts_with\s*\(\s*["']bot_["'])/i.test(lower)) {
+      add("TG-103", "WARN", ln, "Writing unnormalized `tenant_id` into paid subscriptions or route cache without canonicalizing `bot_<id>` risks split-brain paid/free state.", "Always normalize via `canonical_bot_id(...)` at every DB write and route insertion boundary.");
+    }
+    if (/(?:fn\s+handle_(?:bot_action|save_bot_setting|bot_broadcast|transfer_bot)|\/app-api\/bots\/(?:action|save-setting|broadcast|transfer))/i.test(line)) {
+      const idorWin = lines.slice(idx, Math.min(lines.length, idx + 25)).join("\n").toLowerCase();
+      if (/tenant_id/.test(idorWin) && !/(?:is_owner|owner_of|owner_id|has_scoped_factory_panel_access|is_scoped_factory_owner|assert_owner|assert_same_factory)/.test(idorWin)) {
+        add("TG-104", "ERROR", ln, "User-facing Mini App bot mutation endpoint acts on `tenant_id` without verifying ownership or scoped factory admin access (Horizontal IDOR!).", "Verify BOTH `bot.factory_id == req_factory_id` AND (`bot.owner_id == verified_user.id` || `has_scoped_factory_panel_access`).");
+      }
+    }
+    if (/(?:fn\s+init_data_digest|verified_init_data_cache|init_data_cache)/i.test(line) && /(?:factory_id|meta_factories)/i.test(lower)) {
+      const initWin = lines.slice(idx, Math.min(lines.length, idx + 6)).join("\n").toLowerCase();
+      if (!/(?:factory_id|scoped_init_data_cache_key)/.test(initWin)) {
+        add("TG-105", "ERROR", ln, "Mini App verified `initData` cache key omits `factory_id` (valid `initData` from Factory A can bypass HMAC verification on Factory B!).", "Hash `factory_id + '\\0' + raw_init_data` as the verified session cache key.");
+      }
+    }
+    if ((/select\b[^;]*from\s+factory_tenants\b[^;]*where\b[^;]*owner_id/i.test(line) || /\blist_owned\s*\(/i.test(line)) && /(?:factory_id|meta_factories|app-api\/bots)/i.test(lower) && !/factory_id\s*=|list_owned_for_factory/i.test(sqlSpan)) {
+      add("TG-106", "ERROR", ln, "User bot listing filters by `owner_id` without `factory_id` (leaks the user's bots from sibling factories inside this factory!).", "Use `list_owned_for_factory(pool, factory_id, owner_id)` with explicit `AND factory_id = ?2`.");
+    }
+    if (/(?:update\s+factory_tenants\s+set\s+[^;]*owner_id\s*=|\bfn\s+transfer_tenant_owner\b)/i.test(line) && !/(?:transfer_paid_subscription_developer|update\s+factory_paid_subscriptions\s+set\s+[^;]*developer_id)/i.test(lower)) {
+      add("TG-107", "ERROR", ln, "Bot ownership transfer updates `factory_tenants.owner_id` without syncing `factory_paid_subscriptions.developer_id` (old owner retains billing alerts & access!).", "Atomically update BOTH `factory_tenants` AND `factory_paid_subscriptions` inside one `BEGIN IMMEDIATE` transaction + `update_sub_bot_route_owner`.");
+    }
+    if (/(?:paid_reminder|paid_grace|paid_expired|supervise_paid_subscription|expiry_notice)/i.test(lower) && /sendmessage/i.test(win) && /(?:ctx\.config\.telegram\.bot_token|primary_bot_token|primary_token)/i.test(line) && !/(?:resolve_factory_subscription_context|parent_factory_token|target_factory_token)/i.test(win)) {
+      add("TG-108", "ERROR", ln, "Subscription expiry/grace notification uses hardcoded Primary Factory bot token instead of resolving the parent Tenant Factory's bot token!", "Resolve `(parent_factory_token, parent_factory_owner, scoped_admins)` via `resolve_factory_subscription_context(tenant_id)` for white-label isolation.");
+    }
   });
 
   const errors = findings.filter((f) => f.severity === "ERROR").length;

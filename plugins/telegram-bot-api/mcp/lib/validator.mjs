@@ -685,6 +685,144 @@ function validateMetaFactoryCapacity(args = {}) {
   };
 }
 
+function validateSubscriptionIsolation(args = {}) {
+  const errors = [];
+  const warnings = [];
+  const out = { mode: "subscription-isolation", valid: true, errors, warnings };
+
+  // 1. Cross-Factory & Intra-Factory Authority / IDOR Check
+  if (args.callerFactoryId !== undefined || args.targetFactoryId !== undefined || args.action !== undefined) {
+    const callerFid = String(args.callerFactoryId || "").trim().toLowerCase();
+    const targetFid = String(args.targetFactoryId || "").trim().toLowerCase();
+    const callerUid = Number(args.callerUserId) || 0;
+    const factoryOwnerId = Number(args.factoryOwnerId) || 0;
+    const isFactoryAdmin = Boolean(args.isFactoryAdmin);
+    const botOwnerId = Number(args.botOwnerId) || 0;
+    const isMetaOperator = Boolean(args.isMetaOperator);
+    const action = String(args.action || "manage-bot").toLowerCase();
+
+    let allowed = false;
+    let httpStatus = 200;
+    let authority = "None";
+    let reason = "";
+
+    if (callerFid && targetFid && callerFid !== targetFid) {
+      allowed = false;
+      httpStatus = 404;
+      reason = "Cross-factory boundary violation: return silent 404 Entity Not Found (never 403 existence leak).";
+      errors.push(reason);
+    } else {
+      if (callerUid > 0 && callerUid === factoryOwnerId) authority = "FactoryOwner";
+      else if (isFactoryAdmin) authority = "FactoryAdmin";
+      else if (callerUid > 0 && callerUid === botOwnerId) authority = "SubBotOwner";
+      else if (isMetaOperator) {
+        authority = "None (Meta-Operator has ZERO implicit tenant sudo!)";
+        warnings.push("Non-transitive RBAC: Meta-Platform Operator never receives implicit is_sudo inside child tenant factories/sub-bots; require explicit time-boxed impersonation_grant for support.");
+      }
+
+      if (action === "manage-factory" || action === "manage-admins") {
+        allowed = authority === "FactoryOwner";
+      } else if (action === "manage-paid" || action === "manage-force-sub") {
+        allowed = authority === "FactoryOwner" || authority === "FactoryAdmin";
+      } else if (action === "manage-bot" || action === "transfer-bot") {
+        allowed = authority === "FactoryOwner" || authority === "FactoryAdmin" || authority === "SubBotOwner";
+      } else if (action === "view-owned") {
+        allowed = callerUid > 0 && (!botOwnerId || callerUid === botOwnerId || authority === "FactoryOwner" || authority === "FactoryAdmin");
+      } else {
+        errors.push(`Unknown action '${action}'. Valid: manage-factory, manage-admins, manage-paid, manage-force-sub, manage-bot, transfer-bot, view-owned.`);
+      }
+
+      if (!allowed && errors.length === 0) {
+        httpStatus = 404;
+        reason = `Caller (${authority}) is not authorized for '${action}' on target resource inside factory '${targetFid || callerFid}'.`;
+        errors.push(reason);
+      } else if (allowed) {
+        reason = `Authorized as ${authority} strictly within factory '${targetFid || callerFid}'.`;
+      }
+    }
+
+    out.accessControl = { callerFactoryId: callerFid, targetFactoryId: targetFid, callerUserId: callerUid, authority, action, allowed, httpStatus, reason };
+  }
+
+  // 2. 5-State Subscription Lifecycle & Smart Add-On Renewal Retention
+  if (args.expiresAt !== undefined || args.renewSeconds !== undefined || args.durableMusicAllowed !== undefined) {
+    const now = Number(args.now) || Math.floor(Date.now() / 1000);
+    const expiresAt = Number(args.expiresAt) || 0;
+    const graceSecs = args.gracePeriodSecs !== undefined ? Math.max(0, Number(args.gracePeriodSecs)) : 3 * 86400;
+    const freeBotsEnabled = args.freeBotsEnabled !== undefined ? Boolean(args.freeBotsEnabled) : true;
+    const durableMusicAllowed = Boolean(args.durableMusicAllowed);
+
+    const graceEndsAt = expiresAt + graceSecs;
+    let state = "FREE";
+    let isPaidActive = false;
+    if (expiresAt > now) {
+      isPaidActive = true;
+      state = expiresAt - now <= 86400 ? "ACTIVE_REMINDER_DUE" : "ACTIVE";
+    } else if (expiresAt > 0 && graceEndsAt > now) {
+      isPaidActive = true;
+      state = "GRACE_PERIOD";
+    } else if (expiresAt > 0) {
+      isPaidActive = false;
+      state = freeBotsEnabled ? "EXPIRED_FREE_TIER" : "EXPIRED_STOPPED";
+    }
+
+    const effectiveMusicActive = isPaidActive && durableMusicAllowed;
+    const lifecycle = {
+      now,
+      expiresAt,
+      graceEndsAt,
+      state,
+      isPaidActive,
+      durableMusicAllowed,
+      effectiveMusicActive,
+      notificationSenderToken: "parent_factory_bot_token (NEVER Primary Factory token!)",
+      notificationRecipients: ["bot.developer_id", "parent_factory.owner_id", "parent_factory_admins_scoped"]
+    };
+
+    if (args.renewSeconds !== undefined && Number(args.renewSeconds) > 0) {
+      const base = Math.max(expiresAt, now);
+      const newExpiresAt = base + Number(args.renewSeconds);
+      lifecycle.smartRenewal = {
+        stackedFromBase: base,
+        newExpiresAt,
+        retainedMusicAllowed: durableMusicAllowed,
+        resetFlags: { reminder_sent_at: null, grace_notified_at: 0, expired_notified_at: null },
+        invariant: durableMusicAllowed
+          ? "Previously granted add-on (music_allowed=1) automatically resumes upon renewal."
+          : "Previously ungranted add-on (music_allowed=0) remains disabled (NEVER auto-unlocked!)."
+      };
+    }
+    out.lifecycle = lifecycle;
+  }
+
+  // 3. Cache-Key & SQL Tenant-Scope Audit
+  if (args.cacheKey !== undefined) {
+    const ck = String(args.cacheKey);
+    const hasRawToken = /\d{8,10}:[A-Za-z0-9_-]{35}/.test(ck);
+    const hasTenantScope = /(?:factory|tenant|bot_|token_hash|scope|sha256)/i.test(ck);
+    if (hasRawToken) errors.push("Cache key embeds a raw Telegram bot token (OWASP secret leak — use token_scope_hash instead!).");
+    if (!hasTenantScope) errors.push(`Cache key '${ck}' lacks tenant/factory/bot scope prefix (high risk of cross-tenant cache poisoning!).`);
+    out.cacheKeyAudit = { cacheKey: ck, hasRawToken, hasTenantScope };
+  }
+
+  if (args.sql !== undefined) {
+    const sql = String(args.sql);
+    const touchesScoped = /\b(?:factory_tenants|factory_admins_scoped|factory_paid_subscriptions|factory_subscription_channels_scoped|factory_scoped_settings|factory_bot_custom_rights)\b/i.test(sql);
+    const hasFactoryFilter = /\bfactory_id\b/i.test(sql);
+    const hasGlobalUniqueChat = /factory_subscription_channels_scoped[\s\S]*unique\s*\(\s*chat_id\s*\)/i.test(sql);
+    if (touchesScoped && !hasFactoryFilter) {
+      errors.push("SQL touches multi-tenant table without 'factory_id' scope constraint (cross-factory data leak — TG-089/TG-099/TG-101).");
+    }
+    if (hasGlobalUniqueChat) {
+      errors.push("Global UNIQUE(chat_id) on factory_subscription_channels_scoped breaks multi-factory isolation; use UNIQUE(factory_id, chat_id) (TG-099).");
+    }
+    out.sqlAudit = { touchesScoped, hasFactoryFilter, hasGlobalUniqueChat };
+  }
+
+  out.valid = errors.length === 0;
+  return out;
+}
+
 export function validateTelegramPayload(args = {}) {
   const mode = String(args.mode || "").toLowerCase();
   if (mode === "rich-html") return validateRichHtml(args.html, Boolean(args.isDraft));
@@ -693,6 +831,7 @@ export function validateTelegramPayload(args = {}) {
   if (mode === "phone-e164") return validatePhoneE164(args.phone);
   if (mode === "deep-link") return validateDeepLink(args.url);
   if (mode === "meta-factory-capacity") return validateMetaFactoryCapacity(args);
+  if (mode === "subscription-isolation") return validateSubscriptionIsolation(args);
 
   if (mode === "callback-data") {
     const data = String(args.data ?? "");
@@ -975,5 +1114,5 @@ export function validateTelegramPayload(args = {}) {
     return { mode, valid: errors.length === 0, errors, warnings };
   }
 
-  return { error: `Unknown validation mode '${mode}'. Valid: rich-html, rich-ast, widget-html, callback-data, utf16-offsets, chat-id, stars-math, factory-budget, mtproto-range, tgcloud-config, phone-e164, deep-link, meta-factory-capacity.` };
+  return { error: `Unknown validation mode '${mode}'. Valid: rich-html, rich-ast, widget-html, callback-data, utf16-offsets, chat-id, stars-math, factory-budget, mtproto-range, tgcloud-config, phone-e164, deep-link, meta-factory-capacity, subscription-isolation.` };
 }
