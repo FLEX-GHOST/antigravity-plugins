@@ -129,6 +129,7 @@ export function executeTool(name, rawArgs = {}) {
     const limit = Math.min(60, Math.max(1, Number(rawArgs.limit) || 30));
     const { data: sp } = loadSpecsShard();
     const tables = {
+      "group-moderation-and-errors": sp.groupModerationAndErrors,
       "reclamation-and-alerts": sp.reclamationAndAlerts,
       "subscription-isolation": sp.subscriptionIsolation,
       "meta-factory-specs": sp.metaFactorySpecs,

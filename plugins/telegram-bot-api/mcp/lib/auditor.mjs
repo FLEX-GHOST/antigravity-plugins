@@ -214,8 +214,11 @@ export function auditTelegramCode(code, language = "all", strict = false) {
       add("TG-108", "ERROR", ln, "Subscription expiry/grace notification uses hardcoded Primary Factory bot token instead of resolving the parent Tenant Factory's bot token!", "Resolve `(parent_factory_token, parent_factory_owner, scoped_admins)` via `resolve_factory_subscription_context(tenant_id)` for white-label isolation.");
     }
     // TG-109..TG-120: Multi-Factory Dunning/403 Hygiene, 10-Day Idle Free-Bot Reclamation & Runtime Supervisors
-    if (/(?:cleanup_inactive_free_bots|idle_warn_stage|free_bot_idle|free_bot_warn)/i.test(lower) && /(?:send_factory_user_notification|factory_bot_api_token|primary_bot_token)/i.test(line) && !/(?:resolve_factory_subscription_context|parent_factory_token|target_factory_token|tenant\.factory_id)/i.test(win)) {
-      add("TG-109", "ERROR", ln, "Idle free-bot warning/deletion alert uses Primary Factory bot token instead of resolving owning parent factory token (`tenant.factory_id`) — causes white-label leak & 403 failures!", "Select `factory_id` in `IdleTenantCheckRecord` and dispatch Day-8/9/10 alerts strictly via `resolve_factory_subscription_context(tenant.factory_id)`.");
+    if (/\b(?:send_factory_user_notification|factory_bot_api_token|primary_bot_token)\b/i.test(line)) {
+      const idleWin = lines.slice(Math.max(0, idx - 25), Math.min(lines.length, idx + 25)).join("\n").toLowerCase();
+      if (/(?:cleanup_inactive_free_bots|idle_warn_stage|free_bot_idle|free_bot_warn|idle_delete)/i.test(idleWin) && !/(?:resolve_factory_subscription_context|resolve_parent_factory_bot_token|parent_factory_token|target_factory_token|tenant\.factory_id)/i.test(win)) {
+        add("TG-109", "ERROR", ln, "Idle free-bot warning/deletion alert uses Primary Factory bot token instead of resolving owning parent factory token (`tenant.factory_id`) — causes white-label leak & 403 failures!", "Select `factory_id` in `IdleTenantCheckRecord` and dispatch Day-8/9/10 alerts strictly via `resolve_factory_subscription_context(tenant.factory_id)`.");
+      }
     }
     if (/update\s+factory_tenants\s+set\s+[^;]*last_command_at/i.test(line) && /(?:handle_message|process_update|dispatch_sub_bot|on_message|incoming_message)/i.test(lower) && !/(?:flush_tenant_command_activity_batch|record_command_activity_mem|begin\s+immediate|dirty_command_activity)/i.test(lower)) {
       add("TG-110", "ERROR", ln, "Per-message direct SQLite `UPDATE factory_tenants SET last_command_at` on hot message path causes WAL lock contention and SSD write amplification!", "Coalesce activity in RAM (`record_command_activity_mem` throttled >= 60s) and flush in one batched `BEGIN IMMEDIATE` transaction.");
@@ -258,6 +261,37 @@ export function auditTelegramCode(code, language = "all", strict = false) {
     }
     if (/record_negative_token_hash\s*\(/i.test(line) && !/(?:!db_error|if\s+!db_err|ok\s*\(\s*none\s*\))/i.test(win)) {
       add("TG-120", "WARN", ln, "Recording `NEGATIVE_TOKEN_HASH_CACHE` without guarding against transient `db_error` can blackhole valid bot webhooks during brief SQLite busy spikes!", "Cache negative token hashes ONLY on confirmed `Ok(None)` lookups (`if !db_error`), never on transient DB errors, and clear immediately on bot registration.");
+    }
+    // TG-121..TG-130: FSM Isolation, Moderation Wire Traps, Allowed Updates, Error Taxonomy & Graceful Drain
+    if (/(?:fsm_state|pending_input|wizard_state|conversation_state)\s*(?:\.\s*insert\s*\(|\[\s*|\.\s*set\s*\()\s*(?:user_id|sender_id|from_id)\s*[,\]\)]/i.test(line) && !/(?:chat_id|bare_chat|bot_id|factory_id)/i.test(win)) {
+      add("TG-121", "ERROR", ln, "FSM / pending-input map keyed strictly by `user_id` leaks conversational wizard state across groups and sibling bots!", "Key every FSM/pending-input map by composite `(factory_id, bot_id, bare_chat_id, user_id)` with TTL eviction and per-key serialization.");
+    }
+    if (/(?:banchatmember|restrictchatmember|ban_chat_member|restrict_chat_member)/i.test(win) && /until_date["']?\s*[:=]\s*[^,\n}]*\+\s*(?:[1-9]|1\d|2\d)\b/i.test(line)) {
+      add("TG-122", "ERROR", ln, "`banChatMember`/`restrictChatMember` uses `until_date` < 30 seconds from now — Telegram silently converts `< 30s` (or `> 366d`) into a PERMANENT ban/mute!", "Set temporary `until_date` strictly between `now + 35` (or `60`) seconds and `now + 365 days`.");
+    }
+    if (/(?:unbanchatmember|unban_chat_member)/i.test(line) && !/only_if_banned\s*["']?\s*[:=]\s*true/i.test(win)) {
+      add("TG-123", "ERROR", ln, "`unbanChatMember` called without `only_if_banned: true` — Telegram KICKS active regular members in supergroups if they were not banned!", "Always pass `\"only_if_banned\": true` on every `unbanChatMember` call.");
+    }
+    if (/(?:restrictchatmember|restrict_chat_member)/i.test(line) && !/use_independent_chat_permissions\s*["']?\s*[:=]\s*true/i.test(win)) {
+      add("TG-124", "ERROR", ln, "`restrictChatMember` called without `use_independent_chat_permissions: true` — `can_send_other_messages`/`can_add_web_page_previews` silently override text & media rights!", "Always pass `\"use_independent_chat_permissions\": true` on every `restrictChatMember` call.");
+    }
+    if (/(?:deletemessages|delete_messages)\b/i.test(line) && /message_ids/i.test(win) && !/(?:chunks\s*\(\s*100\s*\)|\.slice\s*\(\s*0\s*,\s*100\s*\)|chunk_size\s*=\s*100|batch_size\s*=\s*100|\[\s*:\s*100\s*\]|take\s*\(\s*100\s*\)|min\s*\(\s*100)/i.test(lower)) {
+      add("TG-125", "ERROR", ln, "`deleteMessages` passes `message_ids` without chunking to Telegram's hard 1–100 ID limit per call!", "Split `message_ids` into chunks of `<= 100` (and handle 48-hour deletion age limits gracefully).");
+    }
+    if (/allowed_updates["']?\s*[:=]\s*\[\s*\]/i.test(line) && /(?:chat_member|message_reaction)/i.test(lower)) {
+      add("TG-126", "WARN", ln, "`allowed_updates: []` EXCLUDES `chat_member`, `message_reaction`, and `message_reaction_count` by default!", "Pass an explicit `allowed_updates` array including `\"chat_member\"` and/or `\"message_reaction\"` to `setWebhook` / `getUpdates`.");
+    }
+    if (/getupdates|get_updates/i.test(line) && /setwebhook|set_webhook/i.test(lower) && !/deletewebhook|delete_webhook/i.test(lower)) {
+      add("TG-127", "ERROR", ln, "`getUpdates` and `setWebhook` appear in the same runtime without `deleteWebhook` cutover — triggers `409 Conflict: can't use getUpdates while webhook is active`!", "Always call `deleteWebhook` before starting long-polling (`getUpdates`) and never run both simultaneously.");
+    }
+    if (/group\s+chat\s+was\s+upgraded|supergroup\s+chat/i.test(line) && !/migrate_to_chat_id/i.test(lower)) {
+      add("TG-128", "WARN", ln, "Supergroup upgrade error handled without reading `parameters.migrate_to_chat_id` to re-key stored group records!", "Extract `parameters.migrate_to_chat_id` (signed 64-bit integer) and atomically migrate all DB tables for that chat.");
+    }
+    if (/(?:&[a-z0-9_]+\[\s*\.\.\s*4096\s*\]|\.slice\s*\(\s*0\s*,\s*4096\s*\)|\[\s*:\s*4096\s*\])/i.test(line) && /(?:html|parse_mode|sendmessage|send_message)/i.test(lower)) {
+      add("TG-129", "WARN", ln, "Hard slicing an HTML Telegram message at index `4096` risks splitting multi-byte UTF-8 or leaving unclosed HTML tags (`400 can't parse entities`)!", "Split on newline/space boundaries below `3900` Unicode chars while closing & reopening active HTML tags across chunks.");
+    }
+    if (/(?:axum::serve|hyper::server|http\.listenandserve|app\.listen|uvicorn\.run)/i.test(line) && /(?:webhook|telegram)/i.test(lower) && !/(?:sigterm|ctrl_c|with_graceful_shutdown|notifycontext|signal\.signal|process\.on\s*\(\s*["']sigterm)/i.test(lower)) {
+      add("TG-130", "WARN", ln, "Telegram webhook server lacks `SIGTERM` graceful shutdown drain (risks dropping in-flight updates & leaving uncheckpointed SQLite WAL on deploy)!", "Wire `SIGTERM` graceful shutdown (`with_graceful_shutdown` / `signal.NotifyContext`) to drain updates, flush dirty activity, and checkpoint WAL.");
     }
   });
 

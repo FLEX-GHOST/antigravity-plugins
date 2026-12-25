@@ -918,6 +918,90 @@ function validateIdleReclamation(args = {}) {
   };
 }
 
+function validateModerationAndFsm(args = {}) {
+  const errors = [];
+  const warnings = [];
+  const out = { mode: "moderation-and-fsm", valid: true, errors, warnings };
+  const now = Number(args.now) || Math.floor(Date.now() / 1000);
+
+  if (args.untilDate !== undefined) {
+    const until = Number(args.untilDate);
+    const delta = until - now;
+    const isPermanent = until === 0 || delta < 30 || delta > 366 * 86400;
+    if (until > 0 && delta < 30) {
+      errors.push(`until_date delta (${delta}s) is < 30 seconds: Telegram silently treats bans/restrictions < 30s as PERMANENT (TG-122)! Use >= 35..60s.`);
+    } else if (delta > 366 * 86400) {
+      warnings.push(`until_date delta (${Math.round(delta / 86400)}d) exceeds 366 days: Telegram treats it as PERMANENT.`);
+    }
+    out.untilDateAudit = { now, untilDate: until, deltaSecs: delta, treatedAsPermanent: isPermanent };
+  }
+
+  if (args.unbanOnlyIfBanned === false) {
+    errors.push("unbanChatMember with only_if_banned=false KICKS regular active members in supergroups! Always pass only_if_banned: true (TG-123).");
+  }
+  if (args.independentPermissions === false) {
+    errors.push("restrictChatMember with use_independent_chat_permissions=false causes can_send_other_messages/can_add_web_page_previews to implicitly grant media/text rights! Always pass true (TG-124).");
+  }
+
+  if (args.deleteMessageIdsCount !== undefined) {
+    const count = Math.max(0, Number(args.deleteMessageIdsCount));
+    const batches = Math.ceil(count / 100);
+    if (count > 100) {
+      warnings.push(`deleteMessages supports strictly 1-100 IDs per call (TG-125): chunk ${count} IDs into ${batches} batches of <= 100. Messages > 48h old cannot be deleted (private dice requires > 24h).`);
+    }
+    out.deleteMessagesPlan = { count, maxPerCall: 100, requiredBatches: batches, maxAgeHours: 48 };
+  }
+
+  if (args.messageText !== undefined) {
+    const len = [...String(args.messageText)].length;
+    if (len > 4096) {
+      errors.push(`Message text length (${len} chars) exceeds Telegram's 4,096-character limit; split HTML-safely closing/reopening open tags (TG-129).`);
+    }
+    out.messageBudget = { chars: len, limit: 4096, recommendedChunks: Math.max(1, Math.ceil(len / 3900)) };
+  }
+
+  if (args.captionText !== undefined) {
+    const len = [...String(args.captionText)].length;
+    if (len > 1024) {
+      errors.push(`Media caption length (${len} chars) exceeds Telegram's 1,024-character limit.`);
+    }
+    out.captionBudget = { chars: len, limit: 1024 };
+  }
+
+  if (Array.isArray(args.allowedUpdates)) {
+    const set = new Set(args.allowedUpdates.map((x) => String(x)));
+    if (args.needsChatMember && !set.has("chat_member")) {
+      errors.push("allowed_updates omits 'chat_member' (excluded by default on empty list — required for join/ban/anti-admin-abuse tracking, TG-126).");
+    }
+    if (args.needsReactions && !set.has("message_reaction")) {
+      errors.push("allowed_updates omits 'message_reaction' (excluded by default — required for reaction tracking/locks, TG-126).");
+    }
+    out.allowedUpdatesAudit = { count: set.size, hasChatMember: set.has("chat_member"), hasMessageReaction: set.has("message_reaction") };
+  }
+
+  if (args.fsmKey !== undefined) {
+    const k = String(args.fsmKey);
+    const hasChat = /(?:chat|group)/i.test(k);
+    const hasUser = /(?:user|uid|sender)/i.test(k);
+    const hasTenant = /(?:factory|bot|tenant)/i.test(k);
+    if (!hasChat || !hasUser || !hasTenant) {
+      errors.push(`FSM key '${k}' misses multi-tenant/chat isolation dimensions (TG-121); require composite (factory_id, bot_id, bare_chat_id, user_id).`);
+    }
+    out.fsmKeyAudit = { fsmKey: k, hasTenant, hasChat, hasUser };
+  }
+
+  if (args.paidMediaStarCount !== undefined || args.paidMediaCount !== undefined) {
+    const stars = args.paidMediaStarCount !== undefined ? Number(args.paidMediaStarCount) : 1;
+    const media = args.paidMediaCount !== undefined ? Number(args.paidMediaCount) : 1;
+    if (stars < 1 || stars > 25000) errors.push(`sendPaidMedia star_count=${stars} is outside official 1..25000 XTR range.`);
+    if (media < 1 || media > 10) errors.push(`sendPaidMedia media count=${media} is outside official 1..10 items range.`);
+    out.paidMediaAudit = { starCount: stars, maxStars: 25000, mediaCount: media, maxMedia: 10, custodyNote: "Channel chat_id credits channel balance; otherwise credits bot balance." };
+  }
+
+  out.valid = errors.length === 0;
+  return out;
+}
+
 export function validateTelegramPayload(args = {}) {
   const mode = String(args.mode || "").toLowerCase();
   if (mode === "rich-html") return validateRichHtml(args.html, Boolean(args.isDraft));
@@ -928,6 +1012,7 @@ export function validateTelegramPayload(args = {}) {
   if (mode === "meta-factory-capacity") return validateMetaFactoryCapacity(args);
   if (mode === "subscription-isolation") return validateSubscriptionIsolation(args);
   if (mode === "idle-reclamation") return validateIdleReclamation(args);
+  if (mode === "moderation-and-fsm") return validateModerationAndFsm(args);
 
   if (mode === "callback-data") {
     const data = String(args.data ?? "");
@@ -1210,5 +1295,5 @@ export function validateTelegramPayload(args = {}) {
     return { mode, valid: errors.length === 0, errors, warnings };
   }
 
-  return { error: `Unknown validation mode '${mode}'. Valid: rich-html, rich-ast, widget-html, callback-data, utf16-offsets, chat-id, stars-math, factory-budget, mtproto-range, tgcloud-config, phone-e164, deep-link, meta-factory-capacity, subscription-isolation, idle-reclamation.` };
+  return { error: `Unknown validation mode '${mode}'. Valid: rich-html, rich-ast, widget-html, callback-data, utf16-offsets, chat-id, stars-math, factory-budget, mtproto-range, tgcloud-config, phone-e164, deep-link, meta-factory-capacity, subscription-isolation, idle-reclamation, moderation-and-fsm.` };
 }

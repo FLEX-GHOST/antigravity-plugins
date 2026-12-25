@@ -6,7 +6,7 @@ import {
   readResource, completeReference, PROMPTS, getPrompt
 } from "./lib/tools.mjs";
 
-const SERVER_INFO = { name: "telegram-bot-api", version: "19.0.0" };
+const SERVER_INFO = { name: "telegram-bot-api", version: "20.0.0" };
 const SUPPORTED_PROTOCOLS = new Set(["2025-11-25", "2025-06-18", "2025-03-26", "2024-11-05"]);
 
 const writeMessage = (obj) => process.stdout.write(`${JSON.stringify(obj)}\n`);
@@ -33,7 +33,7 @@ function handleRequest(msg) {
         },
         serverInfo: SERVER_INFO,
         instructions:
-          "Telegram Bot API 10.5 (Nov 2026), 3-Tier Meta-Factory ('Factory of Factories') + 4-Layer Subscription/Ownership Isolation + Multi-Factory Dunning/Expiry Alerts + 10-Day Idle Free-Bot Reclamation + Runtime Supervisors, Telegram Serverless (tgcloud Dec 2026), MTProto Layer 233 Auth/Calls, Telegram Login OIDC & Gateway API offline 6-shard MCP server (v19.0.0, MCP 2025-11-25, 15 read-only tools with rich editorial Markdown default + optional JSON structuredContent, 65 resources + 6 URI templates, 15 prompts, completion/complete, 4-Plane Hybrid RRF search across 194 verbatim official Bot API methods, 426 verbatim official types, 34 Mini Apps JS SDK tables, 29 Bot API 7.0–10.5 changelogs, 64 canonical architecture & official bibles, 54 cross-language recipes across 14 categories, 17 spec tables, 15-mode deterministic payload validator incl. idle-reclamation, subscription-isolation, meta-factory-capacity, phone-e164, deep-link, mtproto-range, tgcloud-config & RFC 1950 zlib-9 widget check, and 120-rule offline auditor)."
+          "Telegram Bot API 10.5 (Nov 2026) offline 6-shard MCP server (v20.0.0, MCP 2025-11-25, 15 read-only tools with rich editorial Markdown default + optional JSON structuredContent, 68 resources + 6 URI templates, 16 prompts, completion/complete, 4-Plane Hybrid RRF search across 194 verbatim official Bot API methods, 426 verbatim official types, 34 Mini Apps JS SDK tables, 29 Bot API 7.0–10.5 changelogs, 67 canonical architecture & official bibles covering FSM/pagination/Forum Topics/Paid Media, group protection/anti-raid/moderation traps, error taxonomy/SIGTERM deploy, multi-tenant factories/4-layer subscription isolation/dunning/10-day idle reclamation/runtime supervisors, Serverless tgcloud, MTProto Layer 233 Auth/Calls, OIDC/Gateway, Media Streaming & Rich UI, 59 cross-language recipes across 14 categories, 18 spec tables, 16-mode deterministic payload validator, and 130-rule offline auditor)."
       });
     }
     if (method === "ping") return sendResult(id, {});
@@ -182,6 +182,17 @@ function runSelfTest() {
     ["get_telegram_recipe", { name: "dual-lane-governor", category: "meta-factory" }],
     ["lookup_telegram_spec", { kind: "reclamation-and-alerts" }],
     ["validate_telegram_payload", { mode: "idle-reclamation", factoryId: "acme", senderTokenScope: "parent-factory", lastActivityAt: 1800000000, now: 1800700000, currentWarnStage: 0, isPaid: false }],
+    ["resolve_telegram_topic", { topic: "FSM finite state machine pagination 64-byte callback_data Forum Topics message_thread_id sendPaidMedia" }],
+    ["resolve_telegram_topic", { topic: "group protection anti-raid anti-flood mass-ban guard until_date 30s only_if_banned use_independent_chat_permissions deleteMessages 100" }],
+    ["resolve_telegram_topic", { topic: "Bot API error taxonomy 409 Conflict migrate_to_chat_id 4096 HTML split SIGTERM drain Type=notify wiremock testing" }],
+    ["query_telegram_docs", { topicId: "/telegram/fsm-pagination-interactive-flows", query: "FsmKey event serialization 64-byte callback pagination message_thread_id sendPaidMedia 25000" }],
+    ["query_telegram_docs", { topicId: "/telegram/group-protection-and-moderation", query: "until_date 30s only_if_banned use_independent_chat_permissions promoteChatMember deleteMessages 100 Night Mode" }],
+    ["query_telegram_docs", { topicId: "/telegram/lifecycle-migration-testing-deploy", query: "allowed_updates chat_member 409 Conflict migrate_to_chat_id 4096 HTML split SIGTERM Type=notify" }],
+    ["get_telegram_recipe", { name: "fsm-and-stateless-pagination", category: "buttons" }],
+    ["get_telegram_recipe", { name: "safe-moderation-and-antiraid", category: "security-edge" }],
+    ["get_telegram_recipe", { name: "html-safe-4096-splitter", category: "rich-ui" }],
+    ["lookup_telegram_spec", { kind: "group-moderation-and-errors" }],
+    ["validate_telegram_payload", { mode: "moderation-and-fsm", now: 1800000000, untilDate: 1800000060, unbanOnlyIfBanned: true, independentPermissions: true, deleteMessageIdsCount: 80, fsmKey: "factory:bot:chat:user", paidMediaStarCount: 500, paidMediaCount: 4 }],
     ["get_telegram_evidence", {}]
   ];
 

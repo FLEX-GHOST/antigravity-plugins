@@ -1,24 +1,18 @@
 #!/usr/bin/env python3
-"""Deterministic 120-rule offline static auditor for Telegram Bot API, 3-Tier Meta-Factory, 4-Layer Subscription Isolation, 10-Day Idle Free-Bot Reclamation, Runtime Supervisors, Serverless, MTProto & OIDC codebases.
+"""Deterministic 130-rule offline static auditor for Telegram Bot API codebases.
 
 Supports Rust (.rs), Go (.go), Python (.py), TypeScript/JavaScript (.ts/.js),
 and Nginx configs (.conf). Zero external dependencies (Python 3 stdlib only).
 Audits FloodWait/429 resilience, reactive zero-synthetic-cap pacing, 0ms panel
-coalescing, webhook & Nginx edge security, 3-tier Meta-Factory ("Factory of
-Factories") isolation, 4-layer subscription & owner sovereignty (B2B plans,
-per-factory force-sub channels, per-user per-bot paid subscriptions, smart
-add-on renewal retention, atomic ownership transfer, parent-factory-token
-alerts, IDOR & cache-key poisoning defense), 10-day inactive free-bot
-reclamation (60s RAM activity throttle, keyset sweeps, 4-step anti-race
-double-check, parent-token warnings, terminal 403 dunning hygiene), runtime
-supervisors (dual-lane ResourceGovernor, MemAvailable LRU, webhook fencing,
-negative-hash poisoning, safe orphan reconciliation, MissedTickBehavior::Skip),
-cascading offboarding, online VACUUM INTO backups, AEAD token vaults, scope
-propagation, bounded rotating logs, Local Bot API server safety, Stars (XTR)
-payment idempotency, Ed25519/HMAC Mini App auth, Bot API 10.5 Rich HTML &
-in-message buttons, Telegram Serverless (tgcloud), zero-disk MTProto streaming,
-MTProto QR/Phone/SRP session hygiene, Telegram Login OIDC & Gateway API,
-placeholder system IDs, stickers, and tokens.
+coalescing, webhook & Nginx edge security, FSM/group moderation wire traps,
+error taxonomy & SIGTERM graceful drain, multi-tenant factories & 4-layer
+subscription/owner isolation, 10-day idle free-bot reclamation, runtime
+supervisors, cascading offboarding, online VACUUM INTO backups, AEAD token
+vaults, scope propagation, bounded rotating logs, Local Bot API server safety,
+Stars (XTR) payment idempotency, Ed25519/HMAC Mini App auth, Bot API 10.5
+Rich HTML & in-message buttons, Telegram Serverless (tgcloud), zero-disk
+MTProto streaming, MTProto QR/Phone/SRP session hygiene, Telegram Login OIDC
+& Gateway API, placeholder system IDs, stickers, and tokens.
 """
 
 from __future__ import annotations
@@ -105,6 +99,11 @@ def audit_file(path: Path, root: Path) -> list[Finding]:
         "reconcile_and_purge_orphaned", "resourcegovernor", "set_factory_active",
         "record_negative_token_hash", "/proc/meminfo", "mark_paid_reminder_sent",
         "reclaim_idle", "tenant_dir", "bot_dir", "run_sweeper",
+        "unbanchatmember", "unban_chat_member", "deletemessages", "delete_messages",
+        "ban_chat_member", "restrict_chat_member", "send_message", "parse_mode",
+        "set_webhook", "delete_webhook", "group chat was upgraded",
+        "allowed_updates", "getupdates", "get_updates", "fsm_state", "pending_input",
+        "wizard_state", "conversation_state", "supergroup chat", "migrate_to_chat_id",
     ))
 
     # TG-001: Hardcoded Telegram bot token anywhere
@@ -163,6 +162,13 @@ def audit_file(path: Path, root: Path) -> list[Finding]:
                 "Media `file_id` cache appears unscoped by bot ID (`file_id` is strictly bot-scoped in Telegram).",
                 "Prefix cache keys with `{bot_numeric_id}:{source}:{id}` and auto-evict + retry on stale `file_id` errors."
             ))
+
+    has_ed25519 = "ed25519" in lower_raw
+    has_port_ctx = any(k in lower_raw for k in ("miniapp", "factory_port", "tenant_port"))
+    has_gateway_api = any(k in lower_raw for k in ("gatewayapi.telegram.org", "sendverificationmessage"))
+    has_custom_emoji = "custom_emoji" in lower_raw
+    has_factory_overview = any(k in lower_raw for k in ("factory_overview", "tenant_stats", "factory_dashboard", "handle_factory_overview"))
+    has_sub_channels_scoped = "factory_subscription_channels_scoped" in lower_raw
 
     for idx, line in enumerate(lines, start=1):
         low = line.lower()
@@ -485,7 +491,7 @@ def audit_file(path: Path, root: Path) -> list[Finding]:
             ))
 
         # TG-044: Decoding Ed25519 Mini App signature with padded standard Base64 instead of unpadded base64url
-        if "ed25519" in lower_raw and "signature" in low_win:
+        if has_ed25519 and "signature" in low_win:
             if any(k in line for k in ("StdEncoding", "URL_SAFE.decode", "STANDARD.decode", "b64decode(")):
                 if "RawURLEncoding" not in line and "URL_SAFE_NO_PAD" not in line and "urlsafe_b64decode" not in line:
                     findings.append(Finding(
@@ -579,7 +585,7 @@ def audit_file(path: Path, root: Path) -> list[Finding]:
                 ))
 
         # TG-054: Dedicated multi-tenant MiniApp/panel HTTP bind without AddrInUse recovery or port probing
-        if any(k in lower_raw for k in ("miniapp", "factory_port", "tenant_port")) and re.search(
+        if has_port_ctx and re.search(
             r"(?:TcpListener::bind|TcpSocket::new_v4|net\.Listen\s*\()", line
         ):
             if not any(k in lower_raw for k in ("addrinuse", "eaddrinuse", "probe_port", "allocate_next", "is_port_available")):
@@ -822,7 +828,7 @@ def audit_file(path: Path, root: Path) -> list[Finding]:
                 "Use `scope=openid` with `EdDSA`/`ES256K`, or switch to `RS256` if `profile`/`phone` claims are required."
             ))
 
-        if any(k in lower_raw for k in ("gatewayapi.telegram.org", "sendverificationmessage")):
+        if has_gateway_api:
             m_ttl = re.search(r"\bttl[\"']?\s*[:=]\s*(\d+)", low)
             if m_ttl and (int(m_ttl.group(1)) < 30 or int(m_ttl.group(1)) > 3600):
                 findings.append(Finding(
@@ -874,7 +880,7 @@ def audit_file(path: Path, root: Path) -> list[Finding]:
 
         if (
             ("libvpx-vp9" in low and any(k in lower_raw for k in ("sticker", "custom_emoji", ".webm")) and not re.search(r"\s-an\b", low))
-            or ("custom_emoji" in lower_raw and re.search(r"(?:512x512|scale=512)", low) and not any(k in lower_raw for k in (".tgs", "100x100", "scale=100")))
+            or (has_custom_emoji and re.search(r"(?:512x512|scale=512)", low) and not any(k in lower_raw for k in (".tgs", "100x100", "scale=100")))
         ):
             findings.append(Finding(
                 "TG-088", "ERROR", rel, idx,
@@ -919,7 +925,7 @@ def audit_file(path: Path, root: Path) -> list[Finding]:
             ))
 
         if (
-            any(k in lower_raw for k in ("factory_overview", "tenant_stats", "factory_dashboard", "handle_factory_overview"))
+            has_factory_overview
             and re.search(r"(?:/proc/self/status|vmrss|total_factories|all_sub_bots|global_memory)", low)
         ):
             findings.append(Finding(
@@ -993,7 +999,7 @@ def audit_file(path: Path, root: Path) -> list[Finding]:
 
         # TG-099..TG-108: 4-Layer Subscription Isolation, Factory Owner Sovereignty & IDOR / Cache-Poisoning Defense
         if (
-            ("factory_subscription_channels_scoped" in lower_raw and re.search(r"\bunique\s*\(\s*chat_id\s*\)", low))
+            (has_sub_channels_scoped and re.search(r"\bunique\s*\(\s*chat_id\s*\)", low))
             or (re.search(r"(?:delete\s+from|update)\s+factory_subscription_channels_scoped", low) and not re.search(r"factory_id\s*=|where\b[^;]*\bfactory_id\b", sql_span))
         ):
             findings.append(Finding(
@@ -1085,9 +1091,9 @@ def audit_file(path: Path, root: Path) -> list[Finding]:
             ))
 
         if (
-            re.search(r"(?:paid_reminder|paid_grace|paid_expired|supervise_paid_subscription|expiry_notice)", lower_raw)
+            re.search(r"(?:ctx\.config\.telegram\.bot_token|primary_bot_token|primary_token)", low)
             and "sendmessage" in low_win
-            and re.search(r"(?:ctx\.config\.telegram\.bot_token|primary_bot_token|primary_token)", low)
+            and re.search(r"(?:paid_reminder|paid_grace|paid_expired|supervise_paid_subscription|expiry_notice)", lower_raw)
             and not re.search(r"(?:resolve_factory_subscription_context|parent_factory_token|target_factory_token)", low_win)
         ):
             findings.append(Finding(
@@ -1097,16 +1103,17 @@ def audit_file(path: Path, root: Path) -> list[Finding]:
             ))
 
         # TG-109..TG-120: Multi-Factory Dunning/403 Hygiene, 10-Day Idle Free-Bot Reclamation & Runtime Supervisors
-        if (
-            re.search(r"(?:cleanup_inactive_free_bots|idle_warn_stage|free_bot_idle|free_bot_warn)", lower_raw)
-            and re.search(r"(?:send_factory_user_notification|factory_bot_api_token|primary_bot_token)", low)
-            and not re.search(r"(?:resolve_factory_subscription_context|parent_factory_token|target_factory_token|tenant\.factory_id)", low_win)
-        ):
-            findings.append(Finding(
-                "TG-109", "ERROR", rel, idx,
-                "Idle free-bot warning/deletion alert uses Primary Factory bot token instead of resolving owning parent factory token (`tenant.factory_id`) — causes white-label leak & 403 failures!",
-                "Select `factory_id` in `IdleTenantCheckRecord` and dispatch Day-8/9/10 alerts strictly via `resolve_factory_subscription_context(tenant.factory_id)`."
-            ))
+        if re.search(r"\b(?:send_factory_user_notification|factory_bot_api_token|primary_bot_token)\b", low):
+            idle_win = "\n".join(lines[max(0, idx - 26):min(len(lines), idx + 25)]).lower()
+            if (
+                re.search(r"(?:cleanup_inactive_free_bots|idle_warn_stage|free_bot_idle|free_bot_warn|idle_delete)", idle_win)
+                and not re.search(r"(?:resolve_factory_subscription_context|resolve_parent_factory_bot_token|parent_factory_token|target_factory_token|tenant\.factory_id)", low_win)
+            ):
+                findings.append(Finding(
+                    "TG-109", "ERROR", rel, idx,
+                    "Idle free-bot warning/deletion alert uses Primary Factory bot token instead of resolving owning parent factory token (`tenant.factory_id`) — causes white-label leak & 403 failures!",
+                    "Select `factory_id` in `IdleTenantCheckRecord` and dispatch Day-8/9/10 alerts strictly via `resolve_factory_subscription_context(tenant.factory_id)`."
+                ))
 
         if (
             re.search(r"update\s+factory_tenants\s+set\s+[^;]*last_command_at", low)
@@ -1132,9 +1139,9 @@ def audit_file(path: Path, root: Path) -> list[Finding]:
                 ))
 
         if (
-            re.search(r"(?:mark_paid_reminder_sent|paid_reminder|dunning_notice|expiry_reminder)", lower_raw)
-            and re.search(r"if\s+(?:sent|ok)\s*\{", low)
+            re.search(r"if\s+(?:sent|ok)\s*\{", low)
             and "mark_paid_reminder_sent" in low_win
+            and re.search(r"(?:mark_paid_reminder_sent|paid_reminder|dunning_notice|expiry_reminder)", lower_raw)
             and not re.search(r"(?:403|blocked|forbidden|undeliverable|retry_count|max_attempts|parent_factory|sub_ctx\.factory_token)", lower_raw)
         ):
             findings.append(Finding(
@@ -1144,8 +1151,8 @@ def audit_file(path: Path, root: Path) -> list[Finding]:
             ))
 
         if (
-            re.search(r"(?:cleanup_inactive_free_bots|sweep_idle_bots|check_idle_tenants)", lower_raw)
-            and re.search(r"(?:select\b[^;]*from\s+factory_tenants\b)", low)
+            re.search(r"(?:select\b[^;]*from\s+factory_tenants\b)", low)
+            and re.search(r"(?:cleanup_inactive_free_bots|sweep_idle_bots|check_idle_tenants)", lower_raw)
             and not re.search(r"(?:last_command_at\s*<=|last_command_at\s*=\s*0|idx_factory_tenants_idle)", sql_span)
             and re.search(r"(?:get_bot_pool|connection::open|bot\.db)", lower_raw)
         ):
@@ -1187,7 +1194,7 @@ def audit_file(path: Path, root: Path) -> list[Finding]:
                     "Abort orphan disk cleanup immediately if the active tenant set from DB is empty to prevent catastrophic disk wipe on transient DB errors."
                 ))
 
-        if "/proc/meminfo" in lower_raw and "memfree:" in low and "memavailable:" not in lower_raw:
+        if "memfree:" in low and "/proc/meminfo" in lower_raw and "memavailable:" not in lower_raw:
             findings.append(Finding(
                 "TG-117", "ERROR", rel, idx,
                 "Dynamic LRU working-set calculator reads `MemFree:` instead of `MemAvailable:` from `/proc/meminfo` (ignores Linux reclaimable page cache and thrashes contexts!).",
@@ -1220,11 +1227,92 @@ def audit_file(path: Path, root: Path) -> list[Finding]:
                 "Cache negative token hashes ONLY on confirmed `Ok(None)` lookups (`if !db_error`), never on transient DB errors, and clear immediately on bot registration."
             ))
 
+        # TG-121..TG-130: FSM Isolation, Moderation Wire Traps, Allowed Updates, Error Taxonomy & Graceful Drain
+        if (
+            re.search(r"(?:fsm_state|pending_input|wizard_state|conversation_state)\s*(?:\.\s*insert\s*\(|\[\s*|\.\s*set\s*\()\s*(?:user_id|sender_id|from_id)\s*[,\]\)]", low)
+            and not re.search(r"(?:chat_id|bare_chat|bot_id|factory_id)", low_win)
+        ):
+            findings.append(Finding(
+                "TG-121", "ERROR", rel, idx,
+                "FSM / pending-input map keyed strictly by `user_id` leaks conversational wizard state across groups and sibling bots!",
+                "Key every FSM/pending-input map by composite `(factory_id, bot_id, bare_chat_id, user_id)` with TTL eviction and per-key serialization."
+            ))
+
+        if (
+            re.search(r"until_date[\"']?\s*[:=]\s*[^,\n}]*\+\s*(?:[1-9]|1\d|2\d)\b", low)
+            and re.search(r"(?:banchatmember|restrictchatmember|ban_chat_member|restrict_chat_member)", low_win)
+        ):
+            findings.append(Finding(
+                "TG-122", "ERROR", rel, idx,
+                "`banChatMember`/`restrictChatMember` uses `until_date` < 30 seconds from now — Telegram silently converts `< 30s` (or `> 366d`) into a PERMANENT ban/mute!",
+                "Set temporary `until_date` strictly between `now + 35` (or `60`) seconds and `now + 365 days`."
+            ))
+
+        if re.search(r"(?:unbanchatmember|unban_chat_member)", low) and not re.search(r"only_if_banned\s*[\"']?\s*[:=]\s*true", low_win):
+            findings.append(Finding(
+                "TG-123", "ERROR", rel, idx,
+                "`unbanChatMember` called without `only_if_banned: true` — Telegram KICKS active regular members in supergroups if they were not banned!",
+                "Always pass `\"only_if_banned\": true` on every `unbanChatMember` call."
+            ))
+
+        if re.search(r"(?:restrictchatmember|restrict_chat_member)", low) and not re.search(r"use_independent_chat_permissions\s*[\"']?\s*[:=]\s*true", low_win):
+            findings.append(Finding(
+                "TG-124", "ERROR", rel, idx,
+                "`restrictChatMember` called without `use_independent_chat_permissions: true` — `can_send_other_messages`/`can_add_web_page_previews` silently override text & media rights!",
+                "Always pass `\"use_independent_chat_permissions\": true` on every `restrictChatMember` call."
+            ))
+
+        if (
+            re.search(r"(?:deletemessages|delete_messages)\b", low)
+            and "message_ids" in low_win
+            and not re.search(r"(?:chunks\s*\(\s*100\s*\)|\.slice\s*\(\s*0\s*,\s*100\s*\)|chunk_size\s*=\s*100|batch_size\s*=\s*100|\[\s*:\s*100\s*\]|take\s*\(\s*100\s*\)|min\s*\(\s*100)", lower_raw)
+        ):
+            findings.append(Finding(
+                "TG-125", "ERROR", rel, idx,
+                "`deleteMessages` passes `message_ids` without chunking to Telegram's hard 1–100 ID limit per call!",
+                "Split `message_ids` into chunks of `<= 100` (and handle 48-hour deletion age limits gracefully)."
+            ))
+
+        if re.search(r"allowed_updates[\"']?\s*[:=]\s*\[\s*\]", low) and re.search(r"(?:chat_member|message_reaction)", lower_raw):
+            findings.append(Finding(
+                "TG-126", "WARN", rel, idx,
+                "`allowed_updates: []` EXCLUDES `chat_member`, `message_reaction`, and `message_reaction_count` by default!",
+                "Pass an explicit `allowed_updates` array including `\"chat_member\"` and/or `\"message_reaction\"` to `setWebhook` / `getUpdates`."
+            ))
+
+        if re.search(r"getupdates|get_updates", low) and re.search(r"setwebhook|set_webhook", lower_raw) and not re.search(r"deletewebhook|delete_webhook", lower_raw):
+            findings.append(Finding(
+                "TG-127", "ERROR", rel, idx,
+                "`getUpdates` and `setWebhook` appear in the same runtime without `deleteWebhook` cutover — triggers `409 Conflict: can't use getUpdates while webhook is active`!",
+                "Always call `deleteWebhook` before starting long-polling (`getUpdates`) and never run both simultaneously."
+            ))
+
+        if re.search(r"group\s+chat\s+was\s+upgraded|supergroup\s+chat", low) and "migrate_to_chat_id" not in lower_raw:
+            findings.append(Finding(
+                "TG-128", "WARN", rel, idx,
+                "Supergroup upgrade error handled without reading `parameters.migrate_to_chat_id` to re-key stored group records!",
+                "Extract `parameters.migrate_to_chat_id` (signed 64-bit integer) and atomically migrate all DB tables for that chat."
+            ))
+
+        if re.search(r"(?:&[a-z0-9_]+\[\s*\.\.\s*4096\s*\]|\.slice\s*\(\s*0\s*,\s*4096\s*\)|\[\s*:\s*4096\s*\])", low) and re.search(r"(?:html|parse_mode|sendmessage|send_message)", lower_raw):
+            findings.append(Finding(
+                "TG-129", "WARN", rel, idx,
+                "Hard slicing an HTML Telegram message at index `4096` risks splitting multi-byte UTF-8 or leaving unclosed HTML tags (`400 can't parse entities`)!",
+                "Split on newline/space boundaries below `3900` Unicode chars while closing & reopening active HTML tags across chunks."
+            ))
+
+        if re.search(r"(?:axum::serve|hyper::server|http\.listenandserve|app\.listen|uvicorn\.run)", low) and re.search(r"(?:webhook|telegram)", lower_raw) and not re.search(r"(?:sigterm|ctrl_c|with_graceful_shutdown|notifycontext|signal\.signal|process\.on\s*\(\s*[\"']sigterm)", lower_raw):
+            findings.append(Finding(
+                "TG-130", "WARN", rel, idx,
+                "Telegram webhook server lacks `SIGTERM` graceful shutdown drain (risks dropping in-flight updates & leaving uncheckpointed SQLite WAL on deploy)!",
+                "Wire `SIGTERM` graceful shutdown (`with_graceful_shutdown` / `signal.NotifyContext`) to drain updates, flush dirty activity, and checkpoint WAL."
+            ))
+
     return findings
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(description="120-rule offline static auditor for Telegram Bot API, 3-Tier Meta-Factory, 4-Layer Subscription Isolation, 10-Day Idle Reclamation, Runtime Supervisors, Serverless, MTProto & OIDC codebases (Rust/Go/Python/TS/Nginx).")
+    parser = argparse.ArgumentParser(description="130-rule offline static auditor for Telegram Bot API codebases (Rust/Go/Python/TS/Nginx).")
     parser.add_argument("path", nargs="?", default=".", help="Path to Telegram bot project")
     parser.add_argument("--strict", action="store_true", help="Exit non-zero on WARN as well as ERROR")
     parser.add_argument("--json", action="store_true", help="Emit JSON report")

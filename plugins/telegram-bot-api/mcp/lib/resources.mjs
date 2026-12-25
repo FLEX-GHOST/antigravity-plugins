@@ -75,18 +75,23 @@ export const PROMPTS = [
     arguments: [{ name: "language", description: "rust | go | python | typescript", required: false }]
   },
   {
+    name: "build-group-moderation-and-fsm",
+    description: "Build production Telegram group protection (anti-flood, anti-raid, mass-ban guard, Night Mode, homoglyph filters, banChatMember/unbanChatMember/restrictChatMember/deleteMessages traps), multi-tenant FSM wizards, stateless pagination, Forum Topics, error recovery (400/401/403/409/429), and zero-downtime SIGTERM deployment.",
+    arguments: [{ name: "language", description: "rust | go | python | typescript", required: false }]
+  },
+  {
     name: "audit-telegram-bot",
-    description: "Run 120-rule offline Telegram Bot API, 3-Tier Meta-Factory, 4-Layer Subscription Isolation, Idle Free-Bot Reclamation, Runtime Supervisors, Serverless, MTProto Auth, OIDC/Gateway, Media Streaming & Bot Factory security, FloodWait, and Rich HTML audit.",
+    description: "Run 130-rule offline Telegram Bot API, FSM/Group Moderation, Error Recovery, 3-Tier Meta-Factory, 4-Layer Subscription Isolation, Idle Free-Bot Reclamation, Runtime Supervisors, Serverless, MTProto Auth, OIDC/Gateway, Media Streaming & Bot Factory security, FloodWait, and Rich HTML audit.",
     arguments: [{ name: "target", description: "Target directory or file", required: false }]
   }
 ];
 
 export const RESOURCE_TEMPLATES = [
-  { uriTemplate: "telegram://topic/{topicId}", name: "Telegram Architecture Bible", description: "Read any of 64 canonical /telegram/* reference bibles (54 engineering + 10 official Telegram docs).", mimeType: "text/markdown" },
+  { uriTemplate: "telegram://topic/{topicId}", name: "Telegram Architecture Bible", description: "Read any of 67 canonical /telegram/* reference bibles (57 engineering + 10 official Telegram docs).", mimeType: "text/markdown" },
   { uriTemplate: "telegram://method/{name}", name: "Official Bot API 10.5 Method Schema", description: "Verbatim official method parameters & return type from core.telegram.org/bots/api.", mimeType: "text/markdown" },
   { uriTemplate: "telegram://type/{name}", name: "Official Bot API 10.5 Type Schema", description: "Verbatim official type fields & union members from core.telegram.org/bots/api.", mimeType: "text/markdown" },
   { uriTemplate: "telegram://recipe/{category}/{name}", name: "Telegram Production Recipe JSON", description: "Copy-paste production code & payloads across 14 domains.", mimeType: "application/json" },
-  { uriTemplate: "telegram://spec/{kind}/{query}", name: "Telegram Spec Table Query", description: "Direct lookup for reclamation-and-alerts, subscription-isolation, meta-factory-specs, rich-block, rich-text, heading-scale, button-type, update-type, serverless-sdk, media-limits, auth-flows, deep-links, system-ids-stickers, limit, error-code, or mtproto-map.", mimeType: "application/json" },
+  { uriTemplate: "telegram://spec/{kind}/{query}", name: "Telegram Spec Table Query", description: "Direct lookup for group-moderation-and-errors, reclamation-and-alerts, subscription-isolation, meta-factory-specs, rich-block, rich-text, heading-scale, button-type, update-type, serverless-sdk, media-limits, auth-flows, deep-links, system-ids-stickers, limit, error-code, or mtproto-map.", mimeType: "application/json" },
   { uriTemplate: "telegram://file/{filePath}", name: "Telegram Virtual Vault File", description: "Read any virtual doc or script file directly.", mimeType: "text/plain" }
 ];
 
@@ -96,7 +101,7 @@ export function listResources() {
     {
       uri: "telegram://index",
       name: "Telegram Bot API 10.5 6-Shard Vault Index",
-      description: "Verified Bot API 10.5 counts (194 methods, 426 types, 64 bibles, 54 recipes, 120 audit rules), 6-shard Brotli-11 SHA-256 checksums, and topic catalog.",
+      description: "Verified Bot API 10.5 counts (194 methods, 426 types, 67 bibles, 59 recipes, 130 audit rules), 6-shard Brotli-11 SHA-256 checksums, and topic catalog.",
       mimeType: "application/json"
     },
     ...data.topics.map((t) => ({
@@ -150,7 +155,7 @@ export function readResource(uri) {
     const [kind, ...rest] = uri.slice("telegram://spec/".length).split("/");
     const q = decodeURIComponent(rest.join("/")).toLowerCase();
     const sp = loadSpecsShard().data;
-    const map = { "reclamation-and-alerts": sp.reclamationAndAlerts, "subscription-isolation": sp.subscriptionIsolation, "meta-factory-specs": sp.metaFactorySpecs, "rich-block": sp.richBlocks, "rich-text": sp.richTexts, "rich-html-tag": sp.richHtmlTags, "heading-scale": sp.headingScale, "button-type": sp.buttonTypes, "update-type": sp.updateTypes, "serverless-sdk": sp.serverlessSdk, "media-limits": sp.mediaLimits, "auth-flows": sp.authFlows, "deep-links": sp.deepLinks, "system-ids-stickers": sp.systemIdsStickers, limit: sp.limits, "error-code": sp.errorCodes, "mtproto-map": sp.mtprotoMap };
+    const map = { "group-moderation-and-errors": sp.groupModerationAndErrors, "reclamation-and-alerts": sp.reclamationAndAlerts, "subscription-isolation": sp.subscriptionIsolation, "meta-factory-specs": sp.metaFactorySpecs, "rich-block": sp.richBlocks, "rich-text": sp.richTexts, "rich-html-tag": sp.richHtmlTags, "heading-scale": sp.headingScale, "button-type": sp.buttonTypes, "update-type": sp.updateTypes, "serverless-sdk": sp.serverlessSdk, "media-limits": sp.mediaLimits, "auth-flows": sp.authFlows, "deep-links": sp.deepLinks, "system-ids-stickers": sp.systemIdsStickers, limit: sp.limits, "error-code": sp.errorCodes, "mtproto-map": sp.mtprotoMap };
     const arr = map[kind];
     if (!arr) return null;
     const rows = q ? arr.filter((r) => JSON.stringify(r).toLowerCase().includes(q)) : arr;
@@ -172,8 +177,8 @@ export function completeReference(_ref = {}, argument = {}) {
     return { completion: { values: vals, total: vals.length, hasMore: false } };
   };
   if (argName === "language") return pick(["rust", "go", "python", "typescript", "html", "json", "nginx", "sql"]);
-  if (argName === "mode") return pick(["idle-reclamation", "subscription-isolation", "meta-factory-capacity", "rich-html", "rich-ast", "widget-html", "callback-data", "utf16-offsets", "chat-id", "stars-math", "factory-budget", "mtproto-range", "tgcloud-config", "phone-e164", "deep-link", "hmac", "ed25519", "tgcloud", "edge-worker", "oidc", "gateway", "both"]);
-  if (argName === "kind") return pick(["reclamation-and-alerts", "subscription-isolation", "meta-factory-specs", "rich-block", "rich-text", "rich-html-tag", "heading-scale", "button-type", "update-type", "serverless-sdk", "media-limits", "auth-flows", "deep-links", "system-ids-stickers", "limit", "error-code", "mtproto-map"]);
+  if (argName === "mode") return pick(["moderation-and-fsm", "idle-reclamation", "subscription-isolation", "meta-factory-capacity", "rich-html", "rich-ast", "widget-html", "callback-data", "utf16-offsets", "chat-id", "stars-math", "factory-budget", "mtproto-range", "tgcloud-config", "phone-e164", "deep-link", "hmac", "ed25519", "tgcloud", "edge-worker", "oidc", "gateway", "both"]);
+  if (argName === "kind") return pick(["group-moderation-and-errors", "reclamation-and-alerts", "subscription-isolation", "meta-factory-specs", "rich-block", "rich-text", "rich-html-tag", "heading-scale", "button-type", "update-type", "serverless-sdk", "media-limits", "auth-flows", "deep-links", "system-ids-stickers", "limit", "error-code", "mtproto-map"]);
   if (argName === "category") return pick(["meta-factory", "rich-ui", "buttons", "widgets", "serverless", "media-streaming", "mtproto-auth", "web-auth-gateway", "floodwait", "bot-factory", "payments-stars", "mini-apps", "local-bot-api", "security-edge"]);
   if (argName === "topicId") return pick(loadManifest().data.topics.map((t) => t.id.replace(/^\/telegram\//, "")));
   if (argName === "name") return pick(["sendRichMessage", "editMessageText", "sendRichMessageDraft", "sendWidget", "setMySettings", "RichMessageButton", "RichTextButton", "InputRichBlockButtons", "InputRichBlockTable", "BotFullInfo", "InlineKeyboardButton", "EphemeralMessageParameters"]);
@@ -223,8 +228,11 @@ export function getPrompt(name, args = {}) {
   if (name === "design-idle-reclamation-and-alerts") {
     return { description: `Design multi-factory subscription alerts, 10-day free-bot reclamation & runtime supervisors in ${args.language || "Rust"}`, messages: [{ role: "user", content: { type: "text", text: `Call query_telegram_docs(topicId="/telegram/meta-factory-notifications-dunning", query="T-24h 72h grace parent factory token 403 outbox"), query_telegram_docs(topicId="/telegram/meta-factory-idle-reclamation", query="10-day Day 8 Day 9 60s throttle idx_factory_tenants_idle anti-race"), query_telegram_docs(topicId="/telegram/meta-factory-runtime-supervisors", query="ResourceGovernor MemAvailable LRU activation fencing negative token hash edit_fingerprint"), lookup_telegram_spec(kind="reclamation-and-alerts"), and validate_telegram_payload(mode="idle-reclamation", lastActivityAt=..., now=...).` } }] };
   }
+  if (name === "build-group-moderation-and-fsm") {
+    return { description: `Build Telegram group protection, FSM wizards, error recovery & zero-downtime deploy in ${args.language || "Rust"}`, messages: [{ role: "user", content: { type: "text", text: `Call query_telegram_docs(topicId="/telegram/group-protection-and-moderation", query="until_date 30s only_if_banned use_independent_chat_permissions promoteChatMember deleteMessages 100 anti-raid"), query_telegram_docs(topicId="/telegram/fsm-pagination-interactive-flows", query="FSM composite key event serialization 64-byte callback pagination message_thread_id sendPaidMedia"), query_telegram_docs(topicId="/telegram/lifecycle-migration-testing-deploy", query="allowed_updates 409 Conflict migrate_to_chat_id 4096 HTML split SIGTERM drain wiremock"), lookup_telegram_spec(kind="group-moderation-and-errors"), and validate_telegram_payload(mode="moderation-and-fsm", ...).` } }] };
+  }
   if (name === "audit-telegram-bot") {
-    return { description: "Audit Telegram codebase against all 120 production rules", messages: [{ role: "user", content: { type: "text", text: `Audit ${args.target || "the target bot"} via audit_telegram_code(code=..., strict=true) and scripts/tg_audit.py --strict.` } }] };
+    return { description: "Audit Telegram codebase against all 130 production rules", messages: [{ role: "user", content: { type: "text", text: `Audit ${args.target || "the target bot"} via audit_telegram_code(code=..., strict=true) and scripts/tg_audit.py --strict.` } }] };
   }
   return null;
 }

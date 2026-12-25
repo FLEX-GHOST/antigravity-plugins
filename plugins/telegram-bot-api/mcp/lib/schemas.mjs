@@ -9,7 +9,7 @@ export const TOOL_DEFINITIONS = [
   {
     name: "resolve_telegram_topic",
     title: "Resolve Telegram Bot API & Architecture Topic ID",
-    description: "Step 1: Resolve any Telegram Bot API 7.x–10.5, 3-Tier Meta-Factory ('Factory of Factories' white-label SaaS + 4-Layer Subscription/Ownership Isolation + Multi-Factory Dunning/Expiry Alerts + 10-Day Idle Free-Bot Reclamation + Runtime Supervisors: control-plane + per-bot SQLite WAL, non-transitive RBAC, per-factory force-sub channels, per-user per-bot paid subscriptions with 72h grace & smart renewal retention, atomic dual-table ownership transfer, IDOR/cache-poisoning defense, parent-token notification routing, 60s RAM activity throttle, Day 8/9/10 anti-race sweeper, dual-lane ResourceGovernor, MemAvailable LRU, webhook fencing, VACUUM INTO/Litestream backups, KEK/DEK rotation), Telegram Serverless (`tgcloud`), Managed Bots, Media Caching & Zero-Disk MTProto Streaming, MTProto Session/QR/Phone Auth, Group Calls & RTMP, Telegram Login OIDC & Gateway API, Deep Links/Stickers/StarRef/Test Env, Special System IDs & `ChatMember` Lifecycle, Rich Messages, Widgets, Stars, Mini Apps, or FloodWait/429 request across 64 canonical `/telegram/*` bibles using 4-Plane Hybrid RRF.",
+    description: "Step 1: Resolve any Telegram Bot API 7.x–10.5, FSM/Pagination/Forum Topics/Paid Media, Group Protection/Anti-Raid/Night Mode/Moderation Traps, Error Taxonomy/Webhook Cutover/SIGTERM Deploy, 3-Tier Meta-Factory + 4-Layer Subscription Isolation + Dunning/10-Day Idle Reclamation + Runtime Supervisors, Telegram Serverless (`tgcloud`), Managed Bots, Media Caching & Zero-Disk MTProto Streaming, MTProto Session/QR/Phone Auth, Group Calls & RTMP, Telegram Login OIDC & Gateway API, Deep Links/Stickers/StarRef/Test Env, Special System IDs & `ChatMember` Lifecycle, Rich Messages, Widgets, Stars, Mini Apps, or FloodWait/429 request across 67 canonical `/telegram/*` bibles using 4-Plane Hybrid RRF.",
     inputSchema: {
       type: "object",
       properties: { topic: { type: "string" }, query: { type: "string" } },
@@ -21,7 +21,7 @@ export const TOOL_DEFINITIONS = [
   {
     name: "query_telegram_docs",
     title: "Query Official Telegram Bot API 10.5 & Production Architecture Docs",
-    description: "Step 2: Fetch token-budgeted (default 6000, max 16000) 4-Plane Hybrid RRF sections with automatic cross-referenced official Bot API methods, types, and production recipes across 64 canonical bibles (54 engineering bibles incl. 10 complete 3-Tier Meta-Factory, Subscription Isolation, Dunning Alerts, 10-Day Idle Reclamation & Runtime Supervisor manuals + 10 verbatim official Telegram docs).",
+    description: "Step 2: Fetch token-budgeted (default 6000, max 16000) 4-Plane Hybrid RRF sections with automatic cross-referenced official Bot API methods, types, and production recipes across 67 canonical bibles (57 engineering bibles + 10 verbatim official Telegram docs).",
     inputSchema: {
       type: "object",
       properties: {
@@ -119,7 +119,7 @@ export const TOOL_DEFINITIONS = [
   {
     name: "get_telegram_recipe",
     title: "Get Verbatim Production Telegram Code & Payload Recipes (Rust/Go/Python/TS/HTML/Nginx)",
-    description: "Zero-guesswork production recipes (54 total) across 14 categories: meta-factory (3-tier control-plane schema, non-transitive RBAC, live tenant provisioning & cascade teardown, smart renewal entitlement retention, 4-layer force-sub isolation, atomic dual-table owner transfer & IDOR guard, 5-state subscription lifecycle & parent-token dunning notifier, 10-day idle free-bot sweeper with 60s RAM throttle, dual-lane ResourceGovernor & MemAvailable LRU evictor, webhook fencing & token uniqueness, content-fingerprint edit tracking & bounded dedup, B2B2C Stars append-only ledger, 6-scenario isolation CI test suite, scoped MiniApp auth/proxy, online VACUUM INTO backup & fleet telemetry), rich-ui, buttons, widgets, serverless, media-streaming, mtproto-auth, web-auth-gateway, floodwait, bot-factory, payments-stars, mini-apps, local-bot-api, and security-edge.",
+    description: "Zero-guesswork production recipes (59 total) across 14 categories: meta-factory, rich-ui, buttons, widgets, serverless, media-streaming, mtproto-auth, web-auth-gateway, floodwait, bot-factory, payments-stars, mini-apps, local-bot-api, and security-edge (incl. FSM serialization, safe moderation/anti-raid, HTML-safe 4096-char splitter, SIGTERM graceful drain, and offline Mock Bot API testing).",
     inputSchema: {
       type: "object",
       properties: {
@@ -139,14 +139,14 @@ export const TOOL_DEFINITIONS = [
   },
   {
     name: "lookup_telegram_spec",
-    title: "Lookup Official Telegram Specs: Reclamation & Alerts, Subscription Isolation, Meta-Factory, Rich Blocks, h1-h6, Buttons, Updates, Serverless, Media, Auth, Links, Stickers, Errors & MTProto Maps",
-    description: "Instant deterministic table lookup across 17 official spec tables: reclamation-and-alerts (T-24h/72h grace/expiry dunning, Day-8/9/10 free-bot reclamation, 60s RAM throttle, webhook fencing, orphan reconciler), subscription-isolation (4-layer B2B2C subscription & ownership isolation, composite keys, 5-state grace FSM, IDOR/cache-key matrices), meta-factory-specs (3-tier isolation, RBAC, provisioning, offboarding, KEK/DEK, backup), rich-block, rich-text, rich-html-tag, heading-scale (`tdesktop/iv/iv.style`), button-type, update-type, serverless-sdk, media-limits, auth-flows, deep-links, system-ids-stickers, limit, error-code, and mtproto-map.",
+    title: "Lookup Official Telegram Specs (18 Tables)",
+    description: "Instant deterministic table lookup across 18 official spec tables: group-moderation-and-errors (ban/unban/restrict/deleteMessages traps, 400/401/403/409/429 recovery, allowed_updates, FSM & Paid Media), reclamation-and-alerts, subscription-isolation, meta-factory-specs, rich-block, rich-text, rich-html-tag, heading-scale (`tdesktop/iv/iv.style`), button-type, update-type, serverless-sdk, media-limits, auth-flows, deep-links, system-ids-stickers, limit, error-code, and mtproto-map.",
     inputSchema: {
       type: "object",
       properties: {
         kind: {
           type: "string",
-          enum: ["reclamation-and-alerts", "subscription-isolation", "meta-factory-specs", "rich-block", "rich-text", "rich-html-tag", "heading-scale", "button-type", "update-type", "serverless-sdk", "media-limits", "auth-flows", "deep-links", "system-ids-stickers", "limit", "error-code", "mtproto-map"]
+          enum: ["group-moderation-and-errors", "reclamation-and-alerts", "subscription-isolation", "meta-factory-specs", "rich-block", "rich-text", "rich-html-tag", "heading-scale", "button-type", "update-type", "serverless-sdk", "media-limits", "auth-flows", "deep-links", "system-ids-stickers", "limit", "error-code", "mtproto-map"]
         },
         query: { type: "string" },
         limit: { type: "integer", minimum: 1, maximum: 60 },
@@ -159,14 +159,14 @@ export const TOOL_DEFINITIONS = [
   },
   {
     name: "validate_telegram_payload",
-    title: "Deterministic Telegram Payload Validator & Capacity Calculator (15 Modes)",
-    description: "Zero-guesswork offline validator & calculator: 'idle-reclamation' (10-day free-bot Day 8/9/10 escalation, paid/grace exemption, parent-token check, 403/429 delivery classification & write-throttle audit), 'subscription-isolation' (4-layer cross/intra-factory authority & IDOR check, 5-state grace/smart-renewal evaluation, cache-key & SQL scope audit), 'meta-factory-capacity' (3-tier Meta-Factory RAM/FD/LRU/port/cell-sharding sizing), 'rich-html', 'rich-ast', 'widget-html' (RFC 1950 zlib-9 vs 4KB/32KB), 'callback-data' (1-64B), 'utf16-offsets', 'chat-id', 'stars-math', 'factory-budget', 'mtproto-range', 'tgcloud-config', 'phone-e164', and 'deep-link'.",
+    title: "Deterministic Telegram Payload Validator & Calculator (16 Modes)",
+    description: "Zero-guesswork offline validator & calculator: 'moderation-and-fsm' (until_date 30s..366d trap, only_if_banned, use_independent_chat_permissions, deleteMessages 100-ID chunking, 4096/1024 limits, allowed_updates opt-in, 4-part FSM key & sendPaidMedia 1..25000 XTR), 'idle-reclamation', 'subscription-isolation', 'meta-factory-capacity', 'rich-html', 'rich-ast', 'widget-html' (RFC 1950 zlib-9 vs 4KB/32KB), 'callback-data' (1-64B), 'utf16-offsets', 'chat-id', 'stars-math', 'factory-budget', 'mtproto-range', 'tgcloud-config', 'phone-e164', and 'deep-link'.",
     inputSchema: {
       type: "object",
       properties: {
         mode: {
           type: "string",
-          enum: ["rich-html", "rich-ast", "widget-html", "callback-data", "utf16-offsets", "chat-id", "stars-math", "factory-budget", "mtproto-range", "tgcloud-config", "phone-e164", "deep-link", "meta-factory-capacity", "subscription-isolation", "idle-reclamation"]
+          enum: ["rich-html", "rich-ast", "widget-html", "callback-data", "utf16-offsets", "chat-id", "stars-math", "factory-budget", "mtproto-range", "tgcloud-config", "phone-e164", "deep-link", "meta-factory-capacity", "subscription-isolation", "idle-reclamation", "moderation-and-fsm"]
         },
         html: { type: "string" },
         ast: { type: "object" },
@@ -231,6 +231,18 @@ export const TOOL_DEFINITIONS = [
         senderTokenScope: { type: "string", enum: ["parent-factory", "primary-factory", "sub-bot"], description: "Bot token used to dispatch idle/expiry notice." },
         activityWriteIntervalSecs: { type: "integer", description: "Activity persistence throttle interval in seconds (>= 60 recommended)." },
         telegramHttpStatus: { type: "integer", description: "Telegram Bot API HTTP status code (200/400/403/429/500) to classify delivery retry policy." },
+        untilDate: { type: "integer", description: "Unix timestamp for banChatMember/restrictChatMember until_date (checks <30s / >366d permanent trap)." },
+        unbanOnlyIfBanned: { type: "boolean", description: "only_if_banned flag for unbanChatMember (must be true to avoid kicking active members)." },
+        independentPermissions: { type: "boolean", description: "use_independent_chat_permissions flag for restrictChatMember (must be true)." },
+        deleteMessageIdsCount: { type: "integer", minimum: 0, description: "Number of message IDs to pass to deleteMessages (checks 100-ID batch limit)." },
+        messageText: { type: "string", description: "Message text to validate against 4,096-character limit & HTML-safe chunking." },
+        captionText: { type: "string", description: "Media caption to validate against 1,024-character limit." },
+        allowedUpdates: { type: "array", items: { type: "string" }, description: "allowed_updates list to validate explicit chat_member / message_reaction opt-ins." },
+        needsChatMember: { type: "boolean" },
+        needsReactions: { type: "boolean" },
+        fsmKey: { type: "string", description: "FSM session key string to audit for 4-part (factory, bot, chat, user) isolation." },
+        paidMediaStarCount: { type: "integer", description: "sendPaidMedia star_count (official 1..25000 XTR)." },
+        paidMediaCount: { type: "integer", description: "sendPaidMedia media array count (official 1..10 items)." },
         format: FMT
       },
       required: ["mode"],
@@ -257,7 +269,7 @@ export const TOOL_DEFINITIONS = [
   {
     name: "grep_telegram_source",
     title: "Grep Telegram Virtual Documentation & Scripts",
-    description: "Shard-aware regex/literal search across all 64 canonical bibles, 120-rule auditor script, and 54 code recipes.",
+    description: "Shard-aware regex/literal search across all 67 canonical bibles, 130-rule auditor script, and 59 code recipes.",
     inputSchema: {
       type: "object",
       properties: {
@@ -294,8 +306,8 @@ export const TOOL_DEFINITIONS = [
   },
   {
     name: "audit_telegram_code",
-    title: "Audit Telegram Bot / Factory / Nginx Code Against 120 Production Rules",
-    description: "Run offline deterministic static checks (TG-001..TG-120) on Rust, Go, Python, TypeScript, Rich HTML, or Nginx code covering 3-Tier Meta-Factory, 4-Layer Subscription/Ownership Isolation, 10-Day Idle Free-Bot Reclamation, Multi-Factory Dunning/403 Hygiene, Runtime Supervisors (ResourceGovernor/MemAvailable LRU/Webhook Fencing), FloodWait/429, `#636` callback unlock, keep-alive races, Rich HTML `<tg-button>` & `<table>` specs, Mini-HTML widgets, Stars XTR, Mini App Ed25519/HMAC auth, Serverless/MTProto, and security.",
+    title: "Audit Telegram Bot / Factory / Nginx Code Against 130 Production Rules",
+    description: "Run offline deterministic static checks (TG-001..TG-130) on Rust, Go, Python, TypeScript, Rich HTML, or Nginx code covering FSM/Group Moderation, Error Recovery, Zero-Downtime Deploy, Multi-Tenant Factories, 4-Layer Subscription Isolation, 10-Day Idle Reclamation, Runtime Supervisors, FloodWait/429, Rich HTML, Widgets, Stars XTR, Mini App Auth, Serverless/MTProto, and security.",
     inputSchema: {
       type: "object",
       properties: {
@@ -312,7 +324,7 @@ export const TOOL_DEFINITIONS = [
   {
     name: "get_telegram_evidence",
     title: "Inspect Telegram Bot API 10.5 Vault Integrity, Official Spec Stats & 6-Shard Telemetry",
-    description: "Inspect verified counts (194 methods, 426 types, 64 bibles, 54 recipes, 17 spec tables, 15 validator modes, 120 audit rules), 6-shard Brotli-11 SHA-256 checksums, byte sizes, and lazy-load runtime timings.",
+    description: "Inspect verified counts (194 methods, 426 types, 67 bibles, 59 recipes, 18 spec tables, 16 validator modes, 130 audit rules), 6-shard Brotli-11 SHA-256 checksums, byte sizes, and lazy-load runtime timings.",
     inputSchema: {
       type: "object",
       properties: { query: { type: "string" }, format: FMT },
