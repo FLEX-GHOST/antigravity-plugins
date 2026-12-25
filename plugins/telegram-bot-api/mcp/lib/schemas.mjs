@@ -9,7 +9,7 @@ export const TOOL_DEFINITIONS = [
   {
     name: "resolve_telegram_topic",
     title: "Resolve Telegram Bot API & Architecture Topic ID",
-    description: "Step 1: Resolve any Telegram Bot API 7.x–10.5, Telegram Serverless (`tgcloud` V8/SQLite/KV/Cache/Tasks/Schedules/Endpoints), Managed Bots (`getManagedBotToken`, `replaceManagedBotToken`, `setMySettings`), Media Caching & `file_id` Token-Rotation, Zero-Disk MTProto `upload.getFile` HTTP 206 Streaming, Rich Messages (`sendRichMessage`, `h1`–`h6`, `<tg-button-row>`, `<table bordered compact>`), MTProto Layer 233 Widgets (`sendWidget`, `TelegramWidget`), Stars (`XTR`), Mini Apps (`Ed25519`/`HMAC`), FloodWait/429, or Multi-Tenant Bot Factory request across 45 canonical `/telegram/*` bibles using 4-Plane Hybrid RRF.",
+    description: "Step 1: Resolve any Telegram Bot API 7.x–10.5, Telegram Serverless (`tgcloud`), Managed Bots, Media Caching & Zero-Disk MTProto Streaming, MTProto Session/QR/Phone Auth (`initConnection`, SRP-6a, Passkeys), Group Calls & RTMP Streams, Telegram Login OIDC & Gateway API, Deep Links/Stickers/StarRef/Test Env, Special System IDs (`777000`/`1087968824`/`136817688`) & `ChatMember` Lifecycle, Rich Messages, Widgets, Stars, Mini Apps, FloodWait/429, or Multi-Tenant Bot Factory request across 54 canonical `/telegram/*` bibles using 4-Plane Hybrid RRF.",
     inputSchema: {
       type: "object",
       properties: { topic: { type: "string" }, query: { type: "string" } },
@@ -21,7 +21,7 @@ export const TOOL_DEFINITIONS = [
   {
     name: "query_telegram_docs",
     title: "Query Official Telegram Bot API 10.5 & Production Architecture Docs",
-    description: "Step 2: Fetch token-budgeted (default 6000, max 16000) 4-Plane Hybrid RRF sections with automatic cross-referenced official Bot API methods, types, and production recipes across 45 canonical bibles (39 engineering bibles + 6 official Telegram docs: Serverless, Widgets, WebApps, Webhooks, Stars, Features).",
+    description: "Step 2: Fetch token-budgeted (default 6000, max 16000) 4-Plane Hybrid RRF sections with automatic cross-referenced official Bot API methods, types, and production recipes across 54 canonical bibles (44 engineering bibles + 10 verbatim official Telegram docs: Serverless, Widgets, WebApps, Webhooks, Stars, Features, QR/Auth/SRP/Links, Telegram Login OIDC, Gateway API, Group Calls/Stickers/StarRef).",
     inputSchema: {
       type: "object",
       properties: {
@@ -119,14 +119,14 @@ export const TOOL_DEFINITIONS = [
   {
     name: "get_telegram_recipe",
     title: "Get Verbatim Production Telegram Code & Payload Recipes (Rust/Go/Python/TS/HTML/Nginx)",
-    description: "Zero-guesswork production recipes across 11 categories: rich-ui, buttons, widgets, serverless (tgcloud & Cloudflare Workers), media-streaming (file_id cache, Shared Cache Channel copyMessage, Zero-Disk MTProto & Bot API HTTP 206 streaming), floodwait, bot-factory (incl. Managed Bots & AI streaming drafts), payments-stars, mini-apps, local-bot-api, and security-edge.",
+    description: "Zero-guesswork production recipes across 13 categories: rich-ui, buttons, widgets, serverless, media-streaming, mtproto-auth (QR login DC migrate + SRP, worldwide E.164 phone parser, stable S24 initConnection, voice assistant ban recovery), web-auth-gateway (Telegram Login OIDC PKCE, Gateway API OTP & webhook HMAC), floodwait, bot-factory (incl. Managed Bots, AI drafts & sender_chat/supergroup migration), payments-stars, mini-apps, local-bot-api, and security-edge.",
     inputSchema: {
       type: "object",
       properties: {
         name: { type: "string" },
         category: {
           type: "string",
-          enum: ["all", "rich-ui", "buttons", "widgets", "serverless", "media-streaming", "floodwait", "bot-factory", "payments-stars", "mini-apps", "local-bot-api", "security-edge"]
+          enum: ["all", "rich-ui", "buttons", "widgets", "serverless", "media-streaming", "mtproto-auth", "web-auth-gateway", "floodwait", "bot-factory", "payments-stars", "mini-apps", "local-bot-api", "security-edge"]
         },
         language: { type: "string", enum: ["all", "rust", "go", "python", "typescript", "html", "json", "nginx", "sql"] },
         limit: { type: "integer", minimum: 1, maximum: 10 },
@@ -139,14 +139,14 @@ export const TOOL_DEFINITIONS = [
   },
   {
     name: "lookup_telegram_spec",
-    title: "Lookup Official Telegram Specs: Rich Blocks, h1-h6, Buttons, Updates, Serverless SDK, Media Limits, Errors & MTProto Maps",
-    description: "Instant deterministic table lookup across 24 InputRichBlocks, 27 RichText entities, h1-h6 heading & table typography metrics (`tdesktop/iv/iv.style`), official Rich HTML tags, all 9 `<tg-button>` types, 29 Update types, Telegram Serverless (`tgcloud`) SDK & CLI specs, Media `file_id` & token-rotation limits, hard API limits, 27 error codes, and 28 MTProto Layer 233 hex constructors.",
+    title: "Lookup Official Telegram Specs: Rich Blocks, h1-h6, Buttons, Updates, Serverless, Media, Auth, Links, Stickers, Errors & MTProto Maps",
+    description: "Instant deterministic table lookup across 14 official spec tables: rich-block, rich-text, rich-html-tag, heading-scale (`tdesktop/iv/iv.style`), button-type, update-type, serverless-sdk, media-limits, auth-flows (QR/Phone/SRP/OIDC/Gateway), deep-links (`t.me`/`tg://`/reserved subdomains), system-ids-stickers (`777000`/`1087968824`/`136817688`, `.TGS`/`.WEBM`/`100x100` emoji, StarRef), limit, error-code, and mtproto-map.",
     inputSchema: {
       type: "object",
       properties: {
         kind: {
           type: "string",
-          enum: ["rich-block", "rich-text", "rich-html-tag", "heading-scale", "button-type", "update-type", "serverless-sdk", "media-limits", "limit", "error-code", "mtproto-map"]
+          enum: ["rich-block", "rich-text", "rich-html-tag", "heading-scale", "button-type", "update-type", "serverless-sdk", "media-limits", "auth-flows", "deep-links", "system-ids-stickers", "limit", "error-code", "mtproto-map"]
         },
         query: { type: "string" },
         limit: { type: "integer", minimum: 1, maximum: 60 },
@@ -159,14 +159,14 @@ export const TOOL_DEFINITIONS = [
   },
   {
     name: "validate_telegram_payload",
-    title: "Deterministic Telegram Payload Validator & Capacity Calculator (10 Modes)",
-    description: "Zero-guesswork offline validator & calculator: 'rich-html', 'rich-ast', 'widget-html' (real RFC 1950 zlib-9 vs 4KB/32KB + sandbox), 'callback-data' (1-64B), 'utf16-offsets', 'chat-id' (-100 <-> bare & i64 <-> u64), 'stars-math', 'factory-budget', 'mtproto-range' (HTTP 206 byte range + upload.getFile 4KB/1KB alignment & 1 MiB boundary invariant), and 'tgcloud-config' (Telegram Serverless kv/cache key/value/TTL, task 24h/unix-seconds, schema FK & sandbox validation).",
+    title: "Deterministic Telegram Payload Validator & Capacity Calculator (12 Modes)",
+    description: "Zero-guesswork offline validator & calculator: 'rich-html', 'rich-ast', 'widget-html' (RFC 1950 zlib-9 vs 4KB/32KB), 'callback-data' (1-64B), 'utf16-offsets', 'chat-id', 'stars-math', 'factory-budget', 'mtproto-range' (HTTP 206 + upload.getFile 1 MiB invariant), 'tgcloud-config' (Serverless kv/tasks/FK/sandbox), 'phone-e164' (Unicode digits + 215+ ITU-T plans + Iraq/Jordan/Egypt/Saudi/UAE/UK local trunk-0 disambiguation + keep_leading_zero Italy/SM/CI/BJ/GA/CG + Fragment +888), and 'deep-link' (t.me/tg:///tonsite://, 64-char start/startapp payloads, 26 reserved subdomains, catching accidental -100 in t.me/c/).",
     inputSchema: {
       type: "object",
       properties: {
         mode: {
           type: "string",
-          enum: ["rich-html", "rich-ast", "widget-html", "callback-data", "utf16-offsets", "chat-id", "stars-math", "factory-budget", "mtproto-range", "tgcloud-config"]
+          enum: ["rich-html", "rich-ast", "widget-html", "callback-data", "utf16-offsets", "chat-id", "stars-math", "factory-budget", "mtproto-range", "tgcloud-config", "phone-e164", "deep-link"]
         },
         html: { type: "string" },
         ast: { type: "object" },
@@ -194,6 +194,8 @@ export const TOOL_DEFINITIONS = [
         kvTtl: { type: "integer" },
         taskDelay: { type: "integer" },
         taskAt: { type: "integer" },
+        phone: { type: "string", description: "Raw international or local phone number for mode='phone-e164' (supports Arabic/Persian digits, 077/078/050, +, 00, 011, +888)." },
+        url: { type: "string", description: "Telegram deep link (https://t.me/..., https://<sub>.t.me/..., tg://..., tonsite://...) for mode='deep-link'." },
         format: FMT
       },
       required: ["mode"],
@@ -220,7 +222,7 @@ export const TOOL_DEFINITIONS = [
   {
     name: "grep_telegram_source",
     title: "Grep Telegram Virtual Documentation & Scripts",
-    description: "Shard-aware regex/literal search across all 35 canonical manuals, auditor script, and code recipes.",
+    description: "Shard-aware regex/literal search across all 54 canonical bibles, auditor script, and code recipes.",
     inputSchema: {
       type: "object",
       properties: {
@@ -275,7 +277,7 @@ export const TOOL_DEFINITIONS = [
   {
     name: "get_telegram_evidence",
     title: "Inspect Telegram Bot API 10.5 Vault Integrity, Official Spec Stats & 6-Shard Telemetry",
-    description: "Inspect verified counts (194 methods, 426 types, 45 bibles, 31 recipes, 78 audit rules), 6-shard Brotli-11 SHA-256 checksums, byte sizes, and lazy-load runtime timings.",
+    description: "Inspect verified counts (194 methods, 426 types, 54 bibles, 38 recipes, 88 audit rules), 6-shard Brotli-11 SHA-256 checksums, byte sizes, and lazy-load runtime timings.",
     inputSchema: {
       type: "object",
       properties: { query: { type: "string" }, format: FMT },

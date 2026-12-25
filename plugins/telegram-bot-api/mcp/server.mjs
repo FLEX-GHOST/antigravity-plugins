@@ -6,7 +6,7 @@ import {
   readResource, completeReference, PROMPTS, getPrompt
 } from "./lib/tools.mjs";
 
-const SERVER_INFO = { name: "telegram-bot-api", version: "15.0.0" };
+const SERVER_INFO = { name: "telegram-bot-api", version: "16.0.0" };
 const SUPPORTED_PROTOCOLS = new Set(["2025-11-25", "2025-06-18", "2025-03-26", "2024-11-05"]);
 
 const writeMessage = (obj) => process.stdout.write(`${JSON.stringify(obj)}\n`);
@@ -33,7 +33,7 @@ function handleRequest(msg) {
         },
         serverInfo: SERVER_INFO,
         instructions:
-          "Telegram Bot API 10.5 (Nov 2026), Telegram Serverless (tgcloud Dec 2026) & MTProto Layer 233 offline 6-shard MCP server (v15.0.0, MCP 2025-11-25, 15 read-only tools with rich editorial Markdown default + optional JSON structuredContent, 46 resources + 6 URI templates, 10 prompts, completion/complete, 4-Plane Hybrid RRF search across 194 verbatim official Bot API methods, 426 verbatim official types, 34 Mini Apps JS SDK tables, 29 Bot API 7.0–10.5 changelogs, 45 canonical architecture & official bibles incl. Telegram Serverless/Managed Bots/Media file_id Token-Rotation/Zero-Disk MTProto Streaming/Widgets, 31 cross-language recipes, 10-mode deterministic payload validator incl. mtproto-range & tgcloud-config & RFC 1950 zlib-9 widget check, and 78-rule offline auditor)."
+          "Telegram Bot API 10.5 (Nov 2026), Telegram Serverless (tgcloud Dec 2026), MTProto Layer 233 Auth/Calls, Telegram Login OIDC & Gateway API offline 6-shard MCP server (v16.0.0, MCP 2025-11-25, 15 read-only tools with rich editorial Markdown default + optional JSON structuredContent, 55 resources + 6 URI templates, 12 prompts, completion/complete, 4-Plane Hybrid RRF search across 194 verbatim official Bot API methods, 426 verbatim official types, 34 Mini Apps JS SDK tables, 29 Bot API 7.0–10.5 changelogs, 54 canonical architecture & official bibles, 38 cross-language recipes across 13 categories, 14 spec tables, 12-mode deterministic payload validator incl. phone-e164, deep-link, mtproto-range, tgcloud-config & RFC 1950 zlib-9 widget check, and 88-rule offline auditor)."
       });
     }
     if (method === "ping") return sendResult(id, {});
@@ -127,6 +127,25 @@ function runSelfTest() {
     ["lookup_telegram_spec", { kind: "media-limits" }],
     ["validate_telegram_payload", { mode: "mtproto-range", totalSize: 10485760, rangeHeader: "bytes=524288-1048575" }],
     ["validate_telegram_payload", { mode: "tgcloud-config", kvKey: "state:12345", kvValue: { step: "confirm" }, kvTtl: 3600, taskDelay: 300 }],
+    ["resolve_telegram_topic", { topic: "mtproto qr login exportLoginToken importLoginToken phone e164 samsung s24 srp" }],
+    ["resolve_telegram_topic", { topic: "group call voice chat rtmp assistant unbanChatMember CHANNEL_PRIVATE" }],
+    ["resolve_telegram_topic", { topic: "telegram login oidc pkce jwks gateway api otp webhook hmac" }],
+    ["resolve_telegram_topic", { topic: "deep link stickers webm tgs custom emoji starref affiliate test dc" }],
+    ["resolve_telegram_topic", { topic: "sender_chat 777000 1087968824 136817688 migrate_to_chat_id chat_member" }],
+    ["query_telegram_docs", { topicId: "/telegram/mtproto-session-auth", query: "Samsung Galaxy S24 AUTH_KEY_DUPLICATED MigrateTo importLoginToken 077" }],
+    ["query_telegram_docs", { topicId: "/telegram/group-calls-and-rtmp", query: "Stream Mode getGroupCallStreamRtmpUrl unbanChatMember CHANNEL_PRIVATE" }],
+    ["query_telegram_docs", { topicId: "/telegram/login-oidc-and-gateway", query: "oauth.telegram.org COOP same-origin-allow-popups gatewayapi ttl 30 3600" }],
+    ["query_telegram_docs", { topicId: "/telegram/deep-links-stickers-affiliates", query: "t.me reserved subdomains TGS 64 KB WEBM 256 KB StarRef 24h" }],
+    ["query_telegram_docs", { topicId: "/telegram/system-ids-and-member-lifecycle", query: "777000 1087968824 136817688 sender_chat restricted is_member migrate_to_chat_id" }],
+    ["get_telegram_recipe", { name: "qr-login", category: "mtproto-auth" }],
+    ["get_telegram_recipe", { name: "worldwide-e164", category: "mtproto-auth" }],
+    ["get_telegram_recipe", { name: "oidc", category: "web-auth-gateway" }],
+    ["get_telegram_recipe", { name: "gateway-api", category: "web-auth-gateway" }],
+    ["lookup_telegram_spec", { kind: "auth-flows" }],
+    ["lookup_telegram_spec", { kind: "deep-links" }],
+    ["lookup_telegram_spec", { kind: "system-ids-stickers" }],
+    ["validate_telegram_payload", { mode: "phone-e164", phone: "07701234567" }],
+    ["validate_telegram_payload", { mode: "deep-link", url: "https://t.me/example_bot?start=ref_abc_123" }],
     ["get_telegram_evidence", {}]
   ];
 

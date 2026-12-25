@@ -262,11 +262,346 @@ function validateWidgetHtml(html) {
   };
 }
 
+const RESERVED_TME_SUBDOMAINS = new Set([
+  "addemoji", "addlist", "addstickers", "addstyle", "addtheme", "auction", "auth",
+  "boost", "call", "confirmphone", "contact", "giftcode", "invoice", "joinchat",
+  "login", "m", "nft", "proxy", "setlanguage", "share", "socks", "web",
+  "a", "k", "z", "www"
+]);
+
+const KEEP_LEADING_ZERO_CC = new Set(["39", "378", "225", "229", "241", "242"]);
+
+// Compact ITU-T E.164 calling codes (code -> [country, minNsn, maxNsn])
+const ITU_E164_PLANS = {
+  "1": ["US/CA/NANP", 10, 10], "7": ["RU/KZ", 10, 10],
+  "20": ["EG", 9, 10], "27": ["ZA", 9, 9], "30": ["GR", 10, 10], "31": ["NL", 9, 9],
+  "32": ["BE", 8, 9], "33": ["FR", 9, 9], "34": ["ES", 9, 9], "36": ["HU", 8, 9],
+  "39": ["IT", 6, 11], "40": ["RO", 9, 9], "41": ["CH", 9, 9], "43": ["AT", 7, 13],
+  "44": ["GB", 9, 10], "45": ["DK", 8, 8], "46": ["SE", 7, 10], "47": ["NO", 8, 8],
+  "48": ["PL", 9, 9], "49": ["DE", 6, 13], "51": ["PE", 8, 9], "52": ["MX", 10, 10],
+  "53": ["CU", 8, 8], "54": ["AR", 10, 11], "55": ["BR", 10, 11], "56": ["CL", 9, 9],
+  "57": ["CO", 10, 10], "58": ["VE", 10, 10], "60": ["MY", 8, 10], "61": ["AU", 9, 9],
+  "62": ["ID", 8, 12], "63": ["PH", 9, 10], "64": ["NZ", 8, 10], "65": ["SG", 8, 8],
+  "66": ["TH", 8, 9], "81": ["JP", 9, 10], "82": ["KR", 9, 11], "84": ["VN", 9, 10],
+  "86": ["CN", 10, 11], "90": ["TR", 10, 10], "91": ["IN", 10, 10], "92": ["PK", 10, 10],
+  "93": ["AF", 9, 9], "94": ["LK", 9, 9], "95": ["MM", 8, 10], "98": ["IR", 10, 10],
+  "212": ["MA", 9, 9], "213": ["DZ", 8, 9], "216": ["TN", 8, 8], "218": ["LY", 9, 10],
+  "225": ["CI", 8, 10], "229": ["BJ", 8, 10], "234": ["NG", 10, 10], "241": ["GA", 7, 8],
+  "242": ["CG", 9, 9], "249": ["SD", 9, 9], "254": ["KE", 9, 9], "351": ["PT", 9, 9],
+  "353": ["IE", 7, 9], "358": ["FI", 6, 11], "370": ["LT", 8, 8], "371": ["LV", 8, 8],
+  "372": ["EE", 7, 8], "375": ["BY", 9, 9], "378": ["SM", 6, 10], "380": ["UA", 9, 9],
+  "381": ["RS", 8, 10], "385": ["HR", 8, 9], "420": ["CZ", 9, 9], "421": ["SK", 9, 9],
+  "852": ["HK", 8, 8], "880": ["BD", 10, 10], "886": ["TW", 9, 9], "888": ["Fragment Anonymous", 8, 11],
+  "961": ["LB", 7, 8], "962": ["JO", 8, 9], "963": ["SY", 8, 9], "964": ["IQ", 10, 10],
+  "965": ["KW", 8, 8], "966": ["SA", 9, 9], "967": ["YE", 8, 9], "968": ["OM", 8, 8],
+  "970": ["PS", 9, 9], "971": ["AE", 9, 9], "972": ["IL", 8, 9], "973": ["BH", 8, 8],
+  "974": ["QA", 8, 8], "994": ["AZ", 9, 9], "995": ["GE", 9, 9], "998": ["UZ", 9, 9]
+};
+
+function foldUnicodeDigits(raw) {
+  let out = "";
+  let hasPlus = false;
+  for (const ch of String(raw || "").trim()) {
+    const cp = ch.codePointAt(0);
+    if (ch === "+" && out.length === 0 && !hasPlus) { hasPlus = true; continue; }
+    if (cp >= 0x30 && cp <= 0x39) out += ch;
+    else if (cp >= 0x0660 && cp <= 0x0669) out += String(cp - 0x0660);
+    else if (cp >= 0x06F0 && cp <= 0x06F9) out += String(cp - 0x06F0);
+    else if (cp >= 0xFF10 && cp <= 0xFF19) out += String(cp - 0xFF10);
+  }
+  return { hasPlus, digits: out };
+}
+
+function matchItuPrefix(digits) {
+  for (const len of [3, 2, 1]) {
+    const cc = digits.slice(0, len);
+    const plan = ITU_E164_PLANS[cc];
+    if (!plan) continue;
+    let nsn = digits.slice(len);
+    let keepZeroApplied = false;
+    if (nsn.startsWith("0")) {
+      if (KEEP_LEADING_ZERO_CC.has(cc)) {
+        keepZeroApplied = true;
+      } else {
+        nsn = nsn.slice(1);
+      }
+    }
+    if (nsn.length >= plan[1] && nsn.length <= plan[2]) {
+      return { cc, country: plan[0], nsn, keepZeroApplied };
+    }
+  }
+  return null;
+}
+
+function validatePhoneE164(rawPhone) {
+  const input = String(rawPhone || "");
+  const errors = [];
+  const warnings = [];
+  const { hasPlus, digits } = foldUnicodeDigits(input);
+
+  if (!digits) {
+    return { mode: "phone-e164", valid: false, input, errors: ["Phone input contains no digits."], warnings };
+  }
+
+  let cc = null;
+  let country = null;
+  let nsn = null;
+  let resolutionPath = "unknown";
+  let keepLeadingZeroApplied = false;
+
+  // Stage 1: Explicit international (+, 00, or 011 NANP exit)
+  let intlDigits = null;
+  if (hasPlus) {
+    intlDigits = digits;
+    resolutionPath = "explicit_plus";
+  } else if (digits.startsWith("00") && digits.length >= 9) {
+    intlDigits = digits.slice(2);
+    resolutionPath = "explicit_00_prefix";
+  } else if (digits.startsWith("011") && digits.length >= 11 && !digits.slice(3).startsWith("1")) {
+    intlDigits = digits.slice(3);
+    resolutionPath = "explicit_011_nanp_exit";
+  }
+
+  if (intlDigits !== null) {
+    const m = matchItuPrefix(intlDigits);
+    if (m) {
+      cc = m.cc;
+      country = m.country;
+      nsn = m.nsn;
+      keepLeadingZeroApplied = m.keepZeroApplied;
+    } else if (intlDigits.length >= 7 && intlDigits.length <= 15) {
+      cc = intlDigits.slice(0, 3);
+      country = "ITU-T (unlisted/generic)";
+      nsn = intlDigits.slice(3);
+      warnings.push("Country calling code not in built-in shortcut table; verified generic E.164 length (7–15 digits).");
+    } else {
+      errors.push(`Explicit international number '+${intlDigits}' has invalid E.164 length (${intlDigits.length} digits; valid range 7–15).`);
+    }
+  } else if (digits.startsWith("0")) {
+    // Stage 2: National trunk-0 disambiguation by exact length + carrier prefix
+    const d = digits;
+    const nationalRules = [
+      [11, /^07[3-9]/, "964", "IQ"],
+      [11, /^07[12]/, "44", "GB"],
+      [11, /^01[0125]/, "20", "EG"],
+      [11, /^05/, "90", "TR"],
+      [11, /^09/, "98", "IR"],
+      [11, /^03/, "92", "PK"],
+      [10, /^07[789]/, "962", "JO"],
+      [10, /^052/, "971", "AE"],
+      [10, /^05[03-9]/, "966", "SA"],
+      [10, /^07[013]/, "967", "YE"],
+      [10, /^09[3-9]/, "963", "SY"],
+      [10, /^09[12]/, "218", "LY"],
+      [10, /^06/, "212", "MA"],
+      [9, /^0[378]/, "961", "LB"]
+    ];
+    const hit = nationalRules.find(([len, rx]) => d.length === len && rx.test(d));
+    if (hit) {
+      cc = hit[2];
+      country = hit[3];
+      nsn = d.slice(1);
+      resolutionPath = "national_trunk_0_disambiguated";
+    } else {
+      errors.push(`Ambiguous or unrecognized local trunk-'0' phone number '${d}' (${d.length} digits). Provide explicit '+<country_code>'.`);
+    }
+  } else {
+    // Stage 3: Bare local without trunk 0 OR bare international without +
+    if (digits.length === 11 && digits.startsWith("89")) {
+      cc = "7"; country = "RU/KZ"; nsn = digits.slice(1); resolutionPath = "bare_ru_89_local";
+    } else if (digits.length === 10 && /^7[3-9]/.test(digits)) {
+      cc = "964"; country = "IQ"; nsn = digits; resolutionPath = "bare_iq_local";
+    } else if (digits.length === 10 && /^1[0125]/.test(digits)) {
+      cc = "20"; country = "EG"; nsn = digits; resolutionPath = "bare_eg_local";
+    } else if (digits.length === 9 && /^5[013-9]/.test(digits)) {
+      cc = "966"; country = "SA"; nsn = digits; resolutionPath = "bare_sa_local";
+    } else {
+      const m = matchItuPrefix(digits);
+      if (m) {
+        cc = m.cc; country = m.country; nsn = m.nsn; keepLeadingZeroApplied = m.keepZeroApplied;
+        resolutionPath = "bare_itu_e164";
+      } else {
+        errors.push(`Cannot unambiguously infer country calling code for bare digits '${digits}'. Prefix with '+<country_code>'.`);
+      }
+    }
+  }
+
+  const e164 = cc && nsn ? `+${cc}${nsn}` : null;
+  if (e164) {
+    const totalDigits = cc.length + nsn.length;
+    if (totalDigits < 7 || totalDigits > 15) {
+      errors.push(`Normalized E.164 '${e164}' has ${totalDigits} digits (ITU-T E.164 requires 7–15).`);
+    }
+    if (cc === "888") {
+      warnings.push("Fragment anonymous number (+888): OTP arrives on fragment.com via SentCodeTypeFragmentSms (not SMS).");
+    }
+  }
+
+  return {
+    mode: "phone-e164",
+    valid: errors.length === 0 && Boolean(e164),
+    input,
+    foldedDigits: digits,
+    e164,
+    countryCode: cc,
+    country,
+    nationalNumber: nsn,
+    resolutionPath,
+    keepLeadingZeroApplied,
+    errors,
+    warnings
+  };
+}
+
+function validateDeepLink(rawUrl) {
+  const input = String(rawUrl || "").trim();
+  const errors = [];
+  const warnings = [];
+  if (!input) {
+    return { mode: "deep-link", valid: false, input, errors: ["Parameter 'url' is required."], warnings };
+  }
+
+  let parsed;
+  try {
+    parsed = new URL(input);
+  } catch {
+    return { mode: "deep-link", valid: false, input, errors: [`Malformed URL '${input}'.`], warnings };
+  }
+
+  const protocol = parsed.protocol.toLowerCase();
+  const host = parsed.hostname.toLowerCase();
+  let kind = "unknown";
+  let canonicalPath = parsed.pathname;
+  let subdomainRewritten = null;
+
+  if (protocol === "tonsite:" || host.endsWith(".ton")) {
+    kind = "ton-site";
+    const tonHost = host.replace(/-/g, "-h").replace(/\./g, "-d");
+    return {
+      mode: "deep-link",
+      valid: true,
+      input,
+      kind,
+      preservedHash: parsed.hash || null,
+      tonProxyLabel: tonHost,
+      errors,
+      warnings
+    };
+  }
+
+  if (protocol === "tg:") {
+    kind = `tg-${host || parsed.pathname.replace(/^\/+/, "")}`;
+    if (parsed.hash) warnings.push("Telegram ignores #fragment on tg:// deep links.");
+    if (host === "login") {
+      const tok = parsed.searchParams.get("token") || "";
+      if (!tok) errors.push("tg://login requires non-empty ?token=<unpadded_base64url>.");
+      else if (tok.includes("=") || tok.includes("+") || tok.includes("/")) {
+        errors.push("tg://login token MUST use unpadded base64url (no '=', '+', or '/').");
+      }
+    } else if (host === "privatepost") {
+      const ch = parsed.searchParams.get("channel") || "";
+      const post = parsed.searchParams.get("post") || "";
+      if (ch.startsWith("-100") || ch.startsWith("-")) {
+        errors.push(`tg://privatepost channel='${ch}' MUST be a bare positive MTProto ID (strip '-100' prefix!).`);
+      } else if (!/^\d+$/.test(ch)) {
+        errors.push(`tg://privatepost channel='${ch}' must be a positive numeric ID.`);
+      }
+      if (!/^\d+$/.test(post)) errors.push(`tg://privatepost post='${post}' must be a positive numeric message ID.`);
+    } else if (host === "user") {
+      const uid = parsed.searchParams.get("id") || "";
+      if (!/^\d+$/.test(uid)) errors.push(`tg://user?id='${uid}' must be a positive numeric user ID.`);
+    }
+  } else if (protocol === "https:" || protocol === "http:") {
+    if (protocol === "http:") warnings.push("Use https:// for production Telegram deep links.");
+    if (parsed.hash) warnings.push("Telegram ignores #fragment on t.me deep links.");
+    const isApex = host === "t.me" || host === "telegram.me" || host === "telegram.dog";
+    const isSubTme = host.endsWith(".t.me");
+    if (!isApex && !isSubTme) {
+      errors.push(`Unsupported Telegram deep link host '${host}'. Expected t.me, telegram.me, telegram.dog, <username>.t.me, tg://, or tonsite://.`);
+    } else {
+      if (isSubTme) {
+        const sub = host.slice(0, -".t.me".length);
+        if (sub.includes(".")) {
+          errors.push(`Multi-level subdomain '${host}' is not a valid <username>.t.me rewrite.`);
+        } else if (sub.length === 1 || RESERVED_TME_SUBDOMAINS.has(sub)) {
+          kind = "reserved-tme-subdomain";
+          warnings.push(`'${sub}.t.me' is one of Telegram's 26 reserved subdomains (or single-letter); NOT rewritten to t.me/${sub}.`);
+        } else if (!/^[a-z][a-z0-9_]{3,31}$/.test(sub)) {
+          errors.push(`Subdomain '${sub}' in '${host}' is not a valid Telegram username.`);
+        } else {
+          subdomainRewritten = `https://t.me/${sub}${parsed.pathname}${parsed.search}`;
+          canonicalPath = `/${sub}${parsed.pathname === "/" ? "" : parsed.pathname}`;
+          kind = "subdomain-username-link";
+        }
+      }
+
+      const segs = canonicalPath.split("/").filter(Boolean);
+      if (segs[0] === "c") {
+        kind = "private-message-link";
+        const ch = segs[1] || "";
+        const msgId = segs[2] || "";
+        if (ch.startsWith("-100") || ch.startsWith("-")) {
+          errors.push(`Private link t.me/c/${ch}/... MUST use bare positive channel ID (remove '-100' -> '${ch.replace(/^-100/, "")}').`);
+        } else if (!/^\d+$/.test(ch)) {
+          errors.push(`Private link channel segment '${ch}' must be a positive integer.`);
+        }
+        if (!/^\d+$/.test(msgId)) errors.push(`Private link message segment '${msgId}' must be a positive integer.`);
+      } else if (segs[0] === "newbot") {
+        kind = "managed-bot-create-link";
+        if (segs.length < 2) errors.push("t.me/newbot/<manager_bot>[/<suggested_username>] requires manager bot username.");
+      } else if (segs[0] === "botinvite") {
+        kind = "bot-owner-bulk-invite";
+        if (segs.length < 2) errors.push("t.me/botinvite/<bot_username> requires bot username (invites up to 10 users).");
+      } else if (segs[0] && segs[0].startsWith("+")) {
+        kind = /^\+\d{7,15}$/.test(segs[0]) ? "phone-link" : "private-invite-link";
+      } else if (segs[0] === "addstickers" || segs[0] === "addemoji" || segs[0] === "addlist" || segs[0] === "boost" || segs[0] === "nft" || segs[0] === "giftcode" || segs[0] === "invoice") {
+        kind = `special-${segs[0]}`;
+        if (!segs[1]) errors.push(`t.me/${segs[0]}/<slug> requires a slug/name segment.`);
+      } else if (segs.length >= 1 && kind === "unknown") {
+        kind = segs.length === 1 ? "username-or-bot-link" : (/^\d+$/.test(segs[1]) ? "public-post-or-topic-link" : "miniapp-direct-link");
+      }
+    }
+  } else {
+    errors.push(`Unsupported URL scheme '${protocol}'. Expected https://t.me/..., tg://..., or tonsite://...`);
+  }
+
+  // Validate Bot start / startgroup / startapp payloads across both https://t.me and tg://resolve
+  for (const param of ["start", "startgroup", "startapp"]) {
+    if (parsed.searchParams.has(param)) {
+      const val = parsed.searchParams.get(param) || "";
+      if (val.length > 64) {
+        errors.push(`Query parameter '${param}' length (${val.length}) exceeds Telegram 64-character limit.`);
+      }
+      if (val.length > 0 && !/^[A-Za-z0-9_-]+$/.test(val)) {
+        errors.push(`Query parameter '${param}=${val}' contains disallowed characters (strictly [A-Za-z0-9_-], use base64url).`);
+      }
+    }
+  }
+
+  const draftText = parsed.searchParams.get("text");
+  if (draftText && draftText.startsWith("@")) {
+    warnings.push("Draft ?text= starts with '@' — Telegram treats leading '@' as inline mode; prepend a leading space if plain text is intended.");
+  }
+
+  return {
+    mode: "deep-link",
+    valid: errors.length === 0,
+    input,
+    kind,
+    subdomainRewritten,
+    params: Object.fromEntries(parsed.searchParams.entries()),
+    errors,
+    warnings
+  };
+}
+
 export function validateTelegramPayload(args = {}) {
   const mode = String(args.mode || "").toLowerCase();
   if (mode === "rich-html") return validateRichHtml(args.html, Boolean(args.isDraft));
   if (mode === "rich-ast") return validateRichAst(args.ast);
   if (mode === "widget-html") return validateWidgetHtml(args.html);
+  if (mode === "phone-e164") return validatePhoneE164(args.phone);
+  if (mode === "deep-link") return validateDeepLink(args.url);
 
   if (mode === "callback-data") {
     const data = String(args.data ?? "");
@@ -549,5 +884,5 @@ export function validateTelegramPayload(args = {}) {
     return { mode, valid: errors.length === 0, errors, warnings };
   }
 
-  return { error: `Unknown validation mode '${mode}'. Valid: rich-html, rich-ast, widget-html, callback-data, utf16-offsets, chat-id, stars-math, factory-budget, mtproto-range, tgcloud-config.` };
+  return { error: `Unknown validation mode '${mode}'. Valid: rich-html, rich-ast, widget-html, callback-data, utf16-offsets, chat-id, stars-math, factory-budget, mtproto-range, tgcloud-config, phone-e164, deep-link.` };
 }

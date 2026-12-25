@@ -106,6 +106,44 @@ export function auditTelegramCode(code, language = "all", strict = false) {
     if (/copymessages?/i.test(line) && /sendwidget|widget_id|message\.widget/i.test(win)) {
       add("TG-078", "ERROR", ln, "`copyMessage`/`copyMessages` called on HTML widget message (Telegram refuses copying widget messages).", "Reuse shared widgets via `sendSharedWidget(widget_id)` or re-send via `sendWidget`.");
     }
+    // TG-079..TG-088: MTProto Auth/Session, OIDC Login, Gateway API, System IDs & Stickers
+    if (/(?:device_model|system_version)/i.test(line) && /\b(?:rand|random|choose|rng|uuid|randint|urandom|math\.random)\b/i.test(line)) {
+      add("TG-079", "WARN", ln, "Randomizing MTProto `device_model` or `system_version` per reconnect triggers `AUTH_KEY_UNREGISTERED` / `SESSION_REVOKED`.", "Pin ONE realistic, stable `initConnection` profile per session (e.g. `Samsung Galaxy S24` / `Android 14 (34)` / `11.6.1`) and reuse it across every reconnect.");
+    }
+    if (/cross-origin-opener-policy/i.test(line) && /\bsame-origin\b/i.test(line) && !/same-origin-allow-popups/i.test(line) && /telegram-login|oauth\.telegram\.org|telegram-widget/i.test(lower)) {
+      add("TG-080", "ERROR", ln, "`Cross-Origin-Opener-Policy: same-origin` breaks `telegram-login.js` OIDC popup `postMessage` authentication.", "Serve `Cross-Origin-Opener-Policy: same-origin-allow-popups` on routes hosting Telegram Login.");
+    }
+    if ((/webappdata/i.test(line) && /oauth\.telegram\.org|gatewayapi|x-request-timestamp|telegram-widget|login_widget/i.test(lower)) || (/initdata/i.test(low) && /sha256\s*\(\s*[^)]*token/i.test(win) && !/webappdata|ed25519/i.test(lower))) {
+      add("TG-081", "ERROR", ln, "HMAC key mismatch between Legacy Login Widget / Gateway (`SHA256(token)`) and Mini App `initData` (`HMAC_SHA256(\"WebAppData\", token)`).", "Use `SHA256(token)` strictly for Login Widget & Gateway webhooks, and `HMAC_SHA256(\"WebAppData\", bot_token)` (or Ed25519) strictly for Mini App `initData`.");
+    }
+    if (/scope/i.test(line) && /\b(?:profile|phone)\b/i.test(line) && /(?:eddsa|es256k)/i.test(lower) && /oauth\.telegram\.org|telegram/i.test(lower)) {
+      add("TG-082", "ERROR", ln, "Telegram Login OIDC with `EdDSA` or `ES256K` forbids `profile`/`phone` scopes (strictly `openid` only).", "Use `scope=openid` with `EdDSA`/`ES256K`, or switch to `RS256` if `profile`/`phone` claims are required.");
+    }
+    if (/gatewayapi\.telegram\.org|sendverificationmessage/i.test(lower)) {
+      const ttlM = line.match(/\bttl["']?\s*[:=]\s*(\d+)/i);
+      if (ttlM && (Number(ttlM[1]) < 30 || Number(ttlM[1]) > 3600)) {
+        add("TG-083", "ERROR", ln, `Telegram Gateway API \`ttl=${ttlM[1]}\` is outside valid range \`30..3600\` seconds.`, "Set Gateway `ttl` strictly between `30` and `3600` seconds (undelivered codes auto-refund).");
+      }
+      const clM = line.match(/\bcode_length["']?\s*[:=]\s*(\d+)/i);
+      if (clM && (Number(clM[1]) < 4 || Number(clM[1]) > 8)) {
+        add("TG-083", "ERROR", ln, `Telegram Gateway API \`code_length=${clM[1]}\` is outside valid range \`4..8\`.`, "Set Gateway `code_length` strictly between `4` and `8` digits.");
+      }
+    }
+    if ((/(?:banchatmember|restrictchatmember|ban_chat_member|restrict_chat_member)/i.test(line) && /(?:from\.id|from_user\.id|sender_id)/i.test(win) && !/sender_chat/i.test(lower)) || (/(?:777000|1087968824|136817688)/.test(line) && /(?:ban|kick|mute|restrict)/i.test(win) && !/(?:skip|ignore|exempt|return|sender_chat|!=|!==)/i.test(win))) {
+      add("TG-084", "ERROR", ln, "Moderation action targets `from.id` without guarding `sender_chat` / placeholder system IDs (`777000`, `1087968824`, `136817688`).", "Inspect `message.sender_chat` BEFORE `from.id` and never ban/mute or key FSM state on `777000`, `1087968824`, or `136817688`.");
+    }
+    if (/(?:\.session\b|sqlitesession|session::load_file)/i.test(line) && /(?:tokio::spawn|multiprocessing|worker_threads|cluster\.fork|go\s+func|\bfor\b)/i.test(win) && !/(?:mutex|lock|flock|single_owner|semaphore)/i.test(lower)) {
+      add("TG-085", "ERROR", ln, "Opening the same MTProto `.session` across concurrent workers/loops without a single-owner lock causes `AUTH_KEY_DUPLICATED`.", "Guard every `.session` file with a single-owner mutex/lock and never share one auth key across concurrent processes.");
+    }
+    if (/export_?login_?token/i.test(line) && !/import_?login_?token/i.test(lower)) {
+      add("TG-086", "ERROR", ln, "MTProto QR Login calls `auth.exportLoginToken` without handling `LoginToken::MigrateTo` + `auth.importLoginToken`.", "Switch `home_dc_id` on `LoginToken::MigrateTo` and call `auth.importLoginToken` on the target DC.");
+    }
+    if (/(?:auth[.:]+send_?code|auth[.:]+sign_?in|export_?login_?token)/i.test(line) && (!/(?:session_password_needed|check_?password)/i.test(lower) || (/send_?code/i.test(line) && !/(?:sentcodepaymentrequired|payment_required|firebasesms|firebase_sms)/i.test(lower)))) {
+      add("TG-087", "WARN", ln, "MTProto auth flow missing `SESSION_PASSWORD_NEEDED` (SRP-6a 2FA) or `SentCodePaymentRequired`/`FirebaseSms` handling.", "Catch `SESSION_PASSWORD_NEEDED` on BOTH `exportLoginToken` & `importLoginToken` (plus `signIn`) and handle `SentCodePaymentRequired`/`SentCodeTypeFirebaseSms` via QR Login.");
+    }
+    if ((/libvpx-vp9/i.test(line) && /sticker|custom_emoji|\.webm/i.test(lower) && !/\s-an\b/.test(line)) || (/custom_emoji/i.test(lower) && /(?:512x512|scale=512)/i.test(line) && !/\.tgs|100x100|scale=100/i.test(lower))) {
+      add("TG-088", "ERROR", ln, "Sticker/Custom Emoji media pipeline violates Telegram format limits (`.webm` must strip audio via `-an`, `<= 3s`, `<= 256 KB`; custom emoji must be `100x100`).", "Pass `-an -c:v libvpx-vp9 -r 30 -t 3` (`<= 256 KB`) for video stickers and `100x100` for static/video custom emoji (`<= 64 KB` 60fps for `.tgs`).");
+    }
   });
 
   const errors = findings.filter((f) => f.severity === "ERROR").length;

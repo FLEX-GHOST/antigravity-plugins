@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Deterministic 68-rule offline static auditor for Telegram Bot API codebases.
+"""Deterministic 88-rule offline static auditor for Telegram Bot API, Serverless, MTProto & OIDC codebases.
 
 Supports Rust (.rs), Go (.go), Python (.py), TypeScript/JavaScript (.ts/.js),
 and Nginx configs (.conf). Zero external dependencies (Python 3 stdlib only).
@@ -7,7 +7,9 @@ Audits FloodWait/429 resilience, reactive zero-synthetic-cap pacing, 0ms panel
 coalescing, webhook & Nginx edge security, multi-tenant bot-factory isolation,
 AEAD token vaults, scope propagation, bounded rotating logs, Local Bot API
 server safety, Stars (XTR) payment idempotency, Ed25519/HMAC Mini App auth,
-Bot API 10.5 Rich HTML & in-message buttons, broadcasts, styling, and tokens.
+Bot API 10.5 Rich HTML & in-message buttons, Telegram Serverless (tgcloud),
+zero-disk MTProto streaming, MTProto QR/Phone/SRP session hygiene, Telegram
+Login OIDC & Gateway API, placeholder system IDs, stickers, and tokens.
 """
 
 from __future__ import annotations
@@ -74,6 +76,10 @@ def audit_file(path: Path, root: Path) -> list[Finding]:
         "sqlite3_release_memory", "purge_memory_to_os", "malloc_trim",
         "sendinvoice", "createinvoicelink", "initdataunsafe", "ed25519", "getfile",
         "sub_bots", "bot_scope", "senderpool", "miniapp", "webhook",
+        "tgcloud", "sdk/db", "tasks.enqueue", "upload.getfile", "upload::getfile",
+        "exportlogintoken", "export_login_token", "sqlitesession", "api_hash",
+        "mtproto", "grammers", "telethon", "pyrogram", "gotd", "gatewayapi",
+        "sendverificationmessage", "custom_emoji", "1087968824", "136817688",
     ))
 
     # TG-001: Hardcoded Telegram bot token anywhere
@@ -758,11 +764,104 @@ def audit_file(path: Path, root: Path) -> list[Finding]:
                 "Reuse shared widgets via `sendSharedWidget(widget_id)` or re-send via `sendWidget`."
             ))
 
+        # TG-079..TG-088: MTProto Auth/Session, OIDC Login, Gateway API, System IDs & Stickers
+        if re.search(r"(?:device_model|system_version)", low) and re.search(r"\b(?:rand|random|choose|rng|uuid|randint|urandom|math\.random)\b", low):
+            findings.append(Finding(
+                "TG-079", "WARN", rel, idx,
+                "Randomizing MTProto `device_model` or `system_version` per reconnect triggers `AUTH_KEY_UNREGISTERED` / `SESSION_REVOKED`.",
+                "Pin ONE realistic, stable `initConnection` profile per session (e.g. `Samsung Galaxy S24` / `Android 14 (34)` / `11.6.1`) and reuse it on every reconnect."
+            ))
+
+        if "cross-origin-opener-policy" in low and re.search(r"\bsame-origin\b", low) and "same-origin-allow-popups" not in low:
+            if any(k in lower_raw for k in ("telegram-login", "oauth.telegram.org", "telegram-widget")):
+                findings.append(Finding(
+                    "TG-080", "ERROR", rel, idx,
+                    "`Cross-Origin-Opener-Policy: same-origin` breaks `telegram-login.js` OIDC popup `postMessage` authentication.",
+                    "Serve `Cross-Origin-Opener-Policy: same-origin-allow-popups` on routes hosting Telegram Login."
+                ))
+
+        if (
+            ("webappdata" in low and any(k in lower_raw for k in ("oauth.telegram.org", "gatewayapi", "x-request-timestamp", "telegram-widget", "login_widget")))
+            or ("initdata" in low and re.search(r"sha256\s*\(\s*[^)]*token", low_win) and not any(k in lower_raw for k in ("webappdata", "ed25519")))
+        ):
+            findings.append(Finding(
+                "TG-081", "ERROR", rel, idx,
+                "HMAC key mismatch between Legacy Login Widget / Gateway (`SHA256(token)`) and Mini App `initData` (`HMAC_SHA256(\"WebAppData\", token)`).",
+                "Use `SHA256(token)` strictly for Login Widget & Gateway webhooks, and `HMAC_SHA256(\"WebAppData\", bot_token)` (or Ed25519) strictly for Mini App `initData`."
+            ))
+
+        if "scope" in low and re.search(r"\b(?:profile|phone)\b", low) and any(k in lower_raw for k in ("eddsa", "es256k")) and any(k in lower_raw for k in ("oauth.telegram.org", "telegram")):
+            findings.append(Finding(
+                "TG-082", "ERROR", rel, idx,
+                "Telegram Login OIDC with `EdDSA` or `ES256K` forbids `profile`/`phone` scopes (strictly `openid` only).",
+                "Use `scope=openid` with `EdDSA`/`ES256K`, or switch to `RS256` if `profile`/`phone` claims are required."
+            ))
+
+        if any(k in lower_raw for k in ("gatewayapi.telegram.org", "sendverificationmessage")):
+            m_ttl = re.search(r"\bttl[\"']?\s*[:=]\s*(\d+)", low)
+            if m_ttl and (int(m_ttl.group(1)) < 30 or int(m_ttl.group(1)) > 3600):
+                findings.append(Finding(
+                    "TG-083", "ERROR", rel, idx,
+                    f"Telegram Gateway API `ttl={m_ttl.group(1)}` is outside valid range `30..3600` seconds.",
+                    "Set Gateway `ttl` strictly between `30` and `3600` seconds (undelivered codes auto-refund)."
+                ))
+            m_cl = re.search(r"\bcode_length[\"']?\s*[:=]\s*(\d+)", low)
+            if m_cl and (int(m_cl.group(1)) < 4 or int(m_cl.group(1)) > 8):
+                findings.append(Finding(
+                    "TG-083", "ERROR", rel, idx,
+                    f"Telegram Gateway API `code_length={m_cl.group(1)}` is outside valid range `4..8`.",
+                    "Set Gateway `code_length` strictly between `4` and `8` digits."
+                ))
+
+        if (
+            (re.search(r"(?:banchatmember|restrictchatmember|ban_chat_member|restrict_chat_member)", low) and re.search(r"(?:from\.id|from_user\.id|sender_id)", low_win) and "sender_chat" not in lower_raw)
+            or (re.search(r"\b(?:777000|1087968824|136817688)\b", line) and re.search(r"(?:ban|kick|mute|restrict)", low_win) and not re.search(r"(?:skip|ignore|exempt|return|sender_chat|!=|!==)", low_win))
+        ):
+            findings.append(Finding(
+                "TG-084", "ERROR", rel, idx,
+                "Moderation action targets `from.id` without guarding `sender_chat` / placeholder system IDs (`777000`, `1087968824`, `136817688`).",
+                "Inspect `message.sender_chat` BEFORE `from.id` and never ban/mute or key FSM state on `777000`, `1087968824`, or `136817688`."
+            ))
+
+        if re.search(r"(?:\.session\b|sqlitesession|session::load_file)", low) and re.search(r"(?:tokio::spawn|multiprocessing|worker_threads|cluster\.fork|go\s+func|\bfor\b)", low_win) and not re.search(r"(?:mutex|lock|flock|single_owner|semaphore)", lower_raw):
+            findings.append(Finding(
+                "TG-085", "ERROR", rel, idx,
+                "Opening the same MTProto `.session` across concurrent workers/loops without a single-owner lock causes `AUTH_KEY_DUPLICATED`.",
+                "Guard every `.session` file with a single-owner mutex/lock and never share one auth key across concurrent processes."
+            ))
+
+        if re.search(r"export_?login_?token", low) and not re.search(r"import_?login_?token", lower_raw):
+            findings.append(Finding(
+                "TG-086", "ERROR", rel, idx,
+                "MTProto QR Login calls `auth.exportLoginToken` without handling `LoginToken::MigrateTo` + `auth.importLoginToken`.",
+                "Switch `home_dc_id` on `LoginToken::MigrateTo` and call `auth.importLoginToken` on the target DC."
+            ))
+
+        if re.search(r"(?:auth[.:]+send_?code|auth[.:]+sign_?in|export_?login_?token)", low):
+            missing_2fa = not re.search(r"(?:session_password_needed|check_?password)", lower_raw)
+            missing_send_edge = bool(re.search(r"send_?code", low)) and not re.search(r"(?:sentcodepaymentrequired|payment_required|firebasesms|firebase_sms)", lower_raw)
+            if missing_2fa or missing_send_edge:
+                findings.append(Finding(
+                    "TG-087", "WARN", rel, idx,
+                    "MTProto auth flow missing `SESSION_PASSWORD_NEEDED` (SRP-6a 2FA) or `SentCodePaymentRequired`/`FirebaseSms` handling.",
+                    "Catch `SESSION_PASSWORD_NEEDED` on BOTH `exportLoginToken` & `importLoginToken` (plus `signIn`) and handle `SentCodePaymentRequired`/`SentCodeTypeFirebaseSms` via QR Login."
+                ))
+
+        if (
+            ("libvpx-vp9" in low and any(k in lower_raw for k in ("sticker", "custom_emoji", ".webm")) and not re.search(r"\s-an\b", low))
+            or ("custom_emoji" in lower_raw and re.search(r"(?:512x512|scale=512)", low) and not any(k in lower_raw for k in (".tgs", "100x100", "scale=100")))
+        ):
+            findings.append(Finding(
+                "TG-088", "ERROR", rel, idx,
+                "Sticker/Custom Emoji media pipeline violates Telegram format limits (`.webm` must strip audio via `-an`, `<= 3s`, `<= 256 KB`; custom emoji must be `100x100`).",
+                "Pass `-an -c:v libvpx-vp9 -r 30 -t 3` (`<= 256 KB`) for video stickers and `100x100` for static/video custom emoji (`<= 64 KB` 60fps for `.tgs`)."
+            ))
+
     return findings
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(description="78-rule offline static auditor for Telegram Bot API codebases (Rust/Go/Python/TS/Nginx).")
+    parser = argparse.ArgumentParser(description="88-rule offline static auditor for Telegram Bot API, Serverless, MTProto & OIDC codebases (Rust/Go/Python/TS/Nginx).")
     parser.add_argument("path", nargs="?", default=".", help="Path to Telegram bot project")
     parser.add_argument("--strict", action="store_true", help="Exit non-zero on WARN as well as ERROR")
     parser.add_argument("--json", action="store_true", help="Emit JSON report")

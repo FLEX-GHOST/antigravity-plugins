@@ -137,6 +137,9 @@ export function executeTool(name, rawArgs = {}) {
       "update-type": sp.updateTypes,
       "serverless-sdk": sp.serverlessSdk,
       "media-limits": sp.mediaLimits,
+      "auth-flows": sp.authFlows,
+      "deep-links": sp.deepLinks,
+      "system-ids-stickers": sp.systemIdsStickers,
       limit: sp.limits,
       "error-code": sp.errorCodes,
       "mtproto-map": sp.mtprotoMap

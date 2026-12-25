@@ -1,7 +1,7 @@
 ---
 name: telegram-bot-api
-version: 15.0.0
-description: 'Offline Telegram Bot API 7.x-10.5, Telegram Serverless (tgcloud) & MTProto Layer 233 Suite with 15-tool MCP 2025-11-25 server (2 ms boot, 6-shard Brotli-11 vault, 194 official methods, 426 types, 34 Mini Apps JS SDK tables, 29 changelogs, 45 bibles, 31 recipes, 10-mode payload validator), 39 reference manuals, and 78-rule tg_audit.py.'
+version: 16.0.0
+description: 'Offline Telegram Bot API 7.x-10.5, Telegram Serverless (tgcloud), MTProto Layer 233 Auth/Calls, Telegram Login OIDC & Gateway API Suite with 15-tool MCP 2025-11-25 server (2 ms boot, 6-shard Brotli-11 vault, 194 official methods, 426 types, 34 Mini Apps JS SDK tables, 29 changelogs, 54 bibles, 38 recipes across 13 categories, 14 spec tables, 12-mode payload validator), 44 reference manuals, and 88-rule tg_audit.py.'
 license: MIT
 ---
 # Telegram Bot API Universal Master Standard & Architecture Manual
@@ -10,9 +10,9 @@ This skill is the single source of truth for Telegram Bot API engineering, cover
 
 ---
 
-## 1. Quick Navigation: Offline MCP Server (`15` Tools) & `39` Dedicated Reference Manuals
+## 1. Quick Navigation: Offline MCP Server (`15` Tools) & `44` Dedicated Reference Manuals
 
-Query live official schemas (`194` methods, `426` types, `34` Mini Apps JS SDK tables, `29` Bot API 7.0–10.5 changelogs) and validate payloads offline via the bundled zero-dependency **`telegram-bot-api` MCP server (`v15.0.0`, `2 ms` boot)** — or read any of the **39 specialized manuals** in [`references/`](references/) plus the **78-rule offline CLI auditor** in [`scripts/tg_audit.py`](scripts/tg_audit.py):
+Query live official schemas (`194` methods, `426` types, `34` Mini Apps JS SDK tables, `29` Bot API 7.0–10.5 changelogs) and validate payloads offline via the bundled zero-dependency **`telegram-bot-api` MCP server (`v16.0.0`, `2 ms` boot)** — or read any of the **44 specialized manuals** in [`references/`](references/) plus the **88-rule offline CLI auditor** in [`scripts/tg_audit.py`](scripts/tg_audit.py):
 
 | Manual | Scope & Core Topics | Direct Link |
 | :--- | :--- | :--- |
@@ -55,8 +55,13 @@ Query live official schemas (`194` methods, `426` types, `34` Mini Apps JS SDK t
 | **37. Bot Management & AI Agent Platform** | Native Managed Bots (`can_manage_bots`, `t.me/newbot/...`, `KeyboardButtonRequestManagedBot` + Premium secondary suffixes, `ManagedBotUpdated`, `getManagedBotToken`, `replaceManagedBotToken`, `BotAccessSettings`), `setMySettings` & `BotFullInfo` split (10.5), `callback_query_mode`, `t.me/botinvite/`, AI streaming drafts (`can_stop`, `stopped_message_generation`), Guest Mode, Guard Bots (10s SLA), Business Checklists, Communities & Suggested Posts. | [`bot_management_and_ai_platform.md`](references/bot_management_and_ai_platform.md) |
 | **38. Media Uploads, `file_id` Caching & Token Rotation** | Three upload paths & limits, `file_id` vs `file_unique_id` reuse & deduplication, exact Token Revocation (same `bot_id`: valid) vs Bot Swap (new `bot_id`: 100% invalid) & Cloud vs Local Bot API session matrix, legacy MTProto 1.0 `AwEj` filter, and Multi-Bot Shared Cache Channel + `copyMessage` + Single-Flight `Notify` architecture. | [`media_uploading_caching_and_file_id_lifecycle.md`](references/media_uploading_caching_and_file_id_lifecycle.md) |
 | **39. Zero-Disk Telegram Media Streaming** | Loopback `127.0.0.1:0` HTTP/1.1 `HEAD` + RFC 9110 `206 Partial Content` Range Proxy for FFmpeg & voice calls (`tgcalls`): bounded `mpsc` backpressure, Tier 1 Bot API stream (1h `404` refresh + in-memory Range slice), Tier 2 Local Bot API zero-copy seek, Tier 3 MTProto `upload.getFile` (`512 KiB` alignment, 1 MiB boundary rule, pipelined prefetch, `303 FILE_MIGRATE_X`, `auth.exportAuthorization`/`importAuthorization`, single-flight `FILE_REFERENCE_EXPIRED` refresh). | [`zero_disk_media_streaming_architecture.md`](references/zero_disk_media_streaming_architecture.md) |
+| **40. MTProto Session, QR & Phone Auth** | Realistic stable `initConnection` (`Samsung Galaxy S24`, never randomize), single-owner `.session` locking (`AUTH_KEY_DUPLICATED`), worldwide E.164 + local trunk-`0` phone normalization (Unicode digits, `keep_leading_zero` `39/378/225/229/241/242`, Fragment `+888`, Iraq/Jordan/Egypt/Saudi/UAE/UK), `SentCodeTypeFirebaseSms` / `SentCodePaymentRequired`, QR Login (`exportLoginToken` -> `MigrateTo` -> `importLoginToken` + dual `SESSION_PASSWORD_NEEDED`), SRP-6a 2FA, Passkeys, and `AssistantSettingsMenu` control panel. | [`mtproto_session_auth_qr_phone_and_safety.md`](references/mtproto_session_auth_qr_phone_and_safety.md) |
+| **41. Group Calls, Voice Chats & RTMP** | `phone.createGroupCall`, `phone.joinGroupCall`, WebRTC vs automatic chunked Stream Mode (~30 channel / ~1,000 supergroup cutover), RTMP livestreams (`phone.getGroupCallStreamRtmpUrl`, Live Stories), and Voice Assistant lifecycle: live `getChatMember` pre-join check, automatic `unbanChatMember` + rejoin, and mid-playback ban/kick detection (`chat_member` + `CHANNEL_PRIVATE`). | [`group_calls_voice_chats_and_rtmp_streams.md`](references/group_calls_voice_chats_and_rtmp_streams.md) |
+| **42. Telegram Login OIDC & Gateway API** | Official "Log In With Telegram" OpenID Connect (`oauth.telegram.org`, PKCE `S256`, JWKS, `COOP: same-origin-allow-popups` popup fix, `EdDSA` `openid`-only scope, Legacy Widget `SHA256(token)` vs Mini App `WebAppData` HMAC matrix) and Official Telegram Gateway API (`gatewayapi.telegram.org`, `$0.01`/code, `ttl` `30..3600s` auto-refund, `code_length` `4..8`, webhook HMAC). | [`telegram_login_oidc_and_gateway_api.md`](references/telegram_login_oidc_and_gateway_api.md) |
+| **43. Deep Links, Stickers, StarRef & Test DC** | Complete `t.me/` + `tg://` + `tonsite://` deep link spec (`1–64` char start payloads, bare channel IDs, `26` reserved `<sub.t.me>` subdomains), official `.PNG`/`.WEBP`/`.TGS` (`60fps`, `<= 64 KB`)/`.WEBM` (VP9 `<= 30fps`, `<= 256 KB`, ZERO audio) & `100x100` `needs_repainting` custom emoji specs, `StarRef` affiliate programs (`24h` termination cooldown), and `/test/METHOD` Test DC. | [`deep_links_stickers_affiliates_and_test_env.md`](references/deep_links_stickers_affiliates_and_test_env.md) |
+| **44. System IDs & ChatMember Lifecycle** | Special placeholder system user IDs (`777000`, `1087968824` `@GroupAnonymousBot`, `136817688` `@Channel_Bot`), `sender_chat` / `voter_chat` FSM & moderation isolation, `ChatMember` 6-state machine (`restricted` + `is_member: false` trap, `my_chat_member` vs `chat_member`), and atomic Basic->Supergroup migration (`migrate_to_chat_id`). | [`special_system_ids_and_chat_member_lifecycle.md`](references/special_system_ids_and_chat_member_lifecycle.md) |
 
-### Built-In Offline CLI Auditor (`scripts/tg_audit.py` — 78 Rules)
+### Built-In Offline CLI Auditor (`scripts/tg_audit.py` — 88 Rules)
 ```bash
 python3 scripts/tg_audit.py /path/to/bot-repo --strict
 ```
