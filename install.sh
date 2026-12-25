@@ -60,6 +60,15 @@ writeJson(path.join(pluginsDest, "apple-design", "mcp_config.json"), {
   }
 });
 
+writeJson(path.join(pluginsDest, "telegram-bot-api", "mcp_config.json"), {
+  mcpServers: {
+    "telegram-bot-api": {
+      command: nodeBin,
+      args: [path.join(pluginsDest, "telegram-bot-api", "mcp", "server.mjs")]
+    }
+  }
+});
+
 writeJson(path.join(pluginsDest, "context7", "mcp_config.json"), {
   mcpServers: {
     context7: {

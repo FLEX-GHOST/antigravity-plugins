@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Deterministic 62-rule offline static auditor for Telegram Bot API codebases.
+"""Deterministic 68-rule offline static auditor for Telegram Bot API codebases.
 
 Supports Rust (.rs), Go (.go), Python (.py), TypeScript/JavaScript (.ts/.js),
 and Nginx configs (.conf). Zero external dependencies (Python 3 stdlib only).
@@ -7,7 +7,7 @@ Audits FloodWait/429 resilience, reactive zero-synthetic-cap pacing, 0ms panel
 coalescing, webhook & Nginx edge security, multi-tenant bot-factory isolation,
 AEAD token vaults, scope propagation, bounded rotating logs, Local Bot API
 server safety, Stars (XTR) payment idempotency, Ed25519/HMAC Mini App auth,
-formatting pipelines, broadcasts, button styling, and token redaction.
+Bot API 10.5 Rich HTML & in-message buttons, broadcasts, styling, and tokens.
 """
 
 from __future__ import annotations
@@ -212,12 +212,12 @@ def audit_file(path: Path, root: Path) -> list[Finding]:
                 "Use raw `\\n` in `sendMessage` HTML, and reserve `<br/>` strictly for `sendRichMessage`."
             ))
 
-        # TG-014: <tg-button> wrapped inside <p>
-        if re.search(r"<p[^>]*>[^<]*<tg-button", low):
+        # TG-014: Standalone full-row <tg-button> mistakenly wrapped inside bare <p><tg-button ...></p> (no prose text)
+        if re.search(r"<p[^>]*>\s*<tg-button(?=[\s>])[^>]*>.*?</tg-button>\s*</p>", low):
             findings.append(Finding(
-                "TG-014", "ERROR", rel, idx,
-                "`<tg-button>` wrapped inside `<p>` instead of `<tg-button-row>`.",
-                "Wrap rich buttons strictly inside `<tg-button-row><tg-button ...>...</tg-button></tg-button-row>`."
+                "TG-014", "WARN", rel, idx,
+                "Lone `<tg-button>` wrapped directly in `<p>...</p>` compiles to inline `textButton` instead of a standalone `pageBlockButtonRow`.",
+                "Use `<tg-button-row align=\"center\"><tg-button ...>...</tg-button></tg-button-row>` for standalone button rows; keep `<p>...<tg-button>` strictly for inline buttons inside sentences."
             ))
 
         # TG-015: Heavy MTProto iter_participants RAM bomb
@@ -636,11 +636,60 @@ def audit_file(path: Path, root: Path) -> list[Finding]:
                         "Key process-global per-chat state by `(bot_id, bare_chat_id)` or `scoped_key(bare_chat_id)`."
                     ))
 
+        # Bot API 10.5 Rich HTML & In-Message Button rules (TG-063..TG-068)
+        # TG-063: Invalid <tg-button> attribute or type names in Rich HTML
+        if re.search(r"<tg-button(?=[\s>])", low):
+            if re.search(r'\b(?:web_app_url|login_url)\s*=|type\s*=\s*["\'](?:switch_inline|switch_inline_current)["\']|\bdisabled\s*=\s*["\']true["\']', low):
+                findings.append(Finding(
+                    "TG-063", "ERROR", rel, idx,
+                    "Invalid `<tg-button>` attribute/type name (causes HTTP 400 in Bot API 10.5).",
+                    "Use official `url=\"...\"` for `web_app`/`login_url`, `type=\"switch_inline_query\"`, `type=\"switch_inline_query_current_chat\"`, and `type=\"disabled\"`."
+                ))
+            # TG-064: style="link" used on non-callback_data <tg-button>
+            if re.search(r'style\s*=\s*["\']link["\']', low) and not re.search(r'type\s*=\s*["\']callback_data["\']', low):
+                findings.append(Finding(
+                    "TG-064", "ERROR", rel, idx,
+                    "`<tg-button style=\"link\">` is permitted ONLY with `type=\"callback_data\"`.",
+                    "Remove `style=\"link\"` or change button to `type=\"callback_data\"`."
+                ))
+            # TG-067: callback_data literal exceeding 64 UTF-8 bytes
+            dm = re.search(r'\bdata\s*=\s*["\']([^"\']+)["\']', line)
+            if dm and len(dm.group(1).encode("utf-8")) > 64:
+                findings.append(Finding(
+                    "TG-067", "ERROR", rel, idx,
+                    f"`<tg-button>` `callback_data` exceeds 64 UTF-8 bytes ({len(dm.group(1).encode('utf-8'))} B -> `BUTTON_DATA_INVALID`).",
+                    "Shorten `callback_data` strictly to `1–64` UTF-8 bytes (e.g. compact IDs or hashed action keys)."
+                ))
+
+        # TG-065: Rich HTML <table> using legacy border= or class="striped|compact" instead of boolean attributes
+        if re.search(r'<table\b[^>]*(?:\bborder\s*=|\bclass\s*=\s*["\'][^"\']*(?:striped|compact))', low):
+            findings.append(Finding(
+                "TG-065", "WARN", rel, idx,
+                "Rich HTML `<table>` uses `border=` or `class=\"striped|compact\"` instead of official boolean attributes.",
+                "Use official `<table bordered striped compact>` boolean attributes."
+            ))
+
+        # TG-066: <tg-thinking> used inside persistent sendRichMessage instead of sendRichMessageDraft
+        if "<tg-thinking" in low and "sendrichmessage" in lower_raw and "sendrichmessagedraft" not in lower_raw:
+            findings.append(Finding(
+                "TG-066", "ERROR", rel, idx,
+                "`<tg-thinking>` is permitted ONLY inside `sendRichMessageDraft`, NOT persistent `sendRichMessage`.",
+                "Stream `<tg-thinking>` via `sendRichMessageDraft` and finalize with `sendRichMessage` without `<tg-thinking>`."
+            ))
+
+        # TG-068: Duplicate plain Unicode emoji immediately after <tg-emoji>...</tg-emoji>
+        if re.search(r"<tg-emoji\b[^>]*>[^<]*</tg-emoji>\s*[\u2600-\u27BF\U0001F300-\U0001FAFF]", line):
+            findings.append(Finding(
+                "TG-068", "WARN", rel, idx,
+                "Plain Unicode emoji placed immediately next to `<tg-emoji>` (renders duplicate icons under Premium!).",
+                "Enforce Zero Duplicate Emoji Exclusivity: emit ONLY `<tg-emoji>` when Premium is active, or ONLY plain Unicode when inactive."
+            ))
+
     return findings
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(description="62-rule offline static auditor for Telegram Bot API codebases (Rust/Go/Python/TS/Nginx).")
+    parser = argparse.ArgumentParser(description="68-rule offline static auditor for Telegram Bot API codebases (Rust/Go/Python/TS/Nginx).")
     parser.add_argument("path", nargs="?", default=".", help="Path to Telegram bot project")
     parser.add_argument("--strict", action="store_true", help="Exit non-zero on WARN as well as ERROR")
     parser.add_argument("--json", action="store_true", help="Emit JSON report")

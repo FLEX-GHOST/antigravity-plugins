@@ -60,15 +60,18 @@ Telegram Bot API permits the `text` of a `RichMessageButton` to contain nested r
 </tg-button>
 ```
 
-### 2.4 Button Types Matrix:
-| `type="..."` | Required Attribute | Description |
+### 2.4 Official Button Types Matrix (`core.telegram.org/bots/api`):
+| `type="..."` | Required / Optional Attributes | Description |
 | :--- | :--- | :--- |
-| `url` | `url="https://..."` | Opens URL or Telegram deep link (`tg://user?id=...`). |
-| `callback_data` | `data="..."` | Emits callback query to bot (1-64 bytes). |
-| `web_app` | `web_app_url="https://..."` | Launches Telegram Mini App. |
-| `login_url` | `login_url="https://..."` | Telegram OAuth Login widget. |
-| `switch_inline` | `query="..."` | Opens chat selector with inline query. |
-| `switch_inline_current` | `query="..."` | Inserts inline query into current chat input. |
+| `url` | `url="https://..."` or `url="tg://user?id=..."` | Opens URL or Telegram user profile link. |
+| `callback_data` | `data="..."` (`1–64` UTF-8 bytes) | Emits callback query to bot (only type supporting `style="link"`). |
+| `web_app` | **`url="https://..."`** | Launches Telegram Mini App (private chats only). |
+| `login_url` | **`url="https://..."`**, `forward-text`, `bot-username`, `request-write-access` | Telegram Login URL. |
+| `switch_inline_query` | `query="..."` | Opens chat selector with inline query. |
+| `switch_inline_query_current_chat` | `query="..."` | Inserts inline query into current chat input. |
+| `switch_inline_query_chosen_chat` | `query="..."`, `allow-user-chats`, `allow-bot-chats`, `allow-group-chats`, `allow-channel-chats` | Opens filtered chat selector with inline query. |
+| `copy_text` | `text="..."` | One-tap clipboard copy (`CopyTextButton`). |
+| `disabled` | *(none)* | Inert disabled button (`DisabledButton`). |
 
 ---
 
@@ -168,12 +171,14 @@ Bots can author, host, and mutate custom emoji packs and sticker sets programmat
 
 When constructing in-message embedded buttons (`<tg-button-row>`, `<tg-button>`) or inline keyboard buttons (`InlineKeyboardButton` / `RichMessageButton`):
 
-### 8.1 The MTProto Constructor Mapping Law (`pageBlockButtonRow` vs `pageBlockParagraph`)
-- **NEVER wrap `<tg-button>` in `<p>`**:
-  Wrapping in `<p><tg-button ...>...</tg-button></p>` forces Telegram to compile the element as a `pageBlockParagraph` containing a nested `textButton`. This does not render as an interactive standalone button row.
-- **ALWAYS use `<tg-button-row>`**:
-  Wrapping in `<tg-button-row><tg-button ...>...</tg-button></tg-button-row>` compiles directly into the official MTProto `pageBlockButtonRow` containing `pageButton` items.
-- **Embedded Custom Emojis in Buttons**:
+### 8.1 The MTProto Constructor Mapping Law (`pageBlockButtonRow` vs `RichTextButton` / `textButton`)
+- **Standalone Interactive Button Rows (`<tg-button-row>`):**
+  Wrap 1–8 buttons in `<tg-button-row align="left|center|right"><tg-button ...>...</tg-button></tg-button-row>` to compile directly into MTProto `pageBlockButtonRow` containing `pageButton` items with optional `richButtonStyle` (`primary`, `success`, `danger`, `link`, or omitted for neutral). Use this for menus, dashboards, and action bars!
+- **Inline Text Buttons Inside Prose (`<p>...<tg-button>`):**
+  Placing `<tg-button ...>...</tg-button>` inside `<p>` compiles to `pageBlockParagraph` containing a `RichTextButton` (`textButton`) flowing inline inside the sentence (ideal for inline `style="link"` callbacks or `copy_text` pills inside text — NOT for standalone full-width button rows!).
+- **Live In-Place Updates:**
+  Update any sent rich message (including its `<tg-button-row>` buttons) inside the exact same message via **`editMessageText(chat_id, message_id, rich_message: InputRichMessage)`** (omitting `text`). See [`rich_interactive_ui_and_buttons_cookbook.md`](rich_interactive_ui_and_buttons_cookbook.md).
+- **Embedded Custom Emojis in Buttons:**
   Inside `<tg-button>`, embed `<tg-emoji emoji-id="...">👑</tg-emoji>` immediately adjacent to the text label. Telegram compiles this as a `textConcat` containing `[textCustomEmoji, textPlain]`, rendering the custom emoji directly inside the button surface across official Telegram apps.
 
 ### 8.2 The Zero Duplicate Emoji Invariant (Custom Emoji Exclusivity Under Premium)

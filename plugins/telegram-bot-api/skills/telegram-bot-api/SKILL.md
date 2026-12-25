@@ -1,7 +1,7 @@
 ---
 name: telegram-bot-api
-version: 13.0.0
-description: 'Production Telegram Bot API 7.x-10.5 (Nov 2026), MTProto & Multi-Tenant Bot Factory standard (Rust/Go/Python/TS): zero-synthetic-cap reactive 429, 0ms panel coalescing, 0-RTT fast-ACK webhooks, AEAD token vault, bounded SQLite-per-tenant working sets, force-sub race safety, Stars XTR, Local Bot API --local, Mini Apps Ed25519, and 62-rule tg_audit.py.'
+version: 14.0.0
+description: 'Offline Telegram Bot API 7.x-10.5 & MTProto Layer 233 Suite with 15-tool MCP 2025-11-25 server (2 ms boot, 6-shard Brotli-11 vault, 194 official methods, 426 types, 34 Mini Apps JS SDK tables, 29 Bot API 7.0-10.5 changelogs, 39 bibles, tdesktop iv.style h1-h6/table/button metrics, 8-mode payload validator), 35 reference manuals, and 68-rule tg_audit.py.'
 license: MIT
 ---
 # Telegram Bot API Universal Master Standard & Architecture Manual
@@ -10,9 +10,9 @@ This skill is the single source of truth for Telegram Bot API engineering, cover
 
 ---
 
-## 1. Quick Navigation: The 34 Dedicated Reference Manuals
+## 1. Quick Navigation: Offline MCP Server (`15` Tools) & `35` Dedicated Reference Manuals
 
-Exhaustive, production-grade documentation is organized across 34 specialized manuals in [`references/`](references/) plus a 62-rule offline CLI auditor in [`scripts/tg_audit.py`](scripts/tg_audit.py):
+Query live official schemas (`194` methods, `426` types, `34` Mini Apps JS SDK tables, `29` Bot API 7.0–10.5 changelogs) and validate payloads offline via the bundled zero-dependency **`telegram-bot-api` MCP server (`v14.0.0`, `2 ms` boot)** — or read any of the **35 specialized manuals** in [`references/`](references/) plus the **68-rule offline CLI auditor** in [`scripts/tg_audit.py`](scripts/tg_audit.py):
 
 | Manual | Scope & Core Topics | Direct Link |
 | :--- | :--- | :--- |
@@ -50,8 +50,9 @@ Exhaustive, production-grade documentation is organized across 34 specialized ma
 | **32. Stars (`XTR`) Idempotent Payments** | Official `XTR` rules (`provider_token=""`, exact 1 `LabeledPrice`), 10-second `pre_checkout_query` `P0` SLA (never fulfill here!), atomic `UNIQUE(telegram_payment_charge_id)` fulfillment ledger, multi-use invoice replay defense, `refundStarPayment`, `editUserStarSubscription`, and 24h outage reconciliation. | [`stars_payments_idempotency_and_refund_architecture.md`](references/stars_payments_idempotency_and_refund_architecture.md) |
 | **33. Mini Apps Ed25519 Auth & Storage** | Official third-party zero-`bot_token` Ed25519 `signature` verification (`<bot_id>:WebAppData\n`, official prod/test pubkeys, unpadded base64url trap in Go & Rust), `DeviceStorage`, `SecureStorage`, `CloudStorage`, and banning `initDataUnsafe`. | [`mini_apps_ed25519_third_party_auth_and_storage.md`](references/mini_apps_ed25519_third_party_auth_and_storage.md) |
 | **34. Multi-Tenant Bot Factory Blueprint** | End-to-end first-shot multi-tenant Telegram Bot Factory manual for **Rust `1.101`, Go `1.26–1.27`, Python `3.13/3.14`, and TypeScript/Node `22/24`**: 4-level sovereign isolation, Linux/Nginx/Cloudflare scoped WAF + 0-RTT webhook delete fast-path, lease-pinned bounded SQLite working sets + inode-verified migrations, `XChaCha20-Poly1305` AEAD vault + keyed HMAC routing, MTProto receiver drop, rotating lock-free logger, live port probing, heavy work offloading, and dual stress verification. | [`bot_factory_architecture_blueprint.md`](references/bot_factory_architecture_blueprint.md) |
+| **35. Interactive Rich UI, `h1`–`h6`, Tables & Buttons** | Verbatim Bot API 10.5 / Layer 233 / `tdesktop/iv/iv.style` guide: `h1`–`h6` exact font scale (`19px..14px` chat / `30px..15px` IV), all 3 in-message button patterns (`<tg-button-row>` `pageBlockButtonRow#6d640318`, inline `<p><tg-button>` `textButton#afc79cd6`, framed table-cell `<table bordered><tr><th><tg-button>`), all 9 official `<tg-button>` types, `<table bordered striped compact>`, `<details>`, `<blockquote><cite>`, `<footer>`, `is_rtl`, and live `editMessageText(rich_message)`. | [`rich_interactive_ui_and_buttons_cookbook.md`](references/rich_interactive_ui_and_buttons_cookbook.md) |
 
-### Built-In Offline CLI Auditor (`scripts/tg_audit.py` — 62 Rules)
+### Built-In Offline CLI Auditor (`scripts/tg_audit.py` — 68 Rules)
 ```bash
 python3 scripts/tg_audit.py /path/to/bot-repo --strict
 ```

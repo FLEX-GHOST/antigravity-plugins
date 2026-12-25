@@ -1,0 +1,164 @@
+#!/usr/bin/env node
+import readline from "node:readline";
+import { loadManifest, getShardStats } from "./lib/vault.mjs";
+import {
+  TOOL_DEFINITIONS, executeTool, listResources, listResourceTemplates,
+  readResource, completeReference, PROMPTS, getPrompt
+} from "./lib/tools.mjs";
+
+const SERVER_INFO = { name: "telegram-bot-api", version: "14.0.0" };
+const SUPPORTED_PROTOCOLS = new Set(["2025-11-25", "2025-06-18", "2025-03-26", "2024-11-05"]);
+
+const writeMessage = (obj) => process.stdout.write(`${JSON.stringify(obj)}\n`);
+const sendResult = (id, result) => writeMessage({ jsonrpc: "2.0", id, result });
+const sendError = (id, code, message, data) => {
+  const err = { code, message };
+  if (data !== undefined) err.data = data;
+  writeMessage({ jsonrpc: "2.0", id, error: err });
+};
+
+function handleRequest(msg) {
+  const { id, method, params = {} } = msg;
+  if (method === "notifications/initialized" || method === "notifications/cancelled") return;
+  try {
+    if (method === "initialize") {
+      const protocolVersion = SUPPORTED_PROTOCOLS.has(params.protocolVersion) ? params.protocolVersion : "2025-11-25";
+      return sendResult(id, {
+        protocolVersion,
+        capabilities: {
+          tools: { listChanged: false },
+          resources: { subscribe: false, listChanged: false },
+          prompts: { listChanged: false },
+          completions: {}
+        },
+        serverInfo: SERVER_INFO,
+        instructions:
+          "Telegram Bot API 10.5 (Nov 2026) & MTProto Layer 233 offline 6-shard MCP server (v14.0.0, MCP 2025-11-25, 15 read-only tools with rich editorial Markdown default + optional JSON structuredContent, 40 resources + 6 URI templates, 8 prompts, completion/complete, 4-Plane Hybrid RRF search across 194 verbatim official Bot API methods, 426 verbatim official types, full Telegram Mini Apps JS SDK, Bot API 7.0–10.5 changelogs, 39 canonical architecture & official bibles, tdesktop iv.style h1–h6/table/button typography metrics, MTProto Layer 233 hex constructors, cross-language Multi-Tenant Bot Factory recipes, 8-mode deterministic payload validator/calculator including real RFC 1950 zlib-9 widget compression & Rich HTML/AST validation, and 68-rule offline auditor)."
+      });
+    }
+    if (method === "ping") return sendResult(id, {});
+    if (method === "tools/list") return sendResult(id, { tools: TOOL_DEFINITIONS });
+    if (method === "tools/call") return sendResult(id, executeTool(params.name, params.arguments || {}));
+    if (method === "resources/list") return sendResult(id, { resources: listResources() });
+    if (method === "resources/templates/list") return sendResult(id, { resourceTemplates: listResourceTemplates() });
+    if (method === "resources/read") {
+      const res = readResource(params.uri);
+      return res ? sendResult(id, { contents: [res] }) : sendError(id, -32602, `Resource not found: ${params.uri}`);
+    }
+    if (method === "completion/complete") return sendResult(id, completeReference(params.ref, params.argument));
+    if (method === "prompts/list") return sendResult(id, { prompts: PROMPTS });
+    if (method === "prompts/get") {
+      const p = getPrompt(params.name, params.arguments || {});
+      return p ? sendResult(id, p) : sendError(id, -32602, `Prompt not found: ${params.name}`);
+    }
+    if (id !== undefined) return sendError(id, -32601, `Method not found: ${method}`);
+  } catch (err) {
+    process.stderr.write(`[telegram-bot-api-mcp] handler error: ${err?.stack || err}\n`);
+    if (id !== undefined) return sendError(id, -32603, err?.message || "Internal server error");
+  }
+}
+
+function runSelfTest() {
+  const { data: manifest, loadMs: bootMs } = loadManifest();
+  if (getShardStats().loadedShards.join(",") !== "manifest") {
+    console.error("FAIL cold boot loaded extra shards:", getShardStats());
+    process.exit(1);
+  }
+  const globRes = executeTool("glob_telegram_source", { pattern: "docs/*.md" });
+  if (getShardStats().loadedShards.length !== 1) {
+    console.error("FAIL glob_telegram_source loaded heavy shard:", getShardStats());
+    process.exit(1);
+  }
+
+  const checks = [
+    ["resolve_telegram_topic", { topic: "rich message buttons pageBlockButtonRow rtl table" }],
+    ["resolve_telegram_topic", { topic: "multi tenant bot factory sqlite aead webhook" }],
+    ["resolve_telegram_topic", { topic: "flodwait 429 panel coalesc" }],
+    ["query_telegram_docs", { topicId: "/telegram/rich-interactive-ui", query: "tg-button-row pageBlockButtonRow editMessageText style link" }],
+    ["query_telegram_docs", { topicId: "/telegram/bot-factory-blueprint", query: "XChaCha20-Poly1305 keepAliveMaxTimeout aiosqlite" }],
+    ["inspect_telegram_method", { name: "sendRichMessage" }],
+    ["inspect_telegram_method", { name: "editMessageText" }],
+    ["inspect_telegram_method", { name: "setMySettings" }],
+    ["inspect_telegram_method", { name: "sendWidget" }],
+    ["inspect_telegram_type", { name: "RichMessageButton" }],
+    ["inspect_telegram_type", { name: "RichTextButton" }],
+    ["inspect_telegram_type", { name: "InputRichBlockButtons" }],
+    ["inspect_telegram_type", { name: "InputRichBlockTable" }],
+    ["inspect_telegram_type", { name: "BotFullInfo" }],
+    ["inspect_telegram_webapp", { query: "BottomButton" }],
+    ["inspect_telegram_webapp", { query: "DeviceStorage" }],
+    ["inspect_telegram_webapp", { query: "SafeAreaInset" }],
+    ["find_telegram_symbol", { symbol: "pageBlockButtonRow", kind: "mtproto" }],
+    ["find_telegram_symbol", { symbol: "pageBlockHeading1", kind: "mtproto" }],
+    ["find_telegram_symbol", { symbol: "BOT_METHOD_INVALID", kind: "error" }],
+    ["diff_telegram_versions", { version: "10.5" }],
+    ["diff_telegram_versions", { version: "9.4" }],
+    ["get_telegram_recipe", { name: "interactive-dashboard", category: "rich-ui" }],
+    ["get_telegram_recipe", { name: "table-cell-button-card", category: "rich-ui" }],
+    ["get_telegram_recipe", { name: "inline-text-buttons", category: "rich-ui" }],
+    ["get_telegram_recipe", { name: "rust-bot-factory", category: "bot-factory" }],
+    ["get_telegram_recipe", { name: "node-undici-async-scope", category: "bot-factory" }],
+    ["lookup_telegram_spec", { kind: "heading-scale" }],
+    ["lookup_telegram_spec", { kind: "button-type" }],
+    ["lookup_telegram_spec", { kind: "mtproto-map", query: "Heading" }],
+    ["lookup_telegram_spec", { kind: "limit", query: "Rich" }],
+    ["validate_telegram_payload", { mode: "rich-html", html: '<h2>Overview</h2><table bordered compact><tr><th colspan="2" align="center">Header</th></tr></table><table bordered><tr><th align="center"><tg-button type="url" style="danger" url="https://t.me/example_bot">Open</tg-button></th></tr></table><tg-button-row align="center"><tg-button type="callback_data" style="success" data="act:start:1">Start</tg-button></tg-button-row>' }],
+    ["validate_telegram_payload", { mode: "rich-ast", ast: { is_rtl: false, blocks: [{ type: "heading", size: 2, text: "Section" }, { type: "buttons", align: "center", buttons: [{ text: "OK", style: "primary", callback_data: "ok:1" }] }] } }],
+    ["validate_telegram_payload", { mode: "widget-html", html: "<!doctype html><html><body><h1>Live Counter</h1><button onclick='TelegramWidget.sendData(\"inc\")'>+1</button></body></html>" }],
+    ["validate_telegram_payload", { mode: "callback-data", data: "act:start:1" }],
+    ["validate_telegram_payload", { mode: "utf16-offsets", text: "🚀 Hello world", needle: "Hello" }],
+    ["validate_telegram_payload", { mode: "chat-id", chatId: "-1002476704383", queryId: "-1234567890" }],
+    ["validate_telegram_payload", { mode: "stars-math", messages: 50000, paidRatePerSec: 1000, avgRttMs: 120 }],
+    ["validate_telegram_payload", { mode: "factory-budget", memAvailableMb: 4096, rlimitNofile: 65536 }],
+    ["grep_telegram_source", { pattern: "pageBlockButtonRow", path: "docs/" }],
+    ["read_telegram_source", { file_path: "docs/rich_interactive_ui_and_buttons_cookbook.md", offset: 1, limit: 25 }],
+    ["audit_telegram_code", { code: '<table border="1"><tg-button type="web_app" web_app_url="https://x.com" style="link">Bad</tg-button></table>', strict: true }],
+    ["get_telegram_evidence", {}]
+  ];
+
+  let passed = 0;
+  for (const [tool, arg] of checks) {
+    const res = executeTool(tool, arg);
+    if (res.isError || !(res.content?.[0]?.text || "").length) {
+      console.error(`FAIL ${tool}:`, res.content?.[0]?.text);
+      process.exit(1);
+    }
+    passed++;
+  }
+  console.log(JSON.stringify({
+    ok: true,
+    version: SERVER_INFO.version,
+    bootMs,
+    shardTelemetry: getShardStats(),
+    botApiVersion: manifest.meta.botApiVersion,
+    stats: manifest.meta.verifiedStats,
+    checksPassed: passed,
+    globChars: (globRes.content?.[0]?.text || "").length
+  }, null, 2));
+}
+
+function main() {
+  const argv = process.argv.slice(2);
+  if (argv[0] === "--self-test") return runSelfTest();
+  if (argv[0] === "--cli") {
+    const tool = argv[1];
+    const rawArgs = argv[2] ? JSON.parse(argv[2]) : {};
+    if (!tool || tool === "--list") {
+      console.log(JSON.stringify(TOOL_DEFINITIONS.map((t) => ({ name: t.name, title: t.title })), null, 2));
+      return;
+    }
+    const res = executeTool(tool, rawArgs);
+    console.log(res.content?.[0]?.text || "");
+    process.exit(res.isError ? 1 : 0);
+  }
+
+  loadManifest();
+  const rl = readline.createInterface({ input: process.stdin, crlfDelay: Infinity });
+  rl.on("line", (line) => {
+    const trimmed = line.trim();
+    if (!trimmed) return;
+    try { handleRequest(JSON.parse(trimmed)); } catch (err) { sendError(null, -32700, "Parse error", err?.message); }
+  });
+}
+
+main();

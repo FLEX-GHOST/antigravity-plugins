@@ -6,13 +6,13 @@
 
 <p align="center">
   <strong>حزمة إضافات متكاملة لمنصة Google Antigravity</strong><br>
-  10 إضافات إنتاجية رسمية &bull; 338 أداة MCP برمجية &bull; 59 مهارة معزولة وموثّقة &bull; 217 قاعدة فحص ثابت
+  10 إضافات إنتاجية رسمية &bull; 353 أداة MCP برمجية &bull; 64 مهارة معزولة وموثّقة &bull; 223 قاعدة فحص ثابت
 </p>
 
 <p align="center">
   <img src="https://img.shields.io/badge/Platform-Antigravity%202.0%2B-blue?style=flat-square" alt="Antigravity 2.0+" />
   <img src="https://img.shields.io/badge/Plugins-10%20Active-emerald?style=flat-square" alt="10 Plugins" />
-  <img src="https://img.shields.io/badge/Skills-59%20Verified-purple?style=flat-square" alt="59 Skills" />
+  <img src="https://img.shields.io/badge/Skills-64%20Verified-purple?style=flat-square" alt="64 Skills" />
   <img src="https://img.shields.io/badge/SVG%20%26%20UI-Built--in%20Linters-orange?style=flat-square" alt="Built-in Linters" />
   <img src="https://img.shields.io/badge/OS-Windows%20%7C%20Linux%20%7C%20macOS-lightgrey?style=flat-square" alt="Cross Platform" />
 </p>
@@ -56,7 +56,7 @@ https://github.com/FLEX-GHOST/antigravity-plugins.git
 نفّذ الآتي بدقة:
 1. استنسخ المستودع إلى مجلد مؤقت أو محلي (`~/antigravity-plugins`) أو حدّثه إن كان موجوداً.
 2. انسخ مجلد البلوقن المطلوب فقط من `plugins/<name>` كمرآة نظيفة إلى `~/.gemini/config/plugins/<name>` دون المساس ببقية الإضافات المثبّتة ودون نسخ أي ملف إلى `~/.gemini/config/skills/`.
-3. إذا كان البلوقن المطلوب يعتمد على MCP (`apple-design`, `context7`, `exa`, `rea`, `snyk`, `serena`)، فـ `apple-design` يعمل محلياً بالكامل بدون أي حزم npm أو مفاتيح (فقط `mcp_config.json` يشير إلى `mcp/server.mjs`)، أما الباقي فثبّت حزمة التشغيل الخاصة به وولّد له `mcp_config.json` بمسارات جهازي الفعلية؛ أما البلوقنات المستقلة (`frontend-taste`, `rust`, `golang`, `telegram-bot-api`) فلا تحتاج أي حزم npm أو مفاتيح API.
+3. إذا كان البلوقن المطلوب يعتمد على MCP (`apple-design`, `telegram-bot-api`, `context7`, `exa`, `rea`, `snyk`, `serena`)، فـ `apple-design` و`telegram-bot-api` يعملان محلياً بالكامل بدون أي حزم npm أو مفاتيح (فقط `mcp_config.json` يشير إلى `mcp/server.mjs`)، أما الباقي فثبّت حزمة التشغيل الخاصة به وولّد له `mcp_config.json` بمسارات جهازي الفعلية؛ أما البلوقنات المستقلة (`frontend-taste`, `rust`, `golang`) فلا تحتاج أي حزم npm أو مفاتيح API.
 4. تحقّق عملياً من وجود `plugin.json` و`rules/AGENTS.md` ومجلد `skills/` داخل `~/.gemini/config/plugins/<name>` ثم اطلب مني إعادة تحميل Antigravity عبر `Ctrl + R`.
 ```
 
@@ -90,7 +90,7 @@ https://github.com/FLEX-GHOST/antigravity-plugins.git
 | **Snyk Security** | `v2.1.0` *(CLI `1.1309.1`)* | Node.js / Snyk CLI | 1 | 14 | Token | فحص الثغرات (SAST/SCA/SBOM/AIBOM/IaC/Containers/Secrets) |
 | **Serena** | `v2.1.0` | UVX / LSP Server | 1 | 30 | بيئة محلية | التنقل الدلالي في الكود وإعادة الهيكلة (GPL-3.0-or-later) |
 | **Context7** | `v4.9.7` | Node.js / Context7 | 1 | 2 | API Key / حر | جلب التوثيقات البرمجية المحدثة مع دعم معامل `version` |
-| **Telegram Bot API** | `v13.0.0` | Directive + 34 Specs + CLI Auditor | 1 | — | بدون مفاتيح | المرجع الشامل لبوتات تيليجرام ومصانع البوتات متعددة المستأجرين (7.x–10.5، Rust/Go/Python/TS): 34 دليلاً (شامل مخطط بناء مصنع البوتات من أول ضربة) + توجيه دائم + مدقق `tg_audit.py` (62 قاعدة) + استجابة `429` صفرية القيود الوهمية + دمج لوحات `0ms` و`PANEL_LAST_HASH` وفك قفل `#636` + حذف `0-RTT` عبر Webhook + خزينة `XChaCha20-Poly1305` و`HMAC` + SQLite لكل مستأجر + سباق `force_sub` + Cloudflare WAF/Nginx + Local Bot API + Stars الذرية + Mini App Ed25519 |
+| **Telegram Bot API** | `v14.0.0` | Offline MCP `2025-11-25` (`295.6 KB` 6-Shard Brotli-11 Vault + 4-Plane Hybrid RRF) + Auditor | 6 | 15 | محلي بلا مفاتيح | منظومة Telegram Bot API `10.5` وMTProto Layer `233` ومصانع البوتات المحلية الشاملة (`2 ms` إقلاع، `15` أداة MCP، `40` مورداً و`6` قوالب URI و`8` أوامر): **`194`** دالة رسمية و**`426`** نوعاً رسمياً و**`34`** جدول Mini Apps JS SDK و**`29`** إصدار Changelog (`7.0`–`10.5`) من `core.telegram.org` + **`39`** مرجعاً + **`23`** وصفة إنتاجية + مقاسات خطوط `h1`–`h6` والجداول والأزرار من `tdesktop/iv/iv.style` + معرّفات Layer 233 السداسية (`pageBlockHeading1..6`، `pageBlockButtonRow`، `textButton`، `richButtonStyle`) + مدقق `validate_telegram_payload` بـ **`8`** أوضاع (يشمل ضغط zlib-9 الحقيقي للودجات والتحقق من Rich HTML/AST) + مدقق **`tg_audit.py` (`68` قاعدة)** |
 | **Rust Production Suite** | `v5.5.0` | Native Directive + CLI Auditors | 9 | — | بدون مفاتيح | هندسة Rust الإنتاجية (Edition 2024 / **1.85–1.101.0**، ديسمبر 2026): 33 دليلاً (شامل معمارية خوادم Multi-Tenant Hyperscale) + مدقق `rust_audit.py` (70 قاعدة) + مولّد `multi-tenant-daemon` + `SyncView`/`#[optimize]`/`trim-paths` + Tokio `1.55.0` + Axum `0.8.9` + Reqwest `0.13.5` + Rustls `0.23.49` PQ + Landlock ABI `1–12` + SQLite `3.55.0` + `jemalloc 5.4`/`jemalloc_pprof 0.10` + OTel `0.33.1`↔`0.34.0` |
 | **Go Production Suite** | `v4.0.0` | Native Directive + CLI Auditors | 8 | — | بدون مفاتيح | هندسة Go الإنتاجية (Go 1.24–1.27+): 32 دليلاً + مدقق `go_audit.py` (55 قاعدة) + `go-landlock`/`systemd`/PQ TLS + Kafka (`franz-go`)/JetStream/Expand-Contract DDL + حارس Profiling التلقائي و`pprof` Go 1.27 + Modular Monolith + `synctest`/`testcontainers` |
 
@@ -133,13 +133,11 @@ https://github.com/FLEX-GHOST/antigravity-plugins.git
 ### 6. Context7 (`v4.9.7`)
 أداة استدعاء التوثيقات الرسمية المحدثة للمكتبات والأطر البرمجية (**أداتان MCP**: `resolve-library-id` و`query-docs` مع دعم معامل `version` الصريح بدلاً من إلحاقه بالمعرّف) لمنع الاعتماد على توثيقات قديمة أو واجهات ملغاة.
 
-### 7. Telegram Bot API (`v13.0.0`)
-المرجع الهندسي الشامل لتطوير بوتات تيليجرام (**Bot API 7.x – 10.5**، نوفمبر 2026 و**MTProto Layer 233**) وبناء **مصانع البوتات متعددة المستأجرين بأي لغة (Rust / Go / Python / TypeScript)** بمقياس Hyperscale مع توجيه دائم (`rules/AGENTS.md`) ومدقق ثابت متعدد اللغات **`tg_audit.py` (62 قاعدة لـ Rust وGo وPython وTS وNginx)**. يضم مهارة معزولة بنمط Progressive Disclosure مدعومة بـ **34 دليلاً مرجعياً موثقاً بـ Exa** تغطي:
-* **مخطط مصنع البوتات المتكامل (`bot_factory_architecture_blueprint.md`):** بناء مصنع بوتات متعدد المستأجرين بعزل سيادي سداسي الأبعاد في Rust (`1.101`) أو Go (`1.26–1.27`) أو Python (`3.13/3.14`) أو Node (`22/24`)، تمييز 100 ألف مستأجر مسجّل على القرص عن مجموعة العمل المقيدة بالذاكرة و`RLIMIT_NOFILE` مع تأجير/تثبيت المقابض، خزينة التوكنات `XChaCha20-Poly1305` وتوجيه `HMAC-SHA-256` المفصول نطاقياً، حذف `0-RTT` المتزامن في رد Webhook، فحص وتهجير منافذ MiniApp عند `AddrInUse`، إزاحة المهام الثقيلة بـ `Semaphore` مع تمرير نطاق المستأجر، إسقاط قناة `updates` في MTProto بوضع Webhook، ومسجّل ملفات غير حاجز بتدوير `15 MiB`.
-* **استجابة `429` صفرية القيود الوهمية ودمج لوحات `0ms`:** إلغاء حدود الدردشة المحلية الوهمية وإرسال الأوامر والردود بـ `0ms` مع احترام `parameters.retry_after` الحقيقي لكل مجموعة على حدة فقط (وحصر GCRA بالبث الجماعي)، محرك دمج تعديلات لوحات الـ Callback بـ `0ms` مع `PANEL_LAST_HASH` (صفر HTTP للوحات المتطابقة) والتنفيذ المتوازي لـ `answerCallbackQuery` لفك قفل تيليجرام (`tdlib/telegram-bot-api#636`)، وضبط `keep-alive <= 50–55s` عبر اللغات الأربع (بما في ذلك `keepAliveMaxTimeout` في `undici` و`MaxIdleConnsPerHost` في Go) لتفادي سباق إغلاق `nginx` في `api.telegram.org`.
-* **هندسة الذاكرة فائقة الانخفاض (All-Active) وحماية سباق الاشتراك الإجباري:** عمود فقري رشيق بـ `CompactMap` و`OnceLock`، تهيئة SQLite منخفضة الذاكرة (`sqlite3_config(LOOKASIDE, 0, 0)`، `cache_size=-64`، `soft_heap_limit`، وتخطي الترحيل عبر `(dev, ino)` + `PRAGMA user_version`)، حماية سباق `getChatMember` أمام `chat_member` عبر الطابع الزمني `probe_started_at` مع كاش سالب `60s` للقنوات غير المتاحة، وتوضيح حظر `messages.setChatAvailableReactions` (`400 BOT_METHOD_INVALID`) مقابل صلاحيات التفاعل في Bot API 10.0.
-* **تحصين الحافة (Cloudflare/Nginx) وسيرفر Bot API المحلي والعزل السيادي:** قاعدة Cloudflare WAF المقيّدة بمسار `/webhook/` لنطاقات `149.154.160.0/20` و`91.108.4.0/22` و`AS62041`/`AS44907`، فخ `proxy_intercept_errors off` في Nginx على `/webhook/`، استثناء `pre_checkout_query` و`chat_member` و`my_chat_member` من بوابة العمر، تشغيل وتقسيم **`tdlib/telegram-bot-api`** (`--local` حتى `2 GB`/`file://`، `--filter`)، وبصمة `edit_fingerprint` والطرد الآمن (`until_date = now + 35s`).
-* **المدفوعات الذرية (Stars `XTR`) ومصادقة Mini App بلا توكن والواجهات الحديثة:** مهلة الـ 10 ثوانٍ الصارمة لـ `pre_checkout_query` مع دفتر `UNIQUE(telegram_payment_charge_id)` و`refundStarPayment`، مصادقة الطرف الثالث عبر **Ed25519 `signature`** وحماية نفس الأصل (يوليو 2026)، `setMySettings`/`BotFullInfo`/`deleteEphemeralMessage`/`t.me/botinvite`، `sendRichMessage`، وودجات Layer 233.
+### 7. Telegram Bot API `10.5` & Multi-Tenant Intelligence (`v14.0.0`)
+منظومة **Telegram Bot API** المحلية الشاملة بمعمارية **MCP `2025-11-25`** (مماثلة لمنظومة `apple-design`) بـ **6 شظايا كسولة (`295.6 KB` Brotli-11)** ومحرك بحث هجين رباعي الطبقات **4-Plane Hybrid RRF (`BM25F + Proximity + Trigram/Damerau + Exact k=60`)** يعمل **بدون إنترنت أو مفاتيح API أو أي تبعيات npm** وبزمن إقلاع **`2 ms`** فقط، ومخرجات **Markdown تحريرية غنية** (مع خيار `format: "json"` / `structuredContent`)، إلى جانب **6 مهارات معزولة** وتوجيه دائم (`rules/AGENTS.md`) ومدقق ثابت متعدد اللغات **`tg_audit.py` (`68` قاعدة)**:
+* **15 أداة MCP `2025-11-25` (`40` Resource + `6` قوالب URI + `8` Prompts + `completion/complete`):** `resolve_telegram_topic` و`query_telegram_docs` (`39` مرجعاً و`399` مقطعاً)، `inspect_telegram_method` (**`194`** دالة Bot API `10.5` حرفياً)، `inspect_telegram_type` (**`426`** نوعاً رسمياً حرفياً)، `inspect_telegram_webapp` (**`34`** جدول Mini Apps JS SDK رسمي)، `find_telegram_symbol`، `diff_telegram_versions` (**`29`** إصداراً من `7.0` إلى `10.5`)، `get_telegram_recipe` (**`23`** وصفة إنتاجية عامة)، `lookup_telegram_spec` (جداول `heading-scale` بمقاسات `tdesktop/iv/iv.style` لـ `h1`–`h6` والجداول والأزرار، و`24` بلوكاً و`27` كيان `RichText` وجميع أنواع `<tg-button>` الـ `9` ومعرّفات MTProto Layer `233` السداسية)، `validate_telegram_payload` (**`8` أوضاع حتمية**: `rich-html` و`rich-ast` و`widget-html` بضغط RFC 1950 zlib-9 حقيقي و`callback-data` و`utf16-offsets` و`chat-id` و`stars-math` و`factory-budget`)، `glob/grep/read_telegram_source` (`< 1 ms` بلا تحميل الشظايا)، `audit_telegram_code`، و`get_telegram_evidence`.
+* **Rich UI و`h1`–`h6` والجداول والأزرار النصية (`telegram-rich-ui-and-buttons`):** مقاسات `h1`–`h6` (`19px..14px` داخل الرسالة / `30px..15px` في المقالة)، أنماط الأزرار الثلاثة الرسمية (`<tg-button-row>` `pageBlockButtonRow#6d640318`، الأزرار النصية `<p><tg-button>` `textButton#afc79cd6`، وبطاقة الزر المؤطّرة داخل خلية الجدول `<table bordered><tr><th><tg-button>`), `<table bordered striped compact>`، `<details>`، `<blockquote><cite>`، `<footer>`، والتحديث الحي في نفس الرسالة عبر `editMessageText(rich_message=...)`.
+* **مصانع البوتات متعددة المستأجرين والـ FloodWait وStars وMini Apps:** مخطط مصنع البوتات الكامل لـ Rust/Go/Python/Node بعزل سيادي سداسي الأبعاد، حذف `0-RTT` عبر Webhook، خزينة `XChaCha20-Poly1305` وتوجيه `HMAC-SHA-256`، SQLite منخفض الذاكرة + مسار `(dev, ino)`، استجابة `429` صفرية القيود الوهمية + دمج لوحات `0ms` و`#636`، ودجات Layer 233 (`4KB` zlib-9)، مدفوعات Stars الذرية، ومصادقة Mini App بـ Ed25519.
 
 ### 8. Rust Production Suite (`v5.5.0` — Edition 2024 / Rust 1.85–1.101.0)
 حزمة هندسة الأنظمة الإنتاجية بلغة **Rust** على مستوى شركات الإنتاج العملاقة (موثّقة عبر Exa حتى **ديسمبر 2026**)، مبنية على توجيه دائم (`rules/AGENTS.md`) و**9 مهارات معزولة** مدعومة بـ **33 دليلاً مرجعياً موثقاً بـ Exa** وأداتين محليتين (`rust_audit.py` بـ **70 قاعدة فحص ثابت** + `rust_config_gen.py` مع قالب `multi-tenant-daemon`):
@@ -299,12 +297,14 @@ chmod +x update.sh && ./update.sh
 │   │   └── skills/              # go-production-core (مع go_audit.py و go_config_gen.py) + 7 مهارات
 │   ├── serena/                  # ملحق التنقل الدلالي للأكواد (LSP)
 │   ├── snyk/                    # ملحق الفحص والحماية الأمنية
-│   └── telegram-bot-api/        # ملحق المرجع الشامل لـ Telegram Bot API (v13.0.0: 34 دليلاً + AGENTS.md + tg_audit.py / 62 قاعدة)
+│   └── telegram-bot-api/        # ملحق Telegram Bot API 10.5 & Multi-Tenant Intelligence (v14.0.0: 15 أداة MCP 2025-11-25 6-Shard Hybrid-RRF + 194 دالة & 426 نوعاً & 34 جدول WebApps & 29 Changelog + 39 مرجعاً + 6 مهارات + 8 أوضاع validate + tg_audit.py / 68 قاعدة)
 │       ├── assets/logo.svg
+│       ├── mcp/                 # خادم MCP صفري التبعيات (server.mjs + lib/* + vault/*.br)
+│       ├── mcp_config.json
 │       ├── plugin.json
 │       ├── README.md
 │       ├── rules/AGENTS.md
-│       └── skills/telegram-bot-api/
+│       └── skills/              # 6 مهارات معزولة (Master+35 Refs+tg_audit.py, MCP, Rich UI/h1-h6/Buttons, Bot Factory, FloodWait/Webhooks, Widgets/Stars/MiniApps)
 ├── install.bat                  # مشغل التثبيت السريع لنظام Windows
 ├── install.ps1                  # سكربت التثبيت البرمجي لـ PowerShell
 ├── install.sh                   # سكربت التثبيت الموحد لـ Linux و macOS

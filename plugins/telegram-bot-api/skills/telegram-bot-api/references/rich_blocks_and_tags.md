@@ -69,30 +69,27 @@ Telegram renders `<details>` as an interactive collapsible section:
 
 ### 2.3 Tabular Data (`<table>`)
 ```html
-<table border="1" class="striped compact">
-  <caption><b>Monthly Server Metrics</b></caption>
+<table bordered striped compact>
+  <caption>Monthly Server Metrics</caption>
   <tr>
-    <th>Node</th>
-    <th>CPU</th>
-    <th>RAM</th>
+    <th colspan="2" align="center" valign="middle">Cluster Overview</th>
+    <th align="right">RAM</th>
   </tr>
   <tr>
-    <td>node-01</td>
-    <td>14%</td>
-    <td>2.1 GB</td>
+    <td align="left">node-01</td>
+    <td align="center">14%</td>
+    <td align="right">2.1 GB</td>
   </tr>
   <tr>
-    <td>node-02</td>
-    <td>42%</td>
-    <td>5.8 GB</td>
+    <td valign="top">node-02</td>
+    <td valign="middle">42%</td>
+    <td valign="bottom">5.8 GB</td>
   </tr>
 </table>
 ```
-- **Underlying AST Representation**: `InputRichBlockTable`
-  - `is_bordered`: `true` (if `border="1"`)
-  - `is_striped`: `true` (if `class="striped"`)
-  - `is_compact`: `true` (if `class="compact"`) — renders tighter padding for dense tables.
-  - `caption`: Optional RichText title.
+- **Official Verbatim HTML Attributes (`core.telegram.org/bots/api`):** Use boolean attributes **`bordered`**, **`striped`**, and **`compact`** directly on `<table>` (NEVER `border="1"` or `class="striped compact"`!).
+- **Cell Attributes (`<td>` / `<th>`):** `colspan`, `rowspan`, `align="left|center|right"`, `valign="top|middle|bottom"`.
+- **Underlying AST Representation:** `InputRichBlockTable` (`is_bordered`, `is_striped`, `is_compact`, `caption`, `cells: Array<Array<RichBlockTableCell>>`).
 
 ### 2.4 Pull Quotes (`<aside>`, `<cite>`)
 Used for highlighted editorial quotes or testimonials:
@@ -150,9 +147,10 @@ Used for highlighted editorial quotes or testimonials:
 - **Capacity Limit**: A rich message slideshow or collage supports **up to 50 media attachments in total** (photos, videos, animations), vastly exceeding the legacy 10-item limit of standard albums (`sendMediaGroup`).
 - For complete architecture, schema, limits, `<figcaption>` + `<cite>`, and multi-language code snippets, see [`carousel_and_slideshow.md`](carousel_and_slideshow.md) and [`send_rich_message.md`](send_rich_message.md).
 
-### 2.8 Embedded Buttons (`<tg-button-row>`, `<tg-button>`)
-Telegram Bot API allows buttons to be embedded **inside** the message body flow rather than strictly at the bottom:
+### 2.8 Embedded Buttons (`<tg-button-row>`, `<tg-button>`, and Inline `<p><tg-button>`)
+Telegram Bot API 10.5 supports **both** standalone button rows (`<tg-button-row>` → `pageBlockButtonRow` / `InputRichBlockButtons`) **and** inline text buttons flowing inside paragraphs (`<p>...<tg-button>...</tg-button>...</p>` → `RichTextButton` / `textButton`):
 ```html
+<!-- Standalone button row (1-8 buttons) -->
 <tg-button-row align="center">
   <tg-button type="url" style="primary" url="https://t.me/examplebot?start=ref">
     Join Premium
@@ -161,22 +159,35 @@ Telegram Bot API allows buttons to be embedded **inside** the message body flow 
     Delete
   </tg-button>
 </tg-button-row>
+
+<!-- Inline text buttons inside a paragraph -->
+<p>
+  Quick actions:
+  <tg-button type="callback_data" style="link" data="refresh_now">Refresh</tg-button>
+  <tg-button type="copy_text" text="CODE-2026">Copy Code</tg-button>
+</p>
 ```
 
-#### Button Styles (`style="..."`):
-- `primary`: Dominant accent color fill.
-- `success`: Positive green accent fill.
-- `danger`: Red destructive action fill.
-- `link`: Borderless text link button (allowed only for `callback_data` buttons).
+#### Button Styles (`style="..."` — omit for default neutral button):
+- `primary`: Dominant accent color fill (`bg_primary`).
+- `success`: Positive green accent fill (`bg_success`).
+- `danger`: Red destructive action fill (`bg_danger`).
+- `link`: Borderless text link button (**allowed ONLY for `callback_data` buttons!**).
 
-#### Button Types (`type="..."`):
-| Type | Attribute Required | Description |
+#### Official Button Types (`type="..."`, Verbatim `core.telegram.org/bots/api`):
+| Type | Official Attributes | Description |
 | :--- | :--- | :--- |
-| `url` | `url="https://..."` | Opens external URL or Telegram deep link (`tg://user?id=...`). |
-| `callback_data` | `data="..."` | Emits callback query to bot (1-64 bytes). |
-| `web_app` | `web_app_url="https://..."` | Launches Telegram Mini App. |
-| `login_url` | `login_url="https://..."` | Telegram OAuth Login widget. |
-| `switch_inline` | `query="..."` | Switches to chat selector with inline query. |
+| `url` | `url="https://..."` or `url="tg://user?id=..."` | Opens external URL or user mention deep link. |
+| `callback_data` | `data="..."` (`1–64` UTF-8 bytes) | Emits callback query to bot (only type allowing `style="link"`). |
+| `web_app` | **`url="https://..."`** | Launches Telegram Mini App (private chats only). |
+| `login_url` | **`url="https://..."`**, `forward-text`, `bot-username`, `request-write-access` | Telegram OAuth Login URL (requires domain via `@BotFather`). |
+| `switch_inline_query` | `query="..."` | Opens chat selector with inline query. |
+| `switch_inline_query_current_chat` | `query="..."` | Inserts inline query into current chat input. |
+| `switch_inline_query_chosen_chat` | `query="..."`, `allow-user-chats`, `allow-bot-chats`, `allow-group-chats`, `allow-channel-chats` | Opens filtered chat selector with inline query. |
+| `copy_text` | `text="..."` | Copies text directly to user's clipboard. |
+| `disabled` | *(none)* | Inert non-clickable button (`DisabledButton`). |
+
+For full RTL Arabic interactive dashboards, MTProto wire mappings (`pageBlockButtonRow`, `richButtonStyle`, `textButton`), and live in-place updates via `editMessageText(rich_message=...)`, see [`rich_interactive_ui_and_buttons_cookbook.md`](rich_interactive_ui_and_buttons_cookbook.md).
 
 ### 2.9 Client-Side Localized Dates (`<tg-time>`)
 ```html
@@ -324,7 +335,7 @@ Use button styles in `<tg-button>` to represent interactive states:
 | **Destructive / Back** | `style="danger"` | **Red / Terracotta** | Navigation return (`« Back »`) or reset actions. |
 | **Default / Selectable**| `style="primary"` | **Blue / Accent** | Standard selectable choices (`H1`, `H2`, etc.). |
 | **Ghost / Hyperlink** | `style="link"` | **Borderless Text** | Subtle secondary options (allowed for callback buttons). |
-| **Disabled / Locked** | `disabled="true"` | **Dimmed / Inactive** | Unavailable actions (`DisabledButton`). |
+| **Disabled / Locked** | `type="disabled"` | **Dimmed / Inactive** | Unavailable actions (`DisabledButton`, no `disabled="true"` attr!). |
 
 ### 4.4 Complete Production Control Panel Example:
 ```html

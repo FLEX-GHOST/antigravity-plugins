@@ -161,6 +161,16 @@ $AppleDesignConfig = @{
 }
 Write-Utf8NoBom -Path (Join-Path $PluginsDest "apple-design\mcp_config.json") -Content ($AppleDesignConfig | ConvertTo-Json -Depth 6)
 
+$TelegramBotApiConfig = @{
+  mcpServers = @{
+    "telegram-bot-api" = @{
+      command = $NodeCmd
+      args    = @((Join-Path $PluginsDest "telegram-bot-api\mcp\server.mjs"))
+    }
+  }
+}
+Write-Utf8NoBom -Path (Join-Path $PluginsDest "telegram-bot-api\mcp_config.json") -Content ($TelegramBotApiConfig | ConvertTo-Json -Depth 6)
+
 $CtxEnv = @{}
 if ($Keys.CONTEXT7_API_KEY -and $Keys.CONTEXT7_API_KEY -ne "YOUR_CONTEXT7_API_KEY") {
   $CtxEnv["CONTEXT7_API_KEY"] = $Keys.CONTEXT7_API_KEY

@@ -11,6 +11,8 @@ Telegram Bot API introduces a dedicated rich messaging pipeline designed for ric
 | Method | Purpose | Response Type | Lifetime |
 | :--- | :--- | :--- | :--- |
 | `sendRichMessage` | Sends a finalized, persistent rich message containing multi-block content, embedded slideshows, tables, interactive buttons, or collages. | `Message` | Persistent |
+| `editMessageText` (`rich_message=...`) | Updates an existing rich message (text, blocks, tables, `<tg-button-row>` buttons) **in-place inside the same message** (omit `text`). | `Message` or `Boolean` (`inline_message_id`) | Persistent |
+| `editEphemeralMessageText` (`rich_message=...`) | Updates an ephemeral rich message in-place (`deleteEphemeralMessage` removes it). | `Boolean` (`true`) | Ephemeral |
 | `sendRichMessageDraft` | Streams an ephemeral, partial rich message draft to a user while content is being generated (e.g. LLM token streaming). | `Boolean` (`true`) | Ephemeral (auto-expires in ~30s or when replaced/stopped) |
 
 ---

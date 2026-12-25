@@ -1,0 +1,10 @@
+{
+  "mcpServers": {
+    "telegram-bot-api": {
+      "command": "node",
+      "args": [
+        "mcp/server.mjs"
+      ]
+    }
+  }
+}

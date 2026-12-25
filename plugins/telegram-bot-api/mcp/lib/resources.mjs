@@ -1,0 +1,174 @@
+import {
+  loadManifest, loadDocsShard, loadApiSchemaShard, loadRecipesShard, loadSpecsShard, getVirtualFile, getShardStats
+} from "./vault.mjs";
+import { formatMethodInspection, formatTypeInspection } from "./formatters.mjs";
+
+export const PROMPTS = [
+  {
+    name: "build-rich-message-ui",
+    description: "Build an interactive single-message Telegram Rich UI (RTL/LTR table, blockquote, <details>, footer, <tg-button-row> + inline <p><tg-button>, custom emojis, live editMessageText).",
+    arguments: [{ name: "language", description: "rust | go | python | typescript | html | json", required: false }]
+  },
+  {
+    name: "build-bot-factory",
+    description: "Design and implement a hyperscale multi-tenant Telegram Bot Factory with 6-dimension sovereign isolation, 0-RTT webhooks, AEAD vault, and bounded SQLite working sets.",
+    arguments: [{ name: "language", description: "rust | go | python | typescript", required: true }]
+  },
+  {
+    name: "inspect-bot-api-schema",
+    description: "Inspect verbatim official Bot API 10.5 method parameters or type fields directly from core.telegram.org/bots/api.",
+    arguments: [{ name: "name", description: "Method or Type name (e.g. sendRichMessage, RichMessageButton, editMessageText, setMySettings)", required: true }]
+  },
+  {
+    name: "debug-floodwait-429",
+    description: "Eliminate FloodWait 429 stalls, implement zero-synthetic-cap reactive 429 + 0ms panel coalescing + #636 callback unlock + keep-alive <= 55s.",
+    arguments: [{ name: "language", description: "rust | go | python | typescript", required: false }]
+  },
+  {
+    name: "implement-stars-payments",
+    description: "Implement atomic idempotent Telegram Stars (XTR) invoices, <10s pre_checkout_query SLA, successful_payment ledger, and refundStarPayment.",
+    arguments: [{ name: "language", description: "rust | go | python | typescript", required: false }]
+  },
+  {
+    name: "implement-miniapp-auth",
+    description: "Implement server-side Mini App initData HMAC-SHA256 or zero-token third-party Ed25519 signature verification with unpadded base64url.",
+    arguments: [{ name: "mode", description: "hmac | ed25519", required: true }]
+  },
+  {
+    name: "implement-widget-mini-html",
+    description: "Build a Bot API 10.4 Layer 233 Mini-HTML widget validated against 4KB RFC 1950 zlib-9 & 32KB UTF-8 zero-network sandbox rules.",
+    arguments: [{ name: "shared", description: "true | false", required: false }]
+  },
+  {
+    name: "audit-telegram-bot",
+    description: "Run 68-rule offline Telegram Bot API & Bot Factory security, FloodWait, Rich HTML, and multi-tenant isolation audit.",
+    arguments: [{ name: "target", description: "Target directory or file", required: false }]
+  }
+];
+
+export const RESOURCE_TEMPLATES = [
+  { uriTemplate: "telegram://topic/{topicId}", name: "Telegram Architecture Bible", description: "Read any of 35 canonical /telegram/* reference bibles.", mimeType: "text/markdown" },
+  { uriTemplate: "telegram://method/{name}", name: "Official Bot API 10.5 Method Schema", description: "Verbatim official method parameters & return type from core.telegram.org/bots/api.", mimeType: "text/markdown" },
+  { uriTemplate: "telegram://type/{name}", name: "Official Bot API 10.5 Type Schema", description: "Verbatim official type fields & union members from core.telegram.org/bots/api.", mimeType: "text/markdown" },
+  { uriTemplate: "telegram://recipe/{category}/{name}", name: "Telegram Production Recipe JSON", description: "Copy-paste production code & payloads across 9 domains.", mimeType: "application/json" },
+  { uriTemplate: "telegram://spec/{kind}/{query}", name: "Telegram Spec Table Query", description: "Direct lookup for rich-block, rich-text, button-type, update-type, limit, error-code, or mtproto-map.", mimeType: "application/json" },
+  { uriTemplate: "telegram://file/{filePath}", name: "Telegram Virtual Vault File", description: "Read any virtual doc or script file directly.", mimeType: "text/plain" }
+];
+
+export function listResources() {
+  const { data } = loadManifest();
+  return [
+    {
+      uri: "telegram://index",
+      name: "Telegram Bot API 10.5 6-Shard Vault Index",
+      description: "Verified Bot API 10.5 counts (194 methods, 426 types, 35 bibles, 68 audit rules), 6-shard Brotli-11 SHA-256 checksums, and topic catalog.",
+      mimeType: "application/json"
+    },
+    ...data.topics.map((t) => ({
+      uri: `telegram://topic${t.id}`,
+      name: t.title,
+      description: t.summary,
+      mimeType: "text/markdown"
+    }))
+  ];
+}
+
+export function listResourceTemplates() {
+  return RESOURCE_TEMPLATES;
+}
+
+export function readResource(uri) {
+  const { data } = loadManifest();
+  if (uri === "telegram://index") {
+    return { uri, mimeType: "application/json", text: JSON.stringify({ meta: data.meta, runtimeShards: getShardStats(), topics: data.topics }, null, 2) };
+  }
+  if (uri.startsWith("telegram://topic/")) {
+    const raw = uri.slice("telegram://topic".length);
+    const topicId = raw.startsWith("/telegram/") ? raw : `/telegram/${raw.replace(/^\/+/, "")}`;
+    const matched = loadDocsShard().data.chunks.filter((c) => c.topicId === topicId);
+    if (!matched.length) return null;
+    return { uri, mimeType: "text/markdown", text: matched.map((c) => c.content).join("\n\n---\n\n") };
+  }
+  if (uri.startsWith("telegram://method/")) {
+    const nm = decodeURIComponent(uri.slice("telegram://method/".length));
+    const api = loadApiSchemaShard().data;
+    const hit = api.methods?.[nm] || Object.values(api.methods || {}).find((m) => m.name.toLowerCase() === nm.toLowerCase());
+    if (!hit) return null;
+    return { uri, mimeType: "text/markdown", text: formatMethodInspection({ botApiVersion: data.meta.botApiVersion, query: nm, results: [hit] }) };
+  }
+  if (uri.startsWith("telegram://type/")) {
+    const nm = decodeURIComponent(uri.slice("telegram://type/".length));
+    const api = loadApiSchemaShard().data;
+    const hit = api.types?.[nm] || Object.values(api.types || {}).find((t) => t.name.toLowerCase() === nm.toLowerCase());
+    if (!hit) return null;
+    return { uri, mimeType: "text/markdown", text: formatTypeInspection({ botApiVersion: data.meta.botApiVersion, query: nm, results: [hit] }) };
+  }
+  if (uri.startsWith("telegram://recipe/")) {
+    const [cat, ...rest] = uri.slice("telegram://recipe/".length).split("/");
+    const name = decodeURIComponent(rest.join("/")).toLowerCase();
+    const recs = Object.values(loadRecipesShard().data.recipes || {});
+    const hit = recs.find((r) => r.category === cat && r.name.toLowerCase() === name) || recs.find((r) => r.name.toLowerCase() === name);
+    if (!hit) return null;
+    return { uri, mimeType: "application/json", text: JSON.stringify(hit, null, 2) };
+  }
+  if (uri.startsWith("telegram://spec/")) {
+    const [kind, ...rest] = uri.slice("telegram://spec/".length).split("/");
+    const q = decodeURIComponent(rest.join("/")).toLowerCase();
+    const sp = loadSpecsShard().data;
+    const map = { "rich-block": sp.richBlocks, "rich-text": sp.richTexts, "rich-html-tag": sp.richHtmlTags, "heading-scale": sp.headingScale, "button-type": sp.buttonTypes, "update-type": sp.updateTypes, limit: sp.limits, "error-code": sp.errorCodes, "mtproto-map": sp.mtprotoMap };
+    const arr = map[kind];
+    if (!arr) return null;
+    const rows = q ? arr.filter((r) => JSON.stringify(r).toLowerCase().includes(q)) : arr;
+    return { uri, mimeType: "application/json", text: JSON.stringify({ kind, query: q, results: rows.slice(0, 40) }, null, 2) };
+  }
+  if (uri.startsWith("telegram://file/")) {
+    const f = getVirtualFile(decodeURIComponent(uri.slice("telegram://file/".length)));
+    if (!f) return null;
+    return { uri, mimeType: "text/plain", text: f.content };
+  }
+  return null;
+}
+
+export function completeReference(_ref = {}, argument = {}) {
+  const argName = String(argument.name || "");
+  const prefix = String(argument.value || "").toLowerCase();
+  const pick = (arr) => {
+    const vals = arr.filter((v) => v.toLowerCase().startsWith(prefix)).slice(0, 20);
+    return { completion: { values: vals, total: vals.length, hasMore: false } };
+  };
+  if (argName === "language") return pick(["rust", "go", "python", "typescript", "html", "json", "nginx", "sql"]);
+  if (argName === "mode") return pick(["rich-html", "rich-ast", "widget-html", "callback-data", "utf16-offsets", "chat-id", "stars-math", "factory-budget", "hmac", "ed25519"]);
+  if (argName === "kind") return pick(["rich-block", "rich-text", "rich-html-tag", "heading-scale", "button-type", "update-type", "limit", "error-code", "mtproto-map"]);
+  if (argName === "category") return pick(["rich-ui", "buttons", "widgets", "floodwait", "bot-factory", "payments-stars", "mini-apps", "local-bot-api", "security-edge"]);
+  if (argName === "topicId") return pick(loadManifest().data.topics.map((t) => t.id.replace(/^\/telegram\//, "")));
+  if (argName === "name") return pick(["sendRichMessage", "editMessageText", "sendRichMessageDraft", "sendWidget", "setMySettings", "RichMessageButton", "RichTextButton", "InputRichBlockButtons", "InputRichBlockTable", "BotFullInfo", "InlineKeyboardButton", "EphemeralMessageParameters"]);
+  return { completion: { values: [], total: 0, hasMore: false } };
+}
+
+export function getPrompt(name, args = {}) {
+  if (name === "build-rich-message-ui") {
+    return { description: "Build interactive Rich Message UI with headings h1-h6, tables, in-message buttons & live updates", messages: [{ role: "user", content: { type: "text", text: `Call query_telegram_docs(topicId="/telegram/rich-interactive-ui", query="h1 h6 table tg-button-row textButton pageBlockButtonRow editMessageText"), lookup_telegram_spec(kind="heading-scale"), get_telegram_recipe(name="interactive-dashboard", category="rich-ui"), and validate_telegram_payload(mode="rich-html", html=...) before emitting final ${args.language || "HTML/JSON"} code.` } }] };
+  }
+  if (name === "build-bot-factory") {
+    return { description: `Build hyperscale multi-tenant Bot Factory in ${args.language || "Rust"}`, messages: [{ role: "user", content: { type: "text", text: `Call query_telegram_docs(topicId="/telegram/bot-factory-blueprint", query="${args.language || "rust"} isolation sqlite aead webhook"), get_telegram_recipe(name="${args.language || "rust"}", category="bot-factory"), and validate_telegram_payload(mode="factory-budget").` } }] };
+  }
+  if (name === "inspect-bot-api-schema") {
+    return { description: `Inspect official Bot API 10.5 schema for ${args.name}`, messages: [{ role: "user", content: { type: "text", text: `Call inspect_telegram_method(name="${args.name}") and inspect_telegram_type(name="${args.name}") to retrieve exact verbatim official Bot API 10.5 fields without guesswork.` } }] };
+  }
+  if (name === "debug-floodwait-429") {
+    return { description: "Design zero-synthetic-cap FloodWait & 0ms panel coalescing", messages: [{ role: "user", content: { type: "text", text: `Call query_telegram_docs(topicId="/telegram/reactive-429-and-panel-coalescing", query="zero synthetic cap PANEL_LAST_HASH 636 keepalive") and get_telegram_recipe(name="coalesce", category="floodwait").` } }] };
+  }
+  if (name === "implement-stars-payments") {
+    return { description: "Implement atomic Telegram Stars (XTR) payments", messages: [{ role: "user", content: { type: "text", text: `Call query_telegram_docs(topicId="/telegram/stars-payments-idempotency", query="XTR pre_checkout_query successful_payment refundStarPayment") and inspect_telegram_method(name="sendInvoice").` } }] };
+  }
+  if (name === "implement-miniapp-auth") {
+    return { description: `Implement Mini App ${args.mode || "ed25519"} verification`, messages: [{ role: "user", content: { type: "text", text: `Call query_telegram_docs(topicId="/telegram/mini-apps-ed25519-auth", query="${args.mode || "ed25519"} signature unpadded base64url WebAppData") and get_telegram_recipe(name="${args.mode || "ed25519"}", category="mini-apps").` } }] };
+  }
+  if (name === "implement-widget-mini-html") {
+    return { description: "Build & validate Bot API 10.4 Layer 233 Mini-HTML widget", messages: [{ role: "user", content: { type: "text", text: `Call query_telegram_docs(topicId="/telegram/widgets-mini-html", query="sendWidget zlib 4KB 32KB chat_data public_data") and validate_telegram_payload(mode="widget-html", html=...).` } }] };
+  }
+  if (name === "audit-telegram-bot") {
+    return { description: "Audit Telegram codebase against all 68 production rules", messages: [{ role: "user", content: { type: "text", text: `Audit ${args.target || "the target bot"} via audit_telegram_code(code=..., strict=true) and scripts/tg_audit.py --strict.` } }] };
+  }
+  return null;
+}
