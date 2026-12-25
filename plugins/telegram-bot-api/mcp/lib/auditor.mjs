@@ -144,6 +144,38 @@ export function auditTelegramCode(code, language = "all", strict = false) {
     if ((/libvpx-vp9/i.test(line) && /sticker|custom_emoji|\.webm/i.test(lower) && !/\s-an\b/.test(line)) || (/custom_emoji/i.test(lower) && /(?:512x512|scale=512)/i.test(line) && !/\.tgs|100x100|scale=100/i.test(lower))) {
       add("TG-088", "ERROR", ln, "Sticker/Custom Emoji media pipeline violates Telegram format limits (`.webm` must strip audio via `-an`, `<= 3s`, `<= 256 KB`; custom emoji must be `100x100`).", "Pass `-an -c:v libvpx-vp9 -r 30 -t 3` (`<= 256 KB`) for video stickers and `100x100` for static/video custom emoji (`<= 64 KB` 60fps for `.tgs`).");
     }
+    // TG-089..TG-098: 3-Tier Meta-Factory ("Factory of Factories") Isolation, Governance, Provisioning & DR
+    const sqlSpan = lines.slice(idx, Math.min(lines.length, idx + 3)).join(" ").toLowerCase();
+    if (/(?:select\b|update\b|delete\b)/i.test(line) && /\b(?:factory_tenants|factory_admins_scoped|factory_paid_subscriptions|factory_scoped_settings|factory_bot_custom_rights|factory_subscription_channels_scoped)\b/i.test(line) && !/factory_id\s*=|where\b[^;]*\bfactory_id\b/i.test(sqlSpan) && !/(?:meta_fleet|global_fleet|warm_tenant_route_cache|list_runtime_tenants_keyset)/i.test(lower)) {
+      add("TG-089", "ERROR", ln, "Control-plane query on multi-tenant table omits `WHERE factory_id = ?1` scope filter (cross-tenant data leak!).", "Scope every tenant-facing SELECT/UPDATE/DELETE explicitly by `factory_id` (composite key `(factory_id, ...)`).");
+    }
+    if (/(?:is_sudo|is_admin)/i.test(line) && /(?:primary_developer_id|meta_owner_id|platform_owner_id|global_sudo)/i.test(line) && !/(?:factory_id\s*==|same_factory|is_system_primary|impersonation_grant)/i.test(win)) {
+      add("TG-090", "ERROR", ln, "Cross-tenant privilege bleed: Meta/Primary operator granted implicit `is_sudo` inside child tenant factories/bots.", "Enforce non-transitive RBAC: bind sudo checks strictly to `ctx.factory_id`'s owner/admins; require explicit time-boxed `impersonation_grant` for support.");
+    }
+    if ((/["']factories\/|join\s*\(\s*["']factories["']|path::new\s*\(\s*["']factories["']/i.test(line) || /factories\//.test(low)) && /(?:factory_id|tenant_slug|org_slug)/i.test(win) && !/(?:sanitize_factory_id|valid_factory_id|valid_slug|\[a-z0-9|open_root|openroot|cap_std|is_ascii_alphanumeric)/i.test(lower)) {
+      add("TG-091", "ERROR", ln, "Filesystem path built from unvalidated `factory_id`/`tenant_slug` risks cross-tenant directory traversal.", "Validate `factory_id` strictly against `^[a-z0-9][a-z0-9_-]{1,47}$` and open tenant roots via `cap-std` / `os.Root`.");
+    }
+    if (/(?:factory_overview|tenant_stats|factory_dashboard|handle_factory_overview)/i.test(lower) && /(?:\/proc\/self\/status|vmrss|total_factories|all_sub_bots|global_memory)/i.test(line)) {
+      add("TG-092", "WARN", ln, "Tenant factory dashboard exposes host-wide `VmRSS` or global Meta-Fleet totals (telemetry isolation violation).", "Display strictly `WHERE factory_id = ?1` metrics in tenant dashboards; reserve host `/proc` & global fleet counts exclusively for the Meta-Fleet Dashboard.");
+    }
+    if ((/delete\s+from\s+meta_factories/i.test(line) || /\b(?:fn|def|function)\s+delete_(?:meta_)?factory\b/i.test(line)) && (!/(?:delete_?webhook)/i.test(lower) || !/factory_tenants/i.test(lower))) {
+      add("TG-093", "ERROR", ln, "Tenant factory deletion lacks full cascading cleanup (`factory_tenants`, `deleteWebhook`, live contexts, and disk purge).", "Implement Tombstone -> atomic DB cascade -> `deleteWebhook(drop_pending_updates=true)` for all child bots + factory -> stop listeners -> `rm -rf` -> platform audit attestation.");
+    }
+    if (/(?:music_allowed|voice_allowed)\s*[:=]\s*(?:0|1|true|false)\b/i.test(line) && /(?:renew|activate_paid|paid_subscription|expire)/i.test(lower) && !/(?:coalesce|existing|preserve|prior|explicit_grant|retained)/i.test(win)) {
+      add("TG-094", "ERROR", ln, "Subscription renewal/expiry unconditionally overwrites durable add-on entitlement (`music_allowed`/`voice_allowed`).", "Persist add-on grants on `factory_tenants` and preserve prior granted state across renewals without auto-enabling ungranted bots.");
+    }
+    if (/(?:source_channel|updates_channel|buy_bot_url|yt_btn_url|source_name)\s*[:=]\s*["']https:\/\/t\.me\/[A-Za-z0-9_]+["']/i.test(line) && /(?:factory_id|sub_bot|meta_factory)/i.test(lower)) {
+      add("TG-095", "WARN", ln, "Hardcoded white-label branding channel/URL literal inside multi-tenant factory/bot code.", "Resolve all white-label branding dynamically from tenant `Arc<BrandingSnapshot>` (`meta_factories` / `factory_bot_custom_rights`).");
+    }
+    if (/update\s+meta_factories\s+set\s+[^;]*is_active\s*=\s*(?:0|\?)/i.test(line) && !/(?:set_factory_active|invalidate_meta_factory|unregister_bot|delete_?webhook|upsert_meta_factory_route)/i.test(lower)) {
+      add("TG-096", "ERROR", ln, "Suspending tenant factory in DB without invalidating live webhook routes / active contexts leaves suspended bots running!", "Flip `set_factory_active(factory_id, false)` immediately, evict hot contexts, unregister HMAC hashes, and call `deleteWebhook`.");
+    }
+    if (/(?:tcplistener::bind|tcpsocket::new_v4|net\.listen|app\.listen)/i.test(line) && /(?:miniapp_port|dedicated_factory|tenant_port)/i.test(lower) && !/(?:oneshot|shutdown|active_listeners|cancel)/i.test(lower)) {
+      add("TG-097", "WARN", ln, "Spawning dedicated per-tenant MiniApp HTTP listener without tracked graceful shutdown handle (`oneshot`/registry) leaks ports/FDs.", "Prefer path/wildcard/Cloudflare Custom Hostnames, or track every dedicated listener in `ACTIVE_FACTORY_LISTENERS` with `oneshot` shutdown and bounded port range.");
+    }
+    if (/(?:fs::copy|copyfile|copyfilesync|shutil\.copy2?|command::new\s*\(\s*["']cp["']|\bcp\s+-)/i.test(line) && /(?:\.db\b|\.sqlite|bot_db|factory_db|platform_db)/i.test(win) && !/(?:vacuum\s+into|sqlite3_backup|\.backup)/i.test(win)) {
+      add("TG-098", "ERROR", ln, "Raw filesystem copy (`fs::copy`/`cp`) of a live SQLite WAL database risks torn pages and corrupted backups.", "Use SQLite `VACUUM INTO '/path/snapshot.db'` (verified read-only with `PRAGMA integrity_check`), SQLite Online Backup API, or Litestream.");
+    }
   });
 
   const errors = findings.filter((f) => f.severity === "ERROR").length;

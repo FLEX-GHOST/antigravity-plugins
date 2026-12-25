@@ -6,7 +6,7 @@ import {
   readResource, completeReference, PROMPTS, getPrompt
 } from "./lib/tools.mjs";
 
-const SERVER_INFO = { name: "telegram-bot-api", version: "16.0.0" };
+const SERVER_INFO = { name: "telegram-bot-api", version: "17.0.0" };
 const SUPPORTED_PROTOCOLS = new Set(["2025-11-25", "2025-06-18", "2025-03-26", "2024-11-05"]);
 
 const writeMessage = (obj) => process.stdout.write(`${JSON.stringify(obj)}\n`);
@@ -33,7 +33,7 @@ function handleRequest(msg) {
         },
         serverInfo: SERVER_INFO,
         instructions:
-          "Telegram Bot API 10.5 (Nov 2026), Telegram Serverless (tgcloud Dec 2026), MTProto Layer 233 Auth/Calls, Telegram Login OIDC & Gateway API offline 6-shard MCP server (v16.0.0, MCP 2025-11-25, 15 read-only tools with rich editorial Markdown default + optional JSON structuredContent, 55 resources + 6 URI templates, 12 prompts, completion/complete, 4-Plane Hybrid RRF search across 194 verbatim official Bot API methods, 426 verbatim official types, 34 Mini Apps JS SDK tables, 29 Bot API 7.0–10.5 changelogs, 54 canonical architecture & official bibles, 38 cross-language recipes across 13 categories, 14 spec tables, 12-mode deterministic payload validator incl. phone-e164, deep-link, mtproto-range, tgcloud-config & RFC 1950 zlib-9 widget check, and 88-rule offline auditor)."
+          "Telegram Bot API 10.5 (Nov 2026), 3-Tier Meta-Factory ('Factory of Factories' White-Label SaaS), Telegram Serverless (tgcloud Dec 2026), MTProto Layer 233 Auth/Calls, Telegram Login OIDC & Gateway API offline 6-shard MCP server (v17.0.0, MCP 2025-11-25, 15 read-only tools with rich editorial Markdown default + optional JSON structuredContent, 59 resources + 6 URI templates, 13 prompts, completion/complete, 4-Plane Hybrid RRF search across 194 verbatim official Bot API methods, 426 verbatim official types, 34 Mini Apps JS SDK tables, 29 Bot API 7.0–10.5 changelogs, 58 canonical architecture & official bibles, 44 cross-language recipes across 14 categories, 15 spec tables, 13-mode deterministic payload validator incl. meta-factory-capacity, phone-e164, deep-link, mtproto-range, tgcloud-config & RFC 1950 zlib-9 widget check, and 98-rule offline auditor)."
       });
     }
     if (method === "ping") return sendResult(id, {});
@@ -146,6 +146,20 @@ function runSelfTest() {
     ["lookup_telegram_spec", { kind: "system-ids-stickers" }],
     ["validate_telegram_payload", { mode: "phone-e164", phone: "07701234567" }],
     ["validate_telegram_payload", { mode: "deep-link", url: "https://t.me/example_bot?start=ref_abc_123" }],
+    ["resolve_telegram_topic", { topic: "meta factory of factories 3 tier hierarchical control plane white label saas" }],
+    ["resolve_telegram_topic", { topic: "meta factory live provisioning branding snapshot cloudflare custom hostnames" }],
+    ["resolve_telegram_topic", { topic: "meta factory non-transitive rbac smart renewal kill switch tombstone offboarding" }],
+    ["resolve_telegram_topic", { topic: "meta factory vacuum into litestream kek dek key rotation fleet telemetry" }],
+    ["query_telegram_docs", { topicId: "/telegram/meta-factory-architecture", query: "control plane per-bot sqlite 6-dimension isolation Managed Bots cell sharding" }],
+    ["query_telegram_docs", { topicId: "/telegram/meta-factory-provisioning", query: "live provisioning Arc BrandingSnapshot Cloudflare custom hostnames AddrInUse" }],
+    ["query_telegram_docs", { topicId: "/telegram/meta-factory-governance", query: "non-transitive RBAC smart renewal music_allowed noisy neighbor tombstone offboarding" }],
+    ["query_telegram_docs", { topicId: "/telegram/meta-factory-observability", query: "VACUUM INTO Litestream KEK DEK key rotation telemetry isolation watchdog" }],
+    ["get_telegram_recipe", { name: "three-tier", category: "meta-factory" }],
+    ["get_telegram_recipe", { name: "hierarchical-rbac", category: "meta-factory" }],
+    ["get_telegram_recipe", { name: "live-tenant-provisioning", category: "meta-factory" }],
+    ["get_telegram_recipe", { name: "online-tenant-backup", category: "meta-factory" }],
+    ["lookup_telegram_spec", { kind: "meta-factory-specs" }],
+    ["validate_telegram_payload", { mode: "meta-factory-capacity", factories: 100, botsPerFactory: 200, memAvailableMb: 4096 }],
     ["get_telegram_evidence", {}]
   ];
 

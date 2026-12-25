@@ -1,7 +1,7 @@
 ---
 name: telegram-bot-api
-version: 16.0.0
-description: 'Offline Telegram Bot API 7.x-10.5, Telegram Serverless (tgcloud), MTProto Layer 233 Auth/Calls, Telegram Login OIDC & Gateway API Suite with 15-tool MCP 2025-11-25 server (2 ms boot, 6-shard Brotli-11 vault, 194 official methods, 426 types, 34 Mini Apps JS SDK tables, 29 changelogs, 54 bibles, 38 recipes across 13 categories, 14 spec tables, 12-mode payload validator), 44 reference manuals, and 88-rule tg_audit.py.'
+version: 17.0.0
+description: 'Offline Telegram Bot API 7.x-10.5, Telegram Serverless (tgcloud), MTProto Layer 233 Auth/Calls, Telegram Login OIDC/Gateway & 3-Tier Meta-Factory ("Factory of Factories") Suite with 15-tool MCP 2025-11-25 server (2 ms boot, 6-shard Brotli-11 vault, 194 official methods, 426 types, 34 Mini Apps JS SDK tables, 29 changelogs, 58 bibles, 44 recipes across 14 categories, 15 spec tables, 13-mode payload validator), 48 reference manuals, and 98-rule tg_audit.py.'
 license: MIT
 ---
 # Telegram Bot API Universal Master Standard & Architecture Manual
@@ -10,9 +10,9 @@ This skill is the single source of truth for Telegram Bot API engineering, cover
 
 ---
 
-## 1. Quick Navigation: Offline MCP Server (`15` Tools) & `44` Dedicated Reference Manuals
+## 1. Quick Navigation: Offline MCP Server (`15` Tools) & `48` Dedicated Reference Manuals
 
-Query live official schemas (`194` methods, `426` types, `34` Mini Apps JS SDK tables, `29` Bot API 7.0–10.5 changelogs) and validate payloads offline via the bundled zero-dependency **`telegram-bot-api` MCP server (`v16.0.0`, `2 ms` boot)** — or read any of the **44 specialized manuals** in [`references/`](references/) plus the **88-rule offline CLI auditor** in [`scripts/tg_audit.py`](scripts/tg_audit.py):
+Query live official schemas (`194` methods, `426` types, `34` Mini Apps JS SDK tables, `29` Bot API 7.0–10.5 changelogs) and validate payloads offline via the bundled zero-dependency **`telegram-bot-api` MCP server (`v17.0.0`, `2 ms` boot)** — or read any of the **48 specialized manuals** in [`references/`](references/) plus the **98-rule offline CLI auditor** in [`scripts/tg_audit.py`](scripts/tg_audit.py):
 
 | Manual | Scope & Core Topics | Direct Link |
 | :--- | :--- | :--- |
@@ -60,8 +60,12 @@ Query live official schemas (`194` methods, `426` types, `34` Mini Apps JS SDK t
 | **42. Telegram Login OIDC & Gateway API** | Official "Log In With Telegram" OpenID Connect (`oauth.telegram.org`, PKCE `S256`, JWKS, `COOP: same-origin-allow-popups` popup fix, `EdDSA` `openid`-only scope, Legacy Widget `SHA256(token)` vs Mini App `WebAppData` HMAC matrix) and Official Telegram Gateway API (`gatewayapi.telegram.org`, `$0.01`/code, `ttl` `30..3600s` auto-refund, `code_length` `4..8`, webhook HMAC). | [`telegram_login_oidc_and_gateway_api.md`](references/telegram_login_oidc_and_gateway_api.md) |
 | **43. Deep Links, Stickers, StarRef & Test DC** | Complete `t.me/` + `tg://` + `tonsite://` deep link spec (`1–64` char start payloads, bare channel IDs, `26` reserved `<sub.t.me>` subdomains), official `.PNG`/`.WEBP`/`.TGS` (`60fps`, `<= 64 KB`)/`.WEBM` (VP9 `<= 30fps`, `<= 256 KB`, ZERO audio) & `100x100` `needs_repainting` custom emoji specs, `StarRef` affiliate programs (`24h` termination cooldown), and `/test/METHOD` Test DC. | [`deep_links_stickers_affiliates_and_test_env.md`](references/deep_links_stickers_affiliates_and_test_env.md) |
 | **44. System IDs & ChatMember Lifecycle** | Special placeholder system user IDs (`777000`, `1087968824` `@GroupAnonymousBot`, `136817688` `@Channel_Bot`), `sender_chat` / `voter_chat` FSM & moderation isolation, `ChatMember` 6-state machine (`restricted` + `is_member: false` trap, `my_chat_member` vs `chat_member`), and atomic Basic->Supergroup migration (`migrate_to_chat_id`). | [`special_system_ids_and_chat_member_lifecycle.md`](references/special_system_ids_and_chat_member_lifecycle.md) |
+| **45. Meta-Factory 3-Tier Architecture** | Complete "Factory of Factories" hierarchical control-plane + per-bot SQLite WAL data-plane topology, 6-dimension sovereign isolation, keyset boot hydration, classic token vs Managed Bots (`9.6+`/`10.5`) hybrid onboarding, and single-node multiplexer to multi-node consistent-hash cell sharding. | [`meta_factory_hierarchical_architecture.md`](references/meta_factory_hierarchical_architecture.md) |
+| **46. Meta-Factory Provisioning & Mini Apps** | Zero-downtime live tenant factory provisioning, 3-tier `/webhook/{token_hash}` UDS/`SO_REUSEPORT` multiplexing, 3-level `Arc<BrandingSnapshot>` white-label cascade, path vs wildcard subdomain vs Cloudflare for SaaS Custom Hostnames vs dedicated port (`AddrInUse` auto-migration), and prepared `(factory_id, init_data)` Mini App auth. | [`meta_factory_provisioning_routing_and_miniapps.md`](references/meta_factory_provisioning_routing_and_miniapps.md) |
+| **47. Meta-Factory Governance, Billing & Offboarding** | Strict non-transitive hierarchical RBAC + time-boxed support impersonation, multi-tier factory/sub-bot subscriptions, smart add-on entitlement retention (`music_allowed`) across renewals, noisy-neighbor fair-share lanes, instant kill-switch suspension vs GDPR tombstone cascading offboarding. | [`meta_factory_governance_billing_and_quotas.md`](references/meta_factory_governance_billing_and_quotas.md) |
+| **48. Meta-Factory Observability, Backup & DR** | Isolated per-factory stats vs global Meta-Fleet `/proc` telemetry (`>= 1000 MB -> GB`), fleet health forensics, transactionally safe online SQLite WAL backups (`VACUUM INTO` + `PRAGMA integrity_check` + Litestream PITR), zero-downtime `KEK`/`DEK` envelope key rotation, self-healing health watchdog, and zero-drop rolling upgrades. | [`meta_factory_observability_backup_and_dr.md`](references/meta_factory_observability_backup_and_dr.md) |
 
-### Built-In Offline CLI Auditor (`scripts/tg_audit.py` — 88 Rules)
+### Built-In Offline CLI Auditor (`scripts/tg_audit.py` — 98 Rules)
 ```bash
 python3 scripts/tg_audit.py /path/to/bot-repo --strict
 ```

@@ -595,6 +595,96 @@ function validateDeepLink(rawUrl) {
   };
 }
 
+function validateMetaFactoryCapacity(args = {}) {
+  const factories = Math.max(1, Number(args.factories) || 50);
+  const botsPerFactory = Math.max(1, Number(args.botsPerFactory) || 200);
+  const activeRatio = Math.min(1, Math.max(0.01, Number(args.activeRatio) || 0.15));
+  const memMb = Math.max(128, Number(args.memAvailableMb) || 4096);
+  const nofile = Math.max(1024, Number(args.rlimitNofile) || 65536);
+  const miniappMode = String(args.miniappMode || "path").toLowerCase();
+  const kibPerHotBot = Math.max(32, Number(args.kibPerHotBot) || 140);
+  const kibPerHotFactory = Math.max(24, Number(args.kibPerHotFactory) || 96);
+  const kibPerRoute = Math.max(0.2, Number(args.kibPerRegisteredRoute) || 0.8);
+
+  const errors = [];
+  const warnings = [];
+  if (!["path", "subdomain", "custom-hostname", "dedicated-port"].includes(miniappMode)) {
+    errors.push(`Invalid miniappMode '${miniappMode}'. Valid: path, subdomain, custom-hostname, dedicated-port.`);
+  }
+
+  const totalSubBots = factories * botsPerFactory;
+  const targetHotSubBots = Math.max(16, Math.ceil(totalSubBots * activeRatio));
+  const routeTableMb = +((factories * 1.2 + totalSubBots * kibPerRoute) / 1024).toFixed(2);
+  const factoryContextsMb = +((factories * kibPerHotFactory) / 1024).toFixed(2);
+  const usableRamMb = +(memMb * 0.7).toFixed(1);
+  const hotBotRamBudgetMb = Math.max(32, +(usableRamMb - routeTableMb - factoryContextsMb).toFixed(2));
+  const maxHotBotsByRam = Math.floor((hotBotRamBudgetMb * 1024) / kibPerHotBot);
+
+  const dedicatedPortFds = miniappMode === "dedicated-port" ? factories * 2 : 2;
+  const reservedFds = 512 + 32 + dedicatedPortFds;
+  const maxHotBotsByFd = Math.floor(Math.max(0, nofile - reservedFds) / 4);
+  const recommendedHotSubBotLru = Math.max(16, Math.min(maxHotBotsByRam, maxHotBotsByFd));
+  const bottleneck = maxHotBotsByRam <= maxHotBotsByFd ? "RAM" : "RLIMIT_NOFILE";
+
+  const portCapExceeded = miniappMode === "dedicated-port" && factories > 1500;
+  const fitsSingleNode = recommendedHotSubBotLru >= targetHotSubBots && !portCapExceeded && usableRamMb > routeTableMb + factoryContextsMb + 64;
+  const recommendedCells = fitsSingleNode
+    ? 1
+    : Math.max(
+        Math.ceil(targetHotSubBots / Math.max(1, recommendedHotSubBotLru)),
+        portCapExceeded ? Math.ceil(factories / 1000) : 1
+      );
+
+  const sqliteSoftHeapLimitMb = Math.max(16, Math.min(64, Math.floor(memMb / 128)));
+  const panelConcurrencyLimit = Math.min(512, Math.max(64, Math.floor(memMb / 16)));
+  const perFactoryFairSharePct = factories <= 4 ? 50 : factories <= 20 ? 25 : 15;
+
+  if (miniappMode === "dedicated-port" && factories > 500) {
+    warnings.push(`dedicated-port mode with ${factories} factories consumes ${dedicatedPortFds} listener FDs & port slots; prefer wildcard subdomains or Cloudflare for SaaS Custom Hostnames.`);
+  }
+  if (nofile < 65536) {
+    warnings.push(`RLIMIT_NOFILE=${nofile} is low for a Meta-Factory; raise systemd LimitNOFILE=262144.`);
+  }
+  if (!fitsSingleNode) {
+    warnings.push(`Workload exceeds single-node envelope (${targetHotSubBots} target hot sub-bots vs ${recommendedHotSubBotLru} cap on ${bottleneck}); shard factories across ${recommendedCells} pinned cells via consistent hashing on factory_id.`);
+  }
+  if (miniappMode === "path" && factories > 1) {
+    warnings.push("Path-scoped Mini Apps (/app/{factory_id}/) share one browser origin — prefix all localStorage keys by factory_id or use wildcard subdomains for origin isolation.");
+  }
+
+  return {
+    mode: "meta-factory-capacity",
+    valid: errors.length === 0,
+    inputs: { factories, botsPerFactory, totalSubBots, activeRatio, memAvailableMb: memMb, rlimitNofile: nofile, miniappMode },
+    memoryBreakdownMb: {
+      usable70PctMb: usableRamMb,
+      routeTablesMb: routeTableMb,
+      factoryContextsMb,
+      hotSubBotBudgetMb: hotBotRamBudgetMb,
+      sqliteSoftHeapLimitMb
+    },
+    workingSetCaps: {
+      targetHotSubBots,
+      maxHotBotsByRam,
+      maxHotBotsByFd,
+      recommendedHotSubBotLru,
+      bottleneck,
+      reservedFds
+    },
+    topology: {
+      fitsSingleNode,
+      recommendedCells,
+      shardingKey: "factory_id (pinned single-writer cell per tenant factory)",
+      udsInternalWorkers: 16,
+      panelConcurrencyLimit,
+      perFactoryWebhookFairSharePct: perFactoryFairSharePct,
+      bootHydrationQuery: "Keyset pagination (WHERE tenant_id > ?1 ORDER BY tenant_id LIMIT 500)"
+    },
+    errors,
+    warnings
+  };
+}
+
 export function validateTelegramPayload(args = {}) {
   const mode = String(args.mode || "").toLowerCase();
   if (mode === "rich-html") return validateRichHtml(args.html, Boolean(args.isDraft));
@@ -602,6 +692,7 @@ export function validateTelegramPayload(args = {}) {
   if (mode === "widget-html") return validateWidgetHtml(args.html);
   if (mode === "phone-e164") return validatePhoneE164(args.phone);
   if (mode === "deep-link") return validateDeepLink(args.url);
+  if (mode === "meta-factory-capacity") return validateMetaFactoryCapacity(args);
 
   if (mode === "callback-data") {
     const data = String(args.data ?? "");
@@ -884,5 +975,5 @@ export function validateTelegramPayload(args = {}) {
     return { mode, valid: errors.length === 0, errors, warnings };
   }
 
-  return { error: `Unknown validation mode '${mode}'. Valid: rich-html, rich-ast, widget-html, callback-data, utf16-offsets, chat-id, stars-math, factory-budget, mtproto-range, tgcloud-config, phone-e164, deep-link.` };
+  return { error: `Unknown validation mode '${mode}'. Valid: rich-html, rich-ast, widget-html, callback-data, utf16-offsets, chat-id, stars-math, factory-budget, mtproto-range, tgcloud-config, phone-e164, deep-link, meta-factory-capacity.` };
 }

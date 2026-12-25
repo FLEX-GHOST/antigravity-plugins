@@ -1,15 +1,16 @@
 #!/usr/bin/env python3
-"""Deterministic 88-rule offline static auditor for Telegram Bot API, Serverless, MTProto & OIDC codebases.
+"""Deterministic 98-rule offline static auditor for Telegram Bot API, Meta-Factory, Serverless, MTProto & OIDC codebases.
 
 Supports Rust (.rs), Go (.go), Python (.py), TypeScript/JavaScript (.ts/.js),
 and Nginx configs (.conf). Zero external dependencies (Python 3 stdlib only).
 Audits FloodWait/429 resilience, reactive zero-synthetic-cap pacing, 0ms panel
-coalescing, webhook & Nginx edge security, multi-tenant bot-factory isolation,
-AEAD token vaults, scope propagation, bounded rotating logs, Local Bot API
-server safety, Stars (XTR) payment idempotency, Ed25519/HMAC Mini App auth,
-Bot API 10.5 Rich HTML & in-message buttons, Telegram Serverless (tgcloud),
-zero-disk MTProto streaming, MTProto QR/Phone/SRP session hygiene, Telegram
-Login OIDC & Gateway API, placeholder system IDs, stickers, and tokens.
+coalescing, webhook & Nginx edge security, 3-tier Meta-Factory ("Factory of
+Factories") isolation, non-transitive RBAC, cascading offboarding, online
+VACUUM INTO backups, AEAD token vaults, scope propagation, bounded rotating
+logs, Local Bot API server safety, Stars (XTR) payment idempotency, Ed25519/HMAC
+Mini App auth, Bot API 10.5 Rich HTML & in-message buttons, Telegram Serverless
+(tgcloud), zero-disk MTProto streaming, MTProto QR/Phone/SRP session hygiene,
+Telegram Login OIDC & Gateway API, placeholder system IDs, stickers, and tokens.
 """
 
 from __future__ import annotations
@@ -80,6 +81,8 @@ def audit_file(path: Path, root: Path) -> list[Finding]:
         "exportlogintoken", "export_login_token", "sqlitesession", "api_hash",
         "mtproto", "grammers", "telethon", "pyrogram", "gotd", "gatewayapi",
         "sendverificationmessage", "custom_emoji", "1087968824", "136817688",
+        "meta_factories", "factory_tenants", "factory_id", "miniapp_port",
+        "music_allowed", "platform.db", "bot.db", "factory_overview",
     ))
 
     # TG-001: Hardcoded Telegram bot token anywhere
@@ -857,11 +860,120 @@ def audit_file(path: Path, root: Path) -> list[Finding]:
                 "Pass `-an -c:v libvpx-vp9 -r 30 -t 3` (`<= 256 KB`) for video stickers and `100x100` for static/video custom emoji (`<= 64 KB` 60fps for `.tgs`)."
             ))
 
+        # TG-089..TG-098: 3-Tier Meta-Factory ("Factory of Factories") Isolation, Governance, Provisioning & DR
+        sql_span = " ".join(lines[idx - 1:min(len(lines), idx + 2)]).lower()
+        if (
+            re.search(r"(?:select\b|update\b|delete\b)", low)
+            and re.search(r"\b(?:factory_tenants|factory_admins_scoped|factory_paid_subscriptions|factory_scoped_settings|factory_bot_custom_rights|factory_subscription_channels_scoped)\b", low)
+            and not re.search(r"factory_id\s*=|where\b[^;]*\bfactory_id\b", sql_span)
+            and not any(k in lower_raw for k in ("meta_fleet", "global_fleet", "warm_tenant_route_cache", "list_runtime_tenants_keyset"))
+        ):
+            findings.append(Finding(
+                "TG-089", "ERROR", rel, idx,
+                "Control-plane query on multi-tenant table omits `WHERE factory_id = ?1` scope filter (cross-tenant data leak!).",
+                "Scope every tenant-facing SELECT/UPDATE/DELETE explicitly by `factory_id` (composite key `(factory_id, ...)`)."
+            ))
+
+        if (
+            re.search(r"(?:is_sudo|is_admin)", low)
+            and re.search(r"(?:primary_developer_id|meta_owner_id|platform_owner_id|global_sudo)", low)
+            and not re.search(r"(?:factory_id\s*==|same_factory|is_system_primary|impersonation_grant)", low_win)
+        ):
+            findings.append(Finding(
+                "TG-090", "ERROR", rel, idx,
+                "Cross-tenant privilege bleed: Meta/Primary operator granted implicit `is_sudo` inside child tenant factories/bots.",
+                "Enforce non-transitive RBAC: bind sudo checks strictly to `ctx.factory_id`'s owner/admins; require explicit time-boxed `impersonation_grant` for support."
+            ))
+
+        if (
+            (re.search(r"['\"]factories/|join\s*\(\s*['\"]factories['\"]|path::new\s*\(\s*['\"]factories['\"]", low) or "factories/" in low)
+            and re.search(r"(?:factory_id|tenant_slug|org_slug)", low_win)
+            and not re.search(r"(?:sanitize_factory_id|valid_factory_id|valid_slug|\[a-z0-9|open_root|openroot|cap_std|is_ascii_alphanumeric)", lower_raw)
+        ):
+            findings.append(Finding(
+                "TG-091", "ERROR", rel, idx,
+                "Filesystem path built from unvalidated `factory_id`/`tenant_slug` risks cross-tenant directory traversal.",
+                "Validate `factory_id` strictly against `^[a-z0-9][a-z0-9_-]{1,47}$` and open tenant roots via `cap-std` / `os.Root`."
+            ))
+
+        if (
+            any(k in lower_raw for k in ("factory_overview", "tenant_stats", "factory_dashboard", "handle_factory_overview"))
+            and re.search(r"(?:/proc/self/status|vmrss|total_factories|all_sub_bots|global_memory)", low)
+        ):
+            findings.append(Finding(
+                "TG-092", "WARN", rel, idx,
+                "Tenant factory dashboard exposes host-wide `VmRSS` or global Meta-Fleet totals (telemetry isolation violation).",
+                "Display strictly `WHERE factory_id = ?1` metrics in tenant dashboards; reserve host `/proc` & global fleet counts exclusively for the Meta-Fleet Dashboard."
+            ))
+
+        if (
+            (re.search(r"delete\s+from\s+meta_factories", low) or re.search(r"\b(?:fn|def|function)\s+delete_(?:meta_)?factory\b", low))
+            and (not re.search(r"delete_?webhook", lower_raw) or "factory_tenants" not in lower_raw)
+        ):
+            findings.append(Finding(
+                "TG-093", "ERROR", rel, idx,
+                "Tenant factory deletion lacks full cascading cleanup (`factory_tenants`, `deleteWebhook`, live contexts, and disk purge).",
+                "Implement Tombstone -> atomic DB cascade -> `deleteWebhook(drop_pending_updates=true)` for all child bots + factory -> stop listeners -> `rm -rf` -> platform audit attestation."
+            ))
+
+        if (
+            re.search(r"(?:music_allowed|voice_allowed)\s*[:=]\s*(?:0|1|true|false)\b", low)
+            and re.search(r"(?:renew|activate_paid|paid_subscription|expire)", lower_raw)
+            and not re.search(r"(?:coalesce|existing|preserve|prior|explicit_grant|retained)", low_win)
+        ):
+            findings.append(Finding(
+                "TG-094", "ERROR", rel, idx,
+                "Subscription renewal/expiry unconditionally overwrites durable add-on entitlement (`music_allowed`/`voice_allowed`).",
+                "Persist add-on grants on `factory_tenants` and preserve prior granted state across renewals without auto-enabling ungranted bots."
+            ))
+
+        if (
+            re.search(r"(?:source_channel|updates_channel|buy_bot_url|yt_btn_url|source_name)\s*[:=]\s*['\"]https://t\.me/[a-z0-9_]+['\"]", low)
+            and re.search(r"(?:factory_id|sub_bot|meta_factory)", lower_raw)
+        ):
+            findings.append(Finding(
+                "TG-095", "WARN", rel, idx,
+                "Hardcoded white-label branding channel/URL literal inside multi-tenant factory/bot code.",
+                "Resolve all white-label branding dynamically from tenant `Arc<BrandingSnapshot>` (`meta_factories` / `factory_bot_custom_rights`)."
+            ))
+
+        if (
+            re.search(r"update\s+meta_factories\s+set\s+[^;]*is_active\s*=\s*(?:0|\?)", low)
+            and not re.search(r"(?:set_factory_active|invalidate_meta_factory|unregister_bot|delete_?webhook|upsert_meta_factory_route)", lower_raw)
+        ):
+            findings.append(Finding(
+                "TG-096", "ERROR", rel, idx,
+                "Suspending tenant factory in DB without invalidating live webhook routes / active contexts leaves suspended bots running!",
+                "Flip `set_factory_active(factory_id, false)` immediately, evict hot contexts, unregister HMAC hashes, and call `deleteWebhook`."
+            ))
+
+        if (
+            re.search(r"(?:tcplistener::bind|tcpsocket::new_v4|net\.listen|app\.listen)", low)
+            and re.search(r"(?:miniapp_port|dedicated_factory|tenant_port)", lower_raw)
+            and not re.search(r"(?:oneshot|shutdown|active_listeners|cancel)", lower_raw)
+        ):
+            findings.append(Finding(
+                "TG-097", "WARN", rel, idx,
+                "Spawning dedicated per-tenant MiniApp HTTP listener without tracked graceful shutdown handle (`oneshot`/registry) leaks ports/FDs.",
+                "Prefer path/wildcard/Cloudflare Custom Hostnames, or track every dedicated listener in `ACTIVE_FACTORY_LISTENERS` with `oneshot` shutdown and bounded port range."
+            ))
+
+        if (
+            re.search(r"(?:fs::copy|copyfile|copyfilesync|shutil\.copy2?|command::new\s*\(\s*['\"]cp['\"]|\bcp\s+-)", low)
+            and re.search(r"(?:\.db\b|\.sqlite|bot_db|factory_db|platform_db)", low_win)
+            and not re.search(r"(?:vacuum\s+into|sqlite3_backup|\.backup)", low_win)
+        ):
+            findings.append(Finding(
+                "TG-098", "ERROR", rel, idx,
+                "Raw filesystem copy (`fs::copy`/`cp`) of a live SQLite WAL database risks torn pages and corrupted backups.",
+                "Use SQLite `VACUUM INTO '/path/snapshot.db'` (verified read-only with `PRAGMA integrity_check`), SQLite Online Backup API, or Litestream."
+            ))
+
     return findings
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(description="88-rule offline static auditor for Telegram Bot API, Serverless, MTProto & OIDC codebases (Rust/Go/Python/TS/Nginx).")
+    parser = argparse.ArgumentParser(description="98-rule offline static auditor for Telegram Bot API, 3-Tier Meta-Factory, Serverless, MTProto & OIDC codebases (Rust/Go/Python/TS/Nginx).")
     parser.add_argument("path", nargs="?", default=".", help="Path to Telegram bot project")
     parser.add_argument("--strict", action="store_true", help="Exit non-zero on WARN as well as ERROR")
     parser.add_argument("--json", action="store_true", help="Emit JSON report")
