@@ -6,7 +6,7 @@ import {
   readResource, completeReference, PROMPTS, getPrompt
 } from "./lib/tools.mjs";
 
-const SERVER_INFO = { name: "frontend-taste", version: "5.5.0" };
+const SERVER_INFO = { name: "frontend-taste", version: "6.0.0" };
 const SUPPORTED_PROTOCOLS = new Set(["2025-11-25", "2025-06-18", "2025-03-26", "2024-11-05"]);
 
 const writeMessage = (obj) => process.stdout.write(`${JSON.stringify(obj)}\n`);
@@ -33,7 +33,7 @@ function handleRequest(msg) {
         },
         serverInfo: SERVER_INFO,
         instructions:
-          "Frontend Taste offline 7-shard MCP server (v5.5.0, MCP 2025-11-25, 16 read-only tools with rich editorial Markdown default + optional JSON structuredContent, 32 resources + 6 URI templates, 10 prompts, completion/complete, 4-Plane Hybrid RRF + Two-Stage Hierarchical Anti-Dilution Retrieval across 31 canonical /frontend/* topics, 446 Markdown manuals, 183 scripts/rules, AND 848 full REA-recovered, AST-verified, image-only-filtered, SimHash-deduplicated React/JS + CSS component source files spanning ALL 80 UI categories in shard-components.br; plus 677 curated Light+Dark OKLCH/shadcn themes across 24 categories / 935 total color systems, 1,576 bundled inline SVG icons / 36,684 upstream, 1,934 Google Fonts, 1,432 brand logos, 89 UI styles, 23 stacks / 1,346 guidelines, 39 curated production recipes, 25 verified licenses, 10 deterministic math modes, 46-rule offline UI auditor, and 18-rule SVG/favicon auditor)."
+          "Frontend Taste offline 13-shard partitioned MCP server (v6.0.0, MCP 2025-11-25, 16 read-only tools with rich editorial Markdown default + optional JSON structuredContent, 32 resources + 6 URI templates, 10 prompts, completion/complete, 4-Plane Hybrid RRF + Two-Stage Hierarchical Anti-Dilution Retrieval across 31 canonical /frontend/* topics, 446 Markdown manuals, 183 scripts/rules, AND the full REA-recovered, AST-verified, image-only-filtered, SHA-256 + 64-bit SimHash-deduplicated React/JS + CSS + WebGL/Shader component source vault partitioned into shard-comp-index.br (Stage 1) + 6 lazy-loaded category-group shards (comp-layout, comp-forms, comp-feedback, comp-data, comp-commerce, comp-effects); plus 677 curated Light+Dark OKLCH/shadcn themes across 24 categories / 935 total color systems, 1,576 bundled inline SVG icons / 36,684 upstream, 1,934 Google Fonts, 1,432 brand logos, 89 UI styles, 23 stacks / 1,346 guidelines, 39 curated production recipes, 25 verified licenses, 10 deterministic math modes, 46-rule offline UI auditor, and 18-rule SVG/favicon auditor)."
       });
     }
     if (method === "ping") return sendResult(id, {});
@@ -65,9 +65,19 @@ function runSelfTest() {
     process.exit(1);
   }
   const globRes = executeTool("glob_frontend_source", { pattern: "**/*.py" });
+  if (getShardStats().loadedShards.join(",") !== "manifest" || globRes.isError) {
+    console.error("FAIL zero-shard glob loaded extra shard:", getShardStats());
+    process.exit(1);
+  }
   const stage1CompRes = executeTool("lookup_frontend_component", { query: "draggable widget grid", limit: 5 });
-  if (getShardStats().loadedShards.length !== 1 || globRes.isError || stage1CompRes.isError) {
-    console.error("FAIL zero-shard Stage-1 check loaded heavy shard:", getShardStats());
+  if (getShardStats().loadedShards.join(",") !== "manifest,comp-index" || stage1CompRes.isError) {
+    console.error("FAIL Stage-1 component lookup loaded heavy code shard:", getShardStats());
+    process.exit(1);
+  }
+  const stage2EffectsRes = executeTool("lookup_frontend_component", { query: "particle agent", includeCode: true, limit: 1 });
+  const afterEffectsShards = getShardStats().loadedShards;
+  if (stage2EffectsRes.isError || !afterEffectsShards.includes("comp-effects") || afterEffectsShards.some((s) => s.startsWith("comp-") && s !== "comp-index" && s !== "comp-effects")) {
+    console.error("FAIL Stage-2 single-shard isolation check:", afterEffectsShards);
     process.exit(1);
   }
 
@@ -153,10 +163,12 @@ function runSelfTest() {
     ["lookup_frontend_component", { query: "slide to confirm", includeCode: true, limit: 1 }],
     ["lookup_frontend_component", { query: "password strength", includeCode: true, limit: 1 }],
     ["lookup_frontend_component", { query: "credit card form", includeCode: true, limit: 1 }],
-    ["lookup_frontend_component", { category: "upload-download", limit: 5 }],
-    ["lookup_frontend_component", { category: "calendar", limit: 5 }],
-    ["lookup_frontend_component", { category: "ai-chat", limit: 5 }],
-    ["lookup_frontend_component", { category: "clients", limit: 5 }],
+    ["lookup_frontend_component", { group: "layout", limit: 5 }],
+    ["lookup_frontend_component", { group: "forms", limit: 5 }],
+    ["lookup_frontend_component", { group: "feedback", limit: 5 }],
+    ["lookup_frontend_component", { group: "data", limit: 5 }],
+    ["lookup_frontend_component", { group: "commerce", limit: 5 }],
+    ["lookup_frontend_component", { group: "effects", includeCode: true, limit: 2 }],
     ["read_frontend_source", { file_path: "components/grid/draggable-widget-grid.js", offset: 1, limit: 40 }],
     ["read_frontend_source", { file_path: "components/notification/live-notification-feed.js", offset: 1, limit: 40 }],
     ["grep_frontend_source", { pattern: "SlideToConfirm", path: "components/", output_mode: "files_with_matches" }],

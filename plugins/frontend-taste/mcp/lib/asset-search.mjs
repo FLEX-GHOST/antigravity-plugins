@@ -1,4 +1,4 @@
-import { loadManifest, loadThemesShard, loadAssetsShard, loadComponentCatalogIndex, loadComponentsShard } from "./vault.mjs";
+import { loadManifest, loadThemesShard, loadAssetsShard, loadComponentIndexShard, loadComponentGroupShard } from "./vault.mjs";
 import { tokenize } from "./search.mjs";
 
 function scoreMatch(haystack, qLower, toks) {
@@ -13,16 +13,16 @@ function scoreMatch(haystack, qLower, toks) {
 
 export function searchComponents({ query = "", category = null, group = null, tier = "all", includeCode = false, limit = 12 } = {}) {
   const { data: manifest } = loadManifest();
-  const catalog = manifest.componentCatalog || [];
-  const compIndex = loadComponentCatalogIndex();
+  const { data: compData, componentIndex } = loadComponentIndexShard();
+  const catalog = compData.catalog || [];
   const q = String(query || "").trim();
   const catL = category && category !== "all" ? String(category).trim().toLowerCase() : null;
-  const grpL = group && group !== "all" ? String(group).trim().toLowerCase() : null;
+  const grpL = group && group !== "all" ? String(group).trim().toLowerCase().replace(/^comp-/, "") : null;
   const tierL = tier && tier !== "all" ? String(tier).trim().toLowerCase() : null;
   const lim = Math.min(30, Math.max(1, Number(limit) || 12));
 
   const filterFn = (doc) => {
-    if (catL && doc.category !== catL) return false;
+    if (catL && doc.category !== catL && !(doc.tags || []).includes(catL)) return false;
     if (grpL && doc.group !== grpL) return false;
     if (tierL && doc.tier !== tierL) return false;
     return true;
@@ -30,32 +30,44 @@ export function searchComponents({ query = "", category = null, group = null, ti
 
   let hits;
   if (q) {
-    // Stage 1: Metadata-only 4-Plane Hybrid RRF search (ZERO heavy code shard load!)
-    hits = compIndex.search(q, { filter: filterFn, limit: lim }).map(({ doc, score }) => ({
-      ...doc,
-      score: +(score + (doc.tier === "featured" ? 1.5 : 0)).toFixed(2)
-    }));
+    // Stage 1: Metadata-only 4-Plane Hybrid RRF search inside shard-comp-index.br (ZERO heavy code shard load!)
+    hits = componentIndex.search(q, { filter: filterFn, limit: lim * 2 })
+      .map(({ doc, score }) => {
+        const popBoost = Math.log10((doc.bookmarks || 0) + 1) * 0.45;
+        const featBoost = doc.tier === "featured" ? 2.0 : 0;
+        return { ...doc, score: +(score + popBoost + featBoost).toFixed(2) };
+      })
+      .sort((a, b) => b.score - a.score)
+      .slice(0, lim);
   } else {
     hits = catalog
       .filter(filterFn)
-      .sort((a, b) => (b.tier === "featured" ? 1 : 0) - (a.tier === "featured" ? 1 : 0) || a.id.localeCompare(b.id))
+      .sort((a, b) => (b.tier === "featured" ? 1 : 0) - (a.tier === "featured" ? 1 : 0) || (b.bookmarks || 0) - (a.bookmarks || 0) || a.id.localeCompare(b.id))
       .slice(0, lim)
-      .map((doc) => ({ ...doc, score: doc.tier === "featured" ? 10 : 1 }));
+      .map((doc) => ({ ...doc, score: doc.tier === "featured" ? 10 : +(Math.log10((doc.bookmarks || 0) + 1) + 1).toFixed(2) }));
   }
 
-  // Stage 2: Load actual source code ONLY when caller explicitly asks for includeCode: true!
-  let filesMap = null;
+  // Stage 2: Load ONLY the specific group shard(s) needed for matched hits when includeCode: true!
+  const loadedShardFiles = new Map();
   if (includeCode && hits.length) {
-    filesMap = loadComponentsShard().data.files || {};
+    for (const h of hits.slice(0, 3)) {
+      if (!loadedShardFiles.has(h.shard)) {
+        loadedShardFiles.set(h.shard, loadComponentGroupShard(h.shard).data.files || {});
+      }
+    }
   }
 
   const results = hits.map((h) => {
     const out = {
       id: h.id,
+      name: h.name || h.slug,
       slug: h.slug,
       category: h.category,
       group: h.group,
+      shard: h.shard,
       tier: h.tier,
+      bookmarks: h.bookmarks || 0,
+      tags: h.tags || [],
       file: h.file,
       cssFile: h.cssFile || null,
       bytes: h.bytes,
@@ -65,6 +77,7 @@ export function searchComponents({ query = "", category = null, group = null, ti
       events: h.events || [],
       score: h.score
     };
+    const filesMap = loadedShardFiles.get(h.shard);
     if (filesMap) {
       out.code = filesMap[h.file] || "";
       if (h.cssFile && filesMap[h.cssFile]) out.css = filesMap[h.cssFile];
@@ -80,6 +93,7 @@ export function searchComponents({ query = "", category = null, group = null, ti
     includeCode: Boolean(includeCode),
     totalIndexed: catalog.length,
     categoriesCount: manifest.meta.verifiedStats?.componentCategoriesCovered || 80,
+    loadedShardsForStage2: [...loadedShardFiles.keys()],
     results
   };
 }

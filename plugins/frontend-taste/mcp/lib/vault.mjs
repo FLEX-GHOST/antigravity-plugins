@@ -7,6 +7,15 @@ import { HybridIndex } from "./search.mjs";
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const VAULT_DIR = path.resolve(__dirname, "../vault");
 
+export const COMPONENT_GROUP_SHARDS = [
+  "comp-layout",
+  "comp-forms",
+  "comp-feedback",
+  "comp-data",
+  "comp-commerce",
+  "comp-effects"
+];
+
 const SHARD_FILES = {
   manifest: "manifest.br",
   docs: "shard-docs.br",
@@ -14,22 +23,20 @@ const SHARD_FILES = {
   assets: "shard-assets.br",
   recipes: "shard-recipes.br",
   sources: "shard-sources.br",
-  components: "shard-components.br"
+  "comp-index": "shard-comp-index.br",
+  "comp-layout": "shard-comp-layout.br",
+  "comp-forms": "shard-comp-forms.br",
+  "comp-feedback": "shard-comp-feedback.br",
+  "comp-data": "shard-comp-data.br",
+  "comp-commerce": "shard-comp-commerce.br",
+  "comp-effects": "shard-comp-effects.br"
 };
 
-const cache = {
-  manifest: null,
-  docs: null,
-  themes: null,
-  assets: null,
-  recipes: null,
-  sources: null,
-  components: null
-};
-
+const cache = Object.fromEntries(Object.keys(SHARD_FILES).map((k) => [k, null]));
 const shardLoadMs = {};
 
 function readShardJson(key) {
+  if (!SHARD_FILES[key]) throw new Error(`Unknown vault shard: ${key}`);
   const t0 = Date.now();
   const fp = path.join(VAULT_DIR, SHARD_FILES[key]);
   const raw = zlib.brotliDecompressSync(fs.readFileSync(fp)).toString("utf8");
@@ -115,46 +122,65 @@ export function loadSourcesShard() {
   return cache.sources;
 }
 
-// Stage-1 lightweight component metadata index lives in manifest.br (ZERO heavy code load until Stage-2!)
-export function loadComponentCatalogIndex() {
-  const m = loadManifest();
-  if (m.componentIndex) return m.componentIndex;
-  const catalog = m.data.componentCatalog || [];
+// Stage-1 lightweight component metadata index (isolated in shard-comp-index.br: ZERO heavy code shards loaded!)
+export function loadComponentIndexShard() {
+  if (cache["comp-index"]) return cache["comp-index"];
+  const data = readShardJson("comp-index");
+  const catalog = data.catalog || [];
   const docs = catalog.map((c) => ({
     ...c,
     symbolText: (c.symbols || []).join(" "),
+    tagText: (c.tags || []).join(" "),
     traitText: `${(c.aria || []).join(" ")} ${(c.events || []).join(" ")}`
   }));
-  m.componentIndex = new HybridIndex(docs, [
-    { key: "slug", weight: 6.0 },
-    { key: "id", weight: 5.5 },
-    { key: "category", weight: 4.5 },
-    { key: "group", weight: 3.5 },
-    { key: "symbolText", weight: 5.0 },
-    { key: "traitText", weight: 2.0 }
+  const componentIndex = new HybridIndex(docs, [
+    { key: "name", weight: 6.0 },
+    { key: "slug", weight: 5.5 },
+    { key: "id", weight: 5.0 },
+    { key: "category", weight: 4.8 },
+    { key: "tagText", weight: 4.2 },
+    { key: "group", weight: 3.2 },
+    { key: "symbolText", weight: 4.8 },
+    { key: "traitText", weight: 1.8 }
   ]);
-  return m.componentIndex;
+  cache["comp-index"] = { data, componentIndex, loadMs: shardLoadMs["comp-index"] };
+  return cache["comp-index"];
 }
 
-// Stage-2 lazy-loaded real component source shard (SimHash-deduplicated & Brotli-11 compressed)
-export function loadComponentsShard() {
-  if (cache.components) return cache.components;
-  cache.components = { data: readShardJson("components"), loadMs: shardLoadMs.components };
-  return cache.components;
+// Stage-2 lazy-loaded partitioned component source shard (loads ONLY the 1 matching category-group shard!)
+export function loadComponentGroupShard(shardKey) {
+  if (!COMPONENT_GROUP_SHARDS.includes(shardKey)) {
+    throw new Error(`Unknown component group shard: ${shardKey}`);
+  }
+  if (cache[shardKey]) return cache[shardKey];
+  cache[shardKey] = { data: readShardJson(shardKey), loadMs: shardLoadMs[shardKey] };
+  return cache[shardKey];
 }
 
-export function getVirtualDirectory() {
-  return loadManifest().data.virtualFileDirectory || {};
+export function getVirtualDirectory({ includeComponents = true } = {}) {
+  const base = loadManifest().data.virtualFileDirectory || {};
+  if (!includeComponents) return base;
+  const compDir = loadComponentIndexShard().data.virtualFileDirectory || {};
+  return { ...base, ...compDir };
 }
 
 export function getVirtualFile(filePath) {
-  const dir = getVirtualDirectory();
-  const key = dir[filePath] ? filePath : Object.keys(dir).find((k) => k.toLowerCase() === filePath.toLowerCase());
-  if (!key) return null;
-  const { shard } = dir[key];
-  if (shard === "docs") return { key, content: loadDocsShard().data.virtualDocs[key] || "" };
-  if (shard === "sources") return { key, content: loadSourcesShard().data.files[key] || "" };
-  if (shard === "components") return { key, content: loadComponentsShard().data.files[key] || "" };
+  const baseDir = loadManifest().data.virtualFileDirectory || {};
+  const baseKey = baseDir[filePath] ? filePath : Object.keys(baseDir).find((k) => k.toLowerCase() === filePath.toLowerCase());
+  if (baseKey) {
+    const { shard } = baseDir[baseKey];
+    if (shard === "docs") return { key: baseKey, content: loadDocsShard().data.virtualDocs[baseKey] || "" };
+    if (shard === "sources") return { key: baseKey, content: loadSourcesShard().data.files[baseKey] || "" };
+    return null;
+  }
+
+  const compDir = loadComponentIndexShard().data.virtualFileDirectory || {};
+  const compKey = compDir[filePath] ? filePath : Object.keys(compDir).find((k) => k.toLowerCase() === filePath.toLowerCase());
+  if (!compKey) return null;
+  const { shard } = compDir[compKey];
+  if (COMPONENT_GROUP_SHARDS.includes(shard)) {
+    return { key: compKey, content: loadComponentGroupShard(shard).data.files[compKey] || "" };
+  }
   return null;
 }
 

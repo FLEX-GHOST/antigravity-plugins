@@ -51,16 +51,16 @@ export const TOOL_DEFINITIONS = [
   },
   {
     name: "lookup_frontend_component",
-    title: "Search & Read 848 Full Recovered UI Component Source Files Across All 80 Categories (Two-Stage Anti-Dilution)",
-    description: "Two-stage hierarchical retrieval over 848 REA-recovered, AST-verified, image-only-filtered, SimHash-deduplicated full React/JS + CSS component implementations spanning all 80 UI categories (including all 25 featured components: Particle Agent, Corbel Dashboard, Draggable Widget Grid, Analytics Bento, Password Strength, 3D Credit Card, Progressive Flux Loader, Upload Card/Multi/Queue, Input Feedback, Ticket Card, Error Steps, Semantic Alert, Vertical Stepper, A11y Radio, Interactive/Glass Checkout, Checkout Cart/Summary, Receipt Printer/Invoice, Slide-to-Confirm, Live Notification Feed & Social Card). Stage 1 searches lightweight metadata in manifest.br with ZERO heavy shard load; set includeCode=true (or call read_frontend_source) for Stage 2 full source code from shard-components.br.",
+    title: "Search & Read Full Recovered React & WebGL Component Source Vault (13-Shard Two-Stage Anti-Dilution)",
+    description: "Two-stage hierarchical retrieval over the complete REA-recovered, AST-verified, image-only-filtered, SHA-256 + 64-bit SimHash-deduplicated React/JS + CSS + WebGL/Shader component vault spanning all UI/Effect categories (including all 25 featured components). Stage 1 searches lightweight metadata in shard-comp-index.br with ZERO heavy code shard load; set includeCode=true (or call read_frontend_source) for Stage 2 verbatim source loaded ONLY from the matching category-group shard (comp-layout, comp-forms, comp-feedback, comp-data, comp-commerce, comp-effects).",
     inputSchema: {
       type: "object",
       properties: {
-        query: { type: "string", description: "Component name, pattern, symbol, or interaction (e.g. 'draggable widget grid', 'receipt printer', 'slide to confirm', 'upload queue', 'calendar', 'file tree')." },
-        category: { type: "string", description: "Exact UI category slug among all 80 categories (e.g. 'dashboard', 'grid', 'card', 'input', 'alert', 'steps', 'upload-download', 'notification', 'calendar', 'table', 'modal', 'sidebar', 'shader', 'ai-chat')." },
-        group: { type: "string", enum: ["all", "dashboards", "commerce", "uploads", "forms-a11y", "steppers-loaders", "feeds-social", "webgl-3d", "navigation", "overlays", "data-time", "disclosure", "controls", "media-cards", "marketing", "auth-onboarding", "ai-interfaces", "visual-fx", "states"] },
-        tier: { type: "string", enum: ["all", "featured", "catalog"], description: "Filter to the 25 hand-picked featured components or browse the full 848-component catalog." },
-        includeCode: { type: "boolean", description: "Stage-2 switch: false (default) returns fast Stage-1 metadata table from manifest.br; true lazily loads shard-components.br and returns verbatim recovered JS + CSS source." },
+        query: { type: "string", description: "Component name, pattern, symbol, or interaction (e.g. 'draggable widget grid', 'receipt printer', 'slide to confirm', 'upload queue', 'webgl shader', 'ai chat', 'kanban')." },
+        category: { type: "string", description: "Category or tag slug filter (e.g. 'dashboard', 'grid', 'card', 'button', 'input', 'alert', 'stepper', 'upload', 'notification', 'calendar', 'table', 'modal', 'sidebar', 'shader', 'ai-chat', 'checkout')." },
+        group: { type: "string", enum: ["all", "layout", "forms", "feedback", "data", "commerce", "effects"], description: "Partitioned component group shard filter." },
+        tier: { type: "string", enum: ["all", "featured", "catalog"], description: "Filter to the 25 hand-picked featured components or browse the complete deduplicated code catalog." },
+        includeCode: { type: "boolean", description: "Stage-2 switch: false (default) returns fast Stage-1 metadata from shard-comp-index.br; true lazily loads ONLY the matching group shard and returns verbatim recovered JS + CSS source." },
         limit: { type: "integer", minimum: 1, maximum: 30 },
         format: FMT
       },
@@ -212,8 +212,8 @@ export const TOOL_DEFINITIONS = [
   },
   {
     name: "glob_frontend_source",
-    title: "List All Frontend Taste Virtual Files (Docs, Scripts & 848 Recovered Component Sources — Zero-Shard-Load)",
-    description: "Discover virtual file paths across docs/, scripts/, rules/, and components/ (848 full recovered JS/CSS component source files across all 80 categories) directly from manifest.br in <1 ms without loading heavy shards.",
+    title: "List All Frontend Taste Virtual Files (Docs, Scripts & Partitioned Component Sources)",
+    description: "Discover virtual file paths across docs/, scripts/, rules/ (zero-shard-load from manifest.br) and components/ (lazy-loaded from shard-comp-index.br without touching heavy code shards).",
     inputSchema: {
       type: "object",
       properties: {
@@ -229,7 +229,7 @@ export const TOOL_DEFINITIONS = [
   },
   {
     name: "grep_frontend_source",
-    title: "Grep Virtual Manuals, Scripts & 848 Recovered Component Sources",
+    title: "Grep Virtual Manuals, Scripts & Full Recovered Component Sources",
     description: "Shard-aware ripgrep search across all indexed Markdown manuals, scripts/rules, and full recovered JS/CSS component files (pass path='components/' to search recovered implementations directly).",
     inputSchema: {
       type: "object",
@@ -252,7 +252,7 @@ export const TOOL_DEFINITIONS = [
   {
     name: "read_frontend_source",
     title: "Read Line-Numbered Virtual Manual, Script, or Full Component Source",
-    description: "Read exact line-numbered slices (up to 250 lines per call) from any virtual Markdown doc, linter script, or recovered component JS/CSS file under components/.",
+    description: "Read exact line-numbered slices (up to 250 lines per call) from any virtual Markdown doc, linter script, or recovered component JS/CSS file under components/ (loads ONLY that component's single group shard).",
     inputSchema: {
       type: "object",
       properties: {
@@ -267,8 +267,8 @@ export const TOOL_DEFINITIONS = [
   },
   {
     name: "get_frontend_evidence",
-    title: "Inspect 7-Shard Brotli-11 Vault Checksums, Counts & Lazy-Load Telemetry",
-    description: "Return verified counts, SHA-256 checksums, raw vs compressed Brotli-11 byte sizes for all 7 shards (including shard-components.br), and live runtime lazy-load timings.",
+    title: "Inspect 13-Shard Partitioned Brotli Vault Checksums, Counts & Lazy-Load Telemetry",
+    description: "Return verified counts, SHA-256 checksums, raw vs compressed Brotli byte sizes for all 13 partitioned shards, and live runtime lazy-load timings.",
     inputSchema: {
       type: "object",
       properties: { format: FMT },

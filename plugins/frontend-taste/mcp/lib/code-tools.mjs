@@ -1,6 +1,19 @@
 import { getVirtualDirectory, getVirtualFile } from "./vault.mjs";
 import { aliasArgs, normalizeGrepArgs, READ_ALIASES, TYPE_GLOBS, globToRegExp } from "./tool-args.mjs";
 
+function needsComponentTree(pathPrefix, pattern, fileType) {
+  const p = String(pathPrefix || "").replace(/^\/+/, "").toLowerCase();
+  if (p) {
+    if (p.startsWith("docs/") || p.startsWith("scripts/") || p.startsWith("rules/")) return false;
+    if (p.startsWith("components")) return true;
+  }
+  const t = String(fileType || "").toLowerCase();
+  if (t && !["js", "css"].includes(t)) return false;
+  const g = String(pattern || "").toLowerCase();
+  if (g && /\.(?:py|md|mjs|json|svg|ts|tsx)$/.test(g)) return false;
+  return true;
+}
+
 function filterPaths(allPaths, pathPrefix, globPattern, fileType) {
   let paths = allPaths;
   if (pathPrefix) {
@@ -21,7 +34,8 @@ function filterPaths(allPaths, pathPrefix, globPattern, fileType) {
 }
 
 export function globFrontendSource(rawArgs = {}) {
-  const dir = getVirtualDirectory();
+  const includeComponents = needsComponentTree(rawArgs.path, rawArgs.pattern, rawArgs.type);
+  const dir = getVirtualDirectory({ includeComponents });
   const paths = filterPaths(Object.keys(dir).sort(), rawArgs.path, rawArgs.pattern || "**/*", rawArgs.type);
   const limit = Math.min(200, Math.max(1, Number(rawArgs.head_limit) || 60));
   const offset = Math.max(0, Number(rawArgs.offset) || 0);
@@ -47,7 +61,8 @@ export function grepFrontendSource(rawArgs = {}) {
     return { isError: true, text: `Invalid regex pattern: ${e.message}` };
   }
 
-  const dir = getVirtualDirectory();
+  const includeComponents = needsComponentTree(args.path, args.glob, args.type);
+  const dir = getVirtualDirectory({ includeComponents });
   const paths = filterPaths(Object.keys(dir).sort(), args.path, args.glob, args.type);
   const mode = args.output_mode || "content";
   const ctxAll = Math.min(10, Math.max(0, Number(args["-C"]) || 0));
@@ -61,10 +76,16 @@ export function grepFrontendSource(rawArgs = {}) {
     for (const fp of paths) {
       const f = getVirtualFile(fp);
       if (!f) continue;
-      const lines = f.content.split("\n");
-      let count = 0;
-      for (let i = 0; i < lines.length; i++) if (re.test(lines[i])) count++;
-      if (count > 0) rows.push(mode === "count" ? `${fp}: ${count}` : fp);
+      if (!re.test(f.content)) continue;
+      if (mode === "files_with_matches") {
+        rows.push(fp);
+      } else {
+        const lines = f.content.split("\n");
+        let count = 0;
+        for (let i = 0; i < lines.length; i++) if (re.test(lines[i])) count++;
+        if (count > 0) rows.push(`${fp}: ${count}`);
+      }
+      if (rows.length >= offset + limit) break;
     }
     const page = rows.slice(offset, offset + limit);
     if (!page.length) return { isError: false, text: `No matches for /${args.pattern}/ across ${paths.length} virtual files.` };
@@ -74,7 +95,7 @@ export function grepFrontendSource(rawArgs = {}) {
   const hits = [];
   for (const fp of paths) {
     const f = getVirtualFile(fp);
-    if (!f) continue;
+    if (!f || !re.test(f.content)) continue;
     const lines = f.content.split("\n");
     for (let i = 0; i < lines.length; i++) {
       if (!re.test(lines[i])) continue;
@@ -102,7 +123,7 @@ export function readFrontendSource(rawArgs = {}) {
   if (!fp) return { isError: true, text: 'Parameter "file_path" is required (discover paths via glob_frontend_source).' };
   const f = getVirtualFile(fp);
   if (!f) {
-    const dir = getVirtualDirectory();
+    const dir = getVirtualDirectory({ includeComponents: true });
     const suggestions = Object.keys(dir).filter((k) => k.toLowerCase().includes(fp.toLowerCase())).slice(0, 8);
     return {
       isError: true,

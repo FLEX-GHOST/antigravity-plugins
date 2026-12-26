@@ -1,5 +1,5 @@
 import {
-  loadManifest, loadDocsShard, loadThemesShard, loadRecipesShard, getVirtualFile, getShardStats
+  loadManifest, loadDocsShard, loadThemesShard, loadRecipesShard, loadComponentIndexShard, getVirtualFile, getShardStats
 } from "./vault.mjs";
 import { searchAssets } from "./asset-search.mjs";
 import { exportFrontendTokens } from "./token-exporter.mjs";
@@ -71,7 +71,7 @@ export const RESOURCE_TEMPLATES = [
   { uriTemplate: "frontend://theme/{slug}", name: "OKLCH Tailwind v4 Theme Export", description: "Read ready-to-paste Tailwind v4 @theme inline Light+Dark tokens for any of the 677 verified themes across 24 categories.", mimeType: "text/css" },
   { uriTemplate: "frontend://recipe/{category}/{name}", name: "Frontend Production Recipe", description: "Read structured production code recipe by category and name.", mimeType: "application/json" },
   { uriTemplate: "frontend://asset/{kind}/{query}", name: "Frontend Asset Query", description: "Direct URI lookup for svg-icon, google-font, brand-logo, ui-style, chart, or stack-guideline.", mimeType: "application/json" },
-  { uriTemplate: "frontend://component/{id}", name: "Recovered UI Component Full Source", description: "Read verbatim AST-verified recovered JS + CSS source for any of the 848 components across all 80 UI categories.", mimeType: "application/json" },
+  { uriTemplate: "frontend://component/{id}", name: "Recovered UI Component Full Source", description: "Read verbatim AST-verified recovered JS + CSS source for any indexed full-code UI/Effect component directly from its partitioned group shard.", mimeType: "application/json" },
   { uriTemplate: "frontend://file/{filePath}", name: "Frontend Taste Virtual Repository File", description: "Read any virtual Markdown manual, linter script, or recovered component JS/CSS source file directly by path.", mimeType: "text/plain" }
 ];
 
@@ -81,8 +81,8 @@ export function listResources() {
   return [
     {
       uri: "frontend://index",
-      name: `Frontend Taste v${data.meta.version} 7-Shard Vault Index`,
-      description: `Master verified stats, 7-shard SHA-256 checksums, 31 canonical topics, ${st.virtualFilesTotal} virtual files (incl. ${st.recoveredCodeComponents} full AST-verified component sources across ${st.componentCategoriesCovered} UI categories), 677 Light+Dark themes across 24 categories, 1,576 inline SVGs, 1,432 logos, 39 production recipes, and capabilities.`,
+      name: `Frontend Taste v${data.meta.version} 13-Shard Partitioned Vault Index`,
+      description: `Master verified stats, 13-shard SHA-256 checksums, 31 canonical topics, ${(st.virtualFilesTotal || 0).toLocaleString()} virtual files (incl. ${(st.recoveredCodeComponents || 0).toLocaleString()} full AST-verified component sources across ${st.componentCategoriesCovered} UI/Effect categories partitioned into 6 group shards), 677 Light+Dark themes across 24 categories, 1,576 inline SVGs, 1,432 logos, 39 production recipes, and capabilities.`,
       mimeType: "application/json"
     },
     ...data.topics.map((t) => ({ uri: `frontend://topic${t.id}`, name: t.title, description: t.summary, mimeType: "text/markdown" }))
@@ -129,7 +129,7 @@ export function readResource(uri) {
   }
   if (uri.startsWith("frontend://component/")) {
     const id = decodeURIComponent(uri.slice("frontend://component/".length)).toLowerCase();
-    const cat = loadManifest().data.componentCatalog || [];
+    const cat = loadComponentIndexShard().data.catalog || [];
     const hit = cat.find((c) => c.id.toLowerCase() === id || c.slug.toLowerCase() === id);
     if (!hit) return null;
     const f = getVirtualFile(hit.file);
