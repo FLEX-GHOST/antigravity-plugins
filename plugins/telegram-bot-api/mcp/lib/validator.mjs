@@ -810,13 +810,21 @@ function validateSubscriptionIsolation(args = {}) {
     const touchesScoped = /\b(?:factory_tenants|factory_admins_scoped|factory_paid_subscriptions|factory_subscription_channels_scoped|factory_scoped_settings|factory_bot_custom_rights)\b/i.test(sql);
     const hasFactoryFilter = /\bfactory_id\b/i.test(sql);
     const hasGlobalUniqueChat = /factory_subscription_channels_scoped[\s\S]*unique\s*\(\s*chat_id\s*\)/i.test(sql);
+    const hasInstallerOwnershipLeak = /\b(?:or\s+installer_id\s*=|\binstaller_id\s*=\s*\?|\bcreated_by\s*=\s*\?)/i.test(sql) && /\b(?:owner_id|factory_tenants)\b/i.test(sql);
+    const bindsMutableUsername = /\bwhere\b[^;]*\b(?:owner_username|developer_username)\s*=/i.test(sql);
     if (touchesScoped && !hasFactoryFilter) {
       errors.push("SQL touches multi-tenant table without 'factory_id' scope constraint (cross-factory data leak — TG-089/TG-099/TG-101).");
     }
     if (hasGlobalUniqueChat) {
       errors.push("Global UNIQUE(chat_id) on factory_subscription_channels_scoped breaks multi-factory isolation; use UNIQUE(factory_id, chat_id) (TG-099).");
     }
-    out.sqlAudit = { touchesScoped, hasFactoryFilter, hasGlobalUniqueChat };
+    if (hasInstallerOwnershipLeak) {
+      errors.push("SQL grants personal bot ownership via 'OR installer_id = ?' (leaks admin-installed customer bots into installer My Bots & causes CWE-863 privilege retention after demotion — TG-131).");
+    }
+    if (bindsMutableUsername) {
+      errors.push("SQL binds bot ownership by mutable @username instead of immutable 64-bit numeric user_id (TG-132).");
+    }
+    out.sqlAudit = { touchesScoped, hasFactoryFilter, hasGlobalUniqueChat, hasInstallerOwnershipLeak, bindsMutableUsername };
   }
 
   out.valid = errors.length === 0;
@@ -996,6 +1004,31 @@ function validateModerationAndFsm(args = {}) {
     if (stars < 1 || stars > 25000) errors.push(`sendPaidMedia star_count=${stars} is outside official 1..25000 XTR range.`);
     if (media < 1 || media > 10) errors.push(`sendPaidMedia media count=${media} is outside official 1..10 items range.`);
     out.paidMediaAudit = { starCount: stars, maxStars: 25000, mediaCount: media, maxMedia: 10, custodyNote: "Channel chat_id credits channel balance; otherwise credits bot balance." };
+  }
+
+  if (args.subscriptionPeriod !== undefined || args.subscriptionStars !== undefined) {
+    const period = args.subscriptionPeriod !== undefined ? Number(args.subscriptionPeriod) : 2592000;
+    const stars = args.subscriptionStars !== undefined ? Number(args.subscriptionStars) : 100;
+    if (period !== 2592000) errors.push(`createInvoiceLink subscription_period=${period} MUST strictly equal 2592000 seconds (30 days) for Telegram Stars subscriptions (TG-134).`);
+    if (stars < 1 || stars > 10000) errors.push(`Stars recurring subscription amount=${stars} exceeds official 1..10000 XTR cap (TG-134).`);
+    out.starSubscriptionAudit = { subscriptionPeriod: period, requiredPeriodSecs: 2592000, stars, maxStars: 10000 };
+  }
+
+  if (args.requestUsersMaxQuantity !== undefined) {
+    const qty = Number(args.requestUsersMaxQuantity);
+    if (!Number.isInteger(qty) || qty < 1 || qty > 10) {
+      errors.push(`KeyboardButtonRequestUsers max_quantity=${qty} is outside official 1..10 range (TG-135).`);
+    }
+    out.requestUsersAudit = { maxQuantity: qty, min: 1, max: 10 };
+  }
+
+  if (args.startToken !== undefined) {
+    const tok = String(args.startToken);
+    const validLen = tok.length >= 1 && tok.length <= 64;
+    const validCharset = /^[A-Za-z0-9_-]+$/.test(tok);
+    if (!validLen) errors.push(`Deep-link /start parameter length (${tok.length}) must be 1..64 characters (TG-133).`);
+    if (!validCharset) errors.push(`Deep-link /start parameter '${tok}' contains forbidden characters (allowed: A-Z, a-z, 0-9, _, -; TG-133).`);
+    out.startTokenAudit = { length: tok.length, maxLength: 64, validCharset };
   }
 
   out.valid = errors.length === 0;

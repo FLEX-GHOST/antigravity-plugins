@@ -1,7 +1,7 @@
 ---
 name: telegram-bot-api
-version: 20.0.0
-description: 'Offline Telegram Bot API 7.x-10.5 Engineering Suite (FSM, Group Protection/Anti-Raid/Moderation, Error Taxonomy & SIGTERM Deploy, Multi-Tenant Factories, 4-Layer Subscription Isolation, Dunning/10-Day Idle Reclamation, Runtime Supervisors, Serverless tgcloud, MTProto Layer 233 Auth/Calls, OIDC/Gateway, Media Streaming, Rich UI/Widgets/Stars/Mini Apps) with 15-tool MCP 2025-11-25 server (2 ms boot, 6-shard Brotli-11 vault, 194 official methods, 426 types, 34 Mini Apps JS SDK tables, 29 changelogs, 67 bibles, 59 recipes across 14 categories, 18 spec tables, 16-mode payload validator), 57 reference manuals, and 130-rule tg_audit.py.'
+version: 21.0.0
+description: 'Offline Telegram Bot API 7.x-10.5 Engineering Suite (Pre-Onboarding & Installer-vs-Owner CWE-863 Sovereignty, Managed Bots, Recurring Stars Subscriptions & BusinessBotRights, FSM, Group Protection/Anti-Raid/Moderation, Error Taxonomy & SIGTERM Deploy, Multi-Tenant Factories, 4-Layer Subscription Isolation, Dunning/10-Day Idle Reclamation, Runtime Supervisors, Serverless tgcloud, MTProto Layer 233 Auth/Calls, OIDC/Gateway, Media Streaming, Rich UI/Widgets/Stars/Mini Apps) with 15-tool MCP 2025-11-25 server (2 ms boot, 6-shard Brotli-11 vault, 194 official methods, 426 types, 34 Mini Apps JS SDK tables, 29 changelogs, 68 bibles, 61 recipes across 14 categories, 18 spec tables, 16-mode payload validator), 58 reference manuals, and 135-rule tg_audit.py.'
 license: MIT
 ---
 # Telegram Bot API Universal Master Standard & Architecture Manual
@@ -10,9 +10,9 @@ This skill is the single source of truth for Telegram Bot API engineering, cover
 
 ---
 
-## 1. Quick Navigation: Offline MCP Server (`15` Tools) & `57` Dedicated Reference Manuals
+## 1. Quick Navigation: Offline MCP Server (`15` Tools) & `58` Dedicated Reference Manuals
 
-Query live official schemas (`194` methods, `426` types, `34` Mini Apps JS SDK tables, `29` Bot API 7.0–10.5 changelogs) and validate payloads offline via the bundled zero-dependency **`telegram-bot-api` MCP server (`v20.0.0`, `2 ms` boot)** — or read any of the **57 specialized manuals** in [`references/`](references/) plus the **130-rule offline CLI auditor** in [`scripts/tg_audit.py`](scripts/tg_audit.py):
+Query live official schemas (`194` methods, `426` types, `34` Mini Apps JS SDK tables, `29` Bot API 7.0–10.5 changelogs) and validate payloads offline via the bundled zero-dependency **`telegram-bot-api` MCP server (`v21.0.0`, `2 ms` boot)** — or read any of the **58 specialized manuals** in [`references/`](references/) plus the **135-rule offline CLI auditor** in [`scripts/tg_audit.py`](scripts/tg_audit.py):
 
 | Manual | Scope & Core Topics | Direct Link |
 | :--- | :--- | :--- |
@@ -73,8 +73,9 @@ Query live official schemas (`194` methods, `426` types, `34` Mini Apps JS SDK t
 | **55. FSM, Pagination, Forum Topics & Paid Media** | 4-part composite multi-tenant FSM key `(factory_id, bot_id, chat_id, user_id)`, per-key event serialization, compact 64-byte `callback_data` & stateless pagination with stale-page clamping, supergroup & private-chat Forum Topics (`message_thread_id`, General ID `1`), and `sendPaidMedia` (`star_count 1–25000`, up to 10 items, channel vs bot balance). | [`telegram_fsm_pagination_and_interactive_flows.md`](references/telegram_fsm_pagination_and_interactive_flows.md) |
 | **56. Group Protection, Anti-Raid & Moderation Traps** | Verbatim wire traps (`banChatMember` `<30s`/`>366d` permanent rule, `unbanChatMember(only_if_banned=true)`, `restrictChatMember(use_independent_chat_permissions=true)`, `promoteChatMember` all-false demotion, `deleteMessages` 1–100 batching & 48h cap), Anti-Flood/Anti-Raid, Anti-Admin-Abuse mass-ban guard, Night Mode, and homoglyph/Aho-Corasick filters. | [`telegram_group_protection_antiraid_and_moderation.md`](references/telegram_group_protection_antiraid_and_moderation.md) |
 | **57. Lifecycle, Error Taxonomy, Testing & Deploy** | `allowed_updates` explicit opt-in (`chat_member`, `message_reaction`), `setWebhook` `max_connections` (`1–100` Cloud / `100,000` Local 10.5), `409 Conflict` cutover, full `400/401/403/409/413/429/502/504` recovery matrix, `migrate_to_chat_id`, HTML-safe 4096-char splitter, `SIGTERM` graceful drain (`Type=notify`), and official Telegram Test DC verification. | [`telegram_lifecycle_migration_testing_and_deploy.md`](references/telegram_lifecycle_migration_testing_and_deploy.md) |
+| **58. Pre-Onboarding, Owner Sovereignty & Business/Stars** | Immutable `installer_id` audit trail vs canonical `owner_id` (zero My-Bots bleed & CWE-863 defense), pre-provisioning bots before customer's first `/start` (numeric 52-bit `user_id`, `KeyboardButtonRequestUsers`/`UsersShared`, MTProto resolve, zero-click auto-bind & `my_chat_member`), Managed Bots (`PreparedKeyboardButton`, Premium suffixes), recurring Stars subscriptions (`subscription_period=2592000`, `<= 10000` XTR), and `BusinessBotRights`. | [`telegram_preonboarding_ownership_and_business_stars.md`](references/telegram_preonboarding_ownership_and_business_stars.md) |
 
-### Built-In Offline CLI Auditor (`scripts/tg_audit.py` — 130 Rules)
+### Built-In Offline CLI Auditor (`scripts/tg_audit.py` — 135 Rules)
 ```bash
 python3 scripts/tg_audit.py /path/to/bot-repo --strict
 ```

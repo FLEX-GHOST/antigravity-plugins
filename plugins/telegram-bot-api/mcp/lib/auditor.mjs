@@ -293,6 +293,28 @@ export function auditTelegramCode(code, language = "all", strict = false) {
     if (/(?:axum::serve|hyper::server|http\.listenandserve|app\.listen|uvicorn\.run)/i.test(line) && /(?:webhook|telegram)/i.test(lower) && !/(?:sigterm|ctrl_c|with_graceful_shutdown|notifycontext|signal\.signal|process\.on\s*\(\s*["']sigterm)/i.test(lower)) {
       add("TG-130", "WARN", ln, "Telegram webhook server lacks `SIGTERM` graceful shutdown drain (risks dropping in-flight updates & leaving uncheckpointed SQLite WAL on deploy)!", "Wire `SIGTERM` graceful shutdown (`with_graceful_shutdown` / `signal.NotifyContext`) to drain updates, flush dirty activity, and checkpoint WAL.");
     }
+    // TG-131..TG-135: Installer-vs-Owner Sovereignty (CWE-863), Pre-Onboarding, Deep-Link Claims, Stars Subscriptions & User Pickers
+    if (/(?:\bor\s+installer_id\s*=|\|\|\s*(?:bot|tenant)\.installer_id\s*==)/i.test(line) && /(?:owner_id|factory_tenants|list_owned|delete_owned|is_owner|is_bot_user)/i.test(win)) {
+      add("TG-131", "ERROR", ln, "Treating audit `installer_id` as personal bot ownership (`OR installer_id = ?` / `|| installer_id ==`) leaks admin-provisioned customer bots into the installer's personal My Bots list and causes CWE-863 privilege retention after admin demotion!", "Keep `installer_id` strictly for immutable audit provenance; authorize & list personal bots solely by canonical `owner_id` (and active scoped `developer_id`).");
+    }
+    if (/\bwhere\b[^;]*\b(?:owner_username|developer_username)\s*=/i.test(line) && /(?:factory_tenants|factory_paid_subscriptions|list_owned|is_owner)/i.test(win)) {
+      add("TG-132", "ERROR", ln, "Binding or authorizing Telegram bot ownership by mutable `@username` instead of immutable 64-bit numeric `user_id` allows account takeover or lost access when users rename!", "Resolve `@username` once via MTProto `contacts.resolveUsername` or `UsersShared`, and key all ownership queries strictly by immutable 64-bit `owner_id`/`developer_id`.");
+    }
+    if (/(?:strip_prefix\s*\(\s*["']\/start\s+["']|\.split\s*\(\s*["']\/start\s+["']|start_payload|claim_token)/i.test(line) && /(?:claim|link_account|bind_account|onboarding)/i.test(lower) && !/(?:private|chat\.type|chat_type|is_private)/i.test(lower)) {
+      add("TG-133", "WARN", ln, "Deep-link `/start <token>` account-linking/claim handler omits `chat.type == \"private\"` verification (risks group leakage or unauthorized claim)!", "Validate `chat.type == \"private\"`, enforce 1–64 char `[A-Za-z0-9_-]` single-use expiring tokens, and consume atomically.");
+    }
+    if (/subscription_period["']?\s*[:=]\s*(\d+)/i.test(line)) {
+      const mPer = line.match(/subscription_period["']?\s*[:=]\s*(\d+)/i);
+      if (mPer && Number(mPer[1]) !== 2592000) {
+        add("TG-134", "ERROR", ln, `Telegram Stars recurring invoice \`subscription_period=${mPer[1]}\` violates official Bot API constraint (MUST equal \`2592000\` seconds = 30 days)!`, "Pass `\"subscription_period\": 2592000` with `currency: \"XTR\"`, `provider_token: \"\"`, and single `LabeledPrice <= 10000` XTR.");
+      }
+    }
+    if (/request_users|keyboardbuttonrequestusers/i.test(win) && /max_quantity["']?\s*[:=]\s*(\d+)/i.test(line)) {
+      const mQty = line.match(/max_quantity["']?\s*[:=]\s*(\d+)/i);
+      if (mQty && (Number(mQty[1]) < 1 || Number(mQty[1]) > 10)) {
+        add("TG-135", "WARN", ln, `\`KeyboardButtonRequestUsers.max_quantity=${mQty[1]}\` is outside Telegram's official \`1..10\` range!`, "Set `max_quantity` strictly between `1` and `10` with a unique signed 32-bit `request_id`.");
+      }
+    }
   });
 
   const errors = findings.filter((f) => f.severity === "ERROR").length;

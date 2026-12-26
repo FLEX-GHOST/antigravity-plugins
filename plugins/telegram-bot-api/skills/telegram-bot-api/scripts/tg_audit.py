@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Deterministic 130-rule offline static auditor for Telegram Bot API codebases.
+"""Deterministic 135-rule offline static auditor for Telegram Bot API codebases.
 
 Supports Rust (.rs), Go (.go), Python (.py), TypeScript/JavaScript (.ts/.js),
 and Nginx configs (.conf). Zero external dependencies (Python 3 stdlib only).
@@ -104,6 +104,8 @@ def audit_file(path: Path, root: Path) -> list[Finding]:
         "set_webhook", "delete_webhook", "group chat was upgraded",
         "allowed_updates", "getupdates", "get_updates", "fsm_state", "pending_input",
         "wizard_state", "conversation_state", "supergroup chat", "migrate_to_chat_id",
+        "installer_id", "owner_username", "developer_username", "subscription_period",
+        "request_users", "keyboardbuttonrequestusers", "claim_token", "start_payload", "/start ",
     ))
 
     # TG-001: Hardcoded Telegram bot token anywhere
@@ -1308,11 +1310,60 @@ def audit_file(path: Path, root: Path) -> list[Finding]:
                 "Wire `SIGTERM` graceful shutdown (`with_graceful_shutdown` / `signal.NotifyContext`) to drain updates, flush dirty activity, and checkpoint WAL."
             ))
 
+        # TG-131..TG-135: Installer-vs-Owner Sovereignty (CWE-863), Pre-Onboarding, Deep-Link Claims, Stars Subscriptions & User Pickers
+        if (
+            re.search(r"(?:\bor\s+installer_id\s*=|\|\|\s*(?:bot|tenant)\.installer_id\s*==)", low)
+            and re.search(r"(?:owner_id|factory_tenants|list_owned|delete_owned|is_owner|is_bot_user)", low_win)
+        ):
+            findings.append(Finding(
+                "TG-131", "ERROR", rel, idx,
+                "Treating audit `installer_id` as personal bot ownership (`OR installer_id = ?` / `|| installer_id ==`) leaks admin-provisioned customer bots into the installer's personal My Bots list and causes CWE-863 privilege retention after admin demotion!",
+                "Keep `installer_id` strictly for immutable audit provenance; authorize & list personal bots solely by canonical `owner_id` (and active scoped `developer_id`)."
+            ))
+
+        if (
+            re.search(r"\bwhere\b[^;]*\b(?:owner_username|developer_username)\s*=", low)
+            and re.search(r"(?:factory_tenants|factory_paid_subscriptions|list_owned|is_owner)", low_win)
+        ):
+            findings.append(Finding(
+                "TG-132", "ERROR", rel, idx,
+                "Binding or authorizing Telegram bot ownership by mutable `@username` instead of immutable 64-bit numeric `user_id` allows account takeover or lost access when users rename!",
+                "Resolve `@username` once via MTProto `contacts.resolveUsername` or `UsersShared`, and key all ownership queries strictly by immutable 64-bit `owner_id`/`developer_id`."
+            ))
+
+        if (
+            re.search(r"(?:strip_prefix\s*\(\s*[\"']/start\s+[\"']|\.split\s*\(\s*[\"']/start\s+[\"']|start_payload|claim_token)", low)
+            and re.search(r"(?:claim|link_account|bind_account|onboarding)", lower_raw)
+            and not re.search(r"(?:private|chat\.type|chat_type|is_private)", lower_raw)
+        ):
+            findings.append(Finding(
+                "TG-133", "WARN", rel, idx,
+                "Deep-link `/start <token>` account-linking/claim handler omits `chat.type == \"private\"` verification (risks group leakage or unauthorized claim)!",
+                "Validate `chat.type == \"private\"`, enforce 1–64 char `[A-Za-z0-9_-]` single-use expiring tokens, and consume atomically."
+            ))
+
+        m_sub_per = re.search(r"subscription_period[\"']?\s*[:=]\s*(\d+)", low)
+        if m_sub_per and int(m_sub_per.group(1)) != 2592000:
+            findings.append(Finding(
+                "TG-134", "ERROR", rel, idx,
+                f"Telegram Stars recurring invoice `subscription_period={m_sub_per.group(1)}` violates official Bot API constraint (MUST equal `2592000` seconds = 30 days)!",
+                "Pass `\"subscription_period\": 2592000` with `currency: \"XTR\"`, `provider_token: \"\"`, and single `LabeledPrice <= 10000` XTR."
+            ))
+
+        m_req_qty = re.search(r"max_quantity[\"']?\s*[:=]\s*(\d+)", low)
+        if m_req_qty and re.search(r"request_users|keyboardbuttonrequestusers", low_win):
+            if int(m_req_qty.group(1)) < 1 or int(m_req_qty.group(1)) > 10:
+                findings.append(Finding(
+                    "TG-135", "WARN", rel, idx,
+                    f"`KeyboardButtonRequestUsers.max_quantity={m_req_qty.group(1)}` is outside Telegram's official `1..10` range!",
+                    "Set `max_quantity` strictly between `1` and `10` with a unique signed 32-bit `request_id`."
+                ))
+
     return findings
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(description="130-rule offline static auditor for Telegram Bot API codebases (Rust/Go/Python/TS/Nginx).")
+    parser = argparse.ArgumentParser(description="135-rule offline static auditor for Telegram Bot API codebases (Rust/Go/Python/TS/Nginx).")
     parser.add_argument("path", nargs="?", default=".", help="Path to Telegram bot project")
     parser.add_argument("--strict", action="store_true", help="Exit non-zero on WARN as well as ERROR")
     parser.add_argument("--json", action="store_true", help="Emit JSON report")

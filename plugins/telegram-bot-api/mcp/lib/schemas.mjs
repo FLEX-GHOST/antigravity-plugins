@@ -119,7 +119,7 @@ export const TOOL_DEFINITIONS = [
   {
     name: "get_telegram_recipe",
     title: "Get Verbatim Production Telegram Code & Payload Recipes (Rust/Go/Python/TS/HTML/Nginx)",
-    description: "Zero-guesswork production recipes (59 total) across 14 categories: meta-factory, rich-ui, buttons, widgets, serverless, media-streaming, mtproto-auth, web-auth-gateway, floodwait, bot-factory, payments-stars, mini-apps, local-bot-api, and security-edge (incl. FSM serialization, safe moderation/anti-raid, HTML-safe 4096-char splitter, SIGTERM graceful drain, and official Telegram Test DC & error classification).",
+    description: "Zero-guesswork production recipes (61 total) across 14 categories: meta-factory, rich-ui, buttons, widgets, serverless, media-streaming, mtproto-auth, web-auth-gateway, floodwait, bot-factory, payments-stars, mini-apps, local-bot-api, and security-edge (incl. admin pre-onboarding & owner-only RBAC, recurring Stars subscriptions & BusinessBotRights, FSM serialization, safe moderation/anti-raid, HTML-safe 4096-char splitter, SIGTERM graceful drain, and official Telegram Test DC & error classification).",
     inputSchema: {
       type: "object",
       properties: {
@@ -243,6 +243,10 @@ export const TOOL_DEFINITIONS = [
         fsmKey: { type: "string", description: "FSM session key string to audit for 4-part (factory, bot, chat, user) isolation." },
         paidMediaStarCount: { type: "integer", description: "sendPaidMedia star_count (official 1..25000 XTR)." },
         paidMediaCount: { type: "integer", description: "sendPaidMedia media array count (official 1..10 items)." },
+        subscriptionPeriod: { type: "integer", description: "createInvoiceLink Stars recurring subscription_period in seconds (must equal 2592000 = 30 days)." },
+        subscriptionStars: { type: "integer", description: "Recurring Stars subscription price in XTR (official 1..10000 XTR cap)." },
+        requestUsersMaxQuantity: { type: "integer", description: "KeyboardButtonRequestUsers max_quantity (official 1..10)." },
+        startToken: { type: "string", description: "Deep-link /start parameter token (1..64 chars strictly [A-Za-z0-9_-])." },
         format: FMT
       },
       required: ["mode"],
@@ -269,7 +273,7 @@ export const TOOL_DEFINITIONS = [
   {
     name: "grep_telegram_source",
     title: "Grep Telegram Virtual Documentation & Scripts",
-    description: "Shard-aware regex/literal search across all 67 canonical bibles, 130-rule auditor script, and 59 code recipes.",
+    description: "Shard-aware regex/literal search across all 68 canonical bibles, 135-rule auditor script, and 61 code recipes.",
     inputSchema: {
       type: "object",
       properties: {
@@ -306,8 +310,8 @@ export const TOOL_DEFINITIONS = [
   },
   {
     name: "audit_telegram_code",
-    title: "Audit Telegram Bot / Factory / Nginx Code Against 130 Production Rules",
-    description: "Run offline deterministic static checks (TG-001..TG-130) on Rust, Go, Python, TypeScript, Rich HTML, or Nginx code covering FSM/Group Moderation, Error Recovery, Zero-Downtime Deploy, Multi-Tenant Factories, 4-Layer Subscription Isolation, 10-Day Idle Reclamation, Runtime Supervisors, FloodWait/429, Rich HTML, Widgets, Stars XTR, Mini App Auth, Serverless/MTProto, and security.",
+    title: "Audit Telegram Bot / Factory / Nginx Code Against 135 Production Rules",
+    description: "Run offline deterministic static checks (TG-001..TG-135) on Rust, Go, Python, TypeScript, Rich HTML, or Nginx code covering Installer-vs-Owner CWE-863 Sovereignty, Pre-Onboarding & Stars Subscriptions, FSM/Group Moderation, Error Recovery, Zero-Downtime Deploy, Multi-Tenant Factories, 4-Layer Subscription Isolation, 10-Day Idle Reclamation, Runtime Supervisors, FloodWait/429, Rich HTML, Widgets, Stars XTR, Mini App Auth, Serverless/MTProto, and security.",
     inputSchema: {
       type: "object",
       properties: {
@@ -324,7 +328,7 @@ export const TOOL_DEFINITIONS = [
   {
     name: "get_telegram_evidence",
     title: "Inspect Telegram Bot API 10.5 Vault Integrity, Official Spec Stats & 6-Shard Telemetry",
-    description: "Inspect verified counts (194 methods, 426 types, 67 bibles, 59 recipes, 18 spec tables, 16 validator modes, 130 audit rules), 6-shard Brotli-11 SHA-256 checksums, byte sizes, and lazy-load runtime timings.",
+    description: "Inspect verified counts (194 methods, 426 types, 68 bibles, 61 recipes, 18 spec tables, 16 validator modes, 135 audit rules), 6-shard Brotli-11 SHA-256 checksums, byte sizes, and lazy-load runtime timings.",
     inputSchema: {
       type: "object",
       properties: { query: { type: "string" }, format: FMT },

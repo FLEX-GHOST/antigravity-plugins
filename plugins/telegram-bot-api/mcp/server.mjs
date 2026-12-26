@@ -6,7 +6,7 @@ import {
   readResource, completeReference, PROMPTS, getPrompt
 } from "./lib/tools.mjs";
 
-const SERVER_INFO = { name: "telegram-bot-api", version: "20.0.0" };
+const SERVER_INFO = { name: "telegram-bot-api", version: "21.0.0" };
 const SUPPORTED_PROTOCOLS = new Set(["2025-11-25", "2025-06-18", "2025-03-26", "2024-11-05"]);
 
 const writeMessage = (obj) => process.stdout.write(`${JSON.stringify(obj)}\n`);
@@ -33,7 +33,7 @@ function handleRequest(msg) {
         },
         serverInfo: SERVER_INFO,
         instructions:
-          "Telegram Bot API 10.5 (Nov 2026) offline 6-shard MCP server (v20.0.0, MCP 2025-11-25, 15 read-only tools with rich editorial Markdown default + optional JSON structuredContent, 68 resources + 6 URI templates, 16 prompts, completion/complete, 4-Plane Hybrid RRF search across 194 verbatim official Bot API methods, 426 verbatim official types, 34 Mini Apps JS SDK tables, 29 Bot API 7.0–10.5 changelogs, 67 canonical architecture & official bibles covering FSM/pagination/Forum Topics/Paid Media, group protection/anti-raid/moderation traps, error taxonomy/SIGTERM deploy, multi-tenant factories/4-layer subscription isolation/dunning/10-day idle reclamation/runtime supervisors, Serverless tgcloud, MTProto Layer 233 Auth/Calls, OIDC/Gateway, Media Streaming & Rich UI, 59 cross-language recipes across 14 categories, 18 spec tables, 16-mode deterministic payload validator, and 130-rule offline auditor)."
+          "Telegram Bot API 10.5 (Nov 2026) offline 6-shard MCP server (v21.0.0, MCP 2025-11-25, 15 read-only tools with rich editorial Markdown default + optional JSON structuredContent, 69 resources + 6 URI templates, 16 prompts, completion/complete, 4-Plane Hybrid RRF search across 194 verbatim official Bot API methods, 426 verbatim official types, 34 Mini Apps JS SDK tables, 29 Bot API 7.0–10.5 changelogs, 68 canonical architecture & official bibles covering Pre-Onboarding & Installer-vs-Owner CWE-863 Sovereignty, Managed Bots, Recurring Stars Subscriptions & BusinessBotRights, FSM/pagination/Forum Topics/Paid Media, group protection/anti-raid/moderation traps, error taxonomy/SIGTERM deploy, multi-tenant factories/4-layer subscription isolation/dunning/10-day idle reclamation/runtime supervisors, Serverless tgcloud, MTProto Layer 233 Auth/Calls, OIDC/Gateway, Media Streaming & Rich UI, 61 cross-language recipes across 14 categories, 18 spec tables, 16-mode deterministic payload validator, and 135-rule offline auditor)."
       });
     }
     if (method === "ping") return sendResult(id, {});
@@ -192,7 +192,12 @@ function runSelfTest() {
     ["get_telegram_recipe", { name: "safe-moderation-and-antiraid", category: "security-edge" }],
     ["get_telegram_recipe", { name: "html-safe-4096-splitter", category: "rich-ui" }],
     ["lookup_telegram_spec", { kind: "group-moderation-and-errors" }],
-    ["validate_telegram_payload", { mode: "moderation-and-fsm", now: 1800000000, untilDate: 1800000060, unbanOnlyIfBanned: true, independentPermissions: true, deleteMessageIdsCount: 80, fsmKey: "factory:bot:chat:user", paidMediaStarCount: 500, paidMediaCount: 4 }],
+    ["validate_telegram_payload", { mode: "moderation-and-fsm", now: 1800000000, untilDate: 1800000060, unbanOnlyIfBanned: true, independentPermissions: true, deleteMessageIdsCount: 80, fsmKey: "factory:bot:chat:user", paidMediaStarCount: 500, paidMediaCount: 4, subscriptionPeriod: 2592000, subscriptionStars: 500, requestUsersMaxQuantity: 1, startToken: "claim_Abc123_XYZ" }],
+    ["resolve_telegram_topic", { topic: "admin pre-onboarding installer_id vs owner_id CWE-863 KeyboardButtonRequestUsers UsersShared subscription_period 2592000 BusinessBotRights" }],
+    ["query_telegram_docs", { topicId: "/telegram/preonboarding-ownership-business-stars", query: "installer_id owner_id CWE-863 KeyboardButtonRequestUsers UsersShared subscription_period 2592000 BusinessBotRights" }],
+    ["get_telegram_recipe", { name: "admin-preonboarding-and-owner-only-queries", category: "meta-factory" }],
+    ["get_telegram_recipe", { name: "stars-recurring-subscription-and-business", category: "payments-stars" }],
+    ["validate_telegram_payload", { mode: "subscription-isolation", sql: "SELECT tenant_id FROM factory_tenants WHERE owner_id = ?1 AND factory_id = ?2" }],
     ["get_telegram_evidence", {}]
   ];
 

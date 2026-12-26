@@ -81,13 +81,13 @@ export const PROMPTS = [
   },
   {
     name: "audit-telegram-bot",
-    description: "Run 130-rule offline Telegram Bot API, FSM/Group Moderation, Error Recovery, 3-Tier Meta-Factory, 4-Layer Subscription Isolation, Idle Free-Bot Reclamation, Runtime Supervisors, Serverless, MTProto Auth, OIDC/Gateway, Media Streaming & Bot Factory security, FloodWait, and Rich HTML audit.",
+    description: "Run 135-rule offline Telegram Bot API, Installer-vs-Owner Sovereignty, Pre-Onboarding, FSM/Group Moderation, Error Recovery, 3-Tier Meta-Factory, 4-Layer Subscription Isolation, Idle Free-Bot Reclamation, Runtime Supervisors, Serverless, MTProto Auth, OIDC/Gateway, Media Streaming & Bot Factory security, FloodWait, and Rich HTML audit.",
     arguments: [{ name: "target", description: "Target directory or file", required: false }]
   }
 ];
 
 export const RESOURCE_TEMPLATES = [
-  { uriTemplate: "telegram://topic/{topicId}", name: "Telegram Architecture Bible", description: "Read any of 67 canonical /telegram/* reference bibles (57 engineering + 10 official Telegram docs).", mimeType: "text/markdown" },
+  { uriTemplate: "telegram://topic/{topicId}", name: "Telegram Architecture Bible", description: "Read any of 68 canonical /telegram/* reference bibles (58 engineering + 10 official Telegram docs).", mimeType: "text/markdown" },
   { uriTemplate: "telegram://method/{name}", name: "Official Bot API 10.5 Method Schema", description: "Verbatim official method parameters & return type from core.telegram.org/bots/api.", mimeType: "text/markdown" },
   { uriTemplate: "telegram://type/{name}", name: "Official Bot API 10.5 Type Schema", description: "Verbatim official type fields & union members from core.telegram.org/bots/api.", mimeType: "text/markdown" },
   { uriTemplate: "telegram://recipe/{category}/{name}", name: "Telegram Production Recipe JSON", description: "Copy-paste production code & payloads across 14 domains.", mimeType: "application/json" },
@@ -232,7 +232,7 @@ export function getPrompt(name, args = {}) {
     return { description: `Build Telegram group protection, FSM wizards, error recovery & zero-downtime deploy in ${args.language || "Rust"}`, messages: [{ role: "user", content: { type: "text", text: `Call query_telegram_docs(topicId="/telegram/group-protection-and-moderation", query="until_date 30s only_if_banned use_independent_chat_permissions promoteChatMember deleteMessages 100 anti-raid"), query_telegram_docs(topicId="/telegram/fsm-pagination-interactive-flows", query="FSM composite key event serialization 64-byte callback pagination message_thread_id sendPaidMedia"), query_telegram_docs(topicId="/telegram/lifecycle-migration-testing-deploy", query="allowed_updates 409 Conflict migrate_to_chat_id 4096 HTML split SIGTERM drain Telegram Test DC"), lookup_telegram_spec(kind="group-moderation-and-errors"), and validate_telegram_payload(mode="moderation-and-fsm", ...).` } }] };
   }
   if (name === "audit-telegram-bot") {
-    return { description: "Audit Telegram codebase against all 130 production rules", messages: [{ role: "user", content: { type: "text", text: `Audit ${args.target || "the target bot"} via audit_telegram_code(code=..., strict=true) and scripts/tg_audit.py --strict.` } }] };
+    return { description: "Audit Telegram codebase against all 135 production rules", messages: [{ role: "user", content: { type: "text", text: `Audit ${args.target || "the target bot"} via audit_telegram_code(code=..., strict=true) and scripts/tg_audit.py --strict.` } }] };
   }
   return null;
 }
