@@ -13,7 +13,8 @@ const SHARD_FILES = {
   themes: "shard-themes.br",
   assets: "shard-assets.br",
   recipes: "shard-recipes.br",
-  sources: "shard-sources.br"
+  sources: "shard-sources.br",
+  components: "shard-components.br"
 };
 
 const cache = {
@@ -22,7 +23,8 @@ const cache = {
   themes: null,
   assets: null,
   recipes: null,
-  sources: null
+  sources: null,
+  components: null
 };
 
 const shardLoadMs = {};
@@ -113,6 +115,34 @@ export function loadSourcesShard() {
   return cache.sources;
 }
 
+// Stage-1 lightweight component metadata index lives in manifest.br (ZERO heavy code load until Stage-2!)
+export function loadComponentCatalogIndex() {
+  const m = loadManifest();
+  if (m.componentIndex) return m.componentIndex;
+  const catalog = m.data.componentCatalog || [];
+  const docs = catalog.map((c) => ({
+    ...c,
+    symbolText: (c.symbols || []).join(" "),
+    traitText: `${(c.aria || []).join(" ")} ${(c.events || []).join(" ")}`
+  }));
+  m.componentIndex = new HybridIndex(docs, [
+    { key: "slug", weight: 6.0 },
+    { key: "id", weight: 5.5 },
+    { key: "category", weight: 4.5 },
+    { key: "group", weight: 3.5 },
+    { key: "symbolText", weight: 5.0 },
+    { key: "traitText", weight: 2.0 }
+  ]);
+  return m.componentIndex;
+}
+
+// Stage-2 lazy-loaded real component source shard (SimHash-deduplicated & Brotli-11 compressed)
+export function loadComponentsShard() {
+  if (cache.components) return cache.components;
+  cache.components = { data: readShardJson("components"), loadMs: shardLoadMs.components };
+  return cache.components;
+}
+
 export function getVirtualDirectory() {
   return loadManifest().data.virtualFileDirectory || {};
 }
@@ -124,6 +154,7 @@ export function getVirtualFile(filePath) {
   const { shard } = dir[key];
   if (shard === "docs") return { key, content: loadDocsShard().data.virtualDocs[key] || "" };
   if (shard === "sources") return { key, content: loadSourcesShard().data.files[key] || "" };
+  if (shard === "components") return { key, content: loadComponentsShard().data.files[key] || "" };
   return null;
 }
 

@@ -50,6 +50,25 @@ export const TOOL_DEFINITIONS = [
     annotations: RO
   },
   {
+    name: "lookup_frontend_component",
+    title: "Search & Read 848 Full Recovered UI Component Source Files Across All 80 Categories (Two-Stage Anti-Dilution)",
+    description: "Two-stage hierarchical retrieval over 848 REA-recovered, AST-verified, image-only-filtered, SimHash-deduplicated full React/JS + CSS component implementations spanning all 80 UI categories (including all 25 featured components: Particle Agent, Corbel Dashboard, Draggable Widget Grid, Analytics Bento, Password Strength, 3D Credit Card, Progressive Flux Loader, Upload Card/Multi/Queue, Input Feedback, Ticket Card, Error Steps, Semantic Alert, Vertical Stepper, A11y Radio, Interactive/Glass Checkout, Checkout Cart/Summary, Receipt Printer/Invoice, Slide-to-Confirm, Live Notification Feed & Social Card). Stage 1 searches lightweight metadata in manifest.br with ZERO heavy shard load; set includeCode=true (or call read_frontend_source) for Stage 2 full source code from shard-components.br.",
+    inputSchema: {
+      type: "object",
+      properties: {
+        query: { type: "string", description: "Component name, pattern, symbol, or interaction (e.g. 'draggable widget grid', 'receipt printer', 'slide to confirm', 'upload queue', 'calendar', 'file tree')." },
+        category: { type: "string", description: "Exact UI category slug among all 80 categories (e.g. 'dashboard', 'grid', 'card', 'input', 'alert', 'steps', 'upload-download', 'notification', 'calendar', 'table', 'modal', 'sidebar', 'shader', 'ai-chat')." },
+        group: { type: "string", enum: ["all", "dashboards", "commerce", "uploads", "forms-a11y", "steppers-loaders", "feeds-social", "webgl-3d", "navigation", "overlays", "data-time", "disclosure", "controls", "media-cards", "marketing", "auth-onboarding", "ai-interfaces", "visual-fx", "states"] },
+        tier: { type: "string", enum: ["all", "featured", "catalog"], description: "Filter to the 25 hand-picked featured components or browse the full 848-component catalog." },
+        includeCode: { type: "boolean", description: "Stage-2 switch: false (default) returns fast Stage-1 metadata table from manifest.br; true lazily loads shard-components.br and returns verbatim recovered JS + CSS source." },
+        limit: { type: "integer", minimum: 1, maximum: 30 },
+        format: FMT
+      },
+      additionalProperties: false
+    },
+    annotations: RO
+  },
+  {
     name: "lookup_frontend_theme",
     title: "Search 677 Light+Dark Themes (24 Categories), 64 Editorial Palettes, 194 Product Palettes & 113 Type Systems",
     description: "Inspect and filter 677 curated Light+Dark OKLCH/Tailwind v4 themes and company brand systems across all 24 style/mood categories (modern, dark, minimal, professional, light, website, warm, classic, colorful, monochrome, pastel, vibrant, muted, nature, playful, neon, corporate, earthy, high-contrast, retro, brutalist, cyberpunk, glass, gradient), plus 64 editorial palettes, 194 product color systems (935 total color systems), 39 editorial type systems, and 74 font pairings.",
@@ -193,8 +212,8 @@ export const TOOL_DEFINITIONS = [
   },
   {
     name: "glob_frontend_source",
-    title: "List 621 Frontend Taste Virtual Source Files (Zero-Shard-Load)",
-    description: "Discover virtual file paths across docs/ (438 manuals) and scripts/rules/ (183 files) directly from manifest.br in <1 ms without loading heavy shards.",
+    title: "List All Frontend Taste Virtual Files (Docs, Scripts & 848 Recovered Component Sources — Zero-Shard-Load)",
+    description: "Discover virtual file paths across docs/, scripts/, rules/, and components/ (848 full recovered JS/CSS component source files across all 80 categories) directly from manifest.br in <1 ms without loading heavy shards.",
     inputSchema: {
       type: "object",
       properties: {
@@ -210,8 +229,8 @@ export const TOOL_DEFINITIONS = [
   },
   {
     name: "grep_frontend_source",
-    title: "Grep 621 Frontend Taste Virtual Manuals & Scripts",
-    description: "Shard-aware ripgrep search across all 438 indexed Markdown manuals and 183 scripts/rules.",
+    title: "Grep Virtual Manuals, Scripts & 848 Recovered Component Sources",
+    description: "Shard-aware ripgrep search across all indexed Markdown manuals, scripts/rules, and full recovered JS/CSS component files (pass path='components/' to search recovered implementations directly).",
     inputSchema: {
       type: "object",
       properties: {
@@ -232,8 +251,8 @@ export const TOOL_DEFINITIONS = [
   },
   {
     name: "read_frontend_source",
-    title: "Read Line-Numbered Frontend Taste Virtual Manual or Script",
-    description: "Read exact line-numbered slices (up to 250 lines per call) from any of the 621 virtual files.",
+    title: "Read Line-Numbered Virtual Manual, Script, or Full Component Source",
+    description: "Read exact line-numbered slices (up to 250 lines per call) from any virtual Markdown doc, linter script, or recovered component JS/CSS file under components/.",
     inputSchema: {
       type: "object",
       properties: {
@@ -248,8 +267,8 @@ export const TOOL_DEFINITIONS = [
   },
   {
     name: "get_frontend_evidence",
-    title: "Inspect 6-Shard Brotli-11 Vault Checksums, Counts & Lazy-Load Telemetry",
-    description: "Return verified counts, SHA-256 checksums, raw vs compressed Brotli-11 byte sizes for all 6 shards, and live runtime lazy-load timings.",
+    title: "Inspect 7-Shard Brotli-11 Vault Checksums, Counts & Lazy-Load Telemetry",
+    description: "Return verified counts, SHA-256 checksums, raw vs compressed Brotli-11 byte sizes for all 7 shards (including shard-components.br), and live runtime lazy-load timings.",
     inputSchema: {
       type: "object",
       properties: { format: FMT },

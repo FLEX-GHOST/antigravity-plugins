@@ -54,6 +54,7 @@ export function formatDocChunks(manifest, selected, usedTokens, budget, crossRef
 
   const refLines = [];
   if (crossRefs.recipes?.length) refLines.push(`- **Production Recipes (\`get_frontend_recipe\`):** ${crossRefs.recipes.join(" · ")}`);
+  if (crossRefs.components?.length) refLines.push(`- **Full Recovered Component Source (\`lookup_frontend_component\`):** ${crossRefs.components.join(" · ")}`);
   if (crossRefs.themes?.length) refLines.push(`- **Matched OKLCH Themes (\`export_frontend_tokens\`):** ${crossRefs.themes.join(" · ")}`);
   if (crossRefs.licenses?.length) refLines.push(`- **License Verification (\`check_frontend_license\`):** ${crossRefs.licenses.join(" · ")}`);
   if (refLines.length) out.push("", SEP, "### Cross-Referenced Frontend Intelligence", ...refLines);
@@ -145,6 +146,48 @@ export function formatAssetResults(res) {
     out.push(mdTable(["Category", "Issue", "Severity", "Do", "Don't"], results.map((r) => [r.Category, r.Issue, r.Severity, (r.Do || "").slice(0, 68), (r["Don't"] || "").slice(0, 60)])));
   } else if (kind === "stack-guideline") {
     out.push(mdTable(["Stack", "Category", "Guideline", "Severity", "Do"], results.map((r) => [`\`${r.stack}\``, r.Category, r.Guideline, r.Severity, (r.Do || "").slice(0, 78)])));
+  }
+  return clampOutput(out.join("\n"));
+}
+
+export function formatComponentResults(res) {
+  const { query, category, group, tier, includeCode, totalIndexed, categoriesCount, results = [] } = res;
+  if (!results.length) {
+    return `No recovered component source matched \`${query || category || group || "all"}\`. Total indexed: ${totalIndexed} full code components across ${categoriesCount} UI categories.`;
+  }
+  const out = [
+    `## Frontend Taste Recovered Component Source Vault — \`${query || category || group || "all"}\` (${results.length} of ${totalIndexed} across ${categoriesCount} categories)`,
+    `> **Two-Stage Anti-Dilution Retrieval:** Stage 1 ranked lightweight metadata from \`manifest.br\` (${includeCode ? "Stage 2 loaded full verified JS/CSS source from `shard-components.br`" : "pass `includeCode: true` or call `read_frontend_source(file_path=...)` to inspect full code"}).`,
+    ""
+  ];
+  out.push(mdTable(
+    ["ID", "Tier", "Category", "Virtual File", "Size", "Key Symbols", "ARIA / Events"],
+    results.map((r) => [
+      `\`${r.id}\``,
+      r.tier === "featured" ? "**featured**" : "catalog",
+      `\`${r.category}\``,
+      `\`${r.file}\``,
+      `${(r.bytes / 1024).toFixed(1)} KB`,
+      (r.symbols || []).slice(0, 4).join(", ") || "—",
+      [...(r.aria || []).slice(0, 3), ...(r.events || []).slice(0, 2)].join(", ") || "—"
+    ])
+  ));
+  if (includeCode) {
+    out.push("");
+    for (const r of results.slice(0, 3)) {
+      out.push(
+        `### Full Source: \`${r.file}\` (${(r.bytes / 1024).toFixed(1)} KB · ${r.lines} lines)`,
+        "```js",
+        (r.code || "").slice(0, 8500) + ((r.code || "").length > 8500 ? `\n// ... truncated preview; call read_frontend_source(file_path="${r.file}", offset=1, limit=250) for full lines` : ""),
+        "```"
+      );
+      if (r.css) {
+        out.push(`#### Custom Styles: \`${r.cssFile}\``, "```css", r.css.slice(0, 2000), "```");
+      }
+      out.push(SEP);
+    }
+  } else {
+    out.push("", "Next: call `read_frontend_source(file_path=\"components/...\")` or `lookup_frontend_component(query=\"...\", includeCode=true, limit=2)` to read full component source code.");
   }
   return clampOutput(out.join("\n"));
 }
@@ -278,7 +321,7 @@ export function formatEvidenceReport(res) {
     res.runtimeShards.loadMsByShard[k] !== undefined ? `${res.runtimeShards.loadMsByShard[k]} ms` : "lazy (unloaded)"
   ]);
   return clampOutput([
-    `## Frontend Taste v${res.meta.version} — 6-Shard Brotli-11 Vault Evidence & Telemetry`,
+    `## Frontend Taste v${res.meta.version} — 7-Shard Brotli-11 Vault Evidence & Telemetry`,
     `- Protocol: **MCP \`${res.meta.mcpProtocol}\`** · Built: \`${res.meta.builtAt}\` · Loaded Shards: \`${res.runtimeShards.loadedShards.join(", ")}\``,
     "",
     "### Content-Addressed Brotli-11 Shards",

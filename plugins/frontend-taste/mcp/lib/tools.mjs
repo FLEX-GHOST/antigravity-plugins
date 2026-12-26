@@ -3,7 +3,7 @@ import {
 } from "./vault.mjs";
 import { packChunksWithinBudget } from "./search.mjs";
 import { aliasArgs, RESOLVE_ALIASES, QUERY_DOCS_ALIASES, GLOBAL_ALIASES } from "./tool-args.mjs";
-import { searchThemes, searchAssets } from "./asset-search.mjs";
+import { searchThemes, searchAssets, searchComponents } from "./asset-search.mjs";
 import { computeFrontendMath } from "./math-engine.mjs";
 import { exportFrontendTokens } from "./token-exporter.mjs";
 import { generateDesignSystem, checkFrontendLicense } from "./design-system.mjs";
@@ -11,7 +11,7 @@ import { auditFrontendUi, auditFrontendSvg } from "./auditor.mjs";
 import { globFrontendSource, grepFrontendSource, readFrontendSource } from "./code-tools.mjs";
 import {
   formatTopicResults, formatDocChunks, formatRecipeResults, formatThemeResults,
-  formatAssetResults, formatTokenExport, formatMathReport, formatDesignSystem,
+  formatAssetResults, formatComponentResults, formatTokenExport, formatMathReport, formatDesignSystem,
   formatLicenseReport, formatUiAudit, formatSvgAudit, formatEvidenceReport
 } from "./formatters.mjs";
 
@@ -58,10 +58,16 @@ export function executeTool(name, rawArgs = {}) {
     }
     const crossRefs = {
       recipes: loadRecipesShard().recipeIndex.search(query, { limit: 3 }).map((r) => `\`${r.doc.id}\``),
+      components: searchComponents({ query, limit: 3 }).results.map((c) => `\`${c.id}\``),
       themes: loadThemesShard().themeIndex.search(query, { limit: 3 }).map((t) => `\`${t.doc.slug}\``),
       licenses: checkFrontendLicense({ query }).results.slice(0, 3).map((l) => `\`${l.name}\` [${l.status}]`)
     };
     return ok(formatDocChunks(manifest, selected, usedTokens, budget, crossRefs));
+  }
+
+  if (name === "lookup_frontend_component") {
+    const args = aliasArgs(rawArgs, GLOBAL_ALIASES);
+    return respond(args, searchComponents(args), formatComponentResults);
   }
 
   if (name === "get_frontend_recipe") {

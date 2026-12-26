@@ -2,23 +2,24 @@
   <img src="assets/logo.svg" width="68" height="68" alt="Frontend Taste Plugin Logo" />
 </p>
 
-# Frontend Taste (`v5.4.0`)
+# Frontend Taste (`v5.5.0`)
 
-A zero-dependency offline **MCP `2025-11-25`** frontend engineering, visual craft, dashboard, commerce/checkout, form/a11y, SVG, 3D/WebGL, motion, Arabic RTL, WCAG 2.2, and architecture suite for **Google Antigravity** — architected on the exact same **content-addressed lazy-loaded Brotli-11 multi-shard vault + 4-Plane Hybrid RRF (`BM25F + Proximity + Trigram/Damerau-Levenshtein + Exact k=60`)** engine as `apple-design`.
+A zero-dependency offline **MCP `2025-11-25`** frontend engineering, visual craft, full component source vault, dashboard, commerce/checkout, form/a11y, SVG, 3D/WebGL, motion, Arabic RTL, WCAG 2.2, and architecture suite for **Google Antigravity** — architected on a **7-shard content-addressed lazy-loaded Brotli vault + Two-Stage Anti-Dilution 4-Plane Hybrid RRF (`BM25F + Proximity + Trigram/Damerau-Levenshtein + Exact k=60`)** engine matching `apple-design`.
 
 ---
 
-## Offline 6-Shard Brotli-11 MCP `2025-11-25` Server (`mcp/server.mjs`)
+## Offline 7-Shard Brotli MCP `2025-11-25` Server (`mcp/server.mjs`)
 
-- **Zero External Dependencies**: Pure Node.js ESM (`node:fs`, `node:zlib`, `node:readline`), **3 ms cold boot** (`manifest.br` only = `14.6 KB`), `< 1 ms` zero-shard `glob_frontend_source`, and **`82.4%` Brotli-11 compression** (`16.38 MB` raw → `2.88 MB` across 6 shards).
-- **Rich Editorial Markdown Default + Optional JSON `structuredContent`**: All `15` read-only tools return concise Markdown tables/cards/code by default (`format: "markdown"`) and support machine-readable `structuredContent` (`format: "json"`).
-- **Full MCP `2025-11-25` Surface**: `15` tools, `32` resources + `5` URI templates (`frontend://topic/{topicId}`, `frontend://theme/{slug}`, `frontend://recipe/{category}/{name}`, `frontend://asset/{kind}/{query}`, `frontend://file/{filePath}`), `10` prompts, and live `completion/complete`.
+- **Zero External Dependencies**: Pure Node.js ESM (`node:fs`, `node:zlib`, `node:readline`), **~8–13 ms cold boot** (`manifest.br` only = `57.2 KB`), `< 1 ms` zero-shard `glob_frontend_source` and Stage-1 `lookup_frontend_component`, and **`81%` Brotli compression** (`30.8 MB` raw → `5.85 MB` across 7 shards).
+- **Anti-Dilution Two-Stage Component Vault (`shard-components.br`)**: **`848` full REA-recovered, AST-verified, image-only-filtered, 64-bit SimHash-deduplicated React/JS + CSS component source files (`1,069` files)** spanning **all `80` UI categories** (including all `25` featured components) are partitioned cleanly away from Markdown docs so doc retrieval suffers zero noise, while Stage 1 metadata search runs in `< 5 ms` without loading `shard-components.br`.
+- **Full MCP `2025-11-25` Surface**: `16` read-only tools, `32` resources + `6` URI templates (`frontend://topic/{topicId}`, `frontend://theme/{slug}`, `frontend://recipe/{category}/{name}`, `frontend://asset/{kind}/{query}`, `frontend://component/{id}`, `frontend://file/{filePath}`), `10` prompts, and live `completion/complete`.
 
 | Tool | Purpose |
 | :--- | :--- |
 | `resolve_frontend_topic` | Typo-tolerant 4-Plane Hybrid RRF resolver across `31` canonical `/frontend/*` topics |
-| `query_frontend_docs` | Token-budgeted (`6,000`–`16,000`) retrieval across `446` Markdown manuals (`3,352` chunks, incl. Draggable Widget Grids, Pure-SVG Analytics Bento, Corbel Dashboard, 3D Credit Cards, Checkout/Receipts, Slide-to-Confirm, Upload Queues, Password Strength, WCAG Radios/Alerts, Steppers, Flux Loaders, Live Notification Feeds, 35-Screen/47-Pattern App Matrix & zero-lib WebGL 3D particle sculptures) with cross-referenced recipes, themes & licenses |
-| `get_frontend_recipe` | Fetch **`39` structured production recipes** (Draggable Widget Grid, Pure-SVG Analytics Bento, Corbel Dashboard, 3D Credit Card Form, Accessible Checkout Cart & Summary, Slide-to-Confirm Rail, Thermal Receipt Printer & Ticket Barcode, Bounded Upload Queue, Anti-Guessable Password Strength, Zero-Shift Input & WCAG Radio Error, CSS `:has()` Semantic Alert, Progressive Flux 3D Loader, Rubber-Band Error Steps & Vertical Stepper, Live Notification Feed, Social Card & File Tree, Zero-Lib WebGL Particle Sculpture, Liquid Glass, Zenith DataGrid, Mobile 5-Slot FAB, Arabic RTL + Favicon, GSAP 3.13 + Lenis, WebGL2, Cmd+K, WCAG APG Grid, Tailwind v4) |
+| `query_frontend_docs` | Token-budgeted (`6,000`–`16,000`) retrieval across `446` Markdown manuals (`3,352` chunks) with cross-referenced recipes, recovered components, themes & licenses |
+| `lookup_frontend_component` | **Two-Stage Anti-Dilution retrieval** across **`848` full recovered React/JS + CSS component implementations (`1,069` files)** spanning **all `80` UI categories** + `25` featured components (`includeCode: true` loads verbatim source on demand) |
+| `get_frontend_recipe` | Fetch **`39` structured production recipes** across `13` categories |
 | `lookup_frontend_theme` | Search & filter **`677` Light+Dark OKLCH/shadcn Tailwind v4 themes & company brand systems across all `24` mood/style categories**, `64` editorial palettes, `194` product palettes (`935` color systems), `39` editorial type systems & `74` font pairings |
 | `lookup_frontend_asset` | Search `1,576` bundled inline SVG icons (`36,684` upstream), `1,512` Phosphor icons, `105` curated icons, `1,934` Google Fonts, `1,432` classified brand logos, `89` styles, `25` charts, `20` GSAP presets, `34` landing patterns, `141` UX guidelines, `44` React perf rules & `1,346` stack guidelines (`23` stacks) |
 | `export_frontend_tokens` | Deterministic exporter to `tailwind-v4` (`@theme inline`), `w3c-dtcg` (`2025.10`), `css-vars`, `css-light-dark`, or `json` |
@@ -27,10 +28,10 @@ A zero-dependency offline **MCP `2025-11-25`** frontend engineering, visual craf
 | `check_frontend_license` | Verify `25` Exa-verified `2024–2026` Unlocked MIT/Free vs Commercial License Trap libraries |
 | `audit_frontend_ui` | Offline `46`-rule UI, Zero-AI-Aura, 60/120fps Chromium, Arabic RTL, media scrub, dialog & license auditor |
 | `audit_frontend_svg` | Offline `18`-rule SVG icon (`24×24` safe zone), brand logo & adaptive dark-tab favicon auditor |
-| `glob_frontend_source` | `< 1 ms` zero-shard virtual file glob across all `629` virtual docs & scripts |
-| `grep_frontend_source` | Shard-aware ripgrep search (`-i`, `-F`, `-w`, `-C`/`-A`/`-B`, `content`/`files_with_matches`/`count`) |
-| `read_frontend_source` | Line-numbered reader (up to `250` lines/call) for any of the `629` virtual files |
-| `get_frontend_evidence` | Verified empirical counts, 6-shard SHA-256 checksums, raw vs Brotli-11 sizes & runtime lazy-load timings |
+| `glob_frontend_source` | `< 1 ms` zero-shard virtual file glob across all `1,698` virtual docs, scripts & recovered component source files |
+| `grep_frontend_source` | Shard-aware ripgrep search (`-i`, `-F`, `-w`, `-C`/`-A`/`-B`, `content`/`files_with_matches`/`count`) across docs, scripts & `components/` |
+| `read_frontend_source` | Line-numbered reader (up to `250` lines/call) for any of the `1,698` virtual files (including `components/.../*.js` and `.css`) |
+| `get_frontend_evidence` | Verified empirical counts, 7-shard SHA-256 checksums, raw vs Brotli sizes & runtime lazy-load timings |
 
 ```bash
 node mcp/server.mjs --self-test

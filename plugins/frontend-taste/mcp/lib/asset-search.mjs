@@ -1,4 +1,4 @@
-import { loadThemesShard, loadAssetsShard } from "./vault.mjs";
+import { loadManifest, loadThemesShard, loadAssetsShard, loadComponentCatalogIndex, loadComponentsShard } from "./vault.mjs";
 import { tokenize } from "./search.mjs";
 
 function scoreMatch(haystack, qLower, toks) {
@@ -9,6 +9,79 @@ function scoreMatch(haystack, qLower, toks) {
   else if (h.includes(qLower)) score += 18;
   for (const t of toks) if (h.includes(t)) score += 4;
   return score;
+}
+
+export function searchComponents({ query = "", category = null, group = null, tier = "all", includeCode = false, limit = 12 } = {}) {
+  const { data: manifest } = loadManifest();
+  const catalog = manifest.componentCatalog || [];
+  const compIndex = loadComponentCatalogIndex();
+  const q = String(query || "").trim();
+  const catL = category && category !== "all" ? String(category).trim().toLowerCase() : null;
+  const grpL = group && group !== "all" ? String(group).trim().toLowerCase() : null;
+  const tierL = tier && tier !== "all" ? String(tier).trim().toLowerCase() : null;
+  const lim = Math.min(30, Math.max(1, Number(limit) || 12));
+
+  const filterFn = (doc) => {
+    if (catL && doc.category !== catL) return false;
+    if (grpL && doc.group !== grpL) return false;
+    if (tierL && doc.tier !== tierL) return false;
+    return true;
+  };
+
+  let hits;
+  if (q) {
+    // Stage 1: Metadata-only 4-Plane Hybrid RRF search (ZERO heavy code shard load!)
+    hits = compIndex.search(q, { filter: filterFn, limit: lim }).map(({ doc, score }) => ({
+      ...doc,
+      score: +(score + (doc.tier === "featured" ? 1.5 : 0)).toFixed(2)
+    }));
+  } else {
+    hits = catalog
+      .filter(filterFn)
+      .sort((a, b) => (b.tier === "featured" ? 1 : 0) - (a.tier === "featured" ? 1 : 0) || a.id.localeCompare(b.id))
+      .slice(0, lim)
+      .map((doc) => ({ ...doc, score: doc.tier === "featured" ? 10 : 1 }));
+  }
+
+  // Stage 2: Load actual source code ONLY when caller explicitly asks for includeCode: true!
+  let filesMap = null;
+  if (includeCode && hits.length) {
+    filesMap = loadComponentsShard().data.files || {};
+  }
+
+  const results = hits.map((h) => {
+    const out = {
+      id: h.id,
+      slug: h.slug,
+      category: h.category,
+      group: h.group,
+      tier: h.tier,
+      file: h.file,
+      cssFile: h.cssFile || null,
+      bytes: h.bytes,
+      lines: h.lines,
+      symbols: h.symbols || [],
+      aria: h.aria || [],
+      events: h.events || [],
+      score: h.score
+    };
+    if (filesMap) {
+      out.code = filesMap[h.file] || "";
+      if (h.cssFile && filesMap[h.cssFile]) out.css = filesMap[h.cssFile];
+    }
+    return out;
+  });
+
+  return {
+    query: q,
+    category: catL || "all",
+    group: grpL || "all",
+    tier: tierL || "all",
+    includeCode: Boolean(includeCode),
+    totalIndexed: catalog.length,
+    categoriesCount: manifest.meta.verifiedStats?.componentCategoriesCovered || 80,
+    results
+  };
 }
 
 export function searchThemes({ kind = "all", query = "", category = null, limit = 10 } = {}) {
