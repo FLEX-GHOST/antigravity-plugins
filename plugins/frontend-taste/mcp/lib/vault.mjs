@@ -16,6 +16,9 @@ export const COMPONENT_GROUP_SHARDS = [
   "comp-effects"
 ];
 
+// Memory-bounded LRU budget for heavy component code shards (@zbsearch/sharded pattern: keeps RSS lean!)
+const MAX_RESIDENT_COMP_SHARDS = 2;
+
 const SHARD_FILES = {
   manifest: "manifest.br",
   docs: "shard-docs.br",
@@ -33,7 +36,9 @@ const SHARD_FILES = {
 };
 
 const cache = Object.fromEntries(Object.keys(SHARD_FILES).map((k) => [k, null]));
+const compShardLru = [];
 const shardLoadMs = {};
+let compShardEvictions = 0;
 
 function readShardJson(key) {
   if (!SHARD_FILES[key]) throw new Error(`Unknown vault shard: ${key}`);
@@ -122,7 +127,7 @@ export function loadSourcesShard() {
   return cache.sources;
 }
 
-// Stage-1 lightweight component metadata index (isolated in shard-comp-index.br: ZERO heavy code shards loaded!)
+// Stage-1 lightweight Structured Component Contract index (shard-comp-index.br: ZERO heavy code shards loaded!)
 export function loadComponentIndexShard() {
   if (cache["comp-index"]) return cache["comp-index"];
   const data = readShardJson("comp-index");
@@ -130,6 +135,8 @@ export function loadComponentIndexShard() {
   const docs = catalog.map((c) => ({
     ...c,
     symbolText: (c.symbols || []).join(" "),
+    propText: (c.props || []).join(" "),
+    hookDepText: `${(c.hooks || []).join(" ")} ${(c.deps || []).join(" ")}`,
     tagText: (c.tags || []).join(" "),
     traitText: `${(c.aria || []).join(" ")} ${(c.events || []).join(" ")}`
   }));
@@ -137,23 +144,40 @@ export function loadComponentIndexShard() {
     { key: "name", weight: 6.0 },
     { key: "slug", weight: 5.5 },
     { key: "id", weight: 5.0 },
+    { key: "symbolText", weight: 5.2 },
     { key: "category", weight: 4.8 },
     { key: "tagText", weight: 4.2 },
-    { key: "group", weight: 3.2 },
-    { key: "symbolText", weight: 4.8 },
+    { key: "propText", weight: 3.6 },
+    { key: "hookDepText", weight: 3.0 },
+    { key: "group", weight: 2.8 },
     { key: "traitText", weight: 1.8 }
   ]);
   cache["comp-index"] = { data, componentIndex, loadMs: shardLoadMs["comp-index"] };
   return cache["comp-index"];
 }
 
-// Stage-2 lazy-loaded partitioned component source shard (loads ONLY the 1 matching category-group shard!)
+// Stage-2 lazy-loaded partitioned component code shard with 2-slot LRU eviction!
 export function loadComponentGroupShard(shardKey) {
   if (!COMPONENT_GROUP_SHARDS.includes(shardKey)) {
     throw new Error(`Unknown component group shard: ${shardKey}`);
   }
-  if (cache[shardKey]) return cache[shardKey];
+  const existingPos = compShardLru.indexOf(shardKey);
+  if (cache[shardKey]) {
+    if (existingPos !== -1) {
+      compShardLru.splice(existingPos, 1);
+      compShardLru.push(shardKey);
+    }
+    return cache[shardKey];
+  }
+  while (compShardLru.length >= MAX_RESIDENT_COMP_SHARDS) {
+    const victim = compShardLru.shift();
+    if (victim && cache[victim]) {
+      cache[victim] = null;
+      compShardEvictions++;
+    }
+  }
   cache[shardKey] = { data: readShardJson(shardKey), loadMs: shardLoadMs[shardKey] };
+  compShardLru.push(shardKey);
   return cache[shardKey];
 }
 
@@ -187,6 +211,9 @@ export function getVirtualFile(filePath) {
 export function getShardStats() {
   return {
     loadedShards: Object.entries(cache).filter(([, v]) => Boolean(v)).map(([k]) => k),
+    residentCompShards: [...compShardLru],
+    compShardLruMax: MAX_RESIDENT_COMP_SHARDS,
+    compShardEvictions,
     loadMsByShard: { ...shardLoadMs }
   };
 }

@@ -11,7 +11,11 @@ function scoreMatch(haystack, qLower, toks) {
   return score;
 }
 
-export function searchComponents({ query = "", category = null, group = null, tier = "all", includeCode = false, limit = 12 } = {}) {
+export function searchComponents({
+  query = "", category = null, group = null, tier = "all",
+  dep = null, hook = null, prop = null, hasA11y = null, maxBytes = null,
+  includeCode = false, limit = 12
+} = {}) {
   const { data: manifest } = loadManifest();
   const { data: compData, componentIndex } = loadComponentIndexShard();
   const catalog = compData.catalog || [];
@@ -19,32 +23,73 @@ export function searchComponents({ query = "", category = null, group = null, ti
   const catL = category && category !== "all" ? String(category).trim().toLowerCase() : null;
   const grpL = group && group !== "all" ? String(group).trim().toLowerCase().replace(/^comp-/, "") : null;
   const tierL = tier && tier !== "all" ? String(tier).trim().toLowerCase() : null;
+  const depL = dep && dep !== "all" ? String(dep).trim().toLowerCase() : null;
+  const hookL = hook && hook !== "all" ? String(hook).trim().toLowerCase() : null;
+  const propL = prop && prop !== "all" ? String(prop).trim().toLowerCase() : null;
+  const a11yOnly = hasA11y === true || hasA11y === "true";
+  const maxB = maxBytes ? Math.max(500, Number(maxBytes)) : null;
   const lim = Math.min(30, Math.max(1, Number(limit) || 12));
 
   const filterFn = (doc) => {
     if (catL && doc.category !== catL && !(doc.tags || []).includes(catL)) return false;
     if (grpL && doc.group !== grpL) return false;
     if (tierL && doc.tier !== tierL) return false;
+    if (depL && !(doc.deps || []).some((d) => d.toLowerCase().includes(depL))) return false;
+    if (hookL && !(doc.hooks || []).some((h) => h.toLowerCase() === hookL || h.toLowerCase().includes(hookL))) return false;
+    if (propL && !(doc.props || []).some((p) => p.toLowerCase() === propL || p.toLowerCase().includes(propL))) return false;
+    if (a11yOnly && !doc.hasA11y && !(doc.aria || []).length) return false;
+    if (maxB && doc.bytes > maxB) return false;
     return true;
   };
 
   let hits;
   if (q) {
-    // Stage 1: Metadata-only 4-Plane Hybrid RRF search inside shard-comp-index.br (ZERO heavy code shard load!)
+    // Stage 1: 5-Channel Hybrid RRF + ICAIIC Readability-Aware Re-Scoring inside shard-comp-index.br (ZERO heavy code shard load!)
+    const qToks = tokenize(q);
     hits = componentIndex.search(q, { filter: filterFn, limit: lim * 2 })
-      .map(({ doc, score }) => {
+      .map(({ doc, score, signals = [] }) => {
+        const sigs = [...signals];
+        // 5th Channel: Structural Contract Match (props / hooks / deps)
+        let contractBonus = 0;
+        const propSet = new Set((doc.props || []).map((p) => p.toLowerCase()));
+        const hookSet = new Set((doc.hooks || []).map((h) => h.toLowerCase()));
+        const depStr = (doc.deps || []).join(" ").toLowerCase();
+        for (const t of qToks) {
+          if (propSet.has(t)) contractBonus += 1.6;
+          if (hookSet.has(t)) contractBonus += 1.4;
+          if (depStr.includes(t)) contractBonus += 1.2;
+        }
+        if (contractBonus > 0) sigs.push("contract");
+        // Readability-Aware Re-Scoring (ICAIIC 2026)
+        const tsxBonus = doc.format === "tsx" ? 3.0 : 0;
+        const featBonus = doc.tier === "featured" ? 2.0 : 0;
+        const symBonus = (doc.symbols || []).length >= 2 ? 0.8 : 0;
+        const a11yBonus = doc.hasA11y ? 0.5 : 0;
+        const cleanSizeBonus = doc.bytes >= 1500 && doc.bytes <= 40000 ? 0.5 : 0;
         const popBoost = Math.log10((doc.bookmarks || 0) + 1) * 0.45;
-        const featBoost = doc.tier === "featured" ? 2.0 : 0;
-        return { ...doc, score: +(score + popBoost + featBoost).toFixed(2) };
+        return {
+          ...doc,
+          matchedSignals: sigs,
+          score: +(score + contractBonus + tsxBonus + featBonus + symBonus + a11yBonus + cleanSizeBonus + popBoost).toFixed(2)
+        };
       })
       .sort((a, b) => b.score - a.score)
       .slice(0, lim);
   } else {
     hits = catalog
       .filter(filterFn)
-      .sort((a, b) => (b.tier === "featured" ? 1 : 0) - (a.tier === "featured" ? 1 : 0) || (b.bookmarks || 0) - (a.bookmarks || 0) || a.id.localeCompare(b.id))
+      .sort((a, b) =>
+        (b.format === "tsx" ? 1 : 0) - (a.format === "tsx" ? 1 : 0) ||
+        (b.tier === "featured" ? 1 : 0) - (a.tier === "featured" ? 1 : 0) ||
+        (b.bookmarks || 0) - (a.bookmarks || 0) ||
+        a.id.localeCompare(b.id)
+      )
       .slice(0, lim)
-      .map((doc) => ({ ...doc, score: doc.tier === "featured" ? 10 : +(Math.log10((doc.bookmarks || 0) + 1) + 1).toFixed(2) }));
+      .map((doc) => ({
+        ...doc,
+        matchedSignals: ["contract-filter"],
+        score: doc.tier === "featured" ? 10 : +(Math.log10((doc.bookmarks || 0) + 1) + 1).toFixed(2)
+      }));
   }
 
   // Stage 2: Load ONLY the specific group shard(s) needed for matched hits when includeCode: true!
@@ -62,6 +107,7 @@ export function searchComponents({ query = "", category = null, group = null, ti
       id: h.id,
       name: h.name || h.slug,
       slug: h.slug,
+      format: h.format || "restored-js",
       category: h.category,
       group: h.group,
       shard: h.shard,
@@ -70,11 +116,17 @@ export function searchComponents({ query = "", category = null, group = null, ti
       tags: h.tags || [],
       file: h.file,
       cssFile: h.cssFile || null,
+      resourceUri: `frontend://component/${h.id}`,
       bytes: h.bytes,
       lines: h.lines,
       symbols: h.symbols || [],
+      props: h.props || [],
+      hooks: h.hooks || [],
+      deps: h.deps || [],
       aria: h.aria || [],
       events: h.events || [],
+      hasA11y: Boolean(h.hasA11y || (h.aria || []).length),
+      matchedSignals: h.matchedSignals || [],
       score: h.score
     };
     const filesMap = loadedShardFiles.get(h.shard);
@@ -90,9 +142,10 @@ export function searchComponents({ query = "", category = null, group = null, ti
     category: catL || "all",
     group: grpL || "all",
     tier: tierL || "all",
+    filters: { dep: depL || "all", hook: hookL || "all", prop: propL || "all", hasA11y: a11yOnly, maxBytes: maxB },
     includeCode: Boolean(includeCode),
     totalIndexed: catalog.length,
-    categoriesCount: manifest.meta.verifiedStats?.componentCategoriesCovered || 80,
+    categoriesCount: manifest.meta.verifiedStats?.componentCategoriesCovered || 794,
     loadedShardsForStage2: [...loadedShardFiles.keys()],
     results
   };

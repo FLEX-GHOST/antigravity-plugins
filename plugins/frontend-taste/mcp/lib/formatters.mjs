@@ -156,31 +156,32 @@ export function formatComponentResults(res) {
     return `No recovered component source matched \`${query || category || group || "all"}\`. Total indexed: ${totalIndexed.toLocaleString()} full code components across ${categoriesCount} categories.`;
   }
   const stageNote = includeCode
-    ? `Stage 2 loaded verbatim JS/CSS ONLY from partitioned shard(s): ${loadedShardsForStage2.map((s) => `\`shard-${s}.br\``).join(", ")}`
-    : "Stage 1 ranked lightweight metadata from `shard-comp-index.br` with ZERO heavy code shards loaded (pass `includeCode: true` or call `read_frontend_source(file_path=...)` to inspect full code)";
+    ? `Stage 2 loaded verbatim source ONLY from partitioned shard(s): ${loadedShardsForStage2.map((s) => `\`shard-${s}.br\``).join(", ")}`
+    : "Stage 1 ranked Structured Component Contracts (5-Channel RRF + ICAIIC Readability Re-Scoring) from `shard-comp-index.br` with ZERO heavy code shards loaded";
   const out = [
-    `## Frontend Taste Partitioned Component Source Vault — \`${query || category || group || "all"}\` (${results.length} of ${totalIndexed.toLocaleString()} across ${categoriesCount} categories)`,
+    `## Frontend Taste Structured Component Vault — \`${query || category || group || "all"}\` (${results.length} of ${totalIndexed.toLocaleString()} across ${categoriesCount} categories)`,
     `> **Two-Stage Anti-Dilution Retrieval:** ${stageNote}.`,
     ""
   ];
   out.push(mdTable(
-    ["ID", "Name", "Group", "Virtual File", "Size", "Key Symbols", "ARIA / Events"],
+    ["ID", "Name", "Fmt / Group", "Props / Hooks", "Deps", "Key Symbols", "Signals"],
     results.map((r) => [
       `\`${r.id}\``,
-      `${r.tier === "featured" ? "★ " : ""}${(r.name || r.slug).slice(0, 36)}`,
-      `\`${r.group}\``,
-      `\`${r.file}\``,
-      `${(r.bytes / 1024).toFixed(1)} KB`,
+      `${r.tier === "featured" ? "★ " : ""}${(r.name || r.slug).slice(0, 32)}`,
+      `${r.format === "tsx" ? "**TSX**" : "JS"} · \`${r.group}\``,
+      [...(r.props || []).slice(0, 3), ...(r.hooks || []).slice(0, 2)].join(", ") || "—",
+      (r.deps || []).slice(0, 2).join(", ") || "zero-dep",
       (r.symbols || []).slice(0, 3).join(", ") || "—",
-      [...(r.aria || []).slice(0, 2), ...(r.events || []).slice(0, 2)].join(", ") || "—"
+      (r.matchedSignals || []).join("+") || "—"
     ])
   ));
   if (includeCode) {
     out.push("");
     for (const r of results.slice(0, 3)) {
+      const lang = r.format === "tsx" ? "tsx" : "js";
       out.push(
-        `### Full Source: \`${r.file}\` (${(r.bytes / 1024).toFixed(1)} KB · ${r.lines} lines · shard: \`${r.shard}\`)`,
-        "```js",
+        `### Full Source: \`${r.file}\` (${(r.bytes / 1024).toFixed(1)} KB · ${r.lines} lines · shard: \`${r.shard}\` · deps: \`${(r.deps || []).join(", ")}\`)`,
+        `\`\`\`${lang}`,
         (r.code || "").slice(0, 8500) + ((r.code || "").length > 8500 ? `\n// ... truncated preview; call read_frontend_source(file_path="${r.file}", offset=1, limit=250) for full lines` : ""),
         "```"
       );
@@ -190,7 +191,10 @@ export function formatComponentResults(res) {
       out.push(SEP);
     }
   } else {
-    out.push("", "Next: call `read_frontend_source(file_path=\"components/...\")` or `lookup_frontend_component(query=\"...\", includeCode=true, limit=2)` to read full component source code.");
+    out.push(
+      "",
+      `Next: call \`read_frontend_source(file_path="${results[0].file}")\`, \`lookup_frontend_component(query="...", includeCode=true, limit=2)\`, or open \`${results[0].resourceUri}\`.`
+    );
   }
   return clampOutput(out.join("\n"));
 }
@@ -325,7 +329,7 @@ export function formatEvidenceReport(res) {
   ]);
   return clampOutput([
     `## Frontend Taste v${res.meta.version} — 13-Shard Partitioned Brotli Vault Evidence & Telemetry`,
-    `- Protocol: **MCP \`${res.meta.mcpProtocol}\`** · Built: \`${res.meta.builtAt}\` · Loaded Shards: \`${res.runtimeShards.loadedShards.join(", ")}\``,
+    `- Protocol: **MCP \`${res.meta.mcpProtocol}\`** · Built: \`${res.meta.builtAt}\` · Loaded Shards: \`${res.runtimeShards.loadedShards.join(", ")}\` · Component LRU Resident: \`${(res.runtimeShards.residentCompShards || []).join(", ") || "none"}\` (cap: ${res.runtimeShards.compShardLruMax || 2}, evictions: ${res.runtimeShards.compShardEvictions || 0})`,
     "",
     "### Content-Addressed Partitioned Brotli Shards",
     mdTable(["Shard", "Raw Size", "Brotli Size", "Compression", "SHA-256", "Runtime Load"], shardRows),

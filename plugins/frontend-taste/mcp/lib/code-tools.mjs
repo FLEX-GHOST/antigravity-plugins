@@ -8,9 +8,9 @@ function needsComponentTree(pathPrefix, pattern, fileType) {
     if (p.startsWith("components")) return true;
   }
   const t = String(fileType || "").toLowerCase();
-  if (t && !["js", "css"].includes(t)) return false;
+  if (t && !["js", "ts", "tsx", "css"].includes(t)) return false;
   const g = String(pattern || "").toLowerCase();
-  if (g && /\.(?:py|md|mjs|json|svg|ts|tsx)$/.test(g)) return false;
+  if (g && /\.(?:py|md|mjs|json|svg)$/.test(g)) return false;
   return true;
 }
 
@@ -63,7 +63,11 @@ export function grepFrontendSource(rawArgs = {}) {
 
   const includeComponents = needsComponentTree(args.path, args.glob, args.type);
   const dir = getVirtualDirectory({ includeComponents });
-  const paths = filterPaths(Object.keys(dir).sort(), args.path, args.glob, args.type);
+  // Group candidate paths by shard first so each compressed shard is loaded AT MOST ONCE (prevents LRU thrashing!)
+  const paths = filterPaths(Object.keys(dir), args.path, args.glob, args.type).sort((a, b) => {
+    const sa = dir[a]?.shard || "", sb = dir[b]?.shard || "";
+    return sa < sb ? -1 : sa > sb ? 1 : a.localeCompare(b);
+  });
   const mode = args.output_mode || "content";
   const ctxAll = Math.min(10, Math.max(0, Number(args["-C"]) || 0));
   const before = Math.min(10, Math.max(0, args["-B"] !== undefined ? Number(args["-B"]) : ctxAll));

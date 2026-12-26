@@ -6,7 +6,7 @@ import {
   readResource, completeReference, PROMPTS, getPrompt
 } from "./lib/tools.mjs";
 
-const SERVER_INFO = { name: "frontend-taste", version: "6.0.0" };
+const SERVER_INFO = { name: "frontend-taste", version: "7.0.0" };
 const SUPPORTED_PROTOCOLS = new Set(["2025-11-25", "2025-06-18", "2025-03-26", "2024-11-05"]);
 
 const writeMessage = (obj) => process.stdout.write(`${JSON.stringify(obj)}\n`);
@@ -33,7 +33,7 @@ function handleRequest(msg) {
         },
         serverInfo: SERVER_INFO,
         instructions:
-          "Frontend Taste offline 13-shard partitioned MCP server (v6.0.0, MCP 2025-11-25, 16 read-only tools with rich editorial Markdown default + optional JSON structuredContent, 32 resources + 6 URI templates, 10 prompts, completion/complete, 4-Plane Hybrid RRF + Two-Stage Hierarchical Anti-Dilution Retrieval across 31 canonical /frontend/* topics, 446 Markdown manuals, 183 scripts/rules, AND the full REA-recovered, AST-verified, image-only-filtered, SHA-256 + 64-bit SimHash-deduplicated React/JS + CSS + WebGL/Shader component source vault partitioned into shard-comp-index.br (Stage 1) + 6 lazy-loaded category-group shards (comp-layout, comp-forms, comp-feedback, comp-data, comp-commerce, comp-effects); plus 677 curated Light+Dark OKLCH/shadcn themes across 24 categories / 935 total color systems, 1,576 bundled inline SVG icons / 36,684 upstream, 1,934 Google Fonts, 1,432 brand logos, 89 UI styles, 23 stacks / 1,346 guidelines, 39 curated production recipes, 25 verified licenses, 10 deterministic math modes, 46-rule offline UI auditor, and 18-rule SVG/favicon auditor)."
+          "Frontend Taste offline 13-shard partitioned MCP server (v7.0.0, MCP 2025-11-25, 16 read-only tools with Structured Component Contracts, resource_link URIs, 5-Channel Hybrid RRF + multi-signal attribution + ICAIIC readability re-scoring, and a 2-slot memory-bounded LRU component shard cache across 31 canonical /frontend/* topics, 447 Markdown manuals, 183 scripts/rules, AND 8,396 full AST-verified, identifier-restored/TSX React + WebGL/Shader component implementations spanning 794 categories in shard-comp-index.br + 6 lazy-loaded group shards; plus 677 curated Light+Dark OKLCH/shadcn themes across 24 categories / 935 color systems, 1,576 bundled inline SVG icons / 36,684 upstream, 1,934 Google Fonts, 1,432 brand logos, 89 UI styles, 23 stacks / 1,346 guidelines, 39 curated production recipes, 25 verified licenses, 10 deterministic math modes, 60-rule offline UI/React19/Tailwind4/WCAG2.2/WebGL/RTL auditor, and 18-rule SVG/favicon auditor)."
       });
     }
     if (method === "ping") return sendResult(id, {});
@@ -70,8 +70,9 @@ function runSelfTest() {
     process.exit(1);
   }
   const stage1CompRes = executeTool("lookup_frontend_component", { query: "draggable widget grid", limit: 5 });
-  if (getShardStats().loadedShards.join(",") !== "manifest,comp-index" || stage1CompRes.isError) {
-    console.error("FAIL Stage-1 component lookup loaded heavy code shard:", getShardStats());
+  const hasResourceLinks = (stage1CompRes.content || []).some((c) => c.type === "resource_link" && c.uri?.startsWith("frontend://component/"));
+  if (getShardStats().loadedShards.join(",") !== "manifest,comp-index" || stage1CompRes.isError || !hasResourceLinks) {
+    console.error("FAIL Stage-1 component lookup / resource_link check:", getShardStats(), hasResourceLinks);
     process.exit(1);
   }
   const stage2EffectsRes = executeTool("lookup_frontend_component", { query: "particle agent", includeCode: true, limit: 1 });
@@ -154,11 +155,17 @@ function runSelfTest() {
     ["check_frontend_license", { query: "gsap" }],
     ["check_frontend_license", { status: "commercial-trap" }],
     ["audit_frontend_ui", { code: '<img src="a.png"><div onClick={x} className="blur-3xl bg-clip-text text-transparent transition-all"><Sparkles/></div>\n[dir="rtl"] { letter-spacing: 0.05em; font-style: italic; }', strict: true }],
+    ["audit_frontend_ui", { code: '<html lang="ar"><img src="hero.webp" loading="lazy" className="hero-banner"/><button className="h-4 w-4"><a href="/x"><svg/></a></button><div onClick={open} aria-activedescendant="item-1"/>\nimport { useToast } from "@/components/ui/toast";\nuseFrame(() => { const v = new THREE.Vector3(); renderer.setPixelRatio(window.devicePixelRatio); });\n[dir="rtl"] { margin-left: 16px; }', filename: "Audit60.tsx", strict: true }],
     ["audit_frontend_svg", { svg: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/></svg>', mode: "icon" }],
     ["audit_frontend_svg", { svg: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><path stroke="currentColor" d="M4 4h24v24H4z"/></svg>', mode: "favicon" }],
     ["grep_frontend_source", { pattern: "backdrop-filter", path: "docs/design-vault-21st/", head_limit: 8 }],
     ["grep_frontend_source", { pattern: "ai-slop-ambient-glow", path: "scripts/", output_mode: "files_with_matches" }],
     ["lookup_frontend_component", { tier: "featured", limit: 25 }],
+    ["lookup_frontend_component", { query: "receipt checkout", dep: "zero-dep", hasA11y: true, limit: 3 }],
+    ["lookup_frontend_component", { query: "shader aurora", dep: "webgl/three", limit: 3 }],
+    ["lookup_frontend_component", { hook: "useLayoutEffect", prop: "items", limit: 3 }],
+    ["lookup_frontend_component", { query: "glass folder", includeCode: true, limit: 1 }],
+    ["lookup_frontend_component", { query: "draggable widget grid", includeCode: true, limit: 1 }],
     ["lookup_frontend_component", { query: "receipt printer", includeCode: true, limit: 2 }],
     ["lookup_frontend_component", { query: "slide to confirm", includeCode: true, limit: 1 }],
     ["lookup_frontend_component", { query: "password strength", includeCode: true, limit: 1 }],
@@ -169,7 +176,7 @@ function runSelfTest() {
     ["lookup_frontend_component", { group: "data", limit: 5 }],
     ["lookup_frontend_component", { group: "commerce", limit: 5 }],
     ["lookup_frontend_component", { group: "effects", includeCode: true, limit: 2 }],
-    ["read_frontend_source", { file_path: "components/grid/draggable-widget-grid.js", offset: 1, limit: 40 }],
+    ["read_frontend_source", { file_path: "components/grid/draggable-widget-grid.tsx", offset: 1, limit: 40 }],
     ["read_frontend_source", { file_path: "components/notification/live-notification-feed.js", offset: 1, limit: 40 }],
     ["grep_frontend_source", { pattern: "SlideToConfirm", path: "components/", output_mode: "files_with_matches" }],
     ["read_frontend_source", { file_path: "rules/AGENTS.md", offset: 1, limit: 35 }],
@@ -202,11 +209,18 @@ function runSelfTest() {
     process.exit(1);
   }
 
+  // Verify 2-slot LRU eviction kept resident component group shards bounded <= 2!
+  const finalTelemetry = getShardStats();
+  if ((finalTelemetry.residentCompShards || []).length > 2 || finalTelemetry.compShardEvictions < 1) {
+    console.error("FAIL 2-slot component shard LRU eviction check:", finalTelemetry);
+    process.exit(1);
+  }
+
   console.log(JSON.stringify({
     ok: true,
     version: SERVER_INFO.version,
     bootMs,
-    shardTelemetry: getShardStats(),
+    shardTelemetry: finalTelemetry,
     toolsCount: TOOL_DEFINITIONS.length,
     resourcesCount: resList.length,
     templatesCount: tplList.length,

@@ -51,16 +51,21 @@ export const TOOL_DEFINITIONS = [
   },
   {
     name: "lookup_frontend_component",
-    title: "Search & Read Full Recovered React & WebGL Component Source Vault (13-Shard Two-Stage Anti-Dilution)",
-    description: "Two-stage hierarchical retrieval over the complete REA-recovered, AST-verified, image-only-filtered, SHA-256 + 64-bit SimHash-deduplicated React/JS + CSS + WebGL/Shader component vault spanning all UI/Effect categories (including all 25 featured components). Stage 1 searches lightweight metadata in shard-comp-index.br with ZERO heavy code shard load; set includeCode=true (or call read_frontend_source) for Stage 2 verbatim source loaded ONLY from the matching category-group shard (comp-layout, comp-forms, comp-feedback, comp-data, comp-commerce, comp-effects).",
+    title: "Search & Read 8,396 Structured Component Contracts & Restored Source Vault (5-Channel RRF + 2-Slot LRU)",
+    description: "Two-stage hierarchical retrieval over 8,396 AST-verified, identifier-restored/TSX React + WebGL/Shader component implementations across 794 categories. Stage 1 searches Structured Component Contracts (symbols, props, hooks, deps, ARIA, events) in shard-comp-index.br with 5-Channel RRF + readability re-scoring + MCP 2025-11-25 resource_link URIs (ZERO heavy code shard load); set includeCode=true for Stage 2 verbatim source from a 2-slot memory-bounded LRU group shard.",
     inputSchema: {
       type: "object",
       properties: {
-        query: { type: "string", description: "Component name, pattern, symbol, or interaction (e.g. 'draggable widget grid', 'receipt printer', 'slide to confirm', 'upload queue', 'webgl shader', 'ai chat', 'kanban')." },
+        query: { type: "string", description: "Component name, pattern, symbol, prop, hook, or interaction (e.g. 'draggable widget grid', 'receipt checkout', 'webgl aurora shader', 'kanban board')." },
         category: { type: "string", description: "Category or tag slug filter (e.g. 'dashboard', 'grid', 'card', 'button', 'input', 'alert', 'stepper', 'upload', 'notification', 'calendar', 'table', 'modal', 'sidebar', 'shader', 'ai-chat', 'checkout')." },
         group: { type: "string", enum: ["all", "layout", "forms", "feedback", "data", "commerce", "effects"], description: "Partitioned component group shard filter." },
-        tier: { type: "string", enum: ["all", "featured", "catalog"], description: "Filter to the 25 hand-picked featured components or browse the complete deduplicated code catalog." },
-        includeCode: { type: "boolean", description: "Stage-2 switch: false (default) returns fast Stage-1 metadata from shard-comp-index.br; true lazily loads ONLY the matching group shard and returns verbatim recovered JS + CSS source." },
+        tier: { type: "string", enum: ["all", "featured", "catalog"], description: "Filter to the 25 hand-picked featured components or browse the complete 8,396-component catalog." },
+        dep: { type: "string", enum: ["all", "zero-dep", "motion/react", "webgl/three", "gsap", "lenis", "@radix-ui", "lucide-react", "recharts", "canvas-2d"], description: "Filter by inferred runtime ecosystem dependency." },
+        hook: { type: "string", description: "Filter by React hook usage (e.g. 'useLayoutEffect', 'useReducer', 'useDragControls', 'useMemo')." },
+        prop: { type: "string", description: "Filter by component prop name (e.g. 'items', 'onChange', 'variant', 'intensity', 'currency')." },
+        hasA11y: { type: "boolean", description: "If true, return only components with verified ARIA accessibility attributes." },
+        maxBytes: { type: "integer", minimum: 500, maximum: 120000, description: "Optional max source byte budget for lightweight components." },
+        includeCode: { type: "boolean", description: "Stage-2 switch: false (default) returns Stage-1 Structured Contracts + resource_link URIs; true lazily loads ONLY the matching group shard and returns full source." },
         limit: { type: "integer", minimum: 1, maximum: 30 },
         format: FMT
       },
@@ -178,8 +183,8 @@ export const TOOL_DEFINITIONS = [
   },
   {
     name: "audit_frontend_ui",
-    title: "46-Rule Offline UI, Anti-Slop, 60/120fps Chromium, RTL & A11y Auditor",
-    description: "Deterministic offline JS auditor mirroring all 42 rules of ui_review.py plus Arabic italic, external favicon currentColor trap, commercial license traps & [hidden] safety.",
+    title: "60-Rule Offline UI, React 19, Tailwind v4, WCAG 2.2, WebGL2 CWV, Anti-Slop & Arabic RTL Auditor",
+    description: "Deterministic offline JS auditor combining all 42 ui_review.py rules + 18 Exa-verified 2025–2026 rules (React 19 forwardRef, deprecated shadcn toast, WCAG 2.2 target size/activedescendant/link names, LCP hero lazy-load, CLS img dimensions, Three.js useFrame/rAF allocation errors, WebGL dispose & DPR cap, Arabic RTL physical spacing & missing dir='rtl', CSS Containment L2).",
     inputSchema: {
       type: "object",
       properties: {

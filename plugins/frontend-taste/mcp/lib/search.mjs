@@ -202,17 +202,32 @@ export class HybridIndex {
     bm25Rank.sort(sortDesc); proxRank.sort(sortDesc); triRank.sort(sortDesc); exactRank.sort(sortDesc);
 
     const fused = new Map();
-    const addPlane = (arr, w) => { for (let r = 0; r < arr.length; r++) fused.set(arr[r][0], (fused.get(arr[r][0]) || 0) + w / (RRF_K + r + 1)); };
-    addPlane(bm25Rank, 1.0); addPlane(proxRank, 0.85); addPlane(triRank, 0.72); addPlane(exactRank, 1.25);
+    const signalsMap = new Map();
+    const addPlane = (arr, w, planeName) => {
+      for (let r = 0; r < arr.length; r++) {
+        const idx = arr[r][0];
+        fused.set(idx, (fused.get(idx) || 0) + w / (RRF_K + r + 1));
+        let sigs = signalsMap.get(idx);
+        if (!sigs) signalsMap.set(idx, (sigs = []));
+        sigs.push(planeName);
+      }
+    };
+    addPlane(bm25Rank, 1.0, "bm25");
+    addPlane(proxRank, 0.85, "proximity");
+    addPlane(triRank, 0.72, "trigram");
+    addPlane(exactRank, 1.25, "exact-symbol");
 
     const ranked = [];
     for (const [i, rrf] of fused.entries()) {
       const doc = this.docs[i];
-      let score = rrf * 100 + bm25Scores[i] * 0.08 + exactScores[i] * 0.15;
+      const signals = signalsMap.get(i) || [];
+      // Sverklo multi-signal consensus bonus when >= 3 retrieval planes agree
+      const consensusMult = signals.length >= 3 ? 1.12 : 1.0;
+      let score = (rrf * 100 + bm25Scores[i] * 0.08 + exactScores[i] * 0.15) * consensusMult;
       if (targetPlatform && targetPlatform !== "all" && Array.isArray(doc.platforms) && doc.platforms.includes(targetPlatform)) score *= 1.32;
-      ranked.push({ doc, score });
+      ranked.push({ doc, score, signals });
     }
-    if (!ranked.length && qLower.length === 0 && filter) for (let i = 0; i < this.N; i++) if (filter(this.docs[i])) ranked.push({ doc: this.docs[i], score: 1 });
+    if (!ranked.length && qLower.length === 0 && filter) for (let i = 0; i < this.N; i++) if (filter(this.docs[i])) ranked.push({ doc: this.docs[i], score: 1, signals: ["filter"] });
     ranked.sort((a, b) => b.score - a.score);
     return ranked.slice(0, limit);
   }

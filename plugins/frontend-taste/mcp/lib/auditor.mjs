@@ -56,6 +56,32 @@ function hasUnspacedDialogBody(text) {
   return !(/display\s*:\s*(?:grid|flex)/i.test(m[1]) && /\bgap\s*:/i.test(m[1]));
 }
 
+function hasRenderLoopAllocation(text) {
+  const re = /(?:useFrame|requestAnimationFrame)\s*\([^)]*(?:=>|\{)/g;
+  let m;
+  while ((m = re.exec(text))) {
+    const braceIdx = text.indexOf("{", m.index);
+    if (braceIdx === -1 || braceIdx - m.index > 140) continue;
+    const body = scanBalancedBlock(text, braceIdx + 1);
+    if (/\bnew\s+(?:THREE\.)?(?:Vector[234]|Matrix[34]|Quaternion|Color|Euler|Box3|Raycaster|BufferGeometry|ShaderMaterial|MeshStandardMaterial|Texture)\s*\(/.test(body)) return true;
+  }
+  return false;
+}
+
+function hasMissingWebglDispose(text) {
+  const createsGpu = /\bnew\s+(?:THREE\.)?(?:WebGLRenderer|BufferGeometry|BoxGeometry|SphereGeometry|PlaneGeometry|ShaderMaterial|MeshStandardMaterial|CanvasTexture|DataTexture)\s*\(/.test(text);
+  return createsGpu && !/\.dispose\s*\(/.test(text);
+}
+
+function hasPhysicalRtlSpacing(text) {
+  const re = /\[dir\s*=\s*["']rtl["']\][^{]*\{([^}]+)\}/gi;
+  let m;
+  while ((m = re.exec(text))) {
+    if (/\b(?:margin|padding)-(?:left|right)\s*:/i.test(m[1])) return true;
+  }
+  return false;
+}
+
 const UI_RULES = [
   { id: "a11y-img-alt", severity: "error", category: "accessibility", pattern: /<img\b(?![^>]*\balt\s*=)[^>]*>/i, message: "Image is missing an alt attribute." },
   { id: "a11y-anchor-href", severity: "error", category: "accessibility", pattern: /<a\b[^>]*\bhref\s*=\s*["']#["'][^>]*>/i, message: "Anchor uses placeholder href='#'; use a button or real destination." },
@@ -102,7 +128,21 @@ const UI_RULES = [
   { id: "layout-dialog-body-unspaced", severity: "warning", category: "responsive", scope: "file", pattern: /^\.[a-z0-9_-]+-dialog-(?:inner|box|head)\s*\{/im, appliesFile: (text) => hasUnspacedDialogBody(text), message: "Dialog shell omits spaced dialog-body grid/flex flow (display: grid|flex + gap)." },
   { id: "favicon-currentcolor-trap", severity: "warning", category: "accessibility", pattern: /<link\b[^>]*rel\s*=\s*["'][^"']*icon[^"']*["'][^>]*currentColor/i, message: "External SVG favicon using stroke/fill currentColor vanishes on dark browser tabs; embed explicit @media (prefers-color-scheme: dark) styles." },
   { id: "license-commercial-trap", severity: "warning", category: "licenses", pattern: /from\s+["'](?:highcharts|@fancyapps\/ui|@tailwindplus\/|prime(?:react|vue|ng)\/(?:11|5|22))/i, message: "Commercial/gated dependency detected; verify paid license or swap for verified MIT/Apache-2.0 alternative via check_frontend_license." },
-  { id: "css-missing-hidden-safety", severity: "info", category: "accessibility", scope: "file", pattern: /display\s*:\s*(?:flex|grid)\b/, appliesFile: (text) => /\[hidden\]/.test(text) === false && text.length > 600 && /modal|drawer|tab-panel|accordion/i.test(text), message: "Consider adding global `[hidden] { display: none !important; }` so display:flex/grid rules never override the HTML hidden attribute." }
+  { id: "css-missing-hidden-safety", severity: "info", category: "accessibility", scope: "file", pattern: /display\s*:\s*(?:flex|grid)\b/, appliesFile: (text) => /\[hidden\]/.test(text) === false && text.length > 600 && /modal|drawer|tab-panel|accordion/i.test(text), message: "Consider adding global `[hidden] { display: none !important; }` so display:flex/grid rules never override the HTML hidden attribute." },
+  { id: "react19-deprecated-forwardref", severity: "info", category: "react-19", pattern: /\b(?:React\.)?forwardRef\s*(?:<|\()/, message: "React 19 + Tailwind v4 shadcn components pass ref as a standard prop without forwardRef wrapper." },
+  { id: "shadcn-deprecated-toast", severity: "warning", category: "design-system", pattern: /from\s+["']@\/components\/ui\/(?:toast|use-toast)["']/, message: "Legacy shadcn toast primitive is deprecated in Tailwind v4; migrate to sonner." },
+  { id: "a11y-aria-activedescendant-tabindex", severity: "error", category: "accessibility", pattern: /\baria-activedescendant\s*=/i, applies: (line) => !/\btabIndex\s*=|\btabindex\s*=/.test(line), message: "Element with aria-activedescendant must be focusable via tabIndex={0} or tabIndex={-1} (WCAG 2.1.1)." },
+  { id: "a11y-click-without-key-event", severity: "error", category: "accessibility", pattern: /<(?:div|span|li|section|article)\b(?=[^>]*\bonClick\s*=)(?![^>]*\bonKey(?:Down|Up|Press)\s*=)[^>]*>/i, message: "Clickable non-semantic element omits keyboard handler (onKeyDown/onKeyUp); use <button> or add keyboard support." },
+  { id: "a11y-link-accessible-name", severity: "error", category: "accessibility", pattern: /<(?:a|Link)\b(?![^>]*(?:\baria-label|\baria-labelledby|\btitle)\s*=)[^>]*>\s*<(?:svg|[A-Z][A-Za-z0-9]*Icon)\b[^>]*\/?>\s*<\/(?:a|Link)>/i, message: "Icon-only link has no accessible name; add aria-label or sr-only text (WCAG 4.1.2)." },
+  { id: "a11y-wcag22-target-size", severity: "warning", category: "accessibility", pattern: /<(?:button|a)\b[^>]*className\s*=\s*["'][^"']*\b(?:size-[345]|h-[345]\s+w-[345]|w-[345]\s+h-[345])\b/i, message: "Interactive target appears smaller than WCAG 2.2 AA 24x24px minimum (prefer >=24px desktop, >=44px touch)." },
+  { id: "cwv-lcp-hero-lazy", severity: "error", category: "performance", pattern: /<img\b(?=[^>]*\bloading\s*=\s*["']lazy["'])(?=[^>]*(?:hero|banner|lcp|priority|fetchPriority\s*=\s*["']high["']))[^>]*>/i, message: "Hero/LCP image must never use loading='lazy'; use loading='eager' + fetchPriority='high'." },
+  { id: "cwv-img-missing-dimensions", severity: "warning", category: "performance", pattern: /<img\b(?![^>]*(?:\bwidth\s*=|\bheight\s*=|\baspect-|\bfill\b|\bsize-|\bh-\d|\bw-\d))[^>]*>/i, message: "Image lacks explicit width/height or aspect-ratio reservation, risking Cumulative Layout Shift (CLS)." },
+  { id: "webgl-renderloop-allocation", severity: "error", category: "performance", scope: "file", pattern: /(?:useFrame|requestAnimationFrame)\s*\(/, appliesFile: (text) => hasRenderLoopAllocation(text), message: "Per-frame Three.js object allocation (new Vector3/Matrix4/Color/Geometry) inside useFrame/rAF causes GC frame drops; hoist and reuse scratch objects." },
+  { id: "webgl-missing-dispose", severity: "warning", category: "performance", scope: "file", pattern: /\bnew\s+(?:THREE\.)?(?:WebGLRenderer|BufferGeometry|ShaderMaterial|MeshStandardMaterial|CanvasTexture)\s*\(/, appliesFile: (text) => hasMissingWebglDispose(text), message: "Three.js GPU resource allocated without .dispose() cleanup on unmount; risks VRAM leak." },
+  { id: "webgl-uncapped-dpr", severity: "warning", category: "performance", pattern: /\.setPixelRatio\(\s*window\.devicePixelRatio\s*\)/, message: "Uncapped setPixelRatio(window.devicePixelRatio) overdraws 9x pixels on 3x screens; cap with Math.min(window.devicePixelRatio, 2)." },
+  { id: "rtl-physical-margins-paddings", severity: "warning", category: "rtl", scope: "file", pattern: /\[dir\s*=\s*["']rtl["']\]/i, appliesFile: (text) => hasPhysicalRtlSpacing(text), message: "Physical margin-left/right or padding-left/right inside RTL block; use CSS logical margin-inline/padding-inline properties." },
+  { id: "rtl-lang-without-dir", severity: "error", category: "rtl", pattern: /<html\b(?=[^>]*\blang\s*=\s*["']ar(?:-[A-Z]{2})?["'])(?![^>]*\bdir\s*=\s*["']rtl["'])[^>]*>/i, message: 'Arabic <html lang="ar"> omits dir="rtl"; lang alone does not switch document layout direction.' },
+  { id: "perf-missing-containment-hint", severity: "info", category: "performance", scope: "file", pattern: /overflow-y\s*:\s*auto|overflow-y-auto/, appliesFile: (text) => text.length > 1800 && /(?:DataGrid|VirtualList|TableBody|NotificationFeed|LogTable)/i.test(text) && !/contain\s*:|content-visibility\s*:/.test(text), message: "Large scrollable data/feed surface can scope Blink style/layout invalidation with `contain: layout paint style` or `content-visibility: auto`." }
 ];
 
 export const UI_RULE_COUNT = UI_RULES.length;

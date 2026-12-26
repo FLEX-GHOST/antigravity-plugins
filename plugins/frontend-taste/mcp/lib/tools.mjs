@@ -67,7 +67,22 @@ export function executeTool(name, rawArgs = {}) {
 
   if (name === "lookup_frontend_component") {
     const args = aliasArgs(rawArgs, GLOBAL_ALIASES);
-    return respond(args, searchComponents(args), formatComponentResults);
+    const res = searchComponents(args);
+    if (String(args?.format || "markdown").toLowerCase() === "json") return okJson(res);
+    const content = [{ type: "text", text: formatComponentResults(res) }];
+    // MCP 2025-11-25 progressive-disclosure resource_link pointers (ZeroLabs token-efficiency pattern)
+    if (!res.includeCode && res.results?.length) {
+      for (const r of res.results.slice(0, 5)) {
+        content.push({
+          type: "resource_link",
+          uri: r.resourceUri,
+          name: r.name || r.slug,
+          description: `${r.format === "tsx" ? "TSX" : "Restored JS"} · ${r.group} · ${(r.bytes / 1024).toFixed(1)} KB · deps: ${(r.deps || []).join(", ")}`,
+          mimeType: "application/json"
+        });
+      }
+    }
+    return { content };
   }
 
   if (name === "get_frontend_recipe") {
