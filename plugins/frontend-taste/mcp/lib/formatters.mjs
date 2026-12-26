@@ -80,7 +80,7 @@ export function formatRecipeResults(payload) {
 export function formatThemeResults(res) {
   const out = [`## Frontend Taste Themes, Palettes & Type Pairings — \`${res.query || "all"}\``, ""];
   if (res.oklchThemes?.length) {
-    out.push(`### 47 Light+Dark OKLCH Tailwind v4 Themes (showing ${res.oklchThemes.length} of ${res.oklchThemesTotal})`, mdTable(
+    out.push(`### Verified Light+Dark OKLCH / Tailwind v4 Themes (showing ${res.oklchThemes.length} of ${res.oklchThemesTotal})`, mdTable(
       ["Slug", "Name", "Vibe", "Light Primary", "Dark BG", "Best For"],
       res.oklchThemes.map((t) => [
         `\`${t.slug}\``, t.name, (t.vibe || "").slice(0, 72),

@@ -2,7 +2,7 @@
   <img src="assets/logo.svg" width="68" height="68" alt="Frontend Taste Plugin Logo" />
 </p>
 
-# Frontend Taste (`v5.0.0`)
+# Frontend Taste (`v5.1.0`)
 
 A zero-dependency offline **MCP `2025-11-25`** frontend engineering, visual craft, dashboard, SVG, 3D/WebGL, motion, Arabic RTL, WCAG 2.2, and architecture suite for **Google Antigravity** — architected on the exact same **content-addressed lazy-loaded Brotli-11 multi-shard vault + 4-Plane Hybrid RRF (`BM25F + Proximity + Trigram/Damerau-Levenshtein + Exact k=60`)** engine as `apple-design`.
 
@@ -10,16 +10,16 @@ A zero-dependency offline **MCP `2025-11-25`** frontend engineering, visual craf
 
 ## Offline 6-Shard Brotli-11 MCP `2025-11-25` Server (`mcp/server.mjs`)
 
-- **Zero External Dependencies**: Pure Node.js ESM (`node:fs`, `node:zlib`, `node:readline`), **3 ms cold boot** (`manifest.br` only = `14.4 KB`), `< 1 ms` zero-shard `glob_frontend_source`, and **`81.7%` Brotli-11 compression** (`14.58 MB` raw → `2.67 MB` across 6 shards).
+- **Zero External Dependencies**: Pure Node.js ESM (`node:fs`, `node:zlib`, `node:readline`), **3 ms cold boot** (`manifest.br` only = `14.4 KB`), `< 1 ms` zero-shard `glob_frontend_source`, and **`82.0%` Brotli-11 compression** (`15.19 MB` raw → `2.74 MB` across 6 shards).
 - **Rich Editorial Markdown Default + Optional JSON `structuredContent`**: All `15` read-only tools return concise Markdown tables/cards/code by default (`format: "markdown"`) and support machine-readable `structuredContent` (`format: "json"`).
 - **Full MCP `2025-11-25` Surface**: `15` tools, `32` resources + `5` URI templates (`frontend://topic/{topicId}`, `frontend://theme/{slug}`, `frontend://recipe/{category}/{name}`, `frontend://asset/{kind}/{query}`, `frontend://file/{filePath}`), `10` prompts, and live `completion/complete`.
 
 | Tool | Purpose |
 | :--- | :--- |
 | `resolve_frontend_topic` | Typo-tolerant 4-Plane Hybrid RRF resolver across `31` canonical `/frontend/*` topics |
-| `query_frontend_docs` | Token-budgeted (`6,000`–`16,000`) retrieval across `438` Markdown manuals (`3,301` chunks) with cross-referenced recipes, themes & licenses |
-| `get_frontend_recipe` | Fetch `23` structured production recipes (Liquid Glass, Zenith DataGrid, Mobile 5-Slot FAB, Arabic RTL + Favicon, GSAP 3.13 + Lenis, WebGL2, Cmd+K, WCAG APG Grid, Tailwind v4) |
-| `lookup_frontend_theme` | Search `47` Light+Dark OKLCH Tailwind v4 themes, `64` editorial palettes, `194` product palettes, `39` editorial type systems & `74` font pairings |
+| `query_frontend_docs` | Token-budgeted (`6,000`–`16,000`) retrieval across `440` Markdown manuals (`3,313` chunks, incl. REA-verified Corbel Sales Dashboard & Particle Agent WebGL) with cross-referenced recipes, themes & licenses |
+| `get_frontend_recipe` | Fetch `25` structured production recipes (Corbel Sales Dashboard, Zero-Lib WebGL Particle Agent, Liquid Glass, Zenith DataGrid, Mobile 5-Slot FAB, Arabic RTL + Favicon, GSAP 3.13 + Lenis, WebGL2, Cmd+K, WCAG APG Grid, Tailwind v4) |
+| `lookup_frontend_theme` | Search **`251` Light+Dark OKLCH/shadcn Tailwind v4 themes** (`21st.dev` `@serafimcloud`/`@ibrandify`, `family.co`, Corbel 4 palettes & `tweakcn`), `64` editorial palettes, `194` product palettes (`509` color systems), `39` editorial type systems & `74` font pairings |
 | `lookup_frontend_asset` | Search `1,576` bundled inline SVG icons (`36,684` upstream), `1,512` Phosphor icons, `105` curated icons, `1,934` Google Fonts, `1,432` classified brand logos, `89` styles, `25` charts, `20` GSAP presets, `34` landing patterns, `141` UX guidelines, `44` React perf rules & `1,346` stack guidelines (`23` stacks) |
 | `export_frontend_tokens` | Deterministic exporter to `tailwind-v4` (`@theme inline`), `w3c-dtcg` (`2025.10`), `css-vars`, `css-light-dark`, or `json` |
 | `compute_frontend_math` | `10`-mode deterministic math: `contrast` (WCAG 2.2 + APCA Lc), `oklch` (↔Hex + 50–950 ramp), `fluid-clamp` (WCAG 1.4.4 zoom check), `type-scale`, `concentric`, `spring-linear` (32-stop CSS `linear()`), `webgl-budget`, `arabic-rtl`, `cwv-grade`, `spacing-scale` |
@@ -27,9 +27,9 @@ A zero-dependency offline **MCP `2025-11-25`** frontend engineering, visual craf
 | `check_frontend_license` | Verify `25` Exa-verified `2024–2026` Unlocked MIT/Free vs Commercial License Trap libraries |
 | `audit_frontend_ui` | Offline `46`-rule UI, Zero-AI-Aura, 60/120fps Chromium, Arabic RTL, media scrub, dialog & license auditor |
 | `audit_frontend_svg` | Offline `18`-rule SVG icon (`24×24` safe zone), brand logo & adaptive dark-tab favicon auditor |
-| `glob_frontend_source` | `< 1 ms` zero-shard virtual file glob across all `621` virtual docs & scripts |
+| `glob_frontend_source` | `< 1 ms` zero-shard virtual file glob across all `623` virtual docs & scripts |
 | `grep_frontend_source` | Shard-aware ripgrep search (`-i`, `-F`, `-w`, `-C`/`-A`/`-B`, `content`/`files_with_matches`/`count`) |
-| `read_frontend_source` | Line-numbered reader (up to `250` lines/call) for any of the `621` virtual files |
+| `read_frontend_source` | Line-numbered reader (up to `250` lines/call) for any of the `623` virtual files |
 | `get_frontend_evidence` | Verified empirical counts, 6-shard SHA-256 checksums, raw vs Brotli-11 sizes & runtime lazy-load timings |
 
 ```bash
@@ -44,7 +44,7 @@ node mcp/server.mjs --cli --list
 | Tool | Location | Purpose |
 | :--- | :--- | :--- |
 | **`ui_review.py`** | `skills/design-vault-21st/scripts/ui_review.py` | Offline deterministic **42-rule** UI, Zero-AI-Aura, 60/120fps Chromium, RTL Arabic, Media Scrub, Foley, Dialog/Layout & A11y reviewer (`--fix`, `--strict`, `--json`) |
-| **`theme_vault.py`** | `skills/design-vault-21st/scripts/theme_vault.py` | Query & export **47** Light+Dark OKLCH Tailwind v4 themes, 100 presets, 122 fonts & 1,576 offline SVGs |
+| **`theme_vault.py`** | `skills/design-vault-21st/scripts/theme_vault.py` | Query & export **251** Light+Dark OKLCH/shadcn Tailwind v4 themes, 100 presets, 122 fonts & 1,576 offline SVGs |
 | **`svg_audit.py` / `geo_construct.py`** | `skills/logo-design/scripts/` | Deterministic $G^2$ squircle / bitangent / Cornu constructor, brand-mark audit & 1,432-logo benchmark |
 | **`icon_lint.py`** | `skills/svg-icon-generator/scripts/icon_lint.py` | Lucide 24×24 safe-zone, stroke uniformity, `currentColor`, a11y, XSS & precision linter |
 | **`svg-lint.mjs`** | `skills/svg-diagram/tools/svg-lint/bin/svg-lint.mjs` | 12-check Node.js SVG diagram linter |

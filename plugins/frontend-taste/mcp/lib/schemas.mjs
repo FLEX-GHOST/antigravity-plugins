@@ -16,8 +16,8 @@ export const TOOL_DEFINITIONS = [
   },
   {
     name: "query_frontend_docs",
-    title: "Query Frontend Taste Verified Documentation (438 Manuals · 3,301 Chunks)",
-    description: "Step 2: Fetch rich token-budgeted (default 6000, max 16000), 4-Plane Hybrid RRF documentation chunks with automatic cross-referenced recipes, OKLCH themes & license notes across all 31 canonical topics.",
+    title: "Query Frontend Taste Verified Documentation (440 Manuals)",
+    description: "Step 2: Fetch rich token-budgeted (default 6000, max 16000), 4-Plane Hybrid RRF documentation chunks with automatic cross-referenced recipes, OKLCH themes & license notes across all 31 canonical topics (incl. Corbel Sales Dashboard & zero-library WebGL Particle Agent sculptures).",
     inputSchema: {
       type: "object",
       properties: {
@@ -51,8 +51,8 @@ export const TOOL_DEFINITIONS = [
   },
   {
     name: "lookup_frontend_theme",
-    title: "Search 47 OKLCH Themes, 64 Editorial Palettes, 194 Product Palettes & 113 Type Systems",
-    description: "Inspect and search 47 Light+Dark OKLCH Tailwind v4 themes, 64 curated editorial palettes, 194 product color systems, 39 editorial type systems, and 74 UI/UX font pairings.",
+    title: "Search 251 Light+Dark Themes, 64 Editorial Palettes, 194 Product Palettes & 113 Type Systems",
+    description: "Inspect and search 251 curated Light+Dark OKLCH/Tailwind v4 themes (incl. 21st.dev @serafimcloud, @ibrandify, family.co & Corbel 4 palettes), 64 editorial palettes, 194 product color systems, 39 editorial type systems, and 74 UI/UX font pairings.",
     inputSchema: {
       type: "object",
       properties: {
@@ -86,8 +86,8 @@ export const TOOL_DEFINITIONS = [
   },
   {
     name: "export_frontend_tokens",
-    title: "Export OKLCH Theme Tokens (W3C DTCG 2025.10, Tailwind v4, CSS Variables, JSON)",
-    description: "Deterministically export any of the 47 Light+Dark OKLCH themes or 64 editorial palettes to Tailwind v4 @theme inline, W3C DTCG 2025.10 JSON, CSS :root/.dark, CSS light-dark(), or raw JSON.",
+    title: "Export Verified Theme Tokens (W3C DTCG 2025.10, Tailwind v4, CSS Variables, JSON)",
+    description: "Deterministically export any of the 251 Light+Dark OKLCH/shadcn themes or 64 editorial palettes to Tailwind v4 @theme inline, W3C DTCG 2025.10 JSON, CSS :root/.dark, CSS light-dark(), or raw JSON.",
     inputSchema: {
       type: "object",
       properties: {
