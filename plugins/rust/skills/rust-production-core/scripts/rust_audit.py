@@ -1,11 +1,12 @@
 #!/usr/bin/env python3
-"""Deterministic 70-rule offline static auditor for production Rust crates & workspaces.
+"""Deterministic 74-rule offline static auditor for production Rust crates & workspaces.
 
 Zero external dependencies (Python 3 stdlib only). Scans Cargo manifests and Rust
 source files (excluding test modules and test directories for production-only rules)
 covering zero-panic discipline, Edition 2024/1.101 safety, Tokio 1.55 async,
 cancellation safety, networking, security, SQL/UTF-8 safety, multi-tenant
-hyperscale daemon hygiene, clean-code rules, and enterprise workspace boundaries.
+hyperscale daemon hygiene, real-time telemetry authenticity, clean-code rules,
+and enterprise workspace boundaries.
 """
 
 from __future__ import annotations
@@ -783,6 +784,38 @@ def audit_rs_file(path: Path, root: Path) -> list[Finding]:
                     "`reqwest::Client::builder()` invoked inside `async fn` without `OnceLock`/`LazyLock` (rebuilds TLS/connection pools per call!).",
                     "Share ONE process-wide `OnceLock<reqwest::Client>` with `pool_idle_timeout(Duration::from_secs(50))`."
                 ))
+        if re.search(r"\b(?:min|avg|p50|p95|p99|max)_latency_ms\s*:\s*(?:0\.\d*[1-9]\d*|[1-9]\d*(?:\.\d+)?)\b", line):
+            findings.append(Finding(
+                "RS-071", "ERROR", rel, idx,
+                "Hardcoded non-zero latency literal in telemetry/stats struct (fake telemetry).",
+                "Measure real request latency via a lock-free AtomicU64 ring/histogram in middleware and return genuine live readings."
+            ))
+        if idx in async_lines and re.search(r'std::fs::read(?:_to_string)?\s*\(\s*"/proc/', raw_line):
+            proc_win = "\n".join(clean_lines[max(0, idx - 4):min(len(clean_lines), idx + 2)])
+            if "spawn_blocking" not in proc_win:
+                findings.append(Finding(
+                    "RS-072", "WARN", rel, idx,
+                    "Synchronous blocking `std::fs::read*` on `/proc/...` directly inside `async fn` stalls Tokio workers.",
+                    "Sample `/proc` deltas on a background task via `tokio::task::spawn_blocking` with `MissedTickBehavior::Skip`."
+                ))
+        if re.search(r"\bfor\s+\w+\s+in\s+\(?\s*0\.\.(?:[6-9]|[1-9]\d+)\s*\)?\.rev\(\)", line):
+            hist_win = "\n".join(clean_lines[max(0, idx - 4):min(len(clean_lines), idx + 8)])
+            if ("METRICS_HISTORY" in hist_win or "metrics_history" in hist_win or "push_back" in hist_win) and (
+                "Duration::minutes" in hist_win or "Duration::seconds" in hist_win
+            ):
+                findings.append(Finding(
+                    "RS-073", "WARN", rel, idx,
+                    "Synthetic flat-line metrics history backfill loop duplicates a single initial reading backward in time.",
+                    "Record only real measured points from a background sampler into a bounded `VecDeque` (never backfill fake history)."
+                ))
+        if idx in async_lines and re.search(r"\.\s*(?:refresh_all|refresh_processes)\s*\(", line):
+            sys_win = "\n".join(clean_lines[max(0, idx - 4):min(len(clean_lines), idx + 2)])
+            if "spawn_blocking" not in sys_win:
+                findings.append(Finding(
+                    "RS-074", "WARN", rel, idx,
+                    "`sysinfo` full table refresh (`refresh_all`/`refresh_processes`) inside `async fn` blocks Tokio workers and inflates RAM/CPU.",
+                    "Read `/proc/self/stat`, `/proc/self/status` (`VmRSS`), and `/proc/stat` deltas directly inside `spawn_blocking`."
+                ))
 
     # Suppress unused variable warning for future cross-file checks
     _ = has_rustls_install
@@ -818,7 +851,7 @@ def run_external_tools(root: Path) -> list[dict[str, object]]:
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(description="70-rule offline static auditor for production Rust codebases.")
+    parser = argparse.ArgumentParser(description="74-rule offline static auditor for production Rust codebases.")
     parser.add_argument("path", nargs="?", default=".", help="Path to Rust crate or workspace")
     parser.add_argument("--strict", action="store_true", help="Exit non-zero on WARN as well as ERROR")
     parser.add_argument("--json", action="store_true", help="Emit JSON report")

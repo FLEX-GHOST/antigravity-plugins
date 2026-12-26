@@ -6,7 +6,7 @@
 
 <p align="center">
   <strong>حزمة إضافات متكاملة لمنصة Google Antigravity</strong><br>
-  10 إضافات إنتاجية رسمية &bull; 353 أداة MCP برمجية &bull; 72 مهارة معزولة وموثّقة &bull; 290 قاعدة فحص ثابت
+  10 إضافات إنتاجية رسمية &bull; 353 أداة MCP برمجية &bull; 72 مهارة معزولة وموثّقة &bull; 294 قاعدة فحص ثابت
 </p>
 
 <p align="center">
@@ -91,7 +91,7 @@ https://github.com/FLEX-GHOST/antigravity-plugins.git
 | **Serena** | `v2.1.0` | UVX / LSP Server | 1 | 30 | بيئة محلية | التنقل الدلالي في الكود وإعادة الهيكلة (GPL-3.0-or-later) |
 | **Context7** | `v4.9.7` | Node.js / Context7 | 1 | 2 | API Key / حر | جلب التوثيقات البرمجية المحدثة مع دعم معامل `version` |
 | **Telegram Bot API** | `v20.0.0` | Offline MCP `2025-11-25` (6-Shard Brotli-11 Vault + 4-Plane Hybrid RRF) + Auditor | 11 | 15 | محلي بلا مفاتيح | منظومة **Telegram Bot API** الشاملة (`7.x–10.5`, نوفمبر 2026): معمارية **FSM والترقيم ومواضيع المنتديات والوسائط المدفوعة** + **حماية المجموعات ومضاد التفليش والوضع الليلي وفخاخ الإشراف (`until_date`/`only_if_banned`/`deleteMessages 100`)** + **تصنيف أخطاء `400/401/403/409/429` والنشر بلا توقف بـ `SIGTERM`** + **مصانع البوتات والعزل رباعي الطبقات للاشتراكات والتنبيهات وتنظيف البوتات الخاملة لـ 10 أيام** + **Serverless (`tgcloud`)** + **MTProto Layer `233`** + **OIDC/Gateway** (`2 ms` إقلاع، `15` أداة MCP، `68` مورداً، `16` أمراً): **`194`** دالة و**`426`** نوعاً و**`34`** جدول Mini Apps و**`29`** إصدار Changelog + **`67`** مرجعاً (`57` هندسي + `10` رسمي) + **`59`** وصفة (`14` فئة) + **`18`** جدول مواصفات + مدقق `validate_telegram_payload` بـ **`16`** وضعاً + مدقق **`tg_audit.py` (`130` قاعدة)** |
-| **Rust Production Suite** | `v5.5.0` | Native Directive + CLI Auditors | 9 | — | بدون مفاتيح | هندسة Rust الإنتاجية (Edition 2024 / **1.85–1.101.0**، ديسمبر 2026): 33 دليلاً (شامل معمارية خوادم Multi-Tenant Hyperscale) + مدقق `rust_audit.py` (70 قاعدة) + مولّد `multi-tenant-daemon` + `SyncView`/`#[optimize]`/`trim-paths` + Tokio `1.55.0` + Axum `0.8.9` + Reqwest `0.13.5` + Rustls `0.23.49` PQ + Landlock ABI `1–12` + SQLite `3.55.0` + `jemalloc 5.4`/`jemalloc_pprof 0.10` + OTel `0.33.1`↔`0.34.0` |
+| **Rust Production Suite** | `v5.6.0` | Native Directive + CLI Auditors | 9 | — | بدون مفاتيح | هندسة Rust الإنتاجية (Edition 2024 / **1.85–1.101.0**، ديسمبر 2026): 34 دليلاً (شامل معمارية خوادم Multi-Tenant Hyperscale والـ Telemetry الحي الخالي من القفل وأخذ عينات `/proc`) + مدقق `rust_audit.py` (74 قاعدة) + مولّد `multi-tenant-daemon` و`realtime-telemetry` + `SyncView`/`#[optimize]`/`trim-paths` + Tokio `1.55.0` + Axum `0.8.9` + Reqwest `0.13.5` + Rustls `0.23.49` PQ + Landlock ABI `1–12` + SQLite `3.55.0` + `jemalloc 5.4`/`jemalloc_pprof 0.10` + OTel `0.33.1`↔`0.34.0` |
 | **Go Production Suite** | `v4.0.0` | Native Directive + CLI Auditors | 8 | — | بدون مفاتيح | هندسة Go الإنتاجية (Go 1.24–1.27+): 32 دليلاً + مدقق `go_audit.py` (55 قاعدة) + `go-landlock`/`systemd`/PQ TLS + Kafka (`franz-go`)/JetStream/Expand-Contract DDL + حارس Profiling التلقائي و`pprof` Go 1.27 + Modular Monolith + `synctest`/`testcontainers` |
 
 ---
@@ -144,8 +144,8 @@ https://github.com/FLEX-GHOST/antigravity-plugins.git
 * **Telegram Serverless (`tgcloud`) وManaged Bots ومنصة الـ AI (`telegram-serverless-and-managed-bots`):** التوثيق الرسمي الكامل لـ `tgcloud` (V8، SQLite بلا FKs، `cache`/`kv` `64 KB`، `tasks.enqueue` بثواني Unix حتى `24h`، cron UTC، `app<id>.tgcloud.ai` و`endpoints/`)، وCloudflare Workers `ctx.waitUntil`، وManaged Bots (`getManagedBotToken`, `replaceManagedBotToken`, `setMySettings`, `BotFullInfo`)، والبث المتدفق للـ AI (`can_stop`)، وGuest Mode وGuard Bots وChecklists.
 * **كاش الوسائط `file_id` والبث الصفري بلا قرص ومصانع البوتات وRich UI (`telegram-media-caching-and-streaming`, `telegram-rich-ui-and-buttons`, `telegram-bot-factory-hyperscale`, `telegram-floodwait-and-webhooks`, `telegram-widgets-stars-and-miniapps`):** مصفوفة `file_id` وتجديد التوكن مقابل تبديل البوت، قناة الكاش المشتركة + `copyMessage`، البث الصفري `127.0.0.1:0` HTTP `206` عبر `upload.getFile` (`512 KiB`, `FILE_MIGRATE 303`, `FILE_REFERENCE_EXPIRED`)، مقاسات `h1`–`h6` وأنماط الأزرار الثلاثة والتحديث الحي، مصانع البوتات متعددة اللغات بعزل سيادي سداسي، استجابة `429` صفرية القيود الوهمية + دمج لوحات `0ms` و`#636`، ودجات Layer 233 (`4KB` zlib-9)، مدفوعات Stars الذرية، ومصادقة Mini App بـ Ed25519.
 
-### 8. Rust Production Suite (`v5.5.0` — Edition 2024 / Rust 1.85–1.101.0)
-حزمة هندسة الأنظمة الإنتاجية بلغة **Rust** على مستوى شركات الإنتاج العملاقة (موثّقة عبر Exa حتى **ديسمبر 2026**)، مبنية على توجيه دائم (`rules/AGENTS.md`) و**9 مهارات معزولة** مدعومة بـ **33 دليلاً مرجعياً موثقاً بـ Exa** وأداتين محليتين (`rust_audit.py` بـ **70 قاعدة فحص ثابت** + `rust_config_gen.py` مع قالب `multi-tenant-daemon`):
+### 8. Rust Production Suite (`v5.6.0` — Edition 2024 / Rust 1.85–1.101.0)
+حزمة هندسة الأنظمة الإنتاجية بلغة **Rust** على مستوى شركات الإنتاج العملاقة (موثّقة عبر Exa حتى **ديسمبر 2026**)، مبنية على توجيه دائم (`rules/AGENTS.md`) و**9 مهارات معزولة** مدعومة بـ **34 دليلاً مرجعياً موثقاً بـ Exa** وأداتين محليتين (`rust_audit.py` بـ **74 قاعدة فحص ثابت** + `rust_config_gen.py` مع قوالب `multi-tenant-daemon` و`realtime-telemetry`):
 * `rust-production-core`: عقد **Rust Edition 2024 و1.85–1.101.0** (`SyncView`, `#[optimize(size|speed|none)]`, `profile.trim-paths = "object"`, `build.profile`/`install.profile`, `!`, نواة `Allocator`, `DropGuard` + تحذير إسقاطه، `let` chains لـ Ed. 2024، `NumBuffer`, `cargo::unused_dependencies`, `global-min-publish-age`، وتمييز دقيق لـ Nightly-Only و`rust-lld` على `x86_64` فقط).
 * `rust-tokio-async`: **Tokio `1.48–1.55.0`** (إخراج `parking_lot` من `full` في `1.55.0`، استقرار `LocalRuntime`، وتفصيل `RuntimeMetrics` المستقر مقابل `tokio_unstable`)، منع الـ Blocking، `select!` الآمن للإلغاء، الإغلاق بـ 5 مراحل، و**Linux `io_uring` / Thread-per-Core (`compio`/`monoio`)**.
 * `rust-networking-and-protocols`: ضبط TCP (`TCP_NODELAY`/`TCP_USER_TIMEOUT`)، `Framed`، تفادي سباق `IncompleteMessage` في HTTP/1.1 (`pool_idle_timeout < nginx/ALB`)، HTTP/2، QUIC/HTTP/3 (`quinn`)، **gRPC (`tonic`)**، **WebSockets**، وصمود SRE (ميزانية Retry 10% و**Transactional Outbox**).
@@ -154,7 +154,7 @@ https://github.com/FLEX-GHOST/antigravity-plugins.git
 * `rust-axum-and-security`: **Axum `0.8.9`** وميزانيات الرفع الثلاثية، **Post-Quantum TLS 1.3 (`rustls 0.23.49` + `aws-lc-rs` بحصص `X25519MLKEM768` + `SECP384R1` وبنّاء `builder_with_provider`)**، **`reqwest 0.13.5`** (`rustls` افتراضي و`query`/`form` اختياري ودفاع **SSRF خماسي الطبقات**)، `cap-std`، عزل **Linux `landlock` (ABI `1–12`)**، وحدات **`systemd` (`Type=notify`/`WatchdogSec`)**، وسلسلة التوريد (`cargo-auditable 0.7.8`/`cargo-vet 0.10.5`/`cargo-deny 0.22.3`).
 * `rust-performance-and-memory`: Zero-Copy (`Bytes`/`Cow`/`NumBuffer`)، محاذاة الحقول، **`tikv-jemallocator 0.8.0` (`jemalloc 5.4.0`)**، **Live Heap Profiling بـ `jemalloc_pprof 0.10.0`**، مؤشرات الإطار `-C force-frame-pointers=yes` لـ `perf`/eBPF، ومقاييس **`tokio::runtime::RuntimeMetrics`**.
 * `rust-storage-and-sqlite`: `BufWriter` + الكتابة الذرية على Linux، **SQLite `3.55.0` WAL (`rusqlite 0.44` / `sqlx 0.9.1` / `libsql 0.10` + `PRAGMA optimize=0x10002` ومنع مجاعة Checkpoint)**، **PostgreSQL `sqlx`** (`FOR UPDATE SKIP LOCKED`، `UNNEST`) و**Redis**.
-* `rust-testing-and-observability`: **`cargo-nextest 0.9.154`**، `#[tokio::test(start_paused = true)]`، `tower::oneshot`، `#[sqlx::test]`، `wiremock`، `proptest`، `fail-rs`، وتوافق **OpenTelemetry `0.33.1` ↔ `tracing-opentelemetry 0.34.0`** وW3C `traceparent`.
+* `rust-testing-and-observability`: **`cargo-nextest 0.9.154`**، `#[tokio::test(start_paused = true)]`، `tower::oneshot`، `#[sqlx::test]`، `wiremock`، `proptest`، `fail-rs`، توافق **OpenTelemetry `0.33.1` ↔ `tracing-opentelemetry 0.34.0`** وW3C `traceparent`، **مدرّجات زمن الاستجابة الحية الخالية من القفل (`AtomicU64` + `p50/p95/p99`)**، Middleware لـ Axum `0.8`، وقانون **حظر القياسات الوهمية** وأخذ عينات Linux `/proc` خارج عمّال Tokio.
 
 ### 9. Go Production Suite (`v4.0.0` — Go 1.24–1.27+)
 حزمة هندسة الأنظمة الإنتاجية بلغة **Go (Golang)** على مستوى شركات الإنتاج العملاقة، مبنية على توجيه دائم (`rules/AGENTS.md`) و**8 مهارات معزولة** مدعومة بـ **32 دليلاً مرجعياً موثقاً بـ Exa** وأداتين محليتين (`go_audit.py` بـ **55 قاعدة فحص ثابت** + `go_config_gen.py`):
@@ -288,7 +288,7 @@ chmod +x update.sh && ./update.sh
 │   │   ├── rules/AGENTS.md
 │   │   └── skills/              # المهارات الـ 69 المعزولة بالكامل مع أدوات الفحص
 │   ├── rea/                     # ملحق الهندسة العكسية (274 أداة — v7.0.0)
-│   ├── rust/                    # ملحق هندسة Rust الإنتاجية (v5.5.0: 9 مهارات + 33 دليلاً + أداتا CLI / 70 قاعدة)
+│   ├── rust/                    # ملحق هندسة Rust الإنتاجية (v5.6.0: 9 مهارات + 34 دليلاً + أداتا CLI / 74 قاعدة)
 │   │   ├── assets/logo.svg
 │   │   ├── plugin.json
 │   │   ├── README.md
