@@ -1,0 +1,10 @@
+{
+  "mcpServers": {
+    "frontend-taste": {
+      "command": "node",
+      "args": [
+        "mcp/server.mjs"
+      ]
+    }
+  }
+}

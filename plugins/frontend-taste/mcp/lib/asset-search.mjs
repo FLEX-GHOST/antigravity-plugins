@@ -1,0 +1,240 @@
+import { loadThemesShard, loadAssetsShard } from "./vault.mjs";
+import { tokenize } from "./search.mjs";
+
+function scoreMatch(haystack, qLower, toks) {
+  const h = String(haystack || "").toLowerCase();
+  if (!qLower) return 1;
+  let score = 0;
+  if (h === qLower) score += 40;
+  else if (h.includes(qLower)) score += 18;
+  for (const t of toks) if (h.includes(t)) score += 4;
+  return score;
+}
+
+export function searchThemes({ kind = "all", query = "", limit = 10 } = {}) {
+  const { data, themeIndex } = loadThemesShard();
+  const q = String(query || "").trim();
+  const ql = q.toLowerCase();
+  const toks = tokenize(q);
+  const lim = Math.min(30, Math.max(1, Number(limit) || 10));
+  const k = String(kind || "all").toLowerCase();
+  const out = { kind: k, query: q };
+
+  if (k === "all" || k === "oklch-theme" || k === "theme") {
+    const ranked = q
+      ? themeIndex.search(q, { limit: lim }).map((r) => ({ ...r.doc, score: +r.score.toFixed(2) }))
+      : (data.themes || []).slice(0, lim);
+    out.oklchThemesTotal = (data.themes || []).length;
+    out.oklchThemes = ranked.map((t) => ({
+      name: t.name,
+      slug: t.slug,
+      vibe: t.vibe,
+      best_for: t.best_for,
+      tags: t.tags,
+      origin: t.origin,
+      license: t.license,
+      lightPreview: {
+        background: t.light?.["--background"],
+        foreground: t.light?.["--foreground"],
+        primary: t.light?.["--primary"],
+        border: t.light?.["--border"]
+      },
+      darkPreview: {
+        background: t.dark?.["--background"],
+        foreground: t.dark?.["--foreground"],
+        primary: t.dark?.["--primary"],
+        border: t.dark?.["--border"]
+      }
+    }));
+  }
+
+  if (k === "all" || k === "editorial-palette") {
+    const scored = (data.editorialPalettes || [])
+      .map((p) => ({ item: p, s: scoreMatch(`${p.id} ${p.name} ${(p.tags || []).join(" ")} ${(p.trades || []).join(" ")} ${p.note || ""}`, ql, toks) }))
+      .filter((x) => x.s > 0)
+      .sort((a, b) => b.s - a.s)
+      .slice(0, lim);
+    out.editorialPalettesTotal = (data.editorialPalettes || []).length;
+    out.editorialPalettes = scored.map((x) => x.item);
+  }
+
+  if (k === "all" || k === "product-palette") {
+    const scored = (data.productPalettes || [])
+      .map((p) => ({ item: p, s: scoreMatch(`${p["Product Type"]} ${p.Notes} ${p.Primary} ${p.Background}`, ql, toks) }))
+      .filter((x) => x.s > 0)
+      .sort((a, b) => b.s - a.s)
+      .slice(0, lim);
+    out.productPalettesTotal = (data.productPalettes || []).length;
+    out.productPalettes = scored.map((x) => x.item);
+  }
+
+  if (k === "all" || k === "type-pairing") {
+    const ed = (data.editorialType || [])
+      .map((t) => ({ item: t, s: scoreMatch(`${t.id} ${t.class} ${(t.moods || []).join(" ")} ${t.display?.family} ${t.text?.family} ${t.suits || ""}`, ql, toks) }))
+      .filter((x) => x.s > 0)
+      .sort((a, b) => b.s - a.s)
+      .slice(0, Math.ceil(lim / 2));
+    const pairs = (data.fontPairings || [])
+      .map((p) => ({ item: p, s: scoreMatch(`${p["Font Pairing Name"]} ${p.Category} ${p["Heading Font"]} ${p["Body Font"]} ${p["Mood/Style Keywords"]} ${p["Best For"]}`, ql, toks) }))
+      .filter((x) => x.s > 0)
+      .sort((a, b) => b.s - a.s)
+      .slice(0, lim);
+    out.editorialTypeTotal = (data.editorialType || []).length;
+    out.fontPairingsTotal = (data.fontPairings || []).length;
+    out.editorialType = ed.map((x) => x.item);
+    out.fontPairings = pairs.map((x) => x.item);
+  }
+
+  return out;
+}
+
+export function searchAssets({ kind = "svg-icon", query = "", category = null, stack = null, limit = 15 } = {}) {
+  const assets = loadAssetsShard().data;
+  const k = String(kind || "svg-icon").toLowerCase();
+  const q = String(query || "").trim();
+  const ql = q.toLowerCase();
+  const toks = tokenize(q);
+  const catL = category ? String(category).toLowerCase() : null;
+  const lim = Math.min(40, Math.max(1, Number(limit) || 15));
+
+  if (k === "svg-icon" || k === "icon") {
+    const list = (assets.iconsVault?.icons || [])
+      .filter((ic) => !catL || ic.family.toLowerCase() === catL)
+      .map((ic) => ({ item: ic, s: scoreMatch(`${ic.id} ${ic.family} ${ic.name}`, ql, toks) }))
+      .filter((x) => x.s > 0)
+      .sort((a, b) => b.s - a.s)
+      .slice(0, lim);
+    return {
+      kind: "svg-icon",
+      query: q,
+      totalBundled: (assets.iconsVault?.icons || []).length,
+      upstreamCatalogTotal: assets.iconsVault?.upstreamCatalogTotal || 0,
+      families: Object.keys(assets.iconsVault?.meta?.families || {}),
+      results: list.map(({ item }) => ({
+        id: item.id,
+        family: item.family,
+        name: item.name,
+        viewBox: item.vb,
+        svg: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${item.vb}" width="24" height="24" aria-hidden="true">${item.body}</svg>`
+      }))
+    };
+  }
+
+  if (k === "phosphor-icon") {
+    const list = (assets.phosphorIcons || [])
+      .filter((ic) => !catL || ic.categories.some((c) => c.toLowerCase().includes(catL)))
+      .map((ic) => ({ item: ic, s: scoreMatch(`${ic.name} ${ic.pascal} ${ic.categories.join(" ")} ${ic.tags.join(" ")}`, ql, toks) }))
+      .filter((x) => x.s > 0)
+      .sort((a, b) => b.s - a.s)
+      .slice(0, lim);
+    return { kind: k, query: q, totalCatalog: (assets.phosphorIcons || []).length, results: list.map((x) => x.item) };
+  }
+
+  if (k === "curated-icon") {
+    const list = (assets.curatedIcons || [])
+      .filter((ic) => !catL || String(ic.Category || "").toLowerCase().includes(catL))
+      .map((ic) => ({ item: ic, s: scoreMatch(`${ic["Icon Name"]} ${ic.Category} ${ic.Keywords} ${ic.Usage} ${ic["Best For"]}`, ql, toks) }))
+      .filter((x) => x.s > 0)
+      .sort((a, b) => b.s - a.s)
+      .slice(0, lim);
+    return { kind: k, query: q, totalCatalog: (assets.curatedIcons || []).length, results: list.map((x) => x.item) };
+  }
+
+  if (k === "google-font" || k === "font") {
+    const list = (assets.googleFonts || [])
+      .filter((f) => !catL || f.category.toLowerCase().includes(catL) || f.subsets.toLowerCase().includes(catL))
+      .map((f) => ({ item: f, s: scoreMatch(`${f.family} ${f.category} ${f.keywords} ${f.subsets} ${f.variableAxes}`, ql, toks) }))
+      .filter((x) => x.s > 0)
+      .sort((a, b) => b.s - a.s || a.item.popularity - b.item.popularity)
+      .slice(0, lim);
+    return { kind: "google-font", query: q, totalCatalog: (assets.googleFonts || []).length, results: list.map((x) => x.item) };
+  }
+
+  if (k === "brand-logo" || k === "logo") {
+    const list = (assets.logos || [])
+      .filter((l) => !catL || `${l.industry} ${l.markType} ${l.primaryFamily}`.toLowerCase().includes(catL))
+      .map((l) => ({ item: l, s: scoreMatch(`${l.brand} ${l.industry} ${l.markType} ${l.subject} ${(l.techniques || []).join(" ")} ${(l.mood || []).join(" ")}`, ql, toks) }))
+      .filter((x) => x.s > 0)
+      .sort((a, b) => b.s - a.s)
+      .slice(0, lim);
+    return { kind: "brand-logo", query: q, totalCatalog: (assets.logos || []).length, benchmarks: assets.logoStats, results: list.map((x) => x.item) };
+  }
+
+  if (k === "ui-style" || k === "style") {
+    const list = (assets.styles || [])
+      .map((st) => ({ item: st, s: scoreMatch(`${st["Style Category"]} ${st.Keywords} ${st["Best For"]} ${st["CSS/Technical Keywords"]} ${st.Aliases}`, ql, toks) }))
+      .filter((x) => x.s > 0)
+      .sort((a, b) => b.s - a.s)
+      .slice(0, lim);
+    return { kind: "ui-style", query: q, totalCatalog: (assets.styles || []).length, results: list.map((x) => x.item) };
+  }
+
+  if (k === "chart") {
+    const list = (assets.charts || [])
+      .map((c) => ({ item: c, s: scoreMatch(`${c["Data Type"]} ${c.Keywords} ${c["Best Chart Type"]} ${c["When to Use"]} ${c["Library Recommendation"]}`, ql, toks) }))
+      .filter((x) => x.s > 0)
+      .sort((a, b) => b.s - a.s)
+      .slice(0, lim);
+    return { kind: k, query: q, totalCatalog: (assets.charts || []).length, results: list.map((x) => x.item) };
+  }
+
+  if (k === "motion") {
+    const list = (assets.motion || [])
+      .map((m) => ({ item: m, s: scoreMatch(`${m.Category} ${m.Keywords} ${m.Trigger} ${m["GSAP Snippet"]} ${m.Do}`, ql, toks) }))
+      .filter((x) => x.s > 0)
+      .sort((a, b) => b.s - a.s)
+      .slice(0, lim);
+    return { kind: k, query: q, totalCatalog: (assets.motion || []).length, results: list.map((x) => x.item) };
+  }
+
+  if (k === "landing") {
+    const list = (assets.landing || [])
+      .map((l) => ({ item: l, s: scoreMatch(`${l["Pattern Name"]} ${l.Keywords} ${l["Section Order"]} ${l["Color Strategy"]} ${l.Aliases}`, ql, toks) }))
+      .filter((x) => x.s > 0)
+      .sort((a, b) => b.s - a.s)
+      .slice(0, lim);
+    return { kind: k, query: q, totalCatalog: (assets.landing || []).length, results: list.map((x) => x.item) };
+  }
+
+  if (k === "ux-guideline") {
+    const list = (assets.uxGuidelines || [])
+      .filter((u) => !catL || `${u.Category} ${u.Platform}`.toLowerCase().includes(catL))
+      .map((u) => ({ item: u, s: scoreMatch(`${u.Category} ${u.Issue} ${u.Description} ${u.Do} ${u["Don't"]}`, ql, toks) }))
+      .filter((x) => x.s > 0)
+      .sort((a, b) => b.s - a.s)
+      .slice(0, lim);
+    return { kind: k, query: q, totalCatalog: (assets.uxGuidelines || []).length, results: list.map((x) => x.item) };
+  }
+
+  if (k === "react-perf") {
+    const list = (assets.reactPerf || [])
+      .map((r) => ({ item: r, s: scoreMatch(`${r.Category} ${r.Issue} ${r.Keywords} ${r.Description} ${r.Do}`, ql, toks) }))
+      .filter((x) => x.s > 0)
+      .sort((a, b) => b.s - a.s)
+      .slice(0, lim);
+    return { kind: k, query: q, totalCatalog: (assets.reactPerf || []).length, results: list.map((x) => x.item) };
+  }
+
+  if (k === "stack-guideline") {
+    const stacks = assets.stacks || {};
+    const targetStack = stack ? String(stack).toLowerCase() : null;
+    const keys = targetStack && stacks[targetStack] ? [targetStack] : Object.keys(stacks);
+    const hits = [];
+    for (const sk of keys) {
+      for (const row of stacks[sk] || []) {
+        const s = scoreMatch(`${sk} ${row.Category} ${row.Guideline} ${row.Description} ${row.Do}`, ql, toks);
+        if (s > 0) hits.push({ stack: sk, s, item: row });
+      }
+    }
+    hits.sort((a, b) => b.s - a.s);
+    return {
+      kind: k,
+      query: q,
+      availableStacks: Object.keys(stacks),
+      totalMatched: hits.length,
+      results: hits.slice(0, lim).map(({ stack: stName, item }) => ({ stack: stName, ...item }))
+    };
+  }
+
+  return { error: `Unsupported asset kind '${kind}'. Valid kinds: svg-icon, phosphor-icon, curated-icon, google-font, brand-logo, ui-style, chart, motion, landing, ux-guideline, react-perf, stack-guideline.` };
+}

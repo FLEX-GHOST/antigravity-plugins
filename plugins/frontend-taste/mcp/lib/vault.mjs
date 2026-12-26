@@ -1,0 +1,134 @@
+import fs from "node:fs";
+import path from "node:path";
+import zlib from "node:zlib";
+import { fileURLToPath } from "node:url";
+import { HybridIndex } from "./search.mjs";
+
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
+const VAULT_DIR = path.resolve(__dirname, "../vault");
+
+const SHARD_FILES = {
+  manifest: "manifest.br",
+  docs: "shard-docs.br",
+  themes: "shard-themes.br",
+  assets: "shard-assets.br",
+  recipes: "shard-recipes.br",
+  sources: "shard-sources.br"
+};
+
+const cache = {
+  manifest: null,
+  docs: null,
+  themes: null,
+  assets: null,
+  recipes: null,
+  sources: null
+};
+
+const shardLoadMs = {};
+
+function readShardJson(key) {
+  const t0 = Date.now();
+  const fp = path.join(VAULT_DIR, SHARD_FILES[key]);
+  const raw = zlib.brotliDecompressSync(fs.readFileSync(fp)).toString("utf8");
+  const parsed = JSON.parse(raw);
+  shardLoadMs[key] = Date.now() - t0;
+  return parsed;
+}
+
+export function loadManifest() {
+  if (cache.manifest) return cache.manifest;
+  const data = readShardJson("manifest");
+  const topicIndex = new HybridIndex(data.topics, [
+    { key: "id", weight: 4.5 },
+    { key: "title", weight: 4.0 },
+    { key: "aliases", weight: 4.5 },
+    { key: "tags", weight: 3.0 },
+    { key: "summary", weight: 1.5 }
+  ]);
+  cache.manifest = { data, topicIndex, loadMs: shardLoadMs.manifest };
+  return cache.manifest;
+}
+
+export function loadDocsShard() {
+  if (cache.docs) return cache.docs;
+  const data = readShardJson("docs");
+  const chunkIndex = new HybridIndex(data.chunks, [
+    { key: "heading", weight: 4.0 },
+    { key: "breadcrumb", weight: 2.5 },
+    { key: "symbols", weight: 5.0 },
+    { key: "content", weight: 1.0 }
+  ]);
+  cache.docs = { data, chunkIndex, loadMs: shardLoadMs.docs };
+  return cache.docs;
+}
+
+export function loadThemesShard() {
+  if (cache.themes) return cache.themes;
+  const data = readShardJson("themes");
+  const themeDocs = (data.themes || []).map((t) => ({
+    ...t,
+    id: t.slug,
+    searchText: `${t.name} ${t.slug} ${t.vibe || ""} ${(t.best_for || []).join(" ")} ${(t.tags || []).join(" ")}`
+  }));
+  const themeIndex = new HybridIndex(themeDocs, [
+    { key: "name", weight: 5.0 },
+    { key: "slug", weight: 5.0 },
+    { key: "tags", weight: 3.5 },
+    { key: "best_for", weight: 3.0 },
+    { key: "vibe", weight: 2.0 }
+  ]);
+  cache.themes = { data, themeIndex, loadMs: shardLoadMs.themes };
+  return cache.themes;
+}
+
+export function loadAssetsShard() {
+  if (cache.assets) return cache.assets;
+  cache.assets = { data: readShardJson("assets"), loadMs: shardLoadMs.assets };
+  return cache.assets;
+}
+
+export function loadRecipesShard() {
+  if (cache.recipes) return cache.recipes;
+  const data = readShardJson("recipes");
+  const recipeDocs = Object.values(data.recipes || {}).map((r) => ({
+    ...r,
+    bodyText: `${r.summary || ""} ${(r.code || "").slice(0, 2200)}`
+  }));
+  const recipeIndex = new HybridIndex(recipeDocs, [
+    { key: "name", weight: 5.5 },
+    { key: "category", weight: 3.5 },
+    { key: "tags", weight: 4.0 },
+    { key: "summary", weight: 2.5 },
+    { key: "bodyText", weight: 1.0 }
+  ]);
+  cache.recipes = { data, recipeIndex, loadMs: shardLoadMs.recipes };
+  return cache.recipes;
+}
+
+export function loadSourcesShard() {
+  if (cache.sources) return cache.sources;
+  cache.sources = { data: readShardJson("sources"), loadMs: shardLoadMs.sources };
+  return cache.sources;
+}
+
+export function getVirtualDirectory() {
+  return loadManifest().data.virtualFileDirectory || {};
+}
+
+export function getVirtualFile(filePath) {
+  const dir = getVirtualDirectory();
+  const key = dir[filePath] ? filePath : Object.keys(dir).find((k) => k.toLowerCase() === filePath.toLowerCase());
+  if (!key) return null;
+  const { shard } = dir[key];
+  if (shard === "docs") return { key, content: loadDocsShard().data.virtualDocs[key] || "" };
+  if (shard === "sources") return { key, content: loadSourcesShard().data.files[key] || "" };
+  return null;
+}
+
+export function getShardStats() {
+  return {
+    loadedShards: Object.entries(cache).filter(([, v]) => Boolean(v)).map(([k]) => k),
+    loadMsByShard: { ...shardLoadMs }
+  };
+}

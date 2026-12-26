@@ -97,6 +97,15 @@ writeJson(path.join(pluginsDest, "telegram-bot-api", "mcp_config.json"), {
   }
 });
 
+writeJson(path.join(pluginsDest, "frontend-taste", "mcp_config.json"), {
+  mcpServers: {
+    "frontend-taste": {
+      command: nodeBin,
+      args: [path.join(pluginsDest, "frontend-taste", "mcp", "server.mjs")]
+    }
+  }
+});
+
 writeJson(path.join(pluginsDest, "context7", "mcp_config.json"), {
   mcpServers: {
     context7: {

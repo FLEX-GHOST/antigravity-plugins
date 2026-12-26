@@ -225,7 +225,7 @@ RULES = [
         "id": "rtl-arabic-letter-spacing",
         "severity": "error",
         "category": "rtl",
-        "pattern": re.compile(r"(?:lang=[\"']ar[\"']|dir=[\"']rtl[\"'])[^\n]*letter-spacing\s*:\s*(?!0(?:\D|$))[+-]?\d", re.I),
+        "pattern": re.compile(r"(?:lang=[\"']ar[\"']|dir=[\"']rtl[\"'])[^\n]*letter-spacing\s*:\s*(?!0(?:\.0+)?(?:px|em|rem|%)?(?:\s|;|!|\}|$))[+-]?(?:\d|\.\d)", re.I),
         "message": "Non-zero letter-spacing on Arabic/RTL breaks cursive ligature joins; always enforce letter-spacing: 0.",
         "applies": lambda line, path: os.path.splitext(path)[1].lower() in {".css", ".scss", ".html", ".tsx", ".jsx"},
     },

@@ -94,6 +94,16 @@ $TelegramBotApiConfig = @{
 }
 Write-Utf8NoBom -Path (Join-Path $PluginsDest "telegram-bot-api\mcp_config.json") -Content ($TelegramBotApiConfig | ConvertTo-Json -Depth 6)
 
+$FrontendTasteConfig = @{
+  mcpServers = @{
+    "frontend-taste" = @{
+      command = $NodeCmd
+      args    = @((Join-Path $PluginsDest "frontend-taste\mcp\server.mjs"))
+    }
+  }
+}
+Write-Utf8NoBom -Path (Join-Path $PluginsDest "frontend-taste\mcp_config.json") -Content ($FrontendTasteConfig | ConvertTo-Json -Depth 6)
+
 $CtxEnv = @{}
 if ($Keys.CONTEXT7_API_KEY -and $Keys.CONTEXT7_API_KEY -ne "YOUR_CONTEXT7_API_KEY") {
   $CtxEnv["CONTEXT7_API_KEY"] = $Keys.CONTEXT7_API_KEY
