@@ -51,8 +51,8 @@ export const TOOL_DEFINITIONS = [
   },
   {
     name: "lookup_frontend_theme",
-    title: "Search 324 Light+Dark Themes (24 Categories), 64 Editorial Palettes, 194 Product Palettes & 113 Type Systems",
-    description: "Inspect and filter 324 curated Light+Dark OKLCH/Tailwind v4 themes across all 24 style/mood categories (modern, dark, minimal, professional, light, website, warm, classic, colorful, monochrome, pastel, vibrant, muted, nature, playful, neon, corporate, earthy, high-contrast, retro, brutalist, cyberpunk, glass, gradient), plus 64 editorial palettes, 194 product color systems, 39 editorial type systems, and 74 font pairings.",
+    title: "Search 677 Light+Dark Themes (24 Categories), 64 Editorial Palettes, 194 Product Palettes & 113 Type Systems",
+    description: "Inspect and filter 677 curated Light+Dark OKLCH/Tailwind v4 themes and company brand systems across all 24 style/mood categories (modern, dark, minimal, professional, light, website, warm, classic, colorful, monochrome, pastel, vibrant, muted, nature, playful, neon, corporate, earthy, high-contrast, retro, brutalist, cyberpunk, glass, gradient), plus 64 editorial palettes, 194 product color systems (935 total color systems), 39 editorial type systems, and 74 font pairings.",
     inputSchema: {
       type: "object",
       properties: {
@@ -88,7 +88,7 @@ export const TOOL_DEFINITIONS = [
   {
     name: "export_frontend_tokens",
     title: "Export Verified Theme Tokens (W3C DTCG 2025.10, Tailwind v4, CSS Variables, JSON)",
-    description: "Deterministically export any of the 324 Light+Dark OKLCH/shadcn themes or 64 editorial palettes to Tailwind v4 @theme inline, W3C DTCG 2025.10 JSON, CSS :root/.dark, CSS light-dark(), or raw JSON.",
+    description: "Deterministically export any of the 677 Light+Dark OKLCH/shadcn themes & company brand systems or 64 editorial palettes to Tailwind v4 @theme inline, W3C DTCG 2025.10 JSON, CSS :root/.dark, CSS light-dark(), or raw JSON.",
     inputSchema: {
       type: "object",
       properties: {

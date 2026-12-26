@@ -6,7 +6,7 @@ import {
   readResource, completeReference, PROMPTS, getPrompt
 } from "./lib/tools.mjs";
 
-const SERVER_INFO = { name: "frontend-taste", version: "5.2.0" };
+const SERVER_INFO = { name: "frontend-taste", version: "5.3.0" };
 const SUPPORTED_PROTOCOLS = new Set(["2025-11-25", "2025-06-18", "2025-03-26", "2024-11-05"]);
 
 const writeMessage = (obj) => process.stdout.write(`${JSON.stringify(obj)}\n`);
@@ -33,7 +33,7 @@ function handleRequest(msg) {
         },
         serverInfo: SERVER_INFO,
         instructions:
-          "Frontend Taste offline 6-shard MCP server (v5.2.0, MCP 2025-11-25, 15 read-only tools with rich editorial Markdown default + optional JSON structuredContent, 32 resources + 5 URI templates, 10 prompts, completion/complete, 4-Plane Hybrid RRF search across 31 canonical /frontend/* topics, 440 Markdown manuals & 623 virtual files, 324 curated Light+Dark OKLCH/shadcn themes spanning all 24 style/mood categories, 64 editorial palettes, 194 product palettes = 582 color systems, 1,576 bundled inline SVG icons representing 36,684 upstream catalog icons, 1,512 Phosphor icons, 1,934 verified Google Fonts, 1,432 classified SVG brand logos, 89 UI styles, 25 chart types, 20 GSAP presets, 23 framework stacks / 1,346 guidelines, 25 structured production recipes incl. Corbel 4-palette sales dashboard & zero-library WebGL 3D particle sculptures, 25 verified license entries, 10 deterministic math modes, 46-rule offline UI auditor, and 18-rule offline SVG/favicon auditor)."
+          "Frontend Taste offline 6-shard MCP server (v5.3.0, MCP 2025-11-25, 15 read-only tools with rich editorial Markdown default + optional JSON structuredContent, 32 resources + 5 URI templates, 10 prompts, completion/complete, 4-Plane Hybrid RRF search across 31 canonical /frontend/* topics, 440 Markdown manuals & 623 virtual files, 677 curated Light+Dark OKLCH/shadcn themes & company brand systems spanning all 24 style/mood categories, 64 editorial palettes, 194 product palettes = 935 color systems, 1,576 bundled inline SVG icons representing 36,684 upstream catalog icons, 1,512 Phosphor icons, 1,934 verified Google Fonts, 1,432 classified SVG brand logos, 89 UI styles, 25 chart types, 20 GSAP presets, 23 framework stacks / 1,346 guidelines, 25 structured production recipes incl. Corbel 4-palette sales dashboard & zero-library WebGL 3D particle sculptures, 25 verified license entries, 10 deterministic math modes, 46-rule offline UI auditor, and 18-rule offline SVG/favicon auditor)."
       });
     }
     if (method === "ping") return sendResult(id, {});
@@ -93,6 +93,7 @@ function runSelfTest() {
     ["lookup_frontend_theme", { kind: "oklch-theme", category: "brutalist", limit: 5 }],
     ["lookup_frontend_theme", { kind: "oklch-theme", category: "cyberpunk", limit: 5 }],
     ["lookup_frontend_theme", { kind: "oklch-theme", category: "gradient", limit: 5 }],
+    ["lookup_frontend_theme", { kind: "oklch-theme", query: "framer", limit: 3 }],
     ["export_frontend_tokens", { theme: "family-co", format: "tailwind-v4" }],
     ["export_frontend_tokens", { theme: "corbel-sage", format: "w3c-dtcg" }],
     ["lookup_frontend_theme", { kind: "editorial-palette", query: "fintech", limit: 5 }],
