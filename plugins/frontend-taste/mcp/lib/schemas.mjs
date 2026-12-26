@@ -16,8 +16,8 @@ export const TOOL_DEFINITIONS = [
   },
   {
     name: "query_frontend_docs",
-    title: "Query Frontend Taste Verified Documentation (440 Manuals)",
-    description: "Step 2: Fetch rich token-budgeted (default 6000, max 16000), 4-Plane Hybrid RRF documentation chunks with automatic cross-referenced recipes, OKLCH themes & license notes across all 31 canonical topics (incl. Corbel Sales Dashboard & zero-library WebGL Particle Agent sculptures).",
+    title: "Query Frontend Taste Verified Documentation (446 Manuals)",
+    description: "Step 2: Fetch rich token-budgeted (default 6000, max 16000), 4-Plane Hybrid RRF documentation chunks with automatic cross-referenced recipes, OKLCH themes & license notes across all 31 canonical topics (incl. Draggable Widget Grids, Analytics Bento, Corbel Dashboard, 3D Credit Cards, Checkout/Receipts, Slide-to-Confirm, Upload Queues, Password Strength, WCAG Radios/Alerts, Steppers, Flux Loaders, Live Notification Feeds, 80-Pattern App Matrix & zero-lib WebGL Particle Sculptures).",
     inputSchema: {
       type: "object",
       properties: {
@@ -34,13 +34,13 @@ export const TOOL_DEFINITIONS = [
   },
   {
     name: "get_frontend_recipe",
-    title: "Get Production Frontend Code Recipe",
-    description: "Fetch verified, zero-slop, 60/120fps production code recipes across liquid-glass, saas-dashboard, mobile-responsive, arabic-rtl, motion-gsap, webgl-3d, ecommerce-docs, accessibility, css-baseline, svg-icons, react-19, and tailwind-v4.",
+    title: "Get Production Frontend Code Recipe (39 Recipes)",
+    description: "Fetch verified, zero-slop, 60/120fps production code recipes across liquid-glass, saas-dashboard, mobile-responsive, arabic-rtl, motion-gsap, webgl-3d, ecommerce-docs, accessibility, app-patterns, css-baseline, svg-icons, react-19, and tailwind-v4.",
     inputSchema: {
       type: "object",
       properties: {
-        name: { type: "string", description: "Recipe name, keyword, or feature (e.g. 'LiquidGlassButton', 'DataGrid', 'Mobile FAB', 'Arabic RTL', 'GSAP Lenis', 'WebGL2')." },
-        category: { type: "string", enum: ["all", "liquid-glass", "saas-dashboard", "mobile-responsive", "arabic-rtl", "motion-gsap", "webgl-3d", "ecommerce-docs", "accessibility", "css-baseline", "svg-icons", "react-19", "tailwind-v4"] },
+        name: { type: "string", description: "Recipe name, keyword, or feature (e.g. 'Draggable Widget Grid', 'Analytics Bento', 'Credit Card Form', 'Slide to Confirm', 'Receipt Printer', 'Upload Queue', 'Password Strength', 'Flux Loader', 'Live Notification Feed', 'LiquidGlassButton', 'DataGrid', 'Arabic RTL')." },
+        category: { type: "string", enum: ["all", "liquid-glass", "saas-dashboard", "mobile-responsive", "arabic-rtl", "motion-gsap", "webgl-3d", "ecommerce-docs", "accessibility", "app-patterns", "css-baseline", "svg-icons", "react-19", "tailwind-v4"] },
         limit: { type: "integer", minimum: 1, maximum: 10 },
         format: FMT
       },
