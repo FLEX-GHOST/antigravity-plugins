@@ -2,7 +2,7 @@
 name: telegram-bot-api-mcp
 version: 21.0.0
 description: >-
-  Offline Telegram Bot API 10.5 MCP 2025-11-25 6-shard 4-Plane Hybrid-RRF retrieval (2 ms cold boot, 194 verbatim official methods, 426 official types, 34 Mini Apps JS SDK tables, 29 Bot API 7.0-10.5 changelogs, 68 bibles, 61 recipes across 14 categories, 18 spec tables, 16-mode deterministic payload validator incl. moderation-and-fsm, idle-reclamation, subscription-isolation, meta-factory-capacity, phone-e164, deep-link, mtproto-range, tgcloud-config & RFC 1950 zlib-9 widget check, and 135-rule auditor).
+  Offline Telegram Bot API 10.5 MCP 2025-11-25 6-shard 4-Plane Hybrid-RRF retrieval (2 ms cold boot, 194 verbatim official methods, 426 official types, 34 Mini Apps JS SDK tables, 29 Bot API 7.0-10.5 changelogs, 68 bibles, 64 recipes across 15 categories, 18 spec tables, 16-mode deterministic payload validator incl. moderation-and-fsm, idle-reclamation, subscription-isolation, meta-factory-capacity, phone-e164, deep-link, mtproto-range, tgcloud-config & RFC 1950 zlib-9 widget check, and 139-rule auditor).
 license: MIT
 ---
 
@@ -25,7 +25,7 @@ Use the bundled zero-dependency **`telegram-bot-api` MCP server (`v21.0.0`, MCP 
 | **9. Spec Tables** | `lookup_telegram_spec` | `18` spec tables: `group-moderation-and-errors`, `reclamation-and-alerts`, `subscription-isolation`, `meta-factory-specs`, `heading-scale`, `rich-block`, `rich-text`, `rich-html-tag`, `button-type`, `update-type`, `serverless-sdk`, `media-limits`, `auth-flows`, `deep-links`, `system-ids-stickers`, `limit`, `error-code`, `mtproto-map` |
 | **10. Deterministic Validator** | `validate_telegram_payload` | `16` modes: `moderation-and-fsm`, `idle-reclamation`, `subscription-isolation`, `meta-factory-capacity`, `rich-html`, `rich-ast`, `widget-html` (RFC 1950 zlib-9), `callback-data`, `utf16-offsets`, `chat-id`, `stars-math`, `factory-budget`, `mtproto-range`, `tgcloud-config`, `phone-e164`, `deep-link` |
 | **11–13. Virtual Repo** | `glob_telegram_source` / `grep_telegram_source` / `read_telegram_source` | `< 1 ms` zero-shard discovery + regex grep + line-numbered reading across `69` virtual files |
-| **14. Code Auditor** | `audit_telegram_code` | Offline deterministic static audit (mirrors `scripts/tg_audit.py` 135 rules) |
+| **14. Code Auditor** | `audit_telegram_code` | Offline deterministic static audit (mirrors `scripts/tg_audit.py` 139 rules) |
 | **15. Vault Proofs** | `get_telegram_evidence` | Official spec snapshot counts, 6-shard Brotli-11 SHA-256 checksums, and runtime timings |
 
 ## 2. Standard 3-Call Zero-Guesswork Workflow

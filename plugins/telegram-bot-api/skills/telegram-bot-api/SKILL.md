@@ -1,7 +1,7 @@
 ---
 name: telegram-bot-api
 version: 21.0.0
-description: 'Offline Telegram Bot API 7.x-10.5 Engineering Suite (Pre-Onboarding & Installer-vs-Owner CWE-863 Sovereignty, Managed Bots, Recurring Stars Subscriptions & BusinessBotRights, FSM, Group Protection/Anti-Raid/Moderation, Error Taxonomy & SIGTERM Deploy, Multi-Tenant Factories, 4-Layer Subscription Isolation, Dunning/10-Day Idle Reclamation, Runtime Supervisors, Serverless tgcloud, MTProto Layer 233 Auth/Calls, OIDC/Gateway, Media Streaming, Rich UI/Widgets/Stars/Mini Apps) with 15-tool MCP 2025-11-25 server (2 ms boot, 6-shard Brotli-11 vault, 194 official methods, 426 types, 34 Mini Apps JS SDK tables, 29 changelogs, 68 bibles, 61 recipes across 14 categories, 18 spec tables, 16-mode payload validator), 58 reference manuals, and 135-rule tg_audit.py.'
+description: 'Offline Telegram Bot API 7.x-10.5 Engineering Suite (Pre-Onboarding & Installer-vs-Owner CWE-863 Sovereignty, Managed Bots, Recurring Stars Subscriptions & BusinessBotRights, FSM, Group Protection/Anti-Raid/Moderation, Error Taxonomy & SIGTERM Deploy, Multi-Tenant Factories, 4-Layer Subscription Isolation, Dunning/10-Day Idle Reclamation, Runtime Supervisors, Serverless tgcloud, MTProto Layer 233 Auth/Calls, OIDC/Gateway, Media Streaming, Rich UI/Widgets/Stars/Mini Apps) with 15-tool MCP 2025-11-25 server (2 ms boot, 6-shard Brotli-11 vault, 194 official methods, 426 types, 34 Mini Apps JS SDK tables, 29 changelogs, 68 bibles, 64 recipes across 15 categories, 18 spec tables, 16-mode payload validator), 58 reference manuals, and 139-rule tg_audit.py.'
 license: MIT
 ---
 # Telegram Bot API Universal Master Standard & Architecture Manual
@@ -12,7 +12,7 @@ This skill is the single source of truth for Telegram Bot API engineering, cover
 
 ## 1. Quick Navigation: Offline MCP Server (`15` Tools) & `58` Dedicated Reference Manuals
 
-Query live official schemas (`194` methods, `426` types, `34` Mini Apps JS SDK tables, `29` Bot API 7.0–10.5 changelogs) and validate payloads offline via the bundled zero-dependency **`telegram-bot-api` MCP server (`v21.0.0`, `2 ms` boot)** — or read any of the **58 specialized manuals** in [`references/`](references/) plus the **135-rule offline CLI auditor** in [`scripts/tg_audit.py`](scripts/tg_audit.py):
+Query live official schemas (`194` methods, `426` types, `34` Mini Apps JS SDK tables, `29` Bot API 7.0–10.5 changelogs) and validate payloads offline via the bundled zero-dependency **`telegram-bot-api` MCP server (`v21.0.0`, `2 ms` boot)** — or read any of the **58 specialized manuals** in [`references/`](references/) plus the **139-rule offline CLI auditor** in [`scripts/tg_audit.py`](scripts/tg_audit.py):
 
 | Manual | Scope & Core Topics | Direct Link |
 | :--- | :--- | :--- |

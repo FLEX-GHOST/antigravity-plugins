@@ -315,6 +315,19 @@ export function auditTelegramCode(code, language = "all", strict = false) {
         add("TG-135", "WARN", ln, `\`KeyboardButtonRequestUsers.max_quantity=${mQty[1]}\` is outside Telegram's official \`1..10\` range!`, "Set `max_quantity` strictly between `1` and `10` with a unique signed 32-bit `request_id`.");
       }
     }
+    // TG-136..TG-139: Mini App Anti-Stale WebView Caching & Bot Profile API Invariants
+    if (/public,\s*max-age=\d+,\s*immutable/i.test(line) && /(?:miniapp|webapp|serve_js|serve_css|bundle\.js|bundle\.css)/i.test(lower) && !/(?:fingerprinted|is_fingerprinted|content_hash|sha256|has_asset_version|hashed)/i.test(lower)) {
+      add("TG-136", "ERROR", ln, "Mini App static asset handler sends unconditional `Cache-Control: ..., immutable` without verifying a fingerprinted filename (`bundle.<sha12>.{js,css}`) — causes 1-year Cloudflare CDN & Telegram WebView cache poisoning on deploy races!", "Emit content-hashed filenames (`bundle.<sha12>.{css,js}`) atomically before swapping `index.html`, restrict `immutable` to fingerprinted assets only, and send `no-store` + `CDN-Cache-Control: no-store` on HTML entrypoints.");
+    }
+    if (/setmyprofilephoto/i.test(line) && /(?:https?:\/\/|file_id)/i.test(win) && !/attach:\/\//i.test(win)) {
+      add("TG-137", "ERROR", ln, "`setMyProfilePhoto` passes a URL or `file_id` instead of a multipart `attach://` upload — Telegram `InputProfilePhotoStatic` strictly requires a new JPG file uploaded via `multipart/form-data`!", "Upload a 1:1 square JPEG (e.g. `640x640` to avoid `PHOTO_CROP_SIZE_SMALL`) via `multipart/form-data` and reference it as `\"photo\": \"attach://<part_name>\"`.");
+    }
+    if (/setmyname/i.test(line) && /(?:update_bot_profile|update-profile|savebotprofile|handle_update_bot_profile)/i.test(lower) && !/(?:chars\(\)\.count\(\)\s*>\s*64|len\([^)]*\)\s*>\s*64|\.length\s*>\s*64|maxlength\s*=\s*["']?64)/i.test(lower)) {
+      add("TG-138", "WARN", ln, "`setMyName` handler omits client/server 64-character validation (and diffing against live `getMyName` avoids Telegram's strict `429` bot-rename throttle)!", "Validate `name <= 64`, `short_description <= 120`, `description <= 512` chars and only call `setMyName` when the name actually changed.");
+    }
+    if (/(?:getmyshortdescription|getmydescription)/i.test(line) && /unwrap_or_default\s*\(\s*\)/i.test(win) && !/get\s*\(\s*["']ok["']\s*\)/i.test(win)) {
+      add("TG-139", "WARN", ln, "`getMyShortDescription`/`getMyDescription` converts transient HTTP failures into empty strings (`unwrap_or_default()`) without verifying `ok == true`, wiping existing profile text in editors!", "Verify `json[\"ok\"] == true` before accepting `\"\"`, return `Option<String>` (`null` on network failure), and preserve cached avatar/bio/description on transient errors.");
+    }
   });
 
   const errors = findings.filter((f) => f.severity === "ERROR").length;

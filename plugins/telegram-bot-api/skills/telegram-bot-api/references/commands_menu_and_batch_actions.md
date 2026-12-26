@@ -29,20 +29,39 @@ Telegram allows bots to define different command lists tailored to specific user
 
 ---
 
-## 2. Bot Profile Metadata APIs
+## 2. Bot Profile Metadata & Avatar APIs (Bot API 6.6 – 10.5)
 
-Bots can programmatically manage their visible identity and greeting text:
+Bots can programmatically read and update their complete visible Telegram identity (name, short bio, empty-chat description, and profile photo) using their own bot token:
 
-### 2.1 Bot Name (`setMyName` & `getMyName`):
-- Controls the display name in chats, contacts, and group member lists (0-64 characters).
-- Supports language-specific localized names via `language_code`.
+| Field | Read Method | Write Method | Hard Limit | Where Shown in Telegram |
+| :--- | :--- | :--- | :---: | :--- |
+| **Display Name** | `getMyName` | `setMyName` | **0–64 chars** | Chat list, header, search results, group member lists (distinct from immutable `@username`) |
+| **Short Description (Bio / About)** | `getMyShortDescription` | `setMyShortDescription` | **0–120 chars** | Bot profile page & link preview card when sharing `t.me/<bot>` |
+| **Description** | `getMyDescription` | `setMyDescription` | **0–512 chars** | "What can this bot do?" banner in empty private chats before pressing Start |
+| **Profile Photo** *(Bot API 9.4+)* | `getUserProfilePhotos` | `setMyProfilePhoto` / `removeMyProfilePhoto` | Square JPG (`attach://`) or MPEG4 | Circular bot avatar across all chats & profile pages |
 
-### 2.2 Bot Empty Chat Description (`setMyDescription` & `getMyDescription`):
-- The greeting banner shown inside the chat screen before the user presses "Start" (0-512 characters).
-- Can be localized per language. Passing an empty string removes the custom description.
+### 2.1 Localization Semantics (`language_code`)
+- Every text getter/setter accepts an optional two-letter ISO 639-1 `language_code` (e.g., `"ar"`, `"en"`).
+- Omitting `language_code` (or passing `""`) reads/writes the **global default** shown to all users without a dedicated locale override.
+- Passing an empty text string (`""`) with a specific `language_code` removes that locale's dedicated override (falling back to the default).
 
-### 2.3 Bot Share / Profile Short Description (`setMyShortDescription` & `getMyShortDescription`):
-- Concise summary shown on the bot's profile page and in link preview snippets when sharing the bot URL (0-120 characters).
+### 2.2 Profile Photo Upload Invariants (`setMyProfilePhoto` — Bot API 9.4+, Feb 9, 2026)
+- **`attach://` Multipart Mandatory (NEVER URL or `file_id`):** `InputProfilePhotoStatic` (`{"type":"static","photo":"attach://bot_profile_jpg"}`) MUST upload a fresh JPEG binary via `multipart/form-data`. Passing an `https://` URL or Telegram `file_id` fails with `400 Bad Request`. Animated avatars use `InputProfilePhotoAnimated` (MPEG4).
+- **Avoid `400 PHOTO_CROP_SIZE_SMALL`:** Center-crop and scale uploaded photos client- or server-side to a `1:1` square JPEG (e.g., `640×640`, quality `0.92`) before uploading so Telegram's circular frame never distorts or rejects undersized images.
+- **Immediate Removal:** Call `POST /removeMyProfilePhoto` (no parameters) to clear the bot's avatar.
+
+### 2.3 Strict `setMyName` Rate-Limit Protection & Diff-Only Saves
+- **Aggressive `setMyName` 429 Throttle:** Telegram heavily throttles `setMyName` frequency and returns `429 Too Many Requests: retry after N` even when re-submitting the exact same name.
+- **Live Concurrent Fetch + Dirty-Input Guard + Diff-Only Save Pattern:**
+  1. On opening a Bot Profile Editor (Mini App or Dashboard), prefill inputs immediately from local state and fire `getMyName` + `getMe` + `getMyShortDescription` + `getMyDescription` + `getUserProfilePhotos` concurrently (`tokio::join!` / `Promise.all`).
+  2. Guard each editable input with a `dirty` flag so an in-flight async sync never clobbers text the user already started typing.
+  3. Validate hard limits (`<= 64`, `<= 120`, `<= 512` Unicode chars) locally before touching Telegram.
+  4. **Diff against the live baseline:** Only invoke `setMyName`, `setMyShortDescription`, or `setMyDescription` for fields that **actually changed**. Never blindly re-POST unchanged names!
+
+### 2.4 Confirmed `ok == true` Non-Clobbering Invariant
+- **Never mistake transient HTTP timeouts for empty profile fields!**
+- Only treat `short_description: ""`, `description: ""`, or `photos: []` as genuinely empty (and only delete a cached local `avatar.jpg`) when Telegram explicitly responds `{"ok": true, ...}`.
+- On network timeout or non-`ok` responses, serialize `null` for failed text fields and preserve any existing cached `avatar.jpg` URL so transient glitches never wipe a bot's displayed identity.
 
 ---
 

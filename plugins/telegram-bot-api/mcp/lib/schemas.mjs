@@ -273,7 +273,7 @@ export const TOOL_DEFINITIONS = [
   {
     name: "grep_telegram_source",
     title: "Grep Telegram Virtual Documentation & Scripts",
-    description: "Shard-aware regex/literal search across all 68 canonical bibles, 135-rule auditor script, and 61 code recipes.",
+    description: "Shard-aware regex/literal search across all 68 canonical bibles, 139-rule auditor script, and 64 code recipes.",
     inputSchema: {
       type: "object",
       properties: {
@@ -328,7 +328,7 @@ export const TOOL_DEFINITIONS = [
   {
     name: "get_telegram_evidence",
     title: "Inspect Telegram Bot API 10.5 Vault Integrity, Official Spec Stats & 6-Shard Telemetry",
-    description: "Inspect verified counts (194 methods, 426 types, 68 bibles, 61 recipes, 18 spec tables, 16 validator modes, 135 audit rules), 6-shard Brotli-11 SHA-256 checksums, byte sizes, and lazy-load runtime timings.",
+    description: "Inspect verified counts (194 methods, 426 types, 68 bibles, 64 recipes, 18 spec tables, 16 validator modes, 139 audit rules), 6-shard Brotli-11 SHA-256 checksums, byte sizes, and lazy-load runtime timings.",
     inputSchema: {
       type: "object",
       properties: { query: { type: "string" }, format: FMT },

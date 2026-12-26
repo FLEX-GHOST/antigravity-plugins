@@ -81,7 +81,7 @@ export const PROMPTS = [
   },
   {
     name: "audit-telegram-bot",
-    description: "Run 135-rule offline Telegram Bot API, Installer-vs-Owner Sovereignty, Pre-Onboarding, FSM/Group Moderation, Error Recovery, 3-Tier Meta-Factory, 4-Layer Subscription Isolation, Idle Free-Bot Reclamation, Runtime Supervisors, Serverless, MTProto Auth, OIDC/Gateway, Media Streaming & Bot Factory security, FloodWait, and Rich HTML audit.",
+    description: "Run 139-rule offline Telegram Bot API, Installer-vs-Owner Sovereignty, Pre-Onboarding, FSM/Group Moderation, Error Recovery, 3-Tier Meta-Factory, 4-Layer Subscription Isolation, Idle Free-Bot Reclamation, Runtime Supervisors, Serverless, MTProto Auth, OIDC/Gateway, Media Streaming & Bot Factory security, FloodWait, and Rich HTML audit.",
     arguments: [{ name: "target", description: "Target directory or file", required: false }]
   }
 ];

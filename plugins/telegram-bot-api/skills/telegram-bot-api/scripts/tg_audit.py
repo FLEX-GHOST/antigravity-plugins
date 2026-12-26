@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Deterministic 135-rule offline static auditor for Telegram Bot API codebases.
+"""Deterministic 139-rule offline static auditor for Telegram Bot API codebases.
 
 Supports Rust (.rs), Go (.go), Python (.py), TypeScript/JavaScript (.ts/.js),
 and Nginx configs (.conf). Zero external dependencies (Python 3 stdlib only).
@@ -106,6 +106,9 @@ def audit_file(path: Path, root: Path) -> list[Finding]:
         "wizard_state", "conversation_state", "supergroup chat", "migrate_to_chat_id",
         "installer_id", "owner_username", "developer_username", "subscription_period",
         "request_users", "keyboardbuttonrequestusers", "claim_token", "start_payload", "/start ",
+        "setmyprofilephoto", "removemyprofilephoto", "setmyname", "getmyname",
+        "setmyshortdescription", "getmyshortdescription", "setmydescription", "getmydescription",
+        "serve_js_file", "serve_css_file", "bundle.js", "bundle.css",
     ))
 
     # TG-001: Hardcoded Telegram bot token anywhere
@@ -1359,11 +1362,52 @@ def audit_file(path: Path, root: Path) -> list[Finding]:
                     "Set `max_quantity` strictly between `1` and `10` with a unique signed 32-bit `request_id`."
                 ))
 
+        # TG-136..TG-139: Mini App Anti-Stale WebView Caching & Bot Profile API Invariants
+        if (
+            re.search(r"public,\s*max-age=\d+,\s*immutable", low)
+            and re.search(r"(?:miniapp|webapp|serve_js|serve_css|bundle\.js|bundle\.css)", lower_raw)
+            and not re.search(r"(?:fingerprinted|is_fingerprinted|content_hash|sha256|has_asset_version|hashed)", lower_raw)
+        ):
+            findings.append(Finding(
+                "TG-136", "ERROR", rel, idx,
+                "Mini App static asset handler sends unconditional `Cache-Control: ..., immutable` without verifying a fingerprinted filename (`bundle.<sha12>.{js,css}`) — causes 1-year Cloudflare CDN & Telegram WebView cache poisoning on deploy races!",
+                "Emit content-hashed filenames (`bundle.<sha12>.{css,js}`) atomically before swapping `index.html`, restrict `immutable` to fingerprinted assets only, and send `no-store` + `CDN-Cache-Control: no-store` on HTML entrypoints."
+            ))
+
+        if re.search(r"setmyprofilephoto", low) and re.search(r"(?:https?://|file_id)", low_win) and "attach://" not in low_win:
+            findings.append(Finding(
+                "TG-137", "ERROR", rel, idx,
+                "`setMyProfilePhoto` passes a URL or `file_id` instead of a multipart `attach://` upload — Telegram `InputProfilePhotoStatic` strictly requires a new JPG file uploaded via `multipart/form-data`!",
+                "Upload a 1:1 square JPEG (e.g. `640x640` to avoid `PHOTO_CROP_SIZE_SMALL`) via `multipart/form-data` and reference it as `\"photo\": \"attach://<part_name>\"`."
+            ))
+
+        if (
+            re.search(r"setmyname", low)
+            and re.search(r"(?:update_bot_profile|update-profile|savebotprofile|handle_update_bot_profile)", lower_raw)
+            and not re.search(r"(?:chars\(\)\.count\(\)\s*>\s*64|len\([^)]*\)\s*>\s*64|\.length\s*>\s*64|maxlength\s*=\s*[\"']?64)", lower_raw)
+        ):
+            findings.append(Finding(
+                "TG-138", "WARN", rel, idx,
+                "`setMyName` handler omits client/server 64-character validation (and diffing against live `getMyName` avoids Telegram's strict `429` bot-rename throttle)!",
+                "Validate `name <= 64`, `short_description <= 120`, `description <= 512` chars and only call `setMyName` when the name actually changed."
+            ))
+
+        if (
+            re.search(r"(?:getmyshortdescription|getmydescription)", low)
+            and re.search(r"unwrap_or_default\s*\(\s*\)", low_win)
+            and not re.search(r"get\s*\(\s*[\"']ok[\"']\s*\)", low_win)
+        ):
+            findings.append(Finding(
+                "TG-139", "WARN", rel, idx,
+                "`getMyShortDescription`/`getMyDescription` converts transient HTTP failures into empty strings (`unwrap_or_default()`) without verifying `ok == true`, wiping existing profile text in editors!",
+                "Verify `json[\"ok\"] == true` before accepting `\"\"`, return `Option<String>` (`null` on network failure), and preserve cached avatar/bio/description on transient errors."
+            ))
+
     return findings
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(description="135-rule offline static auditor for Telegram Bot API codebases (Rust/Go/Python/TS/Nginx).")
+    parser = argparse.ArgumentParser(description="139-rule offline static auditor for Telegram Bot API codebases (Rust/Go/Python/TS/Nginx).")
     parser.add_argument("path", nargs="?", default=".", help="Path to Telegram bot project")
     parser.add_argument("--strict", action="store_true", help="Exit non-zero on WARN as well as ERROR")
     parser.add_argument("--json", action="store_true", help="Emit JSON report")

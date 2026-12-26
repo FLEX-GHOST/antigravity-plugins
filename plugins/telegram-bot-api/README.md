@@ -4,7 +4,7 @@
 
 # Telegram Bot API (`v21.0.0`)
 
-An isolated, zero-dependency Antigravity plugin providing the complete **Telegram Bot API (7.x – 10.5, Nov 2026)** engineering suite: **Official Schemas**, **Admin Pre-Onboarding & Installer-vs-Owner CWE-863 Sovereignty**, **Managed Bots, Recurring Stars Subscriptions (`2592000`s) & Business Accounts (`BusinessBotRights`)**, **FSM, Pagination, Forum Topics & Paid Media**, **Group Protection, Anti-Raid, Night Mode & Moderation Wire Traps**, **Error Taxonomy, Webhook/Polling Cutover & Zero-Downtime `SIGTERM` Deployment**, **Multi-Tenant Bot Factories, 4-Layer Subscription Isolation, Dunning Alerts & 10-Day Idle Free-Bot Reclamation**, **Official Telegram Serverless (`tgcloud`)**, **MTProto Layer 233 Auth/Calls/RTMP**, **Official "Log In With Telegram" OIDC & Gateway API**, **Deep Links, Stickers/Custom Emoji, `StarRef` & Special System IDs**, **Rich UI/Widgets/Stars/Mini Apps**, and **Zero-Disk Media Streaming**. Powered by a **zero-dependency Offline MCP `2025-11-25` server (`mcp/server.mjs`, `2 ms` cold boot)** backed by a **6-shard Brotli-11 vault**, **11 orthogonal skills**, an **always-on directive (`rules/AGENTS.md`)**, and a **135-rule offline CLI auditor (`tg_audit.py`)** — no API keys and no external npm packages required.
+An isolated, zero-dependency Antigravity plugin providing the complete **Telegram Bot API (7.x – 10.5, Nov 2026)** engineering suite: **Official Schemas**, **Admin Pre-Onboarding & Installer-vs-Owner CWE-863 Sovereignty**, **Managed Bots, Recurring Stars Subscriptions (`2592000`s) & Business Accounts (`BusinessBotRights`)**, **FSM, Pagination, Forum Topics & Paid Media**, **Group Protection, Anti-Raid, Night Mode & Moderation Wire Traps**, **Error Taxonomy, Webhook/Polling Cutover & Zero-Downtime `SIGTERM` Deployment**, **Multi-Tenant Bot Factories, 4-Layer Subscription Isolation, Dunning Alerts & 10-Day Idle Free-Bot Reclamation**, **Official Telegram Serverless (`tgcloud`)**, **MTProto Layer 233 Auth/Calls/RTMP**, **Official "Log In With Telegram" OIDC & Gateway API**, **Deep Links, Stickers/Custom Emoji, `StarRef` & Special System IDs**, **Rich UI/Widgets/Stars/Mini Apps**, and **Zero-Disk Media Streaming**. Powered by a **zero-dependency Offline MCP `2025-11-25` server (`mcp/server.mjs`, `2 ms` cold boot)** backed by a **6-shard Brotli-11 vault**, **11 orthogonal skills**, an **always-on directive (`rules/AGENTS.md`)**, and a **139-rule offline CLI auditor (`tg_audit.py`)** — no API keys and no external npm packages required.
 
 ## What's Included
 
@@ -20,7 +20,7 @@ An isolated, zero-dependency Antigravity plugin providing the complete **Telegra
     - `glob_telegram_source` (`< 1 ms` zero-shard), `grep_telegram_source`, `read_telegram_source`, `audit_telegram_code`, `get_telegram_evidence`
   - **`69` Resources + `6` URI Templates + `16` Prompts + `completion/complete`**
 - **`11` Orthogonal Skills (`skills/`):**
-  1. `telegram-bot-api` — Master index + 58 local reference manuals + 135-rule `tg_audit.py`
+  1. `telegram-bot-api` — Master index + 58 local reference manuals + 139-rule `tg_audit.py`
   2. `telegram-bot-api-mcp` — 15-tool offline MCP retrieval & 16-mode validation workflow
   3. `telegram-meta-factory-platform` — Complete 3-Tier "Factory of Factories", 4-Layer Subscription Isolation, Multi-Factory Dunning/Expiry Alerts (T-24h / 72h grace / final expiry via parent factory token + terminal `403` outbox + Layer 1 B2B 30s expiry guard), 10-Day Inactive Free-Bot Reclamation (60s RAM throttle, keyset `idx_factory_tenants_idle`, Day 8/9/10 cadence, 4-step anti-race barrier), Runtime Supervisors (dual-lane `ResourceGovernor`, `MemAvailable` LRU, webhook activation fencing, unpoisoned negative token-hash cache, `edit_fingerprint`, safe orphan reconciler), live provisioning, Cloudflare Custom Hostnames, GDPR tombstone offboarding, `VACUUM INTO`/Litestream & `KEK`/`DEK` rotation
   4. `telegram-mtproto-auth-and-voice-calls` — MTProto `initConnection` (`Samsung Galaxy S24`), single-owner `.session` lock (`AUTH_KEY_DUPLICATED`), QR Login (`exportLoginToken` -> `MigrateTo` -> `importLoginToken` + dual SRP-6a 2FA), worldwide E.164 + local trunk-`0` phone parser, `FirebaseSms`/`SentCodePaymentRequired`, Passkeys, Group Calls/RTMP Stream Mode & Voice Assistant ban auto-recovery
@@ -45,7 +45,7 @@ node mcp/server.mjs --cli validate_telegram_payload '{"mode":"moderation-and-fsm
 node mcp/server.mjs --cli validate_telegram_payload '{"mode":"idle-reclamation","factoryId":"acme","senderTokenScope":"parent-factory","lastActivityAt":1800000000,"now":1800700000,"currentWarnStage":0,"isPaid":false}'
 node mcp/server.mjs --cli lookup_telegram_spec '{"kind":"group-moderation-and-errors"}'
 
-# Run 135-rule offline static auditor on any Telegram bot codebase
+# Run 139-rule offline static auditor on any Telegram bot codebase
 python3 skills/telegram-bot-api/scripts/tg_audit.py /path/to/bot-repo --strict
 ```
 

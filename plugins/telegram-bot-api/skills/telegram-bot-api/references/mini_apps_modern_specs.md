@@ -169,4 +169,36 @@ Every backend receiving `initData` must cryptographically verify that the payloa
 7. Assert `calculated_hash === received_hash` in constant time.
 8. Validate that `auth_date` is not older than acceptable threshold (e.g., 24 hours).
 
+---
+
+## 10. Mini App WebView & CDN Anti-Stale Deployment Architecture
+
+Telegram's embedded WebViews — iOS `WKWebView`, Android WebView, and Desktop `QtWebEngine` — retain static JS/CSS caches far more aggressively than desktop browsers and **do not reliably execute conditional `ETag`/`If-None-Match` revalidation** across Mini App launches.
+
+### 10.1 The `?v=` Query-String Immutable Cache-Poisoning Trap
+Never serve a single mutable filename (`/app/js/bundle.js`, `/app/css/bundle.css`) with `Cache-Control: public, max-age=31536000, immutable` while relying on manual `?v=X` query strings in `index.html`:
+1. If `index.html` is updated to `?v=new` **before** the new `bundle.js`/`bundle.css` is atomically written on disk (or while rolling origin/CDN nodes still hold the old file), any visitor hitting `/app/` during that window requests `bundle.js?v=new`.
+2. Because the origin serves the stable filename `bundle.js` regardless of `?v=`, it answers **HTTP 200 OK** with the **OLD bytes** + `Cache-Control: public, max-age=31536000, immutable`!
+3. Cloudflare Edge CDN and the visitor's Telegram WebView **permanently lock the OLD bytes under `?v=new` for 1 full year (`31536000s`)** — breaking new CSS layouts and JS fixes with zero HTTP errors!
+4. Additionally, CDN "Ignore Query String" caching levels or mobile WebViews can strip query parameters on `.js`/`.css` assets.
+
+### 10.2 Gold-Standard Architecture: Content-Hashed Filenames + Two-Phase Atomic Rollout
+Put the 12-hex SHA-256 content hash **inside the filename itself** (`bundle.<sha12>.css`, `bundle.<sha12>.js`) and enforce strict deploy ordering:
+
+| Asset Class | Filename Pattern | Required HTTP Cache Headers |
+| :--- | :--- | :--- |
+| **HTML Entrypoints** (`/app`, `/app/{factory_id}`, `index.html`) | Stable URL | `Cache-Control: no-store, no-cache, must-revalidate, max-age=0`<br>`CDN-Cache-Control: no-store`<br>`Cloudflare-CDN-Cache-Control: no-store`<br>`Pragma: no-cache`, `Expires: 0` |
+| **Fingerprinted Bundles** | `bundle.<12hex>.css`, `bundle.<12hex>.js` | `Cache-Control: public, max-age=31536000, immutable` |
+| **Unfingerprinted Fallback Paths** | `bundle.css`, `bundle.js` (no hash, no `?v=`) | `Cache-Control: no-cache, must-revalidate` (**NEVER** `immutable`!) |
+
+#### Mandatory Two-Phase Atomic Deploy Sequence:
+1. **Phase 1 (Assets First):** Write compiled/obfuscated assets to `.tmp`, validate JS syntax (`node -c`), compute 12-char SHA-256 hash, and atomically `os.replace()` into `bundle.<css_sha12>.css` and `bundle.<js_sha12>.js`.
+2. **Keep Previous `N = 2` Generations:** Retain the current + immediately previous hashed bundle files on disk so users whose WebView already loaded the previous `index.html` never hit `404` mid-rollout; prune hashes older than the latest 2.
+3. **Phase 2 (HTML Switch Last):** ONLY AFTER both hashed bundles are live on disk, atomically rewrite `index.html` (via `.index.html.tmp` → `os.replace()`) to reference `/app/css/bundle.<css_sha12>.css` and `/app/js/bundle.<js_sha12>.js`.
+   - **Mathematical Guarantee:** A pre-deploy request for `bundle.<new_hash>.js` can ONLY return `404` — it can **NEVER** return `200 OK` with stale bytes + `immutable`!
+
+### 10.3 Real-World Telegram WebView Platform Quirks
+- **Explicit Theme Override:** Telegram injects dynamic `--tg-theme-*` CSS variables; always define explicit light/dark tokens and `color-scheme` so light-mode clients never render invisible white-on-white text.
+- **iOS `start_param` Quirk:** On some Telegram iOS direct-link launches, `Telegram.WebApp.initDataUnsafe.start_param` may arrive `undefined`; for non-auth routing hints (such as factory slug or tab deep links), parse URL path/query parameters alongside `start_param` (never use `initDataUnsafe` for authentication).
+
 
