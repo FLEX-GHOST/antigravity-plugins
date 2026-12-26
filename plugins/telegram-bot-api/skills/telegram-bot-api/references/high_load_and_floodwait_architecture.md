@@ -30,7 +30,7 @@ Every threshold below explicitly distinguishes **official Telegram documentation
 | **Group message edits** | `~20 edits/min` per group | Empirical / subject to change | `grammy.dev/advanced/flood` |
 | **Proactive bulk broadcast (free)** | `~30 msg/s` across all chats | Official limit | `core.telegram.org/bots/faq` |
 | **Paid broadcast (`allow_paid_broadcast: true`)** | Up to **`1,000 msg/s`**; **`0.1 Stars`** per **successful** message **above** the free `30 msg/s` | Official spec | `core.telegram.org/bots/faq` |
-| **Paid broadcast eligibility** | Enable in `@BotFather`; requires **`≥ 100,000 Stars` balance** AND **`≥ 100,000` monthly active users** *(older third-party docs mention 10k Stars — official FAQ governs)* | Official spec | `core.telegram.org/bots/faq` |
+| **Paid broadcast eligibility** | Enable in `@BotFather`; Bot API spec (`core.telegram.org/bots/api#paid-broadcasts`) states **`≥ 10,000 Stars`** balance while `core.telegram.org/bots/faq` cites **`≥ 100,000 Stars`** + **`≥ 100,000` MAU** (verify live status in `@BotFather`) | Official spec | `core.telegram.org/bots/api` & `bots/faq` |
 | **Webhook simultaneous HTTPS connections (Cloud)** | `1–100` (default `40`) | Official spec | `setWebhook` |
 | **Webhook simultaneous HTTPS connections (`--local`)** | Up to **`100,000`** | Official spec | `tdlib/telegram-bot-api` |
 | **`getUpdates` batch size** | Up to `100` updates per call | Official spec | `getUpdates` |
@@ -452,3 +452,29 @@ Run live integration checks strictly against Official Telegram Test DC (`/bot<TE
 6. **Per-chat WAR ordering:** Fire 10 simultaneous webhook POSTs for the same `chat_id` — verify sequential execution and zero lost session updates while distinct `chat_id`s run concurrently.
 7. **Priority starvation test:** Enqueue 50,000 `P3` broadcast jobs, then inject a `P0` `pre_checkout_query` — verify `P0` dispatches in `< 100 ms`.
 8. **Expiry cancellation:** Queue a job with `expires_at = now + 5 s`, trigger `retry_after: 15` — verify the job is discarded after cooldown without sending stale data.
+
+---
+
+## 11. Official Telegram-Native Flood Elimination Primitives (Bot API 10.5 — Zero Synthetic Caps)
+
+Never invent artificial per-chat sleeps or synthetic timers to "prevent" `429`. Use ONLY **official Telegram Bot API primitives** plus **reactive pre-429 in-flight bounding**:
+
+1. **Official `allow_paid_broadcast: true` (`core.telegram.org/bots/api#paid-broadcasts`, Bot API 7.11–10.5):**
+   - Raises global multi-chat broadcast throughput from `~30 msg/s` up to **`1,000 msg/s`** (`0.1 Telegram Stars` per **successfully delivered** message above the free `30 msg/s`).
+   - Supported across `sendMessage`, `copyMessage`, `sendPhoto`, `sendVideo`, `sendAnimation`, `sendAudio`, `sendDocument`, `sendPaidMedia`, `sendSticker`, `sendVideoNote`, `sendVoice`, `sendLocation`, `sendVenue`, `sendContact`, `sendPoll`, `sendDice`, `sendInvoice`, `sendGame`, and `sendMediaGroup`.
+   - **Scope Truth:** Accelerates global fan-out across distinct users/chats; it does **not** bypass the `~20 msg/min` ceiling inside a single group chat (`@levlam` `#516`, `#523`).
+2. **Official Ephemeral Replies (`ephemeral_message_parameters`, Bot API 10.3–10.5, July–Nov 2026):**
+   - Send private ephemeral responses inside public groups visible **only** to the triggering user via `ephemeral_message_parameters: { callback_query_id }` (or `{ receiver_user_id }` when the bot is a chat admin) + optional `replace_callback_query_message: true`, and update them via `editEphemeralMessageText` / `editEphemeralMessageMedia` / `editEphemeralMessageCaption` / `editEphemeralMessageReplyMarkup`.
+   - Eliminates noisy public bot chatter in busy groups while respecting the 15-second ephemeral reply window (`ReplyParameters.ephemeral_message_id`).
+3. **Official Multi-Item Batching & Streaming Methods (Cutting API Call Count 10×–100×):**
+   - **`deleteMessages(chat_id, message_ids[1..100])`:** Purge raids/spam in 1 request instead of 50–100 separate `deleteMessage` calls.
+   - **`copyMessages` / `forwardMessages` (`1..100` strictly ascending IDs)** & **`sendMediaGroup` (`2..10` items)** / **`sendRichMessage` `<tg-slideshow>` (`<= 50` media):** Deliver albums and multi-message copies in a single call.
+   - **`sendMessageDraft` / `sendRichMessageDraft` (Bot API 9.3–10.5):** Official streaming primitive so live progress/generation never burns `editMessageText` quota (`@levlam` `#523` explicitly confirmed editing a message counts identically to sending a new message).
+   - **Direct Webhook HTTP `200 OK` Response (`Making requests when getting updates`):** Return `{"method":"deleteMessage",...}` or `{"method":"answerCallbackQuery",...}` directly in the webhook response body for 0-RTT execution.
+4. **Pre-429 Per-Chat In-Flight Stampede Guard (Zero Synthetic Caps, Zero Artificial Sleep):**
+   - **Observed Production Failure Mode:** When a sudden 200-message burst hits one group inside 100 ms, 160+ async tasks pass the `CHAT_FLOOD_UNTIL` check simultaneously **before** Telegram's first `429 retry_after=60` response returns (~150 ms RTT later). All 160+ HTTP requests hit Telegram in parallel, triggering `160+` consecutive `429`s AND saturating the shared HTTP/2 connection pool into cascading `operation timed out` failures.
+   - **Exact Zero-Delay Fix:** Bound simultaneous **in-flight** outbound paced sends per `(bot_hash, bare_chat_id)` using a lightweight `Arc<tokio::sync::Semaphore>` (`PER_CHAT_MAX_INFLIGHT = 3`, pruned automatically when idle), and **double-check `CHAT_FLOOD_UNTIL` after acquiring the permit**:
+     - Normal interactive traffic (`1–3` concurrent replies): **0 ms delay**, zero synthetic rate cap.
+     - 200-message group storm: at most 3 sockets fly in parallel; the exact millisecond Telegram returns its real `429 retry_after`, the remaining queued tasks observe `CHAT_FLOOD_UNTIL` immediately after permit acquire and shed/defer cleanly with **zero** HTTP/2 pool starvation and **zero** cascading timeouts.
+5. **Log Severity Hygiene (`429` ≠ Fatal Server `ERROR`):**
+   - Log reactive Telegram `429` deferrals and per-chat cooldown sheds at `WARN` (or `DEBUG` for bulk entertainment shedding) with explicit `bot_id` and `chat_id` fields so telemetry separates rate-limit backpressure from genuine `400/401/403/5xx` failures.
