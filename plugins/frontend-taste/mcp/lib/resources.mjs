@@ -68,7 +68,7 @@ export const PROMPTS = [
 
 export const RESOURCE_TEMPLATES = [
   { uriTemplate: "frontend://topic/{topicId}", name: "Frontend Taste Topic Bible", description: "Read full indexed documentation for any of the 31 /frontend/* topics.", mimeType: "text/markdown" },
-  { uriTemplate: "frontend://theme/{slug}", name: "OKLCH Tailwind v4 Theme Export", description: "Read ready-to-paste Tailwind v4 @theme inline Light+Dark tokens for any of the 251 verified themes.", mimeType: "text/css" },
+  { uriTemplate: "frontend://theme/{slug}", name: "OKLCH Tailwind v4 Theme Export", description: "Read ready-to-paste Tailwind v4 @theme inline Light+Dark tokens for any of the 324 verified themes across 24 categories.", mimeType: "text/css" },
   { uriTemplate: "frontend://recipe/{category}/{name}", name: "Frontend Production Recipe", description: "Read structured production code recipe by category and name.", mimeType: "application/json" },
   { uriTemplate: "frontend://asset/{kind}/{query}", name: "Frontend Asset Query", description: "Direct URI lookup for svg-icon, google-font, brand-logo, ui-style, chart, or stack-guideline.", mimeType: "application/json" },
   { uriTemplate: "frontend://file/{filePath}", name: "Frontend Taste Virtual Repository File", description: "Read any of the 621 virtual Markdown manuals or Python/MJS linter scripts directly by path.", mimeType: "text/plain" }
@@ -79,8 +79,8 @@ export function listResources() {
   return [
     {
       uri: "frontend://index",
-      name: "Frontend Taste v5.1.0 6-Shard Vault Index",
-      description: "Master verified stats, 6-shard SHA-256 checksums, 31 canonical topics, 623 virtual files, 251 Light+Dark themes, 1,576 inline SVGs, 1,432 logos, 25 production recipes, and capabilities.",
+      name: "Frontend Taste v5.2.0 6-Shard Vault Index",
+      description: "Master verified stats, 6-shard SHA-256 checksums, 31 canonical topics, 623 virtual files, 324 Light+Dark themes across 24 categories, 1,576 inline SVGs, 1,432 logos, 25 production recipes, and capabilities.",
       mimeType: "application/json"
     },
     ...data.topics.map((t) => ({ uri: `frontend://topic${t.id}`, name: t.title, description: t.summary, mimeType: "text/markdown" }))

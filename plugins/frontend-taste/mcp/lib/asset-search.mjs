@@ -11,28 +11,30 @@ function scoreMatch(haystack, qLower, toks) {
   return score;
 }
 
-export function searchThemes({ kind = "all", query = "", limit = 10 } = {}) {
+export function searchThemes({ kind = "all", query = "", category = null, limit = 10 } = {}) {
   const { data, themeIndex } = loadThemesShard();
   const q = String(query || "").trim();
   const ql = q.toLowerCase();
   const toks = tokenize(q);
+  const catL = category && category !== "all" ? String(category).trim().toLowerCase() : null;
   const lim = Math.min(30, Math.max(1, Number(limit) || 10));
   const k = String(kind || "all").toLowerCase();
-  const out = { kind: k, query: q };
+  const out = { kind: k, query: q, category: catL || "all" };
 
   if (k === "all" || k === "oklch-theme" || k === "theme") {
+    const catFilter = catL ? (doc) => (doc.categories || []).includes(catL) || (doc.tags || []).includes(catL) : null;
     const ranked = q
-      ? themeIndex.search(q, { limit: lim }).map((r) => ({ ...r.doc, score: +r.score.toFixed(2) }))
-      : (data.themes || []).slice(0, lim);
+      ? themeIndex.search(q, { filter: catFilter, limit: lim }).map((r) => ({ ...r.doc, score: +r.score.toFixed(2) }))
+      : (data.themes || []).filter((t) => !catFilter || catFilter(t)).slice(0, lim);
     out.oklchThemesTotal = (data.themes || []).length;
+    out.availableCategories = data.categories || [];
     out.oklchThemes = ranked.map((t) => ({
       name: t.name,
       slug: t.slug,
+      categories: t.categories || [],
       vibe: t.vibe,
       best_for: t.best_for,
       tags: t.tags,
-      origin: t.origin,
-      license: t.license,
       lightPreview: {
         background: t.light?.["--background"],
         foreground: t.light?.["--foreground"],

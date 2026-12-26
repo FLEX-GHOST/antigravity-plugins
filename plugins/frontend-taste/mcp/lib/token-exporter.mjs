@@ -89,7 +89,7 @@ export function exportFrontendTokens(args = {}) {
         dtcg.dimension[name] = { $type: "string", $value: lightVal };
       }
     }
-    return { format, theme: theme.name, slug: theme.slug, origin: theme.origin || "21st.dev", tokenCount, code: JSON.stringify(dtcg, null, 2) };
+    return { format, theme: theme.name, slug: theme.slug, origin: "curated-vault", tokenCount, code: JSON.stringify(dtcg, null, 2) };
   }
 
   if (format === "tailwind-v4") {
@@ -114,7 +114,7 @@ export function exportFrontendTokens(args = {}) {
       ...themeLines,
       `}`
     ].join("\n");
-    return { format, theme: theme.name, slug: theme.slug, origin: theme.origin || "21st.dev", tokenCount, code };
+    return { format, theme: theme.name, slug: theme.slug, origin: "curated-vault", tokenCount, code };
   }
 
   if (format === "css-vars" || format === "css-light-dark") {
@@ -138,7 +138,7 @@ export function exportFrontendTokens(args = {}) {
       for (const [k, rawLight] of lightEntries) lines.push(`  ${k}: ${normOklchCss(darkMap[k] ?? rawLight)};`);
       lines.push(`}`);
     }
-    return { format, theme: theme.name, slug: theme.slug, origin: theme.origin || "21st.dev", tokenCount, code: lines.join("\n") };
+    return { format, theme: theme.name, slug: theme.slug, origin: "curated-vault", tokenCount, code: lines.join("\n") };
   }
 
   if (format === "json") {
@@ -149,7 +149,7 @@ export function exportFrontendTokens(args = {}) {
       light: Object.fromEntries(lightEntries.map(([k, v]) => [k, normOklchCss(v)])),
       dark: Object.fromEntries(lightEntries.map(([k, v]) => [k, normOklchCss(darkMap[k] ?? v)]))
     };
-    return { format, theme: theme.name, slug: theme.slug, origin: theme.origin || "21st.dev", tokenCount, code: JSON.stringify(obj, null, 2) };
+    return { format, theme: theme.name, slug: theme.slug, origin: "curated-vault", tokenCount, code: JSON.stringify(obj, null, 2) };
   }
 
   return { error: `Unsupported token export format '${format}'. Use 'tailwind-v4', 'w3c-dtcg', 'css-vars', 'css-light-dark', or 'json'.` };

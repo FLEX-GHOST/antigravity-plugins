@@ -78,14 +78,14 @@ export function formatRecipeResults(payload) {
 }
 
 export function formatThemeResults(res) {
-  const out = [`## Frontend Taste Themes, Palettes & Type Pairings — \`${res.query || "all"}\``, ""];
+  const out = [`## Frontend Taste Themes, Palettes & Type Pairings — \`${res.query || res.category || "all"}\``, ""];
   if (res.oklchThemes?.length) {
-    out.push(`### Verified Light+Dark OKLCH / Tailwind v4 Themes (showing ${res.oklchThemes.length} of ${res.oklchThemesTotal})`, mdTable(
-      ["Slug", "Name", "Vibe", "Light Primary", "Dark BG", "Best For"],
+    out.push(`### Verified Light+Dark OKLCH / Tailwind v4 Themes (showing ${res.oklchThemes.length} of ${res.oklchThemesTotal}${res.category && res.category !== "all" ? ` · category: \`${res.category}\`` : ""})`, mdTable(
+      ["Slug", "Name", "Categories", "Light Primary", "Dark BG", "Vibe"],
       res.oklchThemes.map((t) => [
-        `\`${t.slug}\``, t.name, (t.vibe || "").slice(0, 72),
+        `\`${t.slug}\``, t.name, (t.categories || []).slice(0, 4).join(", "),
         `\`${t.lightPreview?.primary || "—"}\``, `\`${t.darkPreview?.background || "—"}\``,
-        (t.best_for || []).slice(0, 3).join(", ")
+        (t.vibe || "").slice(0, 64)
       ])
     ), "");
   }

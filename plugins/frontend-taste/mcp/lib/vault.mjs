@@ -69,11 +69,12 @@ export function loadThemesShard() {
   const themeDocs = (data.themes || []).map((t) => ({
     ...t,
     id: t.slug,
-    searchText: `${t.name} ${t.slug} ${t.vibe || ""} ${(t.best_for || []).join(" ")} ${(t.tags || []).join(" ")}`
+    searchText: `${t.name} ${t.slug} ${(t.categories || []).join(" ")} ${t.vibe || ""} ${(t.best_for || []).join(" ")} ${(t.tags || []).join(" ")}`
   }));
   const themeIndex = new HybridIndex(themeDocs, [
     { key: "name", weight: 5.0 },
     { key: "slug", weight: 5.0 },
+    { key: "categories", weight: 4.0 },
     { key: "tags", weight: 3.5 },
     { key: "best_for", weight: 3.0 },
     { key: "vibe", weight: 2.0 }

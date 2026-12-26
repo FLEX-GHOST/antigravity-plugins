@@ -51,13 +51,14 @@ export const TOOL_DEFINITIONS = [
   },
   {
     name: "lookup_frontend_theme",
-    title: "Search 251 Light+Dark Themes, 64 Editorial Palettes, 194 Product Palettes & 113 Type Systems",
-    description: "Inspect and search 251 curated Light+Dark OKLCH/Tailwind v4 themes (incl. 21st.dev @serafimcloud, @ibrandify, family.co & Corbel 4 palettes), 64 editorial palettes, 194 product color systems, 39 editorial type systems, and 74 UI/UX font pairings.",
+    title: "Search 324 Light+Dark Themes (24 Categories), 64 Editorial Palettes, 194 Product Palettes & 113 Type Systems",
+    description: "Inspect and filter 324 curated Light+Dark OKLCH/Tailwind v4 themes across all 24 style/mood categories (modern, dark, minimal, professional, light, website, warm, classic, colorful, monochrome, pastel, vibrant, muted, nature, playful, neon, corporate, earthy, high-contrast, retro, brutalist, cyberpunk, glass, gradient), plus 64 editorial palettes, 194 product color systems, 39 editorial type systems, and 74 font pairings.",
     inputSchema: {
       type: "object",
       properties: {
         kind: { type: "string", enum: ["all", "oklch-theme", "editorial-palette", "product-palette", "type-pairing"] },
-        query: { type: "string", description: "Vibe, domain, slug, or mood (e.g. 'saas', 'fintech', 'vercel', 'monochrome', 'editorial', 'dark')." },
+        category: { type: "string", enum: ["all", "modern", "dark", "minimal", "professional", "light", "website", "warm", "classic", "colorful", "monochrome", "pastel", "vibrant", "muted", "nature", "playful", "neon", "corporate", "earthy", "high-contrast", "retro", "brutalist", "cyberpunk", "glass", "gradient"], description: "Optional mood/style category filter across all 24 design categories." },
+        query: { type: "string", description: "Vibe, domain, slug, or mood (e.g. 'saas', 'fintech', 'vercel', 'family-co', 'corbel-sage', 'monochrome', 'editorial')." },
         limit: { type: "integer", minimum: 1, maximum: 30 },
         format: FMT
       },
@@ -87,7 +88,7 @@ export const TOOL_DEFINITIONS = [
   {
     name: "export_frontend_tokens",
     title: "Export Verified Theme Tokens (W3C DTCG 2025.10, Tailwind v4, CSS Variables, JSON)",
-    description: "Deterministically export any of the 251 Light+Dark OKLCH/shadcn themes or 64 editorial palettes to Tailwind v4 @theme inline, W3C DTCG 2025.10 JSON, CSS :root/.dark, CSS light-dark(), or raw JSON.",
+    description: "Deterministically export any of the 324 Light+Dark OKLCH/shadcn themes or 64 editorial palettes to Tailwind v4 @theme inline, W3C DTCG 2025.10 JSON, CSS :root/.dark, CSS light-dark(), or raw JSON.",
     inputSchema: {
       type: "object",
       properties: {

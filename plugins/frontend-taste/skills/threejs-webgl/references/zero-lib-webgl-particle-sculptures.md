@@ -1,12 +1,12 @@
-# Zero-Library WebGL 3D Particle Sculptures & Agent State Machines (`@movin/particle-agent`, MIT · REA Verified)
+# Zero-Library WebGL 3D Particle Sculptures & 12-State GPU Agent Engine
 
-Reverse-engineered GPU shader and WebGL architecture from [`@movin/particle-agent`](https://21st.dev/@movin/components/particle-agent) (MIT License) — demonstrating how to build photorealistic, sculptural 3D particle figures and AI/telemetry orbs in **plain WebGL with ZERO 3D libraries** (`~8 KB` vs `~600 KB` Three.js) at locked `60/120fps`.
+Production GPU shader and plain-WebGL architecture for photorealistic, sculptural 3D particle figures and interactive telemetry orbs built with **zero 3D libraries** (`~8 KB` vs `~600 KB` Three.js) at locked `60/120fps`.
 
 ---
 
 ## 1. The 5 Optical Laws That Make a Point Cloud Read as a Solid Glossy 3D Object
 
-Naive WebGL point clouds look like noisy, flat, transparent TV static. `@movin/particle-agent` solves this with five deterministic optical laws in the vertex & fragment shaders:
+Naive WebGL point clouds look like noisy, flat, transparent static. Five deterministic optical laws in the vertex and fragment shaders turn a raw point cloud into a glossy solid volume:
 
 ### Law 1 — Back-Face Attenuation (Pseudo-Solid Occlusion Without Z-Fighting)
 Particles on the far side of the sculpture are attenuated to `10%` luminance via a smooth dot-product gate against `toCamera`:

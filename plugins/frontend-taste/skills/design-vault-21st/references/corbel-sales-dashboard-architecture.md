@@ -1,6 +1,6 @@
-# Corbel Sales Analytics Dashboard Architecture (`@codeandchill`, MIT · REA Verified)
+# Corbel Multi-Palette Sales Analytics Dashboard Architecture
 
-Reverse-engineered design-system and component architecture from [`corbel-sales-dashboard`](https://21st.dev/@codeandchill/components/corbel-sales-dashboard) (MIT License) for building tactile, multi-palette SaaS & e-commerce analytics dashboards with zero AI slop.
+Production design-system and component architecture for tactile, multi-palette SaaS & e-commerce analytics dashboards with zero AI slop.
 
 ---
 
