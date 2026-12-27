@@ -60,3 +60,34 @@ When embedding opposite-direction or user-supplied inline spans (usernames, URLs
 - **Mirror in RTL (`rtl:-scale-x-100`):** Directional arrows, chevrons, back/next pagination, reply/forward, undo/redo, logout door, sidebar drawer toggle, list indent, external link, linear progress advancing along reading direction.
 - **Keep Unmirrored in RTL:** Checkmarks, close (`X`), plus/minus, brand logos, clocks/circular timers, media playback controls (`play`, `pause`, `skip`), padlock, camera, battery, phone handset, numeric X/Y charts (time left-to-right unless localized explicitly).
 - **Slide / Enter Transitions:** Invert horizontal entrance offsets (`translateX`) in RTL (or drive via a CSS variable `--dir: 1;` / `[dir="rtl"] { --dir: -1; }`) so drawers, toasts, and page transitions slide along the natural reading axis.
+
+## 6. Human-Readable 12-Hour Time Standard (English & Arabic RTL)
+
+Grounded in W3C Bidi Isolation, Adobe React Aria RTL time-field findings, Unicode CLDR 48/49 `h12` day periods, and modern SaaS dashboard UX standards:
+
+1. **Always Use 12-Hour `h12` Clock in User-Facing UI (Ban 24-Hour Military Timestamps):**
+   - Never render raw 24-hour times (`20:21:58`, `20:25`, `00:15`) in tables, log rows, headers, mobile cards, charts, notifications, or human-facing exports (`HTML`/`PDF`/`CSV`).
+   - **English (`en`):** **`h:mm AM`** / **`h:mm PM`** — hour `1–12` with **no leading zero**, two-digit minutes, single space, uppercase `AM` / `PM` (e.g. `8:25 AM`, `8:25 PM`, `12:00 AM`, `12:00 PM`).
+   - **Arabic (`ar`):** **`h:mm صباحاً`** / **`h:mm مساءً`** — Western Arabic digits (`0–9`), hour `1–12` with **no leading zero**, two-digit minutes, single space, full Arabic period word **`صباحاً`** (`00:00–11:59`) or **`مساءً`** (`12:00–23:59`). Never abbreviate to single-letter `ص`/`م` and never render raw `20:25`.
+
+   | 24h Raw Input | English (`en`) | Arabic (`ar`) |
+   | :--- | :--- | :--- |
+   | `00:00` | `12:00 AM` | `12:00 صباحاً` |
+   | `08:25` | `8:25 AM` | `8:25 صباحاً` |
+   | `12:00` | `12:00 PM` | `12:00 مساءً` |
+   | `20:25` | `8:25 PM` | `8:25 مساءً` |
+   | `23:59` | `11:59 PM` | `11:59 مساءً` |
+
+2. **Bidi Isolation & Typography Separation (Zero Flipped Colons, Zero Broken Arabic Ligatures):**
+   - Never wrap an Arabic time string (`8:25 مساءً`) inside a bare `dir="ltr"` container (flips visual order to `مساءً 8:25`) and never render `صباحاً`/`مساءً` inside a Latin-only monospace font.
+   - Use semantic `<time dateTime={iso}>` with `<bdi dir="ltr">` around the `h:mm` digits only, keeping the period word in the RTL flow with UI sans font and `letter-spacing: 0`:
+     ```tsx
+     <time dateTime={iso} title={fullTooltip} className="inline-flex items-baseline gap-1 whitespace-nowrap">
+       <bdi dir="ltr" className="font-mono tabular-nums">8:25</bdi>
+       <span className="tracking-normal">مساءً</span>
+     </time>
+     ```
+   - For plain text, CSV cells, SVG axis ticks, or tooltips, isolate the digits using Unicode LRI/PDI: `"\u20668:25\u2069 مساءً"` (Arabic) or `"8:25 PM"` (English).
+3. **Chronological Storage & Exact-Seconds Tooltip Separation:**
+   - Store, sort, and group time buckets strictly by UTC ISO 8601 / RFC 3339 or Unix epoch timestamps — never sort rows or bucket charts by formatted 12-hour strings.
+   - Surface exact seconds and full date in `<time title="2026/12/27 • 8:25:58 مساءً">` hover tooltips or expandable log inspection drawers while keeping table cells crisp (`8:25 مساءً` / `8:25 PM`).
