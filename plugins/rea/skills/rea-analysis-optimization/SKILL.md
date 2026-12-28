@@ -9,9 +9,9 @@ Find a concrete source of unnecessary work, change it at its owner, and verify
 equivalent completed investigations. A useful outcome can also be a measured
 decision to leave an implementation alone.
 
-Follow the checkout's [performance priorities](https://github.com/morluto/rea/blob/rea-agents-7.0.0/AGENTS.md#performance),
-[tool design](https://github.com/morluto/rea/blob/rea-agents-7.0.0/docs/development/tool-design.md), and
-[testing guide](https://github.com/morluto/rea/blob/rea-agents-7.0.0/docs/development/testing.md). This skill supplies an optimization
+Follow the checkout's [performance priorities](https://github.com/morluto/rea/blob/rea-agents-7.2.0/AGENTS.md#performance),
+[tool design](https://github.com/morluto/rea/blob/rea-agents-7.2.0/docs/development/tool-design.md), and
+[testing guide](https://github.com/morluto/rea/blob/rea-agents-7.2.0/docs/development/testing.md). This skill supplies an optimization
 workflow, not additional permission to execute targets, publish, or merge.
 Use the current contracts, provider prerequisites, and user authorization.
 

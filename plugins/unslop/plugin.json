@@ -1,0 +1,18 @@
+{
+  "name": "unslop",
+  "displayName": "Unslop",
+  "version": "1.0.0",
+  "description": "Turns vibecoded, AI-looking UI into a deliberate, product-specific interface via a 9-pass designer redline workflow (Direction, Spacing, Color, Icons, Copy, Type, Layout, Details, Visuals, Motion) with full RTL (Arabic/Hebrew/Persian/Urdu) and CJK support, live site snapshotting (snapshot.mjs), and morphing redline story video rendering (story.mjs). Created by Damir Sokolovsky (@heydamir), licensed under CC BY 4.0.",
+  "logo": "assets/logo.svg",
+  "suggestedPrompts": [
+    "/unslop this screen: audit every sign of AI slop, propose the 5-line Direction, and wait for my approval before running the 9 redline passes",
+    "/unslop the hero of a live URL by capturing it with scripts/snapshot.mjs and redesigning it into a product-specific interface",
+    "Build a morphing unslop story video (unslop-story/story.html -> mp4) with live redline measurements using scripts/story.mjs"
+  ],
+  "author": {
+    "name": "Damir Sokolovsky (@heydamir, packaged by FLEX-GHOST)",
+    "url": "https://heydamir.design/unslop"
+  },
+  "homepage": "https://github.com/heydamir/unslop",
+  "repository": "https://github.com/FLEX-GHOST/antigravity-plugins"
+}

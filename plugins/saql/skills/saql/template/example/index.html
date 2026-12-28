@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>أباجورة · مثال صَقْل</title>
+<style>
+  body{margin:0;font-family:system-ui,"Segoe UI",Tahoma,sans-serif;background:#f3efe8;color:#1f2a3d}
+  main{max-width:960px;margin:auto;padding:24px}
+  h1{margin:.2em 0}
+  canvas{width:100%;height:60vh;display:block;touch-action:none;cursor:grab}
+  .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+  button{font:inherit;padding:8px 16px;border-radius:999px;border:2px solid #1f2a3d;background:#fff;cursor:pointer}
+  button[aria-pressed="true"]{background:#1f2a3d;color:#fff}
+  img.fallback{width:100%;max-width:520px;display:none;margin:auto}
+</style>
+</head>
+<body>
+<main>
+  <h1>أباجورة</h1>
+  <p>اسحب لتدوير الأباجورة، واختر لون الغطاء، ثم افتحها.</p>
+  <canvas id="product" aria-label="أباجورة ثلاثية الأبعاد"></canvas>
+  <img class="fallback" src="generated/hero.png" alt="أباجورة مصيّرة بـ C++">
+  <div class="row">
+    <button data-color="0xE8D9B5" aria-pressed="true">كريمي</button>
+    <button data-color="0x216353">أخضر</button>
+    <button data-color="0xB32351">قرمزي</button>
+    <label>فتح <input id="open" type="range" min="0" max="1" step="0.01" value="0"></label>
+  </div>
+</main>
+<script src="generated/scene.js"></script>
+<script src="engine/viewer.js"></script>
+<script>
+const canvas = document.querySelector('#product');
+let view = null, yaw = .3, shade = 0xE8D9B5;
+try { view = saql(canvas); } catch (e) {
+  canvas.style.display = 'none';
+  document.querySelector('.fallback').style.display = 'block';
+}
+const open = document.querySelector('#open');
+function draw(){ if (view) view.draw({yaw, pitch: .12, distance: 4.2, progress: +open.value, colors: {shade}}); }
+open.oninput = draw;
+document.querySelectorAll('button[data-color]').forEach(b => b.onclick = () => {
+  shade = Number(b.dataset.color);
+  document.querySelectorAll('button[data-color]').forEach(x => x.setAttribute('aria-pressed', x === b));
+  draw();
+});
+let drag = null;
+canvas.onpointerdown = e => { drag = e.clientX; canvas.setPointerCapture(e.pointerId); };
+canvas.onpointermove = e => { if (drag !== null) { yaw += (e.clientX - drag) / 150; drag = e.clientX; draw(); } };
+canvas.onpointerup = () => drag = null;
+addEventListener('keydown', e => { if (e.key === 'ArrowLeft') yaw -= .2; if (e.key === 'ArrowRight') yaw += .2; draw(); });
+addEventListener('resize', draw);
+draw();
+</script>
+</body>
+</html>

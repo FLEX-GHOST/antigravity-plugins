@@ -1,0 +1,5 @@
+{
+  "hero": {"size": [1024, 1024], "distance": 4.2, "yaw": 0.3},
+  "green": {"size": [540, 540], "distance": 4.5, "colors": {"shade": "#216353"}},
+  "crimson": {"size": [540, 540], "distance": 4.5, "colors": {"shade": "#B32351"}}
+}

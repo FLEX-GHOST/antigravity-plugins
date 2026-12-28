@@ -1,13 +1,15 @@
 # REA — Reverse Engineer Anything Plugin for Antigravity
 
-REA is an enterprise-grade reverse engineering and program analysis suite for AI agents. Instead of guessing how compiled binaries, obfuscated web bundles, mobile apps, or network protocols work, REA extracts verifiable static and dynamic runtime evidence across native, managed, web, mobile, and firmware targets.
+REA is a reverse engineering and program analysis suite for AI agents. It extracts verifiable static and dynamic runtime evidence across native, managed, web, mobile, and firmware targets.
 
 ## What's Included
 
-- **MCP Server (`v7.0.0`)** — **274 specialized reverse engineering tools** spanning native binaries (Ghidra with function signature & data-type definitions, official Hex-Rays IDA MCP headless `"protocol": "hexrays"`, Kuna x86-64 PE, Rizin/Cutter, raw 8051, ARM M-profile, RISC-V `ilp32f`), Frida dynamic instrumentation, Electron/Web bundle deobfuscation (`structure-only` mode & Expo Router), Android APK/JADX `0.8.0`/JEB/ADB, offline firmware/package/archive inspection (Apple Image4, Qualcomm MBN, UBI, DTBO, macOS `.pkg`, `.deb`, `.vsix`, OCI, ISO 9660, Zip64, UnityFS LZMA), YARA scanning, Kubernetes/auditd/systemd logs, `mitmdump 12.3.1`, and PCAP protocol dissection
-- **Skills (5 Included — synced to `morluto/rea@rea-agents-7.0.0`, 0 broken links)**:
-  - `reverse-engineer-anything` — End-to-end static & dynamic reverse engineering workflows and AgentEnv reconstruction
+- **MCP Server (`v7.2.0`)** — **288 specialized reverse engineering tools** spanning native binaries (Ghidra including ARMv7-A EABI5 hard-float & MIPS32 o32, Hex-Rays IDA MCP headless `"protocol": "hexrays"`, Kuna x86-64 PE, VB6 native/OCX, Rizin/Cutter, raw 8051, ARM M-profile, RISC-V `ilp32f`), optional Frida dynamic instrumentation, Electron/Web bundle deobfuscation (`structure-only`, Expo Router, Supabase SDK/PostgREST replay, screenshot region diff), Android APK/JADX/JEB/ADB, offline firmware/package/archive inspection (Apple Image4, Qualcomm MBN, UBI, DTBO, Python wheel `RECORD`, Amiga Hunk, Linux `romfs`, macOS `.pkg`, `.deb`, `.vsix`, OCI, ISO 9660, Zip64, UnityFS LZMA), YARA scanning, Kubernetes/auditd/systemd logs, `mitmdump`, and PCAP protocol dissection
+- **Skills (7 Included — synced to `morluto/rea@rea-agents-7.2.0`, 0 broken links)**:
+  - `reverse-engineer-anything` — End-to-end static & dynamic reverse engineering workflows, VB6 native/OCX, and AgentEnv reconstruction
   - `rea-analysis-optimization` — Optimize provider queries, memory, and evidence caching
+  - `rea-artifact-format` — Inspect and extend REA artifact format parsers and schemas
+  - `rea-bug-fix` — Diagnose and fix REA provider and analysis bugs with empirical verification
   - `rea-tool-design` — Design and extend REA investigation contracts and evidence schemas
   - `rea-ci-tests-audit` — Audit reverse engineering test suites and fixture integrity
   - `rea-changelog-update` — Synchronize release notes and pinned Git history

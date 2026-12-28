@@ -1,11 +1,7 @@
 {
   "mcpServers": {
     "exa": {
-      "command": "npx",
-      "args": [
-        "-y",
-        "exa-mcp-server"
-      ]
+      "serverUrl": "https://mcp.exa.ai/mcp"
     }
   }
 }

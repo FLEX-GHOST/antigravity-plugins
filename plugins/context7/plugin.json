@@ -1,8 +1,8 @@
 {
   "name": "context7",
   "displayName": "Context7",
-  "version": "4.9.7",
-  "description": "Up-to-date documentation lookup. Pull version-specific documentation and code examples directly from source repositories into your LLM context.",
+  "version": "4.9.20",
+  "description": "Up-to-date documentation lookup via Remote Streamable HTTP MCP (https://mcp.context7.com/mcp). Pull version-specific documentation and code examples directly from source repositories into your LLM context.",
   "logo": "assets/logo.svg",
   "suggestedPrompts": [
     "How do I set up a proxy in the latest Next.js?",

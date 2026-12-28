@@ -2,7 +2,7 @@
   <img src="assets/logo.svg" width="68" height="68" alt="Apple Design Plugin Logo" />
 </p>
 
-# Apple Design & iOS/macOS 27 Complete-OS Binary Intelligence (`v9.6.0`)
+# Apple Design (`v9.6.0`)
 
 An offline, zero-dependency Antigravity **MCP `2025-11-25`** plugin providing the complete binary-extracted **Apple `iOS 27.2.1` (`24B156` `Calistoga`)**, **`macOS 27.2.1` (`26B131`)**, **`tvOS`**, **`watchOS`**, **`CarPlay`**, and **`visionOS`** optical, hardware-to-glass & WebKit/SpringBoardHome fluidity, `Weather.app` ("Parasol") UI/charts/gauges/compass, `WeatherMaps` compositor/shaders/basemap/Liquid Glass controls, macOS Dock/SkyLight, UIKeyboard, SwiftUI Charts, RealityKit 3DGS, watchOS faces, stock-app, Apple Intelligence, Wallet, creative GPU shader, ObjC runtime, and Swift5 ABI engineering intelligence suite.
 

@@ -79,9 +79,36 @@ result = exa.get_contents(
 | --- | --- | --- |
 | `text` | Full extraction | Supports `maxCharacters`, `includeHtmlTags`, `verbosity`, `includeSections`, `excludeSections`; object options require an explicit task requirement |
 | `highlights` | Token-efficient excerpts | Good default for all tasks unless otherwise specified; use bare `true` |
-| `summary` | Per-page compression | Each page adds its own synthesis step; only when the user explicitly requests Exa-side summaries |
+| `summary` | Per-page summary or structured extraction | Only when the user asks Exa to summarize or extract fields from each page |
 
 Pick exactly one of `text`, `highlights`, or `summary`. Stacking them is unnecessary. `summary` adds a per-page LLM call, and combining `text` with `highlights` increases billing for two views of the same page.
+
+### Structured fields from known URLs
+
+On ZDR plans or HIPAA requests, `summary` is unavailable. Fetch `text` and extract fields in your own compliant environment.
+
+For [HIPAA mode](https://exa.ai/docs/admin/security/hipaa), confirm your team has access. Set `"compliance": "hipaa"` at the top level of each `/contents` request and use only cached pages. Omit freshness settings or set `"maxAgeHours": -1`. In Python, use `exa.get_contents(urls, text=True, extra_body={"compliance": "hipaa"})`. The SDK does not accept `compliance` as a keyword argument.
+
+When summaries are available, use `summary.schema` at the top level of `/contents`. Set `summary.query` to focus the excerpts on the fields you need. Give each `type` a single name. For example, use `anyOf` for a product price that can be missing:
+
+```json
+{
+  "urls": ["https://example.org/product"],
+  "summary": {
+    "query": "What price does this page show for the product?",
+    "schema": {
+      "type": "object",
+      "properties": { "price": { "anyOf": [{ "type": "number" }, { "type": "null" }] } },
+      "required": ["price"],
+      "additionalProperties": false
+    }
+  }
+}
+```
+
+Check each URL's status. Parse only nonempty `result.summary` strings with `json.loads` in Python or `JSON.parse` in TypeScript. If the summary is missing, empty or invalid JSON, record an extraction failure for that URL and continue. A valid `{"price": null}` means the price is unknown.
+
+If the user wants to discover other product pages instead, use `/search` with `outputSchema`.
 
 ## Freshness Controls
 
@@ -89,12 +116,12 @@ Use `maxAgeHours` for crawl freshness. It caps how old cached page content may b
 
 | Value | Behavior |
 | --- | --- |
-| omitted | Default behavior; cached content first, crawl fallback when needed |
-| positive integer | Accept cache up to that age, then live crawl |
-| `0` | Always live crawl |
+| omitted | A cached copy of any age when one exists, live crawl only when there is none |
+| positive integer | Cache up to that age, else live crawl. If the live crawl fails, Exa can return an older cached copy |
+| `0` | Live crawl, reusing a copy fetched in the last 60 seconds |
 | `-1` | Cache only |
 
-Set `livecrawlTimeout` whenever live crawling matters so slow pages do not block the whole request longer than expected.
+Set `livecrawlTimeout` whenever live crawling matters so slow pages do not block the whole request longer than expected. Exa reads pages on some domains from its cache only, whatever `maxAgeHours` says, so treat only pages with `statuses[].source` set to `"crawled"` as live.
 
 Do not send `livecrawl` and `maxAgeHours` together; prefer `maxAgeHours` in requests.
 
@@ -121,7 +148,7 @@ The contents endpoint can return HTTP 200 even when some requested URLs fail. Al
 }
 ```
 
-Common status/error tags include crawl timeout, unsupported URL, source unavailable, and not found conditions. Treat `statuses` as part of normal control flow, not as a rare exception path.
+Common status/error tags include crawl timeout, unsupported URL, source unavailable, and not found conditions. Treat `statuses` as part of normal control flow, not as a rare exception path. When a model reads the result, tell it what each failure means. `CRAWL_NOT_FOUND` means Exa could not retrieve the page at that URL, so search for another URL or source instead of retrying. `CRAWL_TIMEOUT` and `CRAWL_LIVECRAWL_TIMEOUT` mean fetching timed out, and one retry may work. `SOURCE_NOT_AVAILABLE` means the site blocked or restricted access, or the fetch was stopped, so retrying will not help. The full table is at https://exa.ai/docs/integrations/tool-calling/assistant-tools#failed-pages.
 
 ## Critical Pitfalls
 

@@ -9,8 +9,8 @@ Establish which checks still catch real regressions and which costs can be
 removed without losing that protection. The outcome may be a verified fix,
 an evidence-backed recommendation, or an explicit decision to stop.
 
-Follow the checkout's `AGENTS.md`, [testing guide](https://github.com/morluto/rea/blob/rea-agents-7.0.0/docs/development/testing.md),
-and [contribution rules](https://github.com/morluto/rea/blob/rea-agents-7.0.0/CONTRIBUTING.md). Use their current commands
+Follow the checkout's `AGENTS.md`, [testing guide](https://github.com/morluto/rea/blob/rea-agents-7.2.0/docs/development/testing.md),
+and [contribution rules](https://github.com/morluto/rea/blob/rea-agents-7.2.0/CONTRIBUTING.md). Use their current commands
 and pinned toolchain, rather than commands remembered from an earlier audit.
 Preserve the requested scope: investigation alone does not authorize edits;
 this skill does not grant permission to publish issues, push, or merge. Existing
@@ -54,6 +54,18 @@ the producer and affected consumers before deciding where to fix it.
   copy or inject a controlled failure. Verify that the existing assertion or
   gate detects it. A test may merely repeat its mock, import abandoned code,
   or hide a subprocess/checker failure. Restore mutations after the experiment.
+- Look for tests that pin a bug as the expected value, not only weak ones: a
+  generic schema remediation on a refusal whose arguments conform, `retryable:
+  true` where an identical replay cannot succeed, a collapsed lifecycle value
+  such as `"unknown"`, or the canonical schema treated as the advertised one.
+  Also check that setup calls are asserted (an unchecked failed setup can make
+  the later check pass vacuously), that matchers name the key fact rather than
+  `expect.any` or a bare error flag, and that expected values do not come from
+  the production function under test. Prefer shared setup, removal and liveness
+  helpers over local copies.
+- When a suite records known failures or gaps, keep them keyed by root cause:
+  a new failure must fail the suite, and an entry the code no longer produces
+  must fail as stale, so fixes shrink the list.
 - For shared setup or pruning, map distinct assertions to their retained
   scenarios. Preserve malformed inputs, cancellation, cleanup failure,
   permissions, capacity, identity, and meaningful concurrency interactions.
@@ -99,7 +111,7 @@ gates. Do not suppress a failure, add blanket retries, raise timeouts, or delete
 distinct assertions solely to make CI green. Changes to these controls need
 their own demonstrated reason and retained failure detection. A slow-host
 failure at a literal test, child, or wait deadline belongs to the
-[test deadline policy](https://github.com/morluto/rea/blob/rea-agents-7.0.0/docs/development/testing.md#developer-commands):
+[test deadline policy](https://github.com/morluto/rea/blob/rea-agents-7.2.0/docs/development/testing.md#developer-commands):
 remove the literal rather than raise it, and keep promptness oracles explicit.
 
 Report each confirmed issue with exact revision, reproduction, consequence,

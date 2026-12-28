@@ -4,7 +4,7 @@ Exa is an AI-native search and content retrieval engine built specifically for L
 
 ## What's Included
 
-- **MCP Server (`v3.5.1`)** — Connects Antigravity to Exa's semantic search (`web_search_exa`), clean URL content extraction (`web_fetch_exa`), and autonomous deep research agent (`agent_run`) via direct local `exa-mcp-server/dist/stdio.cjs` (optional `web_search_advanced_exa` supported via Exa MCP URL/config)
+- **MCP Server (`v3.7.0`)** — Zero-install Remote Streamable HTTP connection to `https://mcp.exa.ai/mcp` (no local npm download, always latest, zero `auth.json` proxy conflict) exposing `web_search_exa`, `web_fetch_exa`, `agent_run`, and `agent_run_status`
 - **Skills (5 Included — synced to `exa-labs/agent-skills`)**:
   - `exa-search` — Precision semantic web search with domain, category, and freshness filters
   - `exa-contents` — High-fidelity full-text, highlights, and subpage extraction from target URLs
@@ -12,19 +12,7 @@ Exa is an AI-native search and content retrieval engine built specifically for L
   - `company-research` — Deep competitor analysis, financials, news, and organizational intelligence
   - `lead-generation` — Automated ICP discovery, signal enrichment, and structured prospect lists
 
-## Available Tools
+## Authentication
 
-### web_search_exa
-Performs semantic and neural web searches with real-time content extraction.
-
-### web_fetch_exa
-Crawls and extracts clean, LLM-ready Markdown text and metadata from one or more URLs.
-
-### agent_run
-Dispatches an autonomous multi-step research agent to investigate complex topics and synthesize verified citations.
-
-## Usage Examples
-
-- "Search the web using Exa for recent CVEs affecting JWT authentication libraries"
-- "Fetch the clean Markdown content of this documentation page with Exa"
-- "Run a deep competitive research report on cloud security posture management startups"
+- **OAuth (Desktop App):** Open the Exa plugin card and click **Sign in**. To get a copyable OAuth URL for another browser profile, run `/mcp` in Antigravity CLI (`agy`), select `exa`, and choose **Authenticate**.
+- **API Key:** Set `EXA_API_KEY` in `~/.gemini/config/antigravity-plugins.keys.json` or run `.\update.ps1 -ExaKey <KEY>` (`./update.sh --exa-key <KEY>`). Keys are validated via `POST https://api.exa.ai/contents {}` (`$0.00`) before writing `mcp_config.json`.

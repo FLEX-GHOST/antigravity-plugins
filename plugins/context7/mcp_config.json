@@ -1,11 +1,7 @@
 {
   "mcpServers": {
     "context7": {
-      "command": "npx",
-      "args": [
-        "-y",
-        "@upstash/context7-mcp"
-      ]
+      "serverUrl": "https://mcp.context7.com/mcp"
     }
   }
 }

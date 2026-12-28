@@ -1,0 +1,52 @@
+<svg width="34" height="34" viewBox="-3 -3 34 34" fill="none" xmlns="http://www.w3.org/2000/svg" shape-rendering="geometricPrecision">
+  <title>SAQL 3D Stores Logo</title>
+  <defs>
+    <clipPath id="sq_clip">
+      <path d="M11.96 1.37Q14 0.2 16.04 1.37L23.92 5.93Q25.95 7.1 25.95 9.45L25.95 18.55Q25.95 20.9 23.92 22.07L16.04 26.62Q14 27.8 11.96 26.62L4.08 22.07Q2.05 20.9 2.05 18.55L2.05 9.45Q2.05 7.1 4.08 5.92Z"/>
+    </clipPath>
+    <clipPath id="sq_s_clip">
+      <path d="M18.6 9.8C18.4 7.95 16.95 6.95 14.7 6.95L12.75 6.95C10.15 6.95 8.65 8.4 8.65 10.45C8.65 12.4 9.85 13.5 12.25 14.15C13.95 14.6 15.15 14.95 15.85 15.35C16.4 15.68 16.65 16.15 16.65 16.8C16.65 17.95 15.75 18.75 14.2 18.75L12.35 18.75C11.1 18.75 10.4 18.2 10.2 17.25L7.7 17.25C7.95 19.65 9.7 21.05 12.45 21.05L14.45 21.05C17.4 21.05 19.35 19.25 19.35 16.6C19.35 14.45 18.05 13.25 15.5 12.55C13.85 12.1 12.75 11.78 12.05 11.4C11.55 11.12 11.3 10.7 11.3 10.15C11.3 9.25 12.05 8.65 13.3 8.65L14.7 8.65C15.75 8.65 16.35 9.05 16.55 9.8Z"/>
+    </clipPath>
+    <linearGradient id="sq_top" x1="5" y1="0.5" x2="23" y2="14" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#DDD6FE"/>
+      <stop offset="100%" stop-color="#A78BFA"/>
+    </linearGradient>
+    <linearGradient id="sq_left" x1="2" y1="8" x2="14" y2="27.5" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#8B5CF6"/>
+      <stop offset="100%" stop-color="#6D28D9"/>
+    </linearGradient>
+    <linearGradient id="sq_right" x1="14" y1="8" x2="26" y2="27.5" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#5B21B6"/>
+      <stop offset="100%" stop-color="#3B0764"/>
+    </linearGradient>
+    <linearGradient id="sq_plate" x1="5" y1="5" x2="23" y2="23" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#1E1740"/>
+      <stop offset="56%" stop-color="#130E2C"/>
+      <stop offset="100%" stop-color="#0B081B"/>
+    </linearGradient>
+    <linearGradient id="sq_s" x1="8" y1="7" x2="19.5" y2="21" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FFFFFF"/>
+      <stop offset="72%" stop-color="#F5F3FF"/>
+      <stop offset="100%" stop-color="#DDD6FE"/>
+    </linearGradient>
+    <linearGradient id="sq_fold" x1="10" y1="11.5" x2="18" y2="15.5" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#A78BFA"/>
+      <stop offset="100%" stop-color="#7C3AED"/>
+    </linearGradient>
+    <linearGradient id="sq_sh" x1="14" y1="14.5" x2="13.8" y2="15.6" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#0B081B" stop-opacity="0.45"/>
+      <stop offset="100%" stop-color="#0B081B" stop-opacity="0"/>
+    </linearGradient>
+  </defs>
+  <g clip-path="url(#sq_clip)">
+    <path d="M14 0.2L25.95 7.1L14 14L2.05 7.1Z" fill="url(#sq_top)"/>
+    <path d="M2.05 7.1L14 14L14 27.8L2.05 20.9Z" fill="url(#sq_left)"/>
+    <path d="M14 14L25.95 7.1L25.95 20.9L14 27.8Z" fill="url(#sq_right)"/>
+  </g>
+  <path d="M12.66 4.12Q14 3.35 15.34 4.12L21.88 7.9Q23.22 8.68 23.22 10.23L23.22 17.77Q23.22 19.32 21.88 20.1L15.34 23.88Q14 24.65 12.66 23.88L6.12 20.1Q4.78 19.32 4.78 17.77L4.78 10.22Q4.78 8.67 6.12 7.9Z" fill="url(#sq_plate)"/>
+  <g clip-path="url(#sq_s_clip)">
+    <path d="M18.6 9.8C18.4 7.95 16.95 6.95 14.7 6.95L12.75 6.95C10.15 6.95 8.65 8.4 8.65 10.45C8.65 12.4 9.85 13.5 12.25 14.15C13.95 14.6 15.15 14.95 15.85 15.35C16.4 15.68 16.65 16.15 16.65 16.8C16.65 17.95 15.75 18.75 14.2 18.75L12.35 18.75C11.1 18.75 10.4 18.2 10.2 17.25L7.7 17.25C7.95 19.65 9.7 21.05 12.45 21.05L14.45 21.05C17.4 21.05 19.35 19.25 19.35 16.6C19.35 14.45 18.05 13.25 15.5 12.55C13.85 12.1 12.75 11.78 12.05 11.4C11.55 11.12 11.3 10.7 11.3 10.15C11.3 9.25 12.05 8.65 13.3 8.65L14.7 8.65C15.75 8.65 16.35 9.05 16.55 9.8Z" fill="url(#sq_s)"/>
+    <path d="M9.38 10.71L19.38 13.39L18.62 16.19L8.62 13.51Z" fill="url(#sq_fold)"/>
+    <path d="M9.11 13.2L19.11 15.88L18.89 16.7L8.89 14.02Z" fill="url(#sq_sh)"/>
+  </g>
+</svg>

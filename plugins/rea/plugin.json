@@ -1,8 +1,8 @@
 {
   "name": "rea",
   "displayName": "REA — Reverse Engineer Anything",
-  "version": "7.0.0",
-  "description": "Autonomous binary decompilation (Ghidra, Hex-Rays IDA MCP, Rizin, Cutter, Kuna x86-64 PE), full-stack JavaScript & Electron reconstruction, mobile APK/IPA dissection, offline firmware/package/archive extraction, YARA scanning, and deep packet/protocol inspection.",
+  "version": "7.2.0",
+  "description": "Autonomous binary decompilation (Ghidra with ARMv7-A EABI5/MIPS32, Hex-Rays IDA MCP, Rizin, Cutter, Kuna x86-64 PE, VB6 native/OCX), full-stack JavaScript & Electron reconstruction (Supabase/PostgREST replay), mobile APK/IPA dissection, offline firmware/package/archive extraction (Python wheel RECORD, Amiga Hunk, Linux romfs), YARA scanning, and packet/protocol inspection.",
   "logo": "assets/logo.svg",
   "suggestedPrompts": [
     "Decompile this native binary and trace its cryptographic verification flow",

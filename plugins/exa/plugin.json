@@ -1,8 +1,8 @@
 {
   "name": "exa",
   "displayName": "Exa Search",
-  "version": "3.5.1",
-  "description": "AI-native semantic web search and deep research engine. Retrieve clean web contents, company intelligence, competitive signals, and real-time technical facts.",
+  "version": "3.7.0",
+  "description": "AI-native semantic web search and deep research engine via zero-install Remote Streamable HTTP MCP (https://mcp.exa.ai/mcp). Retrieve clean web contents, company intelligence, competitive signals, and real-time technical facts.",
   "logo": "assets/logo.svg",
   "suggestedPrompts": [
     "Search the web using Exa for the latest security advisories on Next.js middleware",

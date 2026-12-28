@@ -1,6 +1,6 @@
 ---
 name: exa-search
-description: "Call Exa Search directly with cURL or raw HTTP. Use when an agent needs Exa semantic web retrieval from POST /search without an SDK, including ranked results, domain or category filters, freshness-aware result content, highlights or text extraction, structured output, or streaming search responses."
+description: "Call Exa Search directly with cURL or raw HTTP. Use when an agent needs Exa semantic web retrieval from POST /search without an SDK, including ranked results, domain filters, freshness-aware result content, highlights or text extraction, structured output, or streaming search responses."
 ---
 
 # Exa Search
@@ -51,10 +51,8 @@ curl -sS -X POST "https://api.exa.ai/search" \
   -d '{
     "query": "AI regulation policy updates",
     "type": "auto",
-    "category": "news",
     "numResults": 10,
     "includeDomains": ["reuters.com", "bbc.com"],
-    "startPublishedDate": "2025-01-01",
     "contents": {
       "text": {
         "maxCharacters": 2000
@@ -97,10 +95,9 @@ Use this endpoint when the agent needs search results. If the agent already has 
 | `query` | string | Yes | - | Natural-language search query. Long, semantically rich descriptions work well. |
 | `type` | string | No | `auto` | Search method: `auto`, `lite`, `deep-lite`, or `deep`. `deep-reasoning` is legacy. Use `deep` instead. |
 | `numResults` | integer | No | `10` | Number of results to return. Use small values for agent loops; maximum is 100. |
-| `category` | string | No | - | Specialized result type: `company`, `people`, `publication`, `news`, `personal site`, or `financial report`. |
 | `includeDomains` | string[] | No | - | Only return results from these domains, paths, or wildcard patterns. Max 1200. |
 | `excludeDomains` | string[] | No | - | Exclude these domains, paths, or wildcard patterns. Max 1200. |
-| `startPublishedDate` | string | No | - | ISO 8601 lower bound for result publication date. |
+| `startPublishedDate` | string | No | - | ISO 8601 lower bound for result publication date. For recency, put the time period in the query. |
 | `endPublishedDate` | string | No | - | ISO 8601 upper bound for result publication date. |
 | `userLocation` | string | No | - | Two-letter ISO country code such as `US` or `GB`. |
 | `moderation` | boolean | No | `false` | Filter unsafe content from results. |
@@ -119,7 +116,7 @@ On `/search`, `text`, `highlights`, and `summary` must be nested under `contents
 | `contents.text` | boolean or object | No | - | Return full page text as markdown. Object form supports `maxCharacters`, `includeHtmlTags`, `verbosity`, `includeSections`, and `excludeSections`. |
 | `contents.highlights` | boolean or object | No | - | Return query-relevant excerpts. Prefer `true` for agent workflows unless a fixed character budget is required. |
 | `contents.summary` | boolean or object | No | - | Return per-result LLM summaries. Use sparingly because each result adds synthesis work. |
-| `contents.maxAgeHours` | integer | No | - | Freshness control. `0` always live crawls; `-1` uses cache only; omit for default cache-first behavior with crawl fallback. |
+| `contents.maxAgeHours` | integer | No | - | Freshness control. Omit to use cached content of any age only. `0` fetches live. A positive value uses cached content newer than that many hours, otherwise fetches live. If the fetch fails, Exa can return an older cached copy. `-1` uses cache only. |
 | `contents.livecrawlTimeout` | integer | No | `10000` | Timeout for live crawling in milliseconds. Use `10000` to `15000` for most freshness-sensitive calls. |
 | `contents.subpages` | integer | No | `0` | Number of linked subpages to crawl per result. |
 | `contents.subpageTarget` | string or string[] | No | - | Terms used to prioritize which subpages matter, such as `["api", "pricing"]`. |
@@ -132,7 +129,7 @@ On `/search`, `text`, `highlights`, and `summary` must be nested under `contents
 | --- | --- | --- | --- |
 | `maxCharacters` | integer | - | Character limit for returned text. Use this instead of `tokensNum`. |
 | `includeHtmlTags` | boolean | `false` | Preserve HTML tags in output. |
-| `verbosity` | string | `compact` | `compact`, `standard`, or `full`. Pair fresh section-aware extraction with `contents.maxAgeHours: 0`. |
+| `verbosity` | string | `compact` | `compact`, `standard`, or `full`. Applies to pages with section structure, whether cached or fetched live. It does not need `contents.maxAgeHours: 0`. |
 | `includeSections` | string[] | - | Only include selected sections: `header`, `navigation`, `banner`, `body`, `sidebar`, `footer`, `metadata`. |
 | `excludeSections` | string[] | - | Exclude selected sections from the same section list. |
 
@@ -163,7 +160,7 @@ Search `type` controls the retrieval and synthesis mode. Pick the mode for the w
 | `deep-lite` | Lightweight research or synthesis | Adds more planning and synthesis than `auto` while staying lighter than full `deep`. |
 | `deep` | Multi-step research, comparisons, and synthesis-heavy retrieval | Higher latency; better when the query needs exploration across several sources. |
 
-With `type: "lite"`, supported parameters are `query` (a single string), `objective`, `userIdentifier`, `metadata`, `category`, `numResults`, `contents.highlights`, `contents.text`, `contents.snapshotAsOf`, `userLocation`, `includeDomains`, `excludeDomains`, `startPublishedDate`, `endPublishedDate`, `moderation`, and `compliance`. Other documented search parameters are rejected, including `outputSchema`, `systemPrompt`, `stream`, and freshness options such as `contents.maxAgeHours`. Lite serves cached content without fetching pages at query time.
+With `type: "lite"`, Search returns a 400 that names each parameter lite does not serve, including an array `query`, `outputSchema`, `systemPrompt`, `stream`, `contents.summary`, and freshness options such as `contents.maxAgeHours`. Lite serves cached content without fetching pages at query time.
 
 Use `auto` unless latency or reasoning depth is the primary constraint. Use `lite` for time-sensitive or cost-sensitive calls. Use `deep` or `deep-lite` when the query needs multi-step source discovery, comparison, or synthesis. For long-running research, use the Agent API (`https://exa.ai/docs/agent/quickstart`).
 
@@ -280,7 +277,7 @@ Treat streaming as SSE rather than JSON. Each `data:` frame contains an OpenAI-c
 - Do not send `tokensNum`; use `contents.text.maxCharacters` to cap extracted text.
 - Do not use `useAutoprompt`, `numSentences`, or `highlightsPerUrl` in new requests.
 - Use `contents.maxAgeHours` instead of `livecrawl`.
-- Use documented categories only: `company`, `people`, `publication`, `news`, `personal site`, and `financial report`.
-- Avoid invalid category/filter combinations. `company` and `people` do not support `startPublishedDate` or `endPublishedDate`. `company` supports `excludeDomains`; `people` does not, and `people` only accepts LinkedIn domains in `includeDomains`.
 - Pick one of `contents.highlights`, `contents.text`, or `contents.summary` by default. Stack modes only when the caller truly needs multiple views of each page.
 - Expect SSE only when `stream: true` is paired with `outputSchema`; otherwise `/search` returns its normal JSON response.
+- Search has no offset or cursor. `numResults` returns up to 100 results. For more, run narrower requests (more specific queries, publication-date windows or `includeDomains` lists) and merge by `url`. Date windows drop pages with no publication date and domain lists drop every other site, so keep one request without those filters in the merge.
+- A bare company name can match several companies. Resolve it by searching the name together with what the company does, and keep the homepage URL of the match. Before attaching a result to the company, check that its highlights or text name the company, by legal or brand name, in a context that matches what the company does.

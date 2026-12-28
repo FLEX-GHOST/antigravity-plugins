@@ -1,0 +1,18 @@
+{
+  "name": "saql",
+  "displayName": "SAQL 3D Stores",
+  "version": "1.0.0",
+  "description": "SAQL (صَقْل) procedural C++17 3D product rendering and live WebGL 2 storefront engineering plugin with strict zero-image-generation guarantees. Bundles 2 progressive-disclosure skills (saql + saql-studio-polish), an always-on SAQL directive, the verbatim MIT C++17/Python/WebGL 2 engine runtime (saql.hpp, render.cpp, viewer.js, build.py, native.py, audit.py, verify.py + starter example), and a zero-dependency Python 3 project scaffolder (saql_init.py).",
+  "logo": "assets/logo.svg",
+  "suggestedPrompts": [
+    "أنشئ متجر منتجات ثلاثي الأبعاد كامل باستخدام صَقْل (SAQL) بتصيير C++17 وWebGL 2 بدون أي توليد صور",
+    "Scaffold a new SAQL 3D storefront workspace with saql_init.py, design product.cpp and views.json, and verify all assets via build.py and audit.py",
+    "نفّذ جولة صقل بصري لمشهد منتج ثلاثي الأبعاد: فحص الشكل المحايد، إضاءة الاستوديو الثلاثية، خامات PBR، وظلال التلامس بـ 60fps"
+  ],
+  "author": {
+    "name": "Pythonation (packaged by FLEX-GHOST)",
+    "url": "https://github.com/Pythonation/saql-3d-stores"
+  },
+  "homepage": "https://github.com/Pythonation/saql-3d-stores",
+  "repository": "https://github.com/FLEX-GHOST/antigravity-plugins"
+}

@@ -4,12 +4,13 @@ Context7 solves a common problem with AI coding assistants: outdated training da
 
 ## What's Included
 
-- **MCP Server** — Connects Antigravity to Context7's documentation service via local `@upstash/context7-mcp` (`v4.9.7`, API Key mode, zero browser OAuth)
+- **MCP Server (`v4.9.20`)** — Remote Streamable HTTP connection to `https://mcp.context7.com/mcp` (matches official `upstash/context7` Antigravity configuration, no local npm download, no `auth.json` proxy interception)
 - **Skills** — Official `context7-mcp` skill with instructions on resolving libraries and fetching documentation
 
-## API Key Configuration
+## Authentication
 
-Use the **Accounts** tab (`API KEY`) or set `CONTEXT7_API_KEY` inside `~/.gemini/config/plugins/context7/mcp_config.json` with your Context7 API key (`ctx7sk-...`).
+- **OAuth (Default for Subscriptions):** Open the Context7 plugin card in Antigravity and click **Sign in** to link your Context7 account/subscription (tokens refresh automatically in `~/.gemini/antigravity/mcp_oauth_tokens.json`). To get a copyable OAuth URL, run `/mcp` in Antigravity CLI (`agy`), select `context7`, and choose **Authenticate**.
+- **Optional API Key:** If you prefer a static `ctx7sk-...` API key instead of OAuth, run `.\update.ps1 -Context7Key ctx7sk-...` (`./update.sh --context7-key ctx7sk-...`). Pass `-ClearKeys` / `--clear-keys` anytime to return to native OAuth Sign-In.
 
 ## Available Tools
 
@@ -17,35 +18,6 @@ Use the **Accounts** tab (`API KEY`) or set `CONTEXT7_API_KEY` inside `~/.gemini
 
 Searches for libraries and returns Context7-compatible identifiers.
 
-```
-Input: "next.js"
-Output: { id: "/vercel/next.js", name: "Next.js", versions: ["v16.2.9", "v15.1.8", ...] }
-```
-
 ### query-docs
 
-Fetches documentation for a specific library, ranked by relevance to your question.
-
-```
-Input: { libraryId: "/vercel/next.js", query: "app router proxy", version: "16.2.9" }
-Output: Relevant documentation snippets with code examples
-```
-
-## Usage Examples
-
-The plugin works automatically when you ask about libraries:
-
-- "How do I set up authentication in Next.js 16?"
-- "Show me React Server Components examples"
-- "What's the Prisma syntax for relations?"
-
-## Version Pinning
-
-Pass the requested or project-pinned version via the optional `version` argument of `query-docs` (do not append it as a suffix to `libraryId`):
-
-```json
-{ "libraryId": "/vercel/next.js", "query": "app router proxy", "version": "^16.2.9" }
-{ "libraryId": "/supabase/supabase", "query": "row level security", "version": "2.45.0" }
-```
-
-Context7 resolves and serves that exact version or the closest indexed match.
+Fetches documentation for a specific library, ranked by relevance to your question, with explicit `version` support.

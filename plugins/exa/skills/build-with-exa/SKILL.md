@@ -56,10 +56,9 @@ The recommended Exa search request is the query plus token-efficient content ext
 
 - `type` defaults to `auto`; stating `type: "auto"` explicitly is fine, but do not send another mode unless the task requires it (for example a latency-critical UX or deep synthesis).
 - `numResults` defaults to 10; omit `numResults` unless the task requires a different number of results. Set it only as an intentional product decision, not as boilerplate.
-- Omit `category`. Use it only when the user explicitly asks for category-constrained retrieval.
 - `includeDomains` and `excludeDomains` should be set only when the user explicitly requests a hard allowlist or blocklist and supplies or approves its contents. Express source preferences through query phrasing or `systemPrompt` instead.
-- `maxAgeHours` should be set only when extracted page content must be current. It caps cache age before a live crawl; it is not a publication-recency filter.
-- For "recent stories" tasks, put the recency in the query ("latest", "recent"). `startPublishedDate` / `endPublishedDate` are hard filters that drop undated and misdated pages; add them only when the task states a bounded window that must be enforced ("from the last seven days", "published in 2026"). Do not reach for `maxAgeHours`.
+- `maxAgeHours` should be set only when extracted page content must be current. It caps cache age before a live crawl. If the live crawl fails, Exa can return an older cached copy. Use `0` when you need live content. When a page must be verified live, fetch it with `/contents` and `maxAgeHours: 0` and keep only pages where `statuses[].source` is `"crawled"`, because `/search` does not report whether a copy came from cache. `maxAgeHours` is not a publication-recency filter.
+- For "recent stories" tasks, put the time period in the query ("latest", "recent", "from the last seven days"). Add `startPublishedDate` / `endPublishedDate` only when the task needs a hard cutoff. Do not reach for `maxAgeHours`.
 - `highlights` should be set to `true` by default for all tasks unless otherwise specified. Do not add `maxCharacters` or other highlight options without an explicit budget requirement in the task.
 - `objective` belongs on every search that is one step of a larger task, such as a search an LLM agent calls as a tool, a query a model writes, or one step of a multi-step pipeline. Set it to the goal that search serves. Say which documents should rank first, which to exclude, and which facts or figures to pull. When an LLM calls search as a tool, the model writes `objective` alongside `query`. See Search as an LLM Tool.
 
@@ -81,7 +80,8 @@ Before picking an endpoint, decide which workflow shape fits:
 
 - Raw web content for your own LLM or agent: use `/search` with the recommended request above
 - Web search as a tool your LLM or agent calls: use the SDK tool helpers, which ask the model for `query` and `objective` on every call. See Search as an LLM Tool.
-- A specific output shape, or fields that have to be extracted or synthesized from the pages: use `/search` and add `outputSchema` (and `systemPrompt` if behavior guidance is needed). The user does not have to say "JSON" or "schema": "the funding amount each article reports", "name, title, and company for each person", or a field the result must carry that result metadata only sometimes has (a required author) are all structured-output requests. Fields every result already carries (title, URL, published date) are not: "10 articles with title and URL" is the recommended request with `numResults`. A compact schema (author and URL per article) stays on `auto`; `type: "deep"` when the schema is wide or its fields take more than one search to fill, since it runs several. See Structured Output in `references/search.md`.
+- Structured fields from each supplied URL: use `/contents` with top-level `summary.schema` and a `summary.query` that names the fields. Use `anyOf` for nullable fields. Parse only nonempty summaries as JSON and handle failures per URL. On ZDR plans or HIPAA requests, use `text` instead and extract fields in your own compliant environment. HIPAA requires an enabled team, top-level `"compliance": "hipaa"` on each request and cache-only retrieval. See `references/contents.md`.
+- A specific output shape for pages Exa needs to find, or fields synthesized across search results: use `/search` and add `outputSchema` (and `systemPrompt` if behavior guidance is needed). The user does not have to say "JSON" or "schema": "the funding amount each article reports", "name, title, and company for each person", or a field the result must carry that result metadata only sometimes has (a required author) are all structured-output requests. Fields every result already carries (title, URL, published date) are not: "10 articles with title and URL" is the recommended request with `numResults`. A compact schema (author and URL per article) stays on `auto`; `type: "deep"` when the schema is wide or its fields take more than one search to fill, since it runs several. See Structured Output in `references/search.md`.
 - Long-running multi-step research, list-building, or enrichment with structured output: use the Agent API (`/agent`), with the same `outputSchema` rule for its fields
 
 **Default to the search endpoint.** Use the search endpoint (`/search`) for most new integrations, then move to a more specialized Exa surface only when the task shape clearly calls for it.
@@ -205,20 +205,29 @@ Call web_search before answering unless you're certain the answer can't have cha
 
 Keep the rest of the system prompt as it is. If the agent has no system prompt, this sentence can be the whole system prompt.
 
+### Consumer assistants
+
+An assistant that answers shopping, local, jobs, events, travel or news questions also needs a fetch tool, and its defaults differ from a research agent's. Follow https://exa.ai/docs/integrations/tool-calling/assistant-tools. In short:
+
+- Search with `type: "auto"` and `highlights: true`. Use `lite` for a page the model can name. Do not default to a deep type.
+- Send `userLocation` with the user's country, plus coordinates for questions about places near them. Send a hash of your end user's ID as `userIdentifier`.
+- Set `includeDomains` only for a site the user named. A company's jobs, menus and prices often live on other sites.
+- Fetch with capped `text`. Use `maxAgeHours: 0` when the answer depends on a value that changes, and omit it for pages that rarely change.
+- Give the model each failed URL's `statuses` tag. A fetch tool that formats only `results` hides failures. `CRAWL_NOT_FOUND` means Exa could not retrieve the page at that URL, so search for another URL or source instead of retrying. A timeout may succeed on one retry. `SOURCE_NOT_AVAILABLE` means the site blocked or restricted access, or the fetch was stopped, so retrying will not help.
+
 ## Critical Pitfalls
 
 - Do not give an LLM a search tool that takes only `query`. Use the SDK tool helpers, or add `objective` as a required parameter with the recommended description and pass it to `search` unchanged.
 - Do not give an LLM a search tool without system prompt guidance like the example from Tell the model when to search. Without it, models often skip search and answer from out-of-date training data.
-- Do not decorate the recommended request without reason. Adding `category`, domain filters, boilerplate `numResults`, or freshness controls without an explicit task requirement is the most common integration mistake.
-- Do not answer an extraction request with a bare search. A field that has to come out of the page, or a metadata field the user requires on every result, goes in `outputSchema`; keep/drop rules go in `systemPrompt`; `query` is retrieval intent only. If a clause of the query says `only`, `include`, `exclude`, `drop`, or `return`, it is in the wrong field. Do not add `outputSchema` for fields every result already carries (title, URL, published date).
+- Do not decorate the recommended request without reason. Adding domain filters, boilerplate `numResults`, or freshness controls without an explicit task requirement is the most common integration mistake.
+- When extracting fields from search results, do not use a bare search. A field that has to come out of the page, or a metadata field the user requires on every result, goes in `outputSchema`; keep/drop rules go in `systemPrompt`; `query` is retrieval intent only. If a clause of the query says `only`, `include`, `exclude`, `drop`, or `return`, it is in the wrong field. Do not add `outputSchema` for fields every result already carries (title, URL, published date).
 - Do not add `Prefer a specific primary or official answer page.` to every query. It helps research questions that a primary or official source should settle and hurts page lookups, local, product and how-to questions, and quick facts.
 - On the search endpoint, `text`, `highlights`, and `summary` belong inside `contents`, not at the top level.
 - On the contents endpoint, `text`, `highlights`, and `summary` are top-level fields, not nested inside `contents`.
-- Pick one of `highlights`, `text`, or `summary`. Do not stack them. `summary` requires an explicit user request for Exa-side per-result synthesis.
+- Pick one of `highlights`, `text`, or `summary`. Do not stack them. Use `summary` only when the user asks Exa to summarize or extract structured fields from each page.
 - Almost all tasks should use bare `highlights: true`. `numSentences` and `highlightsPerUrl` are deprecated, and `maxCharacters` needs an explicit budget requirement.
-- List-building and enrichment workflows belong on the Agent API (`/agent`), not on `/search` with `category: "people"` or `category: "company"`. Those categories are only for retrieving raw people or company documents.
-- `maxAgeHours` controls crawl/cache freshness (how old extracted page content may be before a live crawl), not publication recency. Do not use it as a "recent results" control; recency belongs in query phrasing. `startPublishedDate` / `endPublishedDate` are for task-stated bounded windows ("the last seven days", "in 2026") that must be enforced, not for "recent" or "latest" alone.
-- Never invent category values like `github`, `documentation`, `qa`, or `pdf`. When a user does request category-constrained retrieval, check the search reference first: specialized categories such as `people` and `company` restrict which filters are valid.
+- List-building and enrichment workflows belong on the Agent API (`/agent`), not on `/search`.
+- `maxAgeHours` controls crawl/cache freshness (how old extracted page content may be before a live crawl), not publication recency. Do not use it as a "recent results" control. Put the time period in the query ("latest", "recent", "from the last seven days"). Add `startPublishedDate` / `endPublishedDate` only when the task needs a hard cutoff.
 - OpenAI-compatible endpoints are for compatibility-first use cases. Prefer native Exa endpoints for new integrations when you want clearer request semantics.
 - Do not treat `/agent` as a drop-in replacement for `/search`. It is higher-latency and async, so use the dedicated Agent reference when that workflow shape is the real fit. Prefer it over Websets for new collection-building work.
 - Agent requests should always set `effort` explicitly, wait for a terminal status via polling or SSE and check how the run ended before reading `output`, and expose `output.grounding` when relevant in a product.

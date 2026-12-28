@@ -6,11 +6,8 @@
   "logo": "assets/logo.svg",
   "suggestedPrompts": [
     "Inspect verbatim Bot API 10.5 method/type/Mini App SDK schemas via inspect_telegram_method, inspect_telegram_type, or inspect_telegram_webapp without guesswork",
-    "Build production Telegram group protection (anti-flood, anti-raid, mass-ban guard, Night Mode, banChatMember/unbanChatMember/restrictChatMember/deleteMessages traps), multi-tenant FSM wizards, and validate via validate_telegram_payload(mode='moderation-and-fsm')",
     "Architect a multi-tenant Telegram Bot Factory with 4-layer subscription isolation, dunning expiry alerts, 10-day inactive free-bot reclamation, and validate via validate_telegram_payload(mode='idle-reclamation') or mode='subscription-isolation'",
-    "Build and validate a Bot API 10.5 Rich Message UI with h1–h6 headings, bordered compact tables, framed table-cell CTA buttons, <tg-button-row> grids, inline text buttons, and live editMessageText via validate_telegram_payload(mode='rich-html')",
-    "Implement MTProto session management (stable Samsung Galaxy S24 initConnection, QR Login with DC MigrateTo + importLoginToken + SRP-6a 2FA, worldwide local trunk-0 E.164 phone normalization, and Group Call / Voice Assistant ban auto-recovery)",
-    "Audit any Telegram bot codebase against all 135 production rules via audit_telegram_code(strict=true) and scripts/tg_audit.py --strict"
+    "Audit any Telegram bot codebase against all 139 production rules via audit_telegram_code(strict=true) and scripts/tg_audit.py --strict"
   ],
   "author": {
     "name": "FLEX-GHOST",

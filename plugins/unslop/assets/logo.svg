@@ -1,0 +1,37 @@
+<svg width="34" height="34" viewBox="-3 -3 34 34" fill="none" xmlns="http://www.w3.org/2000/svg" shape-rendering="geometricPrecision">
+  <title>Unslop Logo</title>
+  <defs>
+    <linearGradient id="u4_ring" x1="2" y1="2" x2="26" y2="26" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#F7F4EE"/>
+      <stop offset="65%" stop-color="#E8E3D9"/>
+      <stop offset="100%" stop-color="#CFC8BC"/>
+    </linearGradient>
+    <linearGradient id="u4_core" x1="6" y1="5" x2="22" y2="23" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#222226"/>
+      <stop offset="55%" stop-color="#141416"/>
+      <stop offset="100%" stop-color="#0B0B0D"/>
+    </linearGradient>
+    <linearGradient id="u4_red" x1="4" y1="3" x2="24" y2="25" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#F87171"/>
+      <stop offset="50%" stop-color="#E5484D"/>
+      <stop offset="100%" stop-color="#B91C1C"/>
+    </linearGradient>
+    <linearGradient id="u4_white" x1="8" y1="7" x2="20" y2="21" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FFFFFF"/>
+      <stop offset="75%" stop-color="#F5F3EE"/>
+      <stop offset="100%" stop-color="#DDD8CE"/>
+    </linearGradient>
+    <linearGradient id="u4_sh" x1="17.5" y1="11.2" x2="17.5" y2="12.4" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#0A0A0C" stop-opacity="0.45"/>
+      <stop offset="100%" stop-color="#0A0A0C" stop-opacity="0"/>
+    </linearGradient>
+  </defs>
+  <circle cx="14" cy="14" r="13.75" fill="#1F1F23"/>
+  <circle cx="14" cy="14" r="13.0" fill="url(#u4_ring)"/>
+  <circle cx="14" cy="14" r="10.35" fill="url(#u4_core)"/>
+  <path d="M26.46 17.34A12.9 12.9 0 0 1 17.34 26.46L16.83 24.58A10.95 10.95 0 0 0 24.58 16.83ZM10.66 26.46A12.9 12.9 0 0 1 1.54 17.34L3.42 16.83A10.95 10.95 0 0 0 11.17 24.58ZM1.54 10.66A12.9 12.9 0 0 1 10.66 1.54L11.17 3.42A10.95 10.95 0 0 0 3.42 11.17ZM17.34 1.54A12.9 12.9 0 0 1 26.46 10.66L24.58 11.17A10.95 10.95 0 0 0 16.83 3.42Z" fill="url(#u4_red)"/>
+  <path d="M13.15 1.1H14.85V3.95H13.15ZM13.15 24.05H14.85V26.9H13.15ZM1.1 13.15H3.95V14.85H1.1ZM24.05 13.15H26.9V14.85H24.05Z" fill="#1C1C20"/>
+  <path d="M8.99 8.11H12.16V15.15C12.16 16.58 12.91 17.36 14 17.36C15.09 17.36 15.84 16.58 15.84 15.15V11.38H19.01V15.29C19.01 18.46 16.99 20.39 14 20.39C11.01 20.39 8.99 18.46 8.99 15.29V8.11Z" fill="url(#u4_white)"/>
+  <path d="M15.84 11.38H19.01V12.3H15.84Z" fill="url(#u4_sh)"/>
+  <path d="M15.84 8.11H19.01V10.83H15.84Z" fill="url(#u4_red)"/>
+</svg>
