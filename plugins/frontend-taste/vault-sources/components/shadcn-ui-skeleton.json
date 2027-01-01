@@ -1,0 +1,27 @@
+{
+  "meta": {
+    "id": "shadcn-ui/skeleton",
+    "name": "shadcn Skeleton",
+    "rawName": "shadcn Skeleton",
+    "slug": "shadcn-ui-skeleton",
+    "format": "verbatim-tsx",
+    "category": "shadcn-ui",
+    "group": "feedback",
+    "shard": "comp-feedback",
+    "tier": "featured",
+    "bookmarks": 120,
+    "tags": [
+      "shadcn",
+      "radix-ui",
+      "tailwind",
+      "accessible",
+      "tsx",
+      "skeleton",
+      "feedback"
+    ],
+    "file": "components/shadcn-ui/skeleton.tsx",
+    "cssFile": null,
+    "source": "skills/shadcn/references/absorbed/web-artifacts-builder/scripts/shadcn-components.tar.gz"
+  },
+  "code": "import { cn } from \"@/lib/utils\"\n\nfunction Skeleton({\n  className,\n  ...props\n}: React.HTMLAttributes<HTMLDivElement>) {\n  return (\n    <div\n      className={cn(\"animate-pulse rounded-md bg-primary/10\", className)}\n      {...props}\n    />\n  )\n}\n\nexport { Skeleton }\n"
+}

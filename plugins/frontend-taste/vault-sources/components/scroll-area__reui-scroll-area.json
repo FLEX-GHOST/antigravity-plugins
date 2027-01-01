@@ -1,0 +1,44 @@
+{
+  "meta": {
+    "id": "scroll-area/reui-scroll-area",
+    "name": "ReUI Scroll Area (sean0205)",
+    "slug": "reui-scroll-area",
+    "format": "verbatim-tsx",
+    "category": "scroll-area",
+    "group": "effects",
+    "shard": "comp-effects",
+    "tier": "featured",
+    "bookmarks": 0,
+    "tags": [
+      "scroll-area",
+      "effects",
+      "reui",
+      "sean0205",
+      "radix-ui",
+      "scrollbar",
+      "mit",
+      "21st"
+    ],
+    "file": "components/scroll-area/reui-scroll-area.tsx",
+    "cssFile": null,
+    "bytes": 1699,
+    "lines": 62,
+    "symbols": [
+      "ScrollArea",
+      "ScrollBar"
+    ],
+    "props": [],
+    "hooks": [],
+    "deps": [
+      "radix-ui"
+    ],
+    "aria": [],
+    "events": [],
+    "hasA11y": false,
+    "sha256": "5a36f048ad0828bef25846e155d60dbea41dbcd603b3f2a9cefff540047d0cf2",
+    "primarySymbol": "ScrollArea",
+    "qualityScore": 82
+  },
+  "code": "\"use client\";\n\nimport * as React from \"react\";\nimport { ScrollArea as ScrollAreaPrimitive } from \"radix-ui\";\nimport { cn } from \"@/lib/utils\";\n\nfunction ScrollArea({\n  className,\n  viewportClassName,\n  children,\n  viewportRef,\n  ...props\n}: React.ComponentProps<typeof ScrollAreaPrimitive.Root> & {\n  viewportRef?: React.Ref<HTMLDivElement>;\n  viewportClassName?: string;\n}) {\n  return (\n    <ScrollAreaPrimitive.Root\n      data-slot=\"scroll-area\"\n      className={cn(\"relative overflow-hidden\", className)}\n      {...props}\n    >\n      <ScrollAreaPrimitive.Viewport\n        ref={viewportRef}\n        data-slot=\"scroll-area-viewport\"\n        className={cn(\"h-full w-full rounded-[inherit]\", viewportClassName)}\n      >\n        {children}\n      </ScrollAreaPrimitive.Viewport>\n      <ScrollBar />\n      <ScrollAreaPrimitive.Corner />\n    </ScrollAreaPrimitive.Root>\n  );\n}\n\nfunction ScrollBar({\n  className,\n  orientation = \"vertical\",\n  ...props\n}: React.ComponentProps<typeof ScrollAreaPrimitive.ScrollAreaScrollbar>) {\n  return (\n    <ScrollAreaPrimitive.ScrollAreaScrollbar\n      data-slot=\"scroll-area-scrollbar\"\n      orientation={orientation}\n      className={cn(\n        \"flex touch-none select-none transition-colors\",\n        orientation === \"vertical\" && \"h-full w-2 border-l border-l-transparent p-[1px]\",\n        orientation === \"horizontal\" && \"h-2 flex-col border-t border-t-transparent p-[1px]\",\n        className\n      )}\n      {...props}\n    >\n      <ScrollAreaPrimitive.ScrollAreaThumb\n        data-slot=\"scroll-area-thumb\"\n        className=\"relative flex-1 rounded-full bg-border\"\n      />\n    </ScrollAreaPrimitive.ScrollAreaScrollbar>\n  );\n}\n\nexport { ScrollArea, ScrollBar };\n",
+  "css": null
+}

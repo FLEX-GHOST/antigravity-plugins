@@ -38,6 +38,8 @@ export const TYPE_GLOBS = {
   js: ["*.js", "*.mjs", "*.jsx"],
   ts: ["*.ts", "*.tsx"],
   css: ["*.css", "*.scss"],
+  html: ["*.html", "*.htm"],
+  glsl: ["*.glsl", "*.vert", "*.frag"],
   svg: ["*.svg"],
   json: ["*.json"]
 };

@@ -1,8 +1,12 @@
 import {
-  loadManifest, loadDocsShard, loadThemesShard, loadRecipesShard, loadComponentIndexShard, getVirtualFile, getShardStats
+  loadManifest, loadDocsShard, loadThemesShard, loadRecipesShard, loadComponentIndexShard, getVirtualFile, getShardStats, loadStudioHtml
 } from "./vault.mjs";
 import { searchAssets } from "./asset-search.mjs";
 import { exportFrontendTokens } from "./token-exporter.mjs";
+import { UI_RULE_COUNT, SVG_RULE_COUNT } from "./auditor.mjs";
+
+const HUB_URI = "ui://frontend-taste/hub.html";
+const LEGACY_STUDIO_URI = "ui://frontend-taste/studio.html";
 
 export const PROMPTS = [
   {
@@ -28,20 +32,20 @@ export const PROMPTS = [
   },
   {
     name: "export-oklch-tokens",
-    description: "Export any of the 677 Light+Dark OKLCH themes across 24 categories to Tailwind v4 @theme inline, W3C DTCG 2025.10, or CSS light-dark() variables.",
+    description: "Export verified Light+Dark OKLCH themes to Tailwind v4, W3C DTCG 2025.10, W3C Resolver, shadcn registry:theme, or CSS light-dark().",
     arguments: [
       { name: "theme", description: "Theme slug (e.g. 21st-platform, vercel, modern-minimal, supabase)", required: true },
-      { name: "format", description: "tailwind-v4 | w3c-dtcg | css-vars | css-light-dark | json", required: true }
+      { name: "format", description: "tailwind-v4 | w3c-dtcg | w3c-dtcg-resolver | shadcn-registry | css-vars | css-light-dark | json", required: true }
     ]
   },
   {
     name: "audit-ui-code",
-    description: "Run the 46-rule offline Frontend Taste UI audit (WCAG 2.2, Zero-AI-Aura, 60/120fps Chromium budget, Arabic RTL, anti-sound-slop & license traps).",
+    description: `Run the ${UI_RULE_COUNT}-rule offline Frontend Taste UI audit (WCAG 2.2, Zero-AI-Aura, 60/120fps Chromium budget, Arabic RTL, containment & license traps).`,
     arguments: [{ name: "target", description: "Component or stylesheet to audit", required: false }]
   },
   {
     name: "audit-svg-asset",
-    description: "Run the 18-rule offline SVG icon, brand logo, or adaptive dark-tab favicon auditor.",
+    description: `Run the ${SVG_RULE_COUNT}-rule offline SVG icon, brand logo, or adaptive dark-tab favicon auditor.`,
     arguments: [{ name: "mode", description: "icon | logo | favicon", required: true }]
   },
   {
@@ -61,32 +65,48 @@ export const PROMPTS = [
   },
   {
     name: "check-license-compliance",
-    description: "Verify frontend dependencies against the Exa-verified 2024–2026 Unlocked MIT vs Commercial License Trap registry before installing.",
+    description: "Verify frontend dependencies against the verified 2024–2026 Unlocked MIT vs Commercial License Trap registry before installing.",
     arguments: [{ name: "library", description: "Library name or 'all'", required: false }]
   }
 ];
 
 export const RESOURCE_TEMPLATES = [
-  { uriTemplate: "frontend://topic/{topicId}", name: "Frontend Taste Topic Bible", description: "Read full indexed documentation for any of the 31 /frontend/* topics.", mimeType: "text/markdown" },
-  { uriTemplate: "frontend://theme/{slug}", name: "OKLCH Tailwind v4 Theme Export", description: "Read ready-to-paste Tailwind v4 @theme inline Light+Dark tokens for any of the 677 verified themes across 24 categories.", mimeType: "text/css" },
+  { uriTemplate: "frontend://topic/{topicId}", name: "Frontend Taste Topic Bible", description: "Read full indexed documentation for any canonical /frontend/* topic.", mimeType: "text/markdown" },
+  { uriTemplate: "frontend://theme/{slug}", name: "OKLCH Tailwind v4 Theme Export", description: "Read ready-to-paste Tailwind v4 @theme inline Light+Dark tokens for any verified theme.", mimeType: "text/css" },
   { uriTemplate: "frontend://recipe/{category}/{name}", name: "Frontend Production Recipe", description: "Read structured production code recipe by category and name.", mimeType: "application/json" },
   { uriTemplate: "frontend://asset/{kind}/{query}", name: "Frontend Asset Query", description: "Direct URI lookup for svg-icon, google-font, brand-logo, ui-style, chart, or stack-guideline.", mimeType: "application/json" },
-  { uriTemplate: "frontend://component/{id}", name: "Recovered UI Component Full Source", description: "Read verbatim AST-verified recovered JS + CSS source for any indexed full-code UI/Effect component directly from its partitioned group shard.", mimeType: "application/json" },
-  { uriTemplate: "frontend://file/{filePath}", name: "Frontend Taste Virtual Repository File", description: "Read any virtual Markdown manual, linter script, or recovered component JS/CSS source file directly by path.", mimeType: "text/plain" }
+  { uriTemplate: "frontend://component/{id}", name: "Component Full Source", description: "Read AST-verified component source directly from its partitioned group shard.", mimeType: "application/json" },
+  { uriTemplate: "frontend://file/{filePath}", name: "Virtual Repository File", description: "Read any virtual Markdown manual, linter script, or component source file directly by path.", mimeType: "text/plain" }
 ];
+
+const HUB_UI_META = {
+  ui: {
+    prefersBorder: false
+  }
+};
 
 export function listResources() {
   const { data } = loadManifest();
   const st = data.meta.verifiedStats || {};
-  return [
+  const list = [
     {
       uri: "frontend://index",
-      name: `Frontend Taste v${data.meta.version} 13-Shard Partitioned Vault Index`,
-      description: `Master verified stats, 13-shard SHA-256 checksums, 31 canonical topics, ${(st.virtualFilesTotal || 0).toLocaleString()} virtual files (incl. ${(st.recoveredCodeComponents || 0).toLocaleString()} full AST-verified component sources across ${st.componentCategoriesCovered} UI/Effect categories partitioned into 6 group shards), 677 Light+Dark themes across 24 categories, 1,576 inline SVGs, 1,432 logos, 39 production recipes, and capabilities.`,
+      name: `Frontend Taste v${data.meta.version} Vault Index`,
+      description: `${st.canonicalTopics} topics, ${(st.virtualFilesTotal || 0).toLocaleString()} virtual files, ${(st.recoveredCodeComponents || 0).toLocaleString()} components, ${st.oklchThemes} themes, ${st.structuredRecipes} recipes, ${UI_RULE_COUNT} UI rules.`,
       mimeType: "application/json"
     },
     ...data.topics.map((t) => ({ uri: `frontend://topic${t.id}`, name: t.title, description: t.summary, mimeType: "text/markdown" }))
   ];
+  if (loadStudioHtml()) {
+    list.unshift({
+      uri: HUB_URI,
+      name: "Taste Hub",
+      description: "Interactive full-plugin explorer for themes (live charts, sidebar, radius, fonts, shadows), components, SVG icons/logos, FX/showcases/diagrams, docs/recipes, and Design Labs.",
+      mimeType: "text/html;profile=mcp-app",
+      _meta: HUB_UI_META
+    });
+  }
+  return list;
 }
 
 export function listResourceTemplates() {
@@ -95,6 +115,16 @@ export function listResourceTemplates() {
 
 export function readResource(uri) {
   const { data } = loadManifest();
+  if (uri === HUB_URI || uri === LEGACY_STUDIO_URI) {
+    const html = loadStudioHtml();
+    if (!html) return null;
+    return {
+      uri,
+      mimeType: "text/html;profile=mcp-app",
+      text: html,
+      _meta: HUB_UI_META
+    };
+  }
   if (uri === "frontend://index") {
     return { uri, mimeType: "application/json", text: JSON.stringify({ meta: data.meta, runtimeShards: getShardStats(), topics: data.topics }, null, 2) };
   }
@@ -153,10 +183,10 @@ export function completeReference(ref = {}, argument = {}) {
   };
   if (argName === "topicId") return pick(loadManifest().data.topics.map((t) => t.id.replace(/^\/frontend\//, "")));
   if (argName === "theme" || argName === "slug") return pick((loadThemesShard().data.themes || []).map((t) => t.slug));
-  if (argName === "format") return pick(["tailwind-v4", "w3c-dtcg", "css-vars", "css-light-dark", "json"]);
+  if (argName === "format") return pick(["tailwind-v4", "w3c-dtcg", "w3c-dtcg-resolver", "shadcn-registry", "css-vars", "css-light-dark", "json"]);
   if (argName === "mode") return pick(ref.name === "audit-svg-asset" ? ["icon", "logo", "favicon"] : ["contrast", "oklch", "fluid-clamp", "type-scale", "concentric", "spring-linear", "webgl-budget", "arabic-rtl", "cwv-grade", "spacing-scale"]);
   if (argName === "kind") return pick(["svg-icon", "phosphor-icon", "curated-icon", "google-font", "brand-logo", "ui-style", "chart", "motion", "landing", "ux-guideline", "react-perf", "stack-guideline"]);
-  if (argName === "category") return pick(["liquid-glass", "saas-dashboard", "mobile-responsive", "arabic-rtl", "motion-gsap", "webgl-3d", "ecommerce-docs", "accessibility", "css-baseline", "svg-icons", "react-19", "tailwind-v4"]);
+  if (argName === "category") return pick(["liquid-glass", "saas-dashboard", "mobile-responsive", "arabic-rtl", "motion-gsap", "webgl-3d", "ecommerce-docs", "accessibility", "app-patterns", "css-baseline", "svg-icons", "react-19", "tailwind-v4"]);
   if (argName === "stack") return pick(["react", "nextjs", "astro", "vue", "svelte", "html-tailwind", "shadcn", "threejs", "nuxt-ui", "nuxtjs", "angular", "flutter", "swiftui", "react-native"]);
   if (argName === "fontFamily") return pick(["IBM Plex Sans Arabic", "Cairo", "Amiri", "Scheherazade New", "Tajawal", "Rubik"]);
   return { completion: { values: [], total: 0, hasMore: false } };
@@ -176,10 +206,10 @@ export function getPrompt(name, args = {}) {
     return { description: "Export verified OKLCH theme tokens", messages: [{ role: "user", content: { type: "text", text: `Call export_frontend_tokens(theme="${args.theme || "21st-platform"}", format="${args.format || "tailwind-v4"}") and integrate the emitted tokens cleanly.` } }] };
   }
   if (name === "audit-ui-code") {
-    return { description: "46-rule offline Frontend Taste UI audit", messages: [{ role: "user", content: { type: "text", text: `Inspect ${args.target || "the target UI files"} and call audit_frontend_ui(code=..., strict=true) to verify WCAG 2.2, Zero-AI-Aura, 60/120fps Chromium budget, RTL, and layout rules.` } }] };
+    return { description: `${UI_RULE_COUNT}-rule offline Frontend Taste UI audit`, messages: [{ role: "user", content: { type: "text", text: `Inspect ${args.target || "the target UI files"} and call audit_frontend_ui(code=..., strict=true) to verify WCAG 2.2, Zero-AI-Aura, 60/120fps Chromium budget, RTL, containment, and layout rules.` } }] };
   }
   if (name === "audit-svg-asset") {
-    return { description: `18-rule offline SVG ${args.mode || "icon"} audit`, messages: [{ role: "user", content: { type: "text", text: `Call audit_frontend_svg(svg=..., mode="${args.mode || "icon"}") and resolve every error and warning.` } }] };
+    return { description: `${SVG_RULE_COUNT}-rule offline SVG ${args.mode || "icon"} audit`, messages: [{ role: "user", content: { type: "text", text: `Call audit_frontend_svg(svg=..., mode="${args.mode || "icon"}") and resolve every error and warning.` } }] };
   }
   if (name === "build-arabic-rtl-ui") {
     return { description: "Build production Arabic RTL & Naskh UI", messages: [{ role: "user", content: { type: "text", text: `Call compute_frontend_math(mode="arabic-rtl", fontFamily="${args.fontFamily || "IBM Plex Sans Arabic"}"), get_frontend_recipe(name="Arabic RTL"), and audit_frontend_ui(strict=true).` } }] };

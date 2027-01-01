@@ -1,0 +1,27 @@
+{
+  "meta": {
+    "id": "shadcn-ui/input",
+    "name": "shadcn Input",
+    "rawName": "shadcn Input",
+    "slug": "shadcn-ui-input",
+    "format": "verbatim-tsx",
+    "category": "shadcn-ui",
+    "group": "forms",
+    "shard": "comp-forms",
+    "tier": "featured",
+    "bookmarks": 120,
+    "tags": [
+      "shadcn",
+      "radix-ui",
+      "tailwind",
+      "accessible",
+      "tsx",
+      "input",
+      "forms"
+    ],
+    "file": "components/shadcn-ui/input.tsx",
+    "cssFile": null,
+    "source": "skills/shadcn/references/absorbed/web-artifacts-builder/scripts/shadcn-components.tar.gz"
+  },
+  "code": "import * as React from \"react\"\n\nimport { cn } from \"@/lib/utils\"\n\nconst Input = React.forwardRef<HTMLInputElement, React.ComponentProps<\"input\">>(\n  ({ className, type, ...props }, ref) => {\n    return (\n      <input\n        type={type}\n        className={cn(\n          \"flex h-9 w-full rounded-md border border-input bg-transparent px-3 py-1 text-base shadow-sm transition-colors file:border-0 file:bg-transparent file:text-sm file:font-medium file:text-foreground placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50 md:text-sm\",\n          className\n        )}\n        ref={ref}\n        {...props}\n      />\n    )\n  }\n)\nInput.displayName = \"Input\"\n\nexport { Input }\n"
+}

@@ -1,0 +1,27 @@
+{
+  "meta": {
+    "id": "shadcn-ui/toaster",
+    "name": "shadcn Toaster",
+    "rawName": "shadcn Toaster",
+    "slug": "shadcn-ui-toaster",
+    "format": "verbatim-tsx",
+    "category": "shadcn-ui",
+    "group": "feedback",
+    "shard": "comp-feedback",
+    "tier": "featured",
+    "bookmarks": 120,
+    "tags": [
+      "shadcn",
+      "radix-ui",
+      "tailwind",
+      "accessible",
+      "tsx",
+      "toaster",
+      "feedback"
+    ],
+    "file": "components/shadcn-ui/toaster.tsx",
+    "cssFile": null,
+    "source": "skills/shadcn/references/absorbed/web-artifacts-builder/scripts/shadcn-components.tar.gz"
+  },
+  "code": "\"use client\"\n\nimport { useToast } from \"@/hooks/use-toast\"\nimport {\n  Toast,\n  ToastClose,\n  ToastDescription,\n  ToastProvider,\n  ToastTitle,\n  ToastViewport,\n} from \"@/components/ui/toast\"\n\nexport function Toaster() {\n  const { toasts } = useToast()\n\n  return (\n    <ToastProvider>\n      {toasts.map(function ({ id, title, description, action, ...props }) {\n        return (\n          <Toast key={id} {...props}>\n            <div className=\"grid gap-1\">\n              {title && <ToastTitle>{title}</ToastTitle>}\n              {description && (\n                <ToastDescription>{description}</ToastDescription>\n              )}\n            </div>\n            {action}\n            <ToastClose />\n          </Toast>\n        )\n      })}\n      <ToastViewport />\n    </ToastProvider>\n  )\n}\n"
+}

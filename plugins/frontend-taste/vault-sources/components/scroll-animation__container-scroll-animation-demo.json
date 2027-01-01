@@ -1,0 +1,44 @@
+{
+  "meta": {
+    "id": "scroll-animation/container-scroll-animation-demo",
+    "name": "Container Scroll Animation Demo (Aceternity)",
+    "slug": "container-scroll-animation-demo",
+    "format": "verbatim-tsx",
+    "category": "scroll-animation",
+    "group": "effects",
+    "shard": "comp-effects",
+    "tier": "featured",
+    "bookmarks": 0,
+    "tags": [
+      "scroll-animation",
+      "effects",
+      "aceternity",
+      "manuarora700",
+      "container-scroll-animation",
+      "demo",
+      "hero",
+      "3d-scroll",
+      "21st"
+    ],
+    "file": "components/scroll-animation/container-scroll-animation-demo.tsx",
+    "cssFile": null,
+    "bytes": 870,
+    "lines": 32,
+    "symbols": [
+      "HeroScrollDemo"
+    ],
+    "props": [],
+    "hooks": [],
+    "deps": [
+      "zero-dep"
+    ],
+    "aria": [],
+    "events": [],
+    "hasA11y": false,
+    "sha256": "0d59582f8dea5775bae8693ee2e8cb07afeed9d1544e00ba1156ce7e46fb24ae",
+    "primarySymbol": "HeroScrollDemo",
+    "qualityScore": 87
+  },
+  "code": "\"use client\";\nimport React from \"react\";\nimport { ContainerScroll } from \"@/components/ui/container-scroll-animation\";\n\nexport default function HeroScrollDemo() {\n  return (\n    <div className=\"flex flex-col overflow-hidden\">\n      <ContainerScroll\n        titleComponent={\n          <>\n            <h1 className=\"text-4xl font-semibold text-black dark:text-white\">\n              Unleash the power of <br />\n              <span className=\"text-4xl md:text-[6rem] font-bold mt-1 leading-none\">\n                Scroll Animations\n              </span>\n            </h1>\n          </>\n        }\n      >\n        <img\n          src={`/linear.webp`}\n          alt=\"hero\"\n          height={720}\n          width={1400}\n          className=\"mx-auto rounded-2xl object-cover h-full object-left-top\"\n          draggable={false}\n        />\n      </ContainerScroll>\n    </div>\n  );\n}\n",
+  "css": null
+}

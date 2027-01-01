@@ -1,0 +1,59 @@
+{
+  "meta": {
+    "id": "scroll-animation/cursor-reel-reacthive",
+    "name": "Cursor Reel (ReactHive TSX)",
+    "slug": "cursor-reel-reacthive",
+    "format": "verbatim-tsx",
+    "category": "scroll-animation",
+    "group": "effects",
+    "shard": "comp-effects",
+    "tier": "featured",
+    "bookmarks": 0,
+    "tags": [
+      "scroll-animation",
+      "effects",
+      "reacthive",
+      "cursor-reel",
+      "cursor-follow",
+      "stacking",
+      "portfolio",
+      "mit",
+      "21st"
+    ],
+    "file": "components/scroll-animation/cursor-reel-reacthive.tsx",
+    "cssFile": null,
+    "bytes": 9648,
+    "lines": 266,
+    "symbols": [
+      "CursorReel"
+    ],
+    "props": [
+      "items",
+      "lag",
+      "className"
+    ],
+    "hooks": [
+      "useRef",
+      "useEffect",
+      "useState"
+    ],
+    "deps": [
+      "zero-dep"
+    ],
+    "aria": [
+      "aria-label",
+      "aria-hidden"
+    ],
+    "events": [
+      "onMove",
+      "onLeave",
+      "onScreen"
+    ],
+    "hasA11y": true,
+    "sha256": "ce59da2bd5de8069681a7e8c4af95a15ab9e89074edb789102c757ab03a2ce22",
+    "primarySymbol": "CursorReel",
+    "qualityScore": 100
+  },
+  "code": "\"use client\";\n\nimport { useEffect, useRef, useState } from \"react\";\n\nexport type ReelItem = {\n  src: string;\n  alt: string;\n  title: string;\n  client?: string;\n  tag?: string;\n  href?: string;\n};\n\ntype Props = {\n  items: ReelItem[];\n  /** How far the title trails the pointer, 0 (glued) to 1 (lazy). */\n  lag?: number;\n  className?: string;\n};\n\nconst SCENE = \"cubic-bezier(0.76, 0, 0.24, 1)\";\nconst clamp = (v: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, v));\n\n/**\n * A reel of full-screen frames that stack as you scroll: each one slides up over the last, which drifts back and\n * dims underneath. The title of the frame on screen rides with the pointer, trailing it a little, and hands\n * over to the next title as each frame takes the screen; the frame's tag sits on the right edge, level with it.\n */\nexport function CursorReel({ items, lag = 0.5, className = \"\" }: Props) {\n  const host = useRef<HTMLElement>(null);\n  const frames = useRef<(HTMLDivElement | null)[]>([]);\n  const caption = useRef<HTMLDivElement>(null);\n  const settings = useRef({ lag });\n  useEffect(() => {\n    settings.current = { lag };\n  });\n  const [active, setActive] = useState(0);\n  const [prev, setPrev] = useState<{ index: number; dir: number } | null>(null);\n  const n = items.length;\n\n  useEffect(() => {\n    const el = host.current!;\n    const reduced = matchMedia(\"(prefers-reduced-motion: reduce)\").matches;\n    let raf = 0;\n    let then = performance.now();\n    let shown = 0;\n    // Where the title is going and where it is: the pointer, or the middle of the screen when there's none.\n    const aim = { x: window.innerWidth / 2, y: window.innerHeight / 2, has: false };\n    const at = { x: aim.x, y: aim.y };\n    const onMove = (e: PointerEvent) => {\n      if (e.pointerType === \"touch\") return;\n      aim.x = e.clientX;\n      aim.y = e.clientY;\n      aim.has = true;\n      wake();\n    };\n    const onLeave = () => {\n      aim.has = false;\n      wake();\n    };\n    el.addEventListener(\"pointermove\", onMove);\n    el.addEventListener(\"pointerleave\", onLeave);\n    // The loop runs only while the reel is on screen and the title is still catching up with its aim; it sleeps\n    // once the title has arrived and wakes on scroll, pointer or resize.\n    let onScreen = false;\n    let running = false;\n    const wake = () => {\n      if (running || !onScreen) return;\n      running = true;\n      then = performance.now();\n      raf = requestAnimationFrame(tick);\n    };\n    addEventListener(\"scroll\", wake, { passive: true });\n    addEventListener(\"resize\", wake);\n    const io = new IntersectionObserver(([e]) => {\n      onScreen = e.isIntersecting;\n      if (!onScreen && caption.current) caption.current.style.opacity = \"0\";\n      wake();\n    });\n    io.observe(el);\n\n    function tick() {\n      if (!onScreen) {\n        running = false;\n        return;\n      }\n      const now = performance.now();\n      const dt = Math.min(0.05, (now - then) / 1000);\n      then = now;\n      // Every box is read before anything is written, so the frame never forces a second layout.\n      const b = el.getBoundingClientRect();\n      const tops = frames.current.map(\n        (node) => node?.parentElement?.getBoundingClientRect().top ?? Infinity,\n      );\n      const vh = window.innerHeight;\n      const inView = b.top < vh && b.bottom > 0;\n      if (caption.current)\n        caption.current.style.opacity =\n          inView && b.top < vh * 0.5 && b.bottom > vh * 0.5 ? \"1\" : \"0\";\n      if (!inView) {\n        running = false;\n        return;\n      }\n      // Each frame drifts and dims as the next one comes up over it (only the scroll's own position, eased by\n      // the scroll itself, so this part is scrubbed: it's parallax).\n      let now_ = 0;\n      frames.current.forEach((node, i) => {\n        if (!node) return;\n        const top = tops[i];\n        if (top <= vh * 0.5) now_ = i;\n        const next = tops[i + 1] ?? Infinity;\n        const cover = reduced ? 0 : clamp(1 - next / vh, 0, 1);\n        // It drifts up a little under the incoming frame, a slower layer behind a faster one; the edge it\n        // uncovers stays hidden under the frame coming up.\n        node.style.transform = `translateY(${(-cover * 22).toFixed(2)}vh)`;\n        node.style.filter = cover > 0.001 ? `brightness(${(1 - cover * 0.55).toFixed(3)})` : \"\";\n      });\n      if (now_ !== shown) {\n        setPrev({ index: shown, dir: now_ > shown ? 1 : -1 });\n        setActive(now_);\n        shown = now_;\n      }\n      // The title follows with a time-corrected lag; without a pointer it rests in the middle.\n      const tx = aim.has ? aim.x : window.innerWidth / 2;\n      const ty = aim.has ? aim.y : vh / 2;\n      const k = reduced ? 1 : 1 - Math.exp(-dt * (3 + (1 - settings.current.lag) * 14));\n      at.x += (tx - at.x) * k;\n      at.y += (ty - at.y) * k;\n      const settled = Math.abs(tx - at.x) < 0.1 && Math.abs(ty - at.y) < 0.1;\n      if (settled) {\n        at.x = tx;\n        at.y = ty;\n      }\n      if (caption.current) {\n        caption.current.style.setProperty(\"--x\", `${at.x.toFixed(1)}px`);\n        caption.current.style.setProperty(\"--y\", `${at.y.toFixed(1)}px`);\n      }\n      // The title has arrived: this frame is final until the scroll or the pointer moves.\n      if (settled) {\n        running = false;\n        return;\n      }\n      raf = requestAnimationFrame(tick);\n    }\n    return () => {\n      cancelAnimationFrame(raf);\n      io.disconnect();\n      removeEventListener(\"scroll\", wake);\n      removeEventListener(\"resize\", wake);\n      el.removeEventListener(\"pointermove\", onMove);\n      el.removeEventListener(\"pointerleave\", onLeave);\n    };\n  }, [n]);\n\n  return (\n    <section ref={host} aria-label=\"Reel\" className={`relative bg-black text-white ${className}`}>\n      {items.map((it, i) => (\n        <div key={i} className=\"sticky top-0 h-svh overflow-hidden\" style={{ zIndex: i + 1 }}>\n          <div\n            ref={(el) => {\n              frames.current[i] = el;\n            }}\n            className=\"absolute inset-0 origin-top will-change-transform\"\n          >\n            {/* eslint-disable-next-line @next/next/no-img-element -- stacked by hand */}\n            <img src={it.src} alt={it.alt} draggable={false} className=\"size-full object-cover\" />\n            <div\n              aria-hidden=\"true\"\n              className=\"absolute inset-0 bg-[radial-gradient(120%_80%_at_50%_50%,rgba(0,0,0,0)_40%,rgba(0,0,0,0.35))]\"\n            />\n          </div>\n          {it.href && (\n            <a\n              href={it.href}\n              className=\"absolute inset-0 z-10 focus-visible:outline-2 focus-visible:-outline-offset-8 focus-visible:outline-white\"\n            >\n              <span className=\"sr-only\">\n                {it.client ? `${it.client}, ` : \"\"}\n                {it.title}\n              </span>\n            </a>\n          )}\n        </div>\n      ))}\n      {/* The title that rides the pointer, and the tag on the right edge, level with it. */}\n      <div\n        ref={caption}\n        aria-hidden=\"true\"\n        className=\"pointer-events-none fixed inset-0 z-[60] opacity-0 transition-opacity duration-500\"\n      >\n        <div className=\"absolute top-0 left-0 translate-x-[calc(var(--x)_+_18px)] translate-y-[calc(var(--y)_-_50%)]\">\n          <Swap\n            index={active}\n            prev={prev}\n            className=\"text-[clamp(1.4rem,2.4vw,2.25rem)] leading-none font-semibold tracking-[-0.02em] uppercase\"\n          >\n            {(i) => items[i].client ?? items[i].title}\n          </Swap>\n          <Swap\n            index={active}\n            prev={prev}\n            delay={70}\n            className=\"mt-1 text-[15px] leading-[20px] text-white/80\"\n          >\n            {(i) => (items[i].client ? items[i].title : \"\")}\n          </Swap>\n        </div>\n        <div className=\"absolute right-[3vw] hidden translate-y-[calc(var(--y)_-_50%)] text-[14px] font-medium md:block\">\n          <Swap index={active} prev={prev} delay={120}>\n            {(i) => items[i].tag ?? \"\"}\n          </Swap>\n        </div>\n      </div>\n      <style>{`\n        @keyframes reel-in { from { transform: translateY(calc(var(--dir) * 135%)); } to { transform: none; } }\n        @keyframes reel-out { from { transform: none; } to { transform: translateY(calc(var(--dir) * -135%)); } }\n        @media (prefers-reduced-motion: reduce) { .reel-move { animation: none !important; } }\n      `}</style>\n    </section>\n  );\n}\n\n/** Old and new text in one cell, clipped top and bottom only: the old leaves and the new arrives the way we moved. */\nfunction Swap({\n  index,\n  prev,\n  delay = 0,\n  className = \"\",\n  children,\n}: {\n  index: number;\n  prev: { index: number; dir: number } | null;\n  delay?: number;\n  className?: string;\n  children: (i: number) => React.ReactNode;\n}) {\n  const dir = prev?.dir ?? 1;\n  const part = (i: number, leaving: boolean) => (\n    <span className=\"inline-block py-[0.12em] whitespace-nowrap [clip-path:inset(0_-0.3em)]\">\n      <span\n        className=\"reel-move inline-block\"\n        style={{\n          [\"--dir\" as string]: dir,\n          animation: prev\n            ? `${leaving ? \"reel-out\" : \"reel-in\"} 0.9s ${SCENE} ${delay + (leaving ? 0 : 110)}ms both`\n            : undefined,\n        }}\n      >\n        {children(i)}\n      </span>\n    </span>\n  );\n  return (\n    <div className={`grid ${className}`}>\n      {prev && prev.index !== index && (\n        <span key={`o${prev.index}-${index}`} className=\"[grid-area:1/1]\">\n          {part(prev.index, true)}\n        </span>\n      )}\n      <span key={`i${index}`} className=\"[grid-area:1/1]\">\n        {part(index, false)}\n      </span>\n    </div>\n  );\n}\n",
+  "css": null
+}

@@ -1,0 +1,27 @@
+{
+  "meta": {
+    "id": "shadcn-ui/aspect-ratio",
+    "name": "shadcn Aspect Ratio",
+    "rawName": "shadcn Aspect Ratio",
+    "slug": "shadcn-ui-aspect-ratio",
+    "format": "verbatim-tsx",
+    "category": "shadcn-ui",
+    "group": "layout",
+    "shard": "comp-layout",
+    "tier": "featured",
+    "bookmarks": 120,
+    "tags": [
+      "shadcn",
+      "radix-ui",
+      "tailwind",
+      "accessible",
+      "tsx",
+      "aspect-ratio",
+      "layout"
+    ],
+    "file": "components/shadcn-ui/aspect-ratio.tsx",
+    "cssFile": null,
+    "source": "skills/shadcn/references/absorbed/web-artifacts-builder/scripts/shadcn-components.tar.gz"
+  },
+  "code": "import * as AspectRatioPrimitive from \"@radix-ui/react-aspect-ratio\"\n\nconst AspectRatio = AspectRatioPrimitive.Root\n\nexport { AspectRatio }\n"
+}

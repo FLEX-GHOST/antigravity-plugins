@@ -1,17 +1,25 @@
 import { getVirtualDirectory, getVirtualFile } from "./vault.mjs";
 import { aliasArgs, normalizeGrepArgs, READ_ALIASES, TYPE_GLOBS, globToRegExp } from "./tool-args.mjs";
 
-function needsComponentTree(pathPrefix, pattern, fileType) {
+function needsTree(pathPrefix, pattern, fileType, rootName) {
   const p = String(pathPrefix || "").replace(/^\/+/, "").toLowerCase();
   if (p) {
     if (p.startsWith("docs/") || p.startsWith("scripts/") || p.startsWith("rules/")) return false;
-    if (p.startsWith("components")) return true;
+    if (p.startsWith(rootName)) return true;
+    return false;
   }
   const t = String(fileType || "").toLowerCase();
-  if (t && !["js", "ts", "tsx", "css"].includes(t)) return false;
-  const g = String(pattern || "").toLowerCase();
-  if (g && /\.(?:py|md|mjs|json|svg)$/.test(g)) return false;
-  return true;
+  if (rootName === "components") {
+    if (t && !["js", "ts", "tsx", "css"].includes(t)) return false;
+    const g = String(pattern || "").toLowerCase();
+    if (g && /\.(?:py|md|mjs|json|svg|html)$/.test(g)) return false;
+    return true;
+  }
+  if (rootName === "templates") {
+    if (t && ["html", "css", "js", "svg", "json", "glsl"].includes(t)) return true;
+    return false;
+  }
+  return false;
 }
 
 function filterPaths(allPaths, pathPrefix, globPattern, fileType) {
@@ -34,8 +42,9 @@ function filterPaths(allPaths, pathPrefix, globPattern, fileType) {
 }
 
 export function globFrontendSource(rawArgs = {}) {
-  const includeComponents = needsComponentTree(rawArgs.path, rawArgs.pattern, rawArgs.type);
-  const dir = getVirtualDirectory({ includeComponents });
+  const includeComponents = needsTree(rawArgs.path, rawArgs.pattern, rawArgs.type, "components");
+  const includeTemplates = needsTree(rawArgs.path, rawArgs.pattern, rawArgs.type, "templates");
+  const dir = getVirtualDirectory({ includeComponents, includeTemplates });
   const paths = filterPaths(Object.keys(dir).sort(), rawArgs.path, rawArgs.pattern || "**/*", rawArgs.type);
   const limit = Math.min(200, Math.max(1, Number(rawArgs.head_limit) || 60));
   const offset = Math.max(0, Number(rawArgs.offset) || 0);
@@ -61,9 +70,9 @@ export function grepFrontendSource(rawArgs = {}) {
     return { isError: true, text: `Invalid regex pattern: ${e.message}` };
   }
 
-  const includeComponents = needsComponentTree(args.path, args.glob, args.type);
-  const dir = getVirtualDirectory({ includeComponents });
-  // Group candidate paths by shard first so each compressed shard is loaded AT MOST ONCE (prevents LRU thrashing!)
+  const includeComponents = needsTree(args.path, args.glob, args.type, "components");
+  const includeTemplates = needsTree(args.path, args.glob, args.type, "templates");
+  const dir = getVirtualDirectory({ includeComponents, includeTemplates });
   const paths = filterPaths(Object.keys(dir), args.path, args.glob, args.type).sort((a, b) => {
     const sa = dir[a]?.shard || "", sb = dir[b]?.shard || "";
     return sa < sb ? -1 : sa > sb ? 1 : a.localeCompare(b);
@@ -79,11 +88,9 @@ export function grepFrontendSource(rawArgs = {}) {
     const rows = [];
     for (const fp of paths) {
       const f = getVirtualFile(fp);
-      if (!f) continue;
-      if (!re.test(f.content)) continue;
-      if (mode === "files_with_matches") {
-        rows.push(fp);
-      } else {
+      if (!f || !re.test(f.content)) continue;
+      if (mode === "files_with_matches") rows.push(fp);
+      else {
         const lines = f.content.split("\n");
         let count = 0;
         for (let i = 0; i < lines.length; i++) if (re.test(lines[i])) count++;
@@ -127,7 +134,7 @@ export function readFrontendSource(rawArgs = {}) {
   if (!fp) return { isError: true, text: 'Parameter "file_path" is required (discover paths via glob_frontend_source).' };
   const f = getVirtualFile(fp);
   if (!f) {
-    const dir = getVirtualDirectory({ includeComponents: true });
+    const dir = getVirtualDirectory({ includeComponents: true, includeTemplates: true });
     const suggestions = Object.keys(dir).filter((k) => k.toLowerCase().includes(fp.toLowerCase())).slice(0, 8);
     return {
       isError: true,

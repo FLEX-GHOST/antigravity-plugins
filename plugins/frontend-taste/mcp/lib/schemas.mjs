@@ -1,11 +1,46 @@
+import { TW_FAMILIES } from "./tailwind-palette.mjs";
+
 const RO = { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false };
-const FMT = { type: "string", enum: ["markdown", "json"], description: "Output format: 'markdown' (default, rich editorial tables/cards/code) or 'json' (machine-readable structuredContent)." };
+const FMT = { type: "string", enum: ["markdown", "json"] };
+const APP_URI = "ui://frontend-taste/hub.html";
+const COLOR_FAMILIES = ["all", ...TW_FAMILIES];
+const STYLE_CATEGORIES = [
+  "all", "modern", "minimal", "professional", "website", "warm", "classic", "colorful",
+  "monochrome", "pastel", "vibrant", "muted", "nature", "playful", "neon", "corporate",
+  "earthy", "high-contrast", "retro", "brutalist", "cyberpunk", "glass", "gradient"
+];
+const ASSET_KINDS = [
+  "svg-icon", "animated-tsx-icon", "dt-icon", "phosphor-icon", "curated-icon", "google-font", "impeccable-font",
+  "brand-logo", "ui-style", "product-profile", "ui-reasoning", "chart", "motion", "landing",
+  "ux-guideline", "app-interface", "react-perf", "stack-guideline",
+  "fx-component", "fx-effect", "ui-fragment", "unslop-example", "showcase-script", "scene", "moment", "hero", "background", "diagram-preset",
+  "object-3d", "showcase", "showcase-style", "local-font", "media-asset", "curated-photo", "motion-demo"
+];
 
 export const TOOL_DEFINITIONS = [
   {
+    name: "discover_frontend",
+    title: "Discover Frontend Vault",
+    description: "Unified EN/AR cross-domain discovery across themes, components, live templates/showcases, icons, logos, docs, recipes, and styles in one token-budgeted pass. Auto-detects polarity, 26 official Tailwind v4.3.3 color/surface families, style categories, and target domains; abstains when no strong match exists. Use `query_frontend_docs` for deep manual sections or `lookup_frontend_component` for prop/hook/ARIA filtering.",
+    inputSchema: {
+      type: "object",
+      properties: {
+        query: { type: "string" },
+        domains: { type: "array", items: { type: "string", enum: ["theme", "component", "template", "font", "icon", "logo", "doc", "recipe", "style"] } },
+        colorFamily: { type: "string", enum: COLOR_FAMILIES },
+        polarity: { type: "string", enum: ["all", "dark", "light", "dual-balanced"] },
+        maxTokens: { type: "integer", minimum: 600, maximum: 12000 },
+        format: FMT
+      },
+      required: ["query"],
+      additionalProperties: false
+    },
+    annotations: RO
+  },
+  {
     name: "resolve_frontend_topic",
-    title: "Resolve Frontend Taste Topic ID",
-    description: "Step 1: Resolve any frontend design, OKLCH theme, Liquid Glass, SaaS DataGrid, Zero-AI-Aura anti-slop, 60/120fps Chromium budget, Arabic RTL, Baseline CSS, GSAP 3.13/Lenis, Three.js/WebGL2, React 19/Vercel, shadcn/ui, Tailwind v4, WCAG 2.2, Core Web Vitals, SVG logo/icon/diagram, Mobile UI, or license question across 31 canonical `/frontend/*` topics using 4-Plane Hybrid RRF.",
+    title: "Resolve Topic",
+    description: "Resolve a frontend topic (EN/AR, typo-tolerant) to canonical `/frontend/*` IDs with cross-domain asset counts and coverage scores. Pass the returned ID into `query_frontend_docs(topicId=...)`.",
     inputSchema: {
       type: "object",
       properties: { topic: { type: "string" }, query: { type: "string" } },
@@ -16,8 +51,8 @@ export const TOOL_DEFINITIONS = [
   },
   {
     name: "query_frontend_docs",
-    title: "Query Frontend Taste Verified Documentation (446 Manuals)",
-    description: "Step 2: Fetch rich token-budgeted (default 6000, max 16000), 4-Plane Hybrid RRF documentation chunks with automatic cross-referenced recipes, OKLCH themes & license notes across all 31 canonical topics (incl. Draggable Widget Grids, Analytics Bento, Corbel Dashboard, 3D Credit Cards, Checkout/Receipts, Slide-to-Confirm, Upload Queues, Password Strength, WCAG Radios/Alerts, Steppers, Flux Loaders, Live Notification Feeds, 80-Pattern App Matrix & zero-lib WebGL Particle Sculptures).",
+    title: "Query Docs",
+    description: "Search offline frontend manuals (EN/AR hybrid BM25F/RRF with abstention floor). Default maxTokens=3200. Use `discover_frontend` for cross-domain sweeps across themes/components/templates.",
     inputSchema: {
       type: "object",
       properties: {
@@ -25,6 +60,7 @@ export const TOOL_DEFINITIONS = [
         query: { type: "string" },
         language: { type: "string", enum: ["all", "web", "react", "nextjs", "tailwind", "css", "webgl2", "gsap", "svg", "mobile", "multi-framework"] },
         maxTokens: { type: "integer", minimum: 400, maximum: 16000 },
+        includeCrossRefs: { type: "boolean" },
         format: FMT
       },
       required: ["query"],
@@ -34,12 +70,12 @@ export const TOOL_DEFINITIONS = [
   },
   {
     name: "get_frontend_recipe",
-    title: "Get Production Frontend Code Recipe (39 Recipes)",
-    description: "Fetch verified, zero-slop, 60/120fps production code recipes across liquid-glass, saas-dashboard, mobile-responsive, arabic-rtl, motion-gsap, webgl-3d, ecommerce-docs, accessibility, app-patterns, css-baseline, svg-icons, react-19, and tailwind-v4.",
+    title: "Get Recipe",
+    description: "Fetch production code recipes by name and optional category.",
     inputSchema: {
       type: "object",
       properties: {
-        name: { type: "string", description: "Recipe name, keyword, or feature (e.g. 'Draggable Widget Grid', 'Analytics Bento', 'Credit Card Form', 'Slide to Confirm', 'Receipt Printer', 'Upload Queue', 'Password Strength', 'Flux Loader', 'Live Notification Feed', 'LiquidGlassButton', 'DataGrid', 'Arabic RTL')." },
+        name: { type: "string" },
         category: { type: "string", enum: ["all", "liquid-glass", "saas-dashboard", "mobile-responsive", "arabic-rtl", "motion-gsap", "webgl-3d", "ecommerce-docs", "accessibility", "app-patterns", "css-baseline", "svg-icons", "react-19", "tailwind-v4"] },
         limit: { type: "integer", minimum: 1, maximum: 10 },
         format: FMT
@@ -51,21 +87,26 @@ export const TOOL_DEFINITIONS = [
   },
   {
     name: "lookup_frontend_component",
-    title: "Search & Read 8,396 Structured Component Contracts & Restored Source Vault (5-Channel RRF + 2-Slot LRU)",
-    description: "Two-stage hierarchical retrieval over 8,396 AST-verified, identifier-restored/TSX React + WebGL/Shader component implementations across 794 categories. Stage 1 searches Structured Component Contracts (symbols, props, hooks, deps, ARIA, events) in shard-comp-index.br with 5-Channel RRF + readability re-scoring + MCP 2025-11-25 resource_link URIs (ZERO heavy code shard load); set includeCode=true for Stage 2 verbatim source from a 2-slot memory-bounded LRU group shard.",
+    title: "Lookup Components",
+    description: "Two-stage search over 8,420 component contracts with MMR diversity (`diverse=true`), Tailwind v4 colorFamily/size filters, pagination (`offset`), or source (`includeCode=true`).",
     inputSchema: {
       type: "object",
       properties: {
-        query: { type: "string", description: "Component name, pattern, symbol, prop, hook, or interaction (e.g. 'draggable widget grid', 'receipt checkout', 'webgl aurora shader', 'kanban board')." },
-        category: { type: "string", description: "Category or tag slug filter (e.g. 'dashboard', 'grid', 'card', 'button', 'input', 'alert', 'stepper', 'upload', 'notification', 'calendar', 'table', 'modal', 'sidebar', 'shader', 'ai-chat', 'checkout')." },
-        group: { type: "string", enum: ["all", "layout", "forms", "feedback", "data", "commerce", "effects"], description: "Partitioned component group shard filter." },
-        tier: { type: "string", enum: ["all", "featured", "catalog"], description: "Filter to the 25 hand-picked featured components or browse the complete 8,396-component catalog." },
-        dep: { type: "string", enum: ["all", "zero-dep", "motion/react", "webgl/three", "gsap", "lenis", "@radix-ui", "lucide-react", "recharts", "canvas-2d"], description: "Filter by inferred runtime ecosystem dependency." },
-        hook: { type: "string", description: "Filter by React hook usage (e.g. 'useLayoutEffect', 'useReducer', 'useDragControls', 'useMemo')." },
-        prop: { type: "string", description: "Filter by component prop name (e.g. 'items', 'onChange', 'variant', 'intensity', 'currency')." },
-        hasA11y: { type: "boolean", description: "If true, return only components with verified ARIA accessibility attributes." },
-        maxBytes: { type: "integer", minimum: 500, maximum: 120000, description: "Optional max source byte budget for lightweight components." },
-        includeCode: { type: "boolean", description: "Stage-2 switch: false (default) returns Stage-1 Structured Contracts + resource_link URIs; true lazily loads ONLY the matching group shard and returns full source." },
+        query: { type: "string" },
+        category: { type: "string" },
+        group: { type: "string", enum: ["all", "layout", "forms", "feedback", "data", "commerce", "effects"] },
+        tier: { type: "string", enum: ["all", "featured", "catalog"] },
+        dep: { type: "string", enum: ["all", "zero-dep", "motion/react", "webgl/three", "gsap", "lenis", "@radix-ui", "lucide-react", "recharts", "canvas-2d"] },
+        hook: { type: "string" },
+        prop: { type: "string" },
+        colorFamily: { type: "string", enum: COLOR_FAMILIES },
+        hue: { type: "string" },
+        sizeTier: { type: "string", enum: ["all", "compact", "standard", "large", "bundle"] },
+        hasA11y: { type: "boolean" },
+        maxBytes: { type: "integer", minimum: 500, maximum: 120000 },
+        diverse: { type: "boolean" },
+        offset: { type: "integer", minimum: 0 },
+        includeCode: { type: "boolean" },
         limit: { type: "integer", minimum: 1, maximum: 30 },
         format: FMT
       },
@@ -75,14 +116,22 @@ export const TOOL_DEFINITIONS = [
   },
   {
     name: "lookup_frontend_theme",
-    title: "Search 677 Light+Dark Themes (24 Categories), 64 Editorial Palettes, 194 Product Palettes & 113 Type Systems",
-    description: "Inspect and filter 677 curated Light+Dark OKLCH/Tailwind v4 themes and company brand systems across all 24 style/mood categories (modern, dark, minimal, professional, light, website, warm, classic, colorful, monochrome, pastel, vibrant, muted, nature, playful, neon, corporate, earthy, high-contrast, retro, brutalist, cyberpunk, glass, gradient), plus 64 editorial palettes, 194 product color systems (935 total color systems), 39 editorial type systems, and 74 font pairings.",
+    title: "Lookup Themes",
+    description: "Search 677 OKLCH themes, 100 builtin presets, 122 editor fonts, palettes & type pairings using official 26-family Tailwind v4.3.3 OKLab matching, orthogonal style/polarity filters, harmony, MMR diversity & offset.",
     inputSchema: {
       type: "object",
       properties: {
-        kind: { type: "string", enum: ["all", "oklch-theme", "editorial-palette", "product-palette", "type-pairing"] },
-        category: { type: "string", enum: ["all", "modern", "dark", "minimal", "professional", "light", "website", "warm", "classic", "colorful", "monochrome", "pastel", "vibrant", "muted", "nature", "playful", "neon", "corporate", "earthy", "high-contrast", "retro", "brutalist", "cyberpunk", "glass", "gradient"], description: "Optional mood/style category filter across all 24 design categories." },
-        query: { type: "string", description: "Vibe, domain, slug, or mood (e.g. 'saas', 'fintech', 'vercel', 'family-co', 'corbel-sage', 'monochrome', 'editorial')." },
+        kind: { type: "string", enum: ["all", "oklch-theme", "builtin-preset", "editor-font", "editorial-palette", "product-palette", "type-pairing"] },
+        category: { type: "string", enum: STYLE_CATEGORIES },
+        polarity: { type: "string", enum: ["all", "dual-balanced", "dark-signature", "light-signature", "dark", "light"] },
+        colorFamily: { type: "string", enum: COLOR_FAMILIES },
+        surfaceFamily: { type: "string", enum: COLOR_FAMILIES },
+        hue: { type: "string" },
+        harmony: { type: "string", enum: ["all", "achromatic", "monochromatic", "analogous", "complementary", "triadic", "multi-hue"] },
+        chroma: { type: "string", enum: ["all", "muted", "balanced", "vivid"] },
+        diverse: { type: "boolean" },
+        offset: { type: "integer", minimum: 0 },
+        query: { type: "string" },
         limit: { type: "integer", minimum: 1, maximum: 30 },
         format: FMT
       },
@@ -92,15 +141,16 @@ export const TOOL_DEFINITIONS = [
   },
   {
     name: "lookup_frontend_asset",
-    title: "Search 1,576 Inline SVG Icons, 1,934 Google Fonts, 1,432 Brand Logos & UI/UX Catalog",
-    description: "Offline search across 1,576 bundled inline SVG icons (Lucide, Phosphor, Tabler, Hugeicons, Heroicons, Remix, Solar, Material Line), 1,512 Phosphor icons, 105 curated icons, 1,934 verified Google Fonts, 1,432 classified SVG brand logos, 89 UI styles, 25 chart types, 20 GSAP motion presets, 34 landing patterns, 141 UX guidelines, 44 React perf rules, and 1,346 stack guidelines across 23 stacks.",
+    title: "Lookup Assets",
+    description: "Hybrid search over icons, fonts, logos, styles, products, reasoning, charts, motion, landing, UX, app-interface, stack rules, fx components, effects, scenes, moments, heroes, backgrounds, diagrams, 3D objects, showcase sites & CSS.",
     inputSchema: {
       type: "object",
       properties: {
-        kind: { type: "string", enum: ["svg-icon", "phosphor-icon", "curated-icon", "google-font", "brand-logo", "ui-style", "chart", "motion", "landing", "ux-guideline", "react-perf", "stack-guideline"] },
+        kind: { type: "string", enum: ASSET_KINDS },
         query: { type: "string" },
-        category: { type: "string", description: "Optional family/category filter (e.g. 'lucide', 'ph', 'arabic', 'fintech')." },
-        stack: { type: "string", description: "Optional stack filter when kind='stack-guideline' (react, nextjs, astro, vue, svelte, html-tailwind, shadcn, threejs, nuxt-ui, flutter, swiftui, react-native, etc.)." },
+        category: { type: "string" },
+        stack: { type: "string" },
+        offset: { type: "integer", minimum: 0 },
         limit: { type: "integer", minimum: 1, maximum: 40 },
         format: FMT
       },
@@ -110,26 +160,54 @@ export const TOOL_DEFINITIONS = [
     annotations: RO
   },
   {
-    name: "export_frontend_tokens",
-    title: "Export Verified Theme Tokens (W3C DTCG 2025.10, Tailwind v4, CSS Variables, JSON)",
-    description: "Deterministically export any of the 677 Light+Dark OKLCH/shadcn themes & company brand systems or 64 editorial palettes to Tailwind v4 @theme inline, W3C DTCG 2025.10 JSON, CSS :root/.dark, CSS light-dark(), or raw JSON.",
+    name: "list_frontend_facets",
+    title: "List Catalog Facets",
+    description: "List exact counts across all 794 component categories, 26 official Tailwind v4.3.3 color/surface families, theme styles, harmonies, presets, templates, showcase sites & stacks.",
     inputSchema: {
       type: "object",
       properties: {
-        theme: { type: "string", description: "Theme slug or name (e.g. '21st-platform', 'vercel', 'modern-minimal', 'supabase', 'catppuccin')." },
-        format: { type: "string", enum: ["tailwind-v4", "w3c-dtcg", "css-vars", "css-light-dark", "json"] },
-        filter: { type: "string", description: "Optional token name filter (e.g. 'primary', 'background', 'chart')." },
-        responseFormat: FMT
+        domain: { type: "string", enum: ["all", "components", "themes", "templates", "assets"] },
+        limit: { type: "integer", minimum: 10, maximum: 200 },
+        offset: { type: "integer", minimum: 0 },
+        format: FMT
       },
-      required: ["theme"],
       additionalProperties: false
     },
     annotations: RO
   },
   {
+    name: "export_frontend_tokens",
+    title: "Export Tokens",
+    description: "Export a verified theme to tailwind-v4, w3c-dtcg (2025.10), w3c-dtcg-resolver, shadcn-registry, css-vars, css-light-dark, or json. Rejects unknown slugs.",
+    inputSchema: {
+      type: "object",
+      properties: {
+        theme: { type: "string" },
+        format: { type: "string", enum: ["tailwind-v4", "w3c-dtcg", "w3c-dtcg-resolver", "shadcn-registry", "css-vars", "css-light-dark", "json"] },
+        filter: { type: "string" },
+        responseFormat: FMT
+      },
+      required: ["theme"],
+      additionalProperties: false
+    },
+    outputSchema: {
+      type: "object",
+      properties: {
+        format: { type: "string" },
+        theme: { type: "string" },
+        slug: { type: "string" },
+        origin: { type: "string" },
+        tokenCount: { type: "integer" },
+        code: { type: "string" }
+      },
+      required: ["format", "theme", "slug", "tokenCount", "code"]
+    },
+    annotations: RO
+  },
+  {
     name: "compute_frontend_math",
-    title: "10-Mode Deterministic Frontend Design-Engineering Math Calculator",
-    description: "Compute exact WCAG 2.2 + APCA Lc contrast, OKLCH <-> sRGB/Hex + shade ramps, fluid CSS clamp() with WCAG 1.4.4 zoom checks, modular type scales, concentric border radii, 32-stop CSS linear() spring curves, 60/120fps WebGL2 DPR/VRAM budgets, Arabic RTL Naskh line-height/padding-block, Core Web Vitals grading, and Law of Proximity spacing scales.",
+    title: "Frontend Math",
+    description: "Deterministic contrast (WCAG+APCA+ΔE_OK), oklch ramp, fluid-clamp, type-scale, concentric, spring-linear, webgl-budget, arabic-rtl, cwv-grade, spacing-scale.",
     inputSchema: {
       type: "object",
       properties: {
@@ -147,20 +225,20 @@ export const TOOL_DEFINITIONS = [
       required: ["mode"],
       additionalProperties: false
     },
+    outputSchema: {
+      type: "object",
+      properties: { mode: { type: "string" } },
+      required: ["mode"]
+    },
     annotations: RO
   },
   {
     name: "generate_design_system",
-    title: "Synthesize Multi-Domain Design System & Design Read",
-    description: "Deterministically synthesize a complete design system (one-line Design Read, matched OKLCH theme, UI style, product palette, typography pairing, landing pattern, chart library, stack guidelines & anti-slop restraints) from UI/UX Pro Max + Design Vault 21st + TasteSkill.",
+    title: "Generate Design System",
+    description: "Synthesize Design Read, polarity-matched OKLCH theme, style, palette, type, landing pattern, chart, and stack rules (EN/AR).",
     inputSchema: {
       type: "object",
-      properties: {
-        query: { type: "string", description: "Product type, audience, and vibe (e.g. 'enterprise fintech analytics SaaS dashboard', 'Arabic luxury e-commerce storefront')." },
-        stack: { type: "string", description: "Target framework stack (react, nextjs, astro, vue, svelte, html-tailwind, shadcn, threejs, nuxt-ui, flutter, swiftui, react-native)." },
-        rtl: { type: "boolean", description: "Force Arabic RTL typography & bidi guardrails." },
-        format: FMT
-      },
+      properties: { query: { type: "string" }, stack: { type: "string" }, rtl: { type: "boolean" }, format: FMT },
       required: ["query"],
       additionalProperties: false
     },
@@ -168,57 +246,62 @@ export const TOOL_DEFINITIONS = [
   },
   {
     name: "check_frontend_license",
-    title: "Verify 2024–2026 Unlocked MIT vs Commercial License Trap Registry",
-    description: "Check any frontend library against the Exa-verified 2024–2026 Unlocked-to-Free vs Commercial License Trap registry (GSAP 3.13+, Lenis, Cult UI, Packery v3, Tremor, Nuxt UI v4, Tiptap v3, Bryntum 8 vs Tailwind Plus, PrimeUI 11/5/22, Motion+, Highcharts, ApexCharts >=$2M, Isotope, Flickity, Spline, Rive).",
+    title: "Check License",
+    description: "Check frontend library against the verified MIT/Free vs Commercial License Trap registry.",
     inputSchema: {
       type: "object",
       properties: {
-        query: { type: "string", description: "Library name or 'all'." },
+        query: { type: "string" },
         status: { type: "string", enum: ["all", "mit", "mit-core", "free-commercial", "oss", "commercial-trap", "conditional-trap"] },
         format: FMT
       },
       additionalProperties: false
     },
+    outputSchema: {
+      type: "object",
+      properties: { query: { type: "string" }, totalRegistry: { type: "integer" }, matchedCount: { type: "integer" }, results: { type: "array" } },
+      required: ["query", "totalRegistry", "matchedCount", "results"]
+    },
     annotations: RO
   },
   {
     name: "audit_frontend_ui",
-    title: "60-Rule Offline UI, React 19, Tailwind v4, WCAG 2.2, WebGL2 CWV, Anti-Slop & Arabic RTL Auditor",
-    description: "Deterministic offline JS auditor combining all 42 ui_review.py rules + 18 Exa-verified 2025–2026 rules (React 19 forwardRef, deprecated shadcn toast, WCAG 2.2 target size/activedescendant/link names, LCP hero lazy-load, CLS img dimensions, Three.js useFrame/rAF allocation errors, WebGL dispose & DPR cap, Arabic RTL physical spacing & missing dir='rtl', CSS Containment L2).",
+    title: "Audit UI Code",
+    description: "Offline auditor for HTML/JSX/TSX/CSS covering a11y, anti-slop, 60/120fps, WebGL, RTL, 12h time, containment, and chrome ownership.",
     inputSchema: {
       type: "object",
-      properties: {
-        code: { type: "string", description: "HTML, JSX, TSX, CSS, SCSS, or JS/TS code snippet to audit." },
-        filename: { type: "string", description: "Optional virtual filename hint (e.g. 'Dashboard.tsx', 'styles.css')." },
-        strict: { type: "boolean", description: "Fail on warnings as well as errors." },
-        format: FMT
-      },
+      properties: { code: { type: "string" }, filename: { type: "string" }, strict: { type: "boolean" }, format: FMT },
       required: ["code"],
       additionalProperties: false
+    },
+    outputSchema: {
+      type: "object",
+      properties: { rulesChecked: { type: "integer" }, passed: { type: "boolean" }, score: { type: "integer" }, summary: { type: "object" }, findings: { type: "array" } },
+      required: ["rulesChecked", "passed", "score", "summary", "findings"]
     },
     annotations: RO
   },
   {
     name: "audit_frontend_svg",
-    title: "18-Rule Offline SVG Icon, Brand Logo & Adaptive Favicon Auditor",
-    description: "Deterministic offline SVG linter mirroring icon_lint.py + svg_audit.py + adaptive dark-tab favicon checks (viewBox, 1px safe zone [1..23], stroke consistency, currentColor, XSS/raster/live-text guards, precision, color count, G2 squircle hint, and WCAG contrast against optional bg).",
+    title: "Audit SVG",
+    description: "18-rule SVG icon, brand logo, and adaptive dark-tab favicon auditor.",
     inputSchema: {
       type: "object",
-      properties: {
-        svg: { type: "string", description: "Raw SVG XML string to audit." },
-        mode: { type: "string", enum: ["icon", "logo", "favicon"] },
-        bg: { type: "string", description: "Optional background Hex/OKLCH color to test logo contrast ratio." },
-        format: FMT
-      },
+      properties: { svg: { type: "string" }, mode: { type: "string", enum: ["icon", "logo", "favicon"] }, bg: { type: "string" }, format: FMT },
       required: ["svg"],
       additionalProperties: false
+    },
+    outputSchema: {
+      type: "object",
+      properties: { rulesChecked: { type: "integer" }, mode: { type: "string" }, passed: { type: "boolean" }, score: { type: "integer" }, summary: { type: "object" }, findings: { type: "array" } },
+      required: ["rulesChecked", "mode", "passed", "score", "summary", "findings"]
     },
     annotations: RO
   },
   {
     name: "glob_frontend_source",
-    title: "List All Frontend Taste Virtual Files (Docs, Scripts & Partitioned Component Sources)",
-    description: "Discover virtual file paths across docs/, scripts/, rules/ (zero-shard-load from manifest.br) and components/ (lazy-loaded from shard-comp-index.br without touching heavy code shards).",
+    title: "Glob Virtual Files",
+    description: "List virtual docs/, scripts/, rules/, components/, templates/ (HTML/CSS/FX/showcase/3D/icons).",
     inputSchema: {
       type: "object",
       properties: {
@@ -234,15 +317,15 @@ export const TOOL_DEFINITIONS = [
   },
   {
     name: "grep_frontend_source",
-    title: "Grep Virtual Manuals, Scripts & Full Recovered Component Sources",
-    description: "Shard-aware ripgrep search across all indexed Markdown manuals, scripts/rules, and full recovered JS/CSS component files (pass path='components/' to search recovered implementations directly).",
+    title: "Grep Virtual Files",
+    description: "Shard-aware regex/literal search across docs, scripts, components/, and templates/.",
     inputSchema: {
       type: "object",
       properties: {
         pattern: { type: "string" },
         path: { type: "string" },
         glob: { type: "string" },
-        type: { type: "string", enum: ["md", "py", "mjs", "js", "ts", "css", "svg", "json"] },
+        type: { type: "string", enum: ["md", "py", "mjs", "js", "ts", "css", "html", "glsl", "svg", "json"] },
         output_mode: { type: "string", enum: ["content", "files_with_matches", "count"] },
         "-i": { type: "boolean" }, "-F": { type: "boolean" }, "-w": { type: "boolean" },
         "-A": { type: "integer", minimum: 0, maximum: 10 }, "-B": { type: "integer", minimum: 0, maximum: 10 }, "-C": { type: "integer", minimum: 0, maximum: 10 },
@@ -256,15 +339,11 @@ export const TOOL_DEFINITIONS = [
   },
   {
     name: "read_frontend_source",
-    title: "Read Line-Numbered Virtual Manual, Script, or Full Component Source",
-    description: "Read exact line-numbered slices (up to 250 lines per call) from any virtual Markdown doc, linter script, or recovered component JS/CSS file under components/ (loads ONLY that component's single group shard).",
+    title: "Read Virtual File",
+    description: "Read up to 250 lines from docs/, scripts/, components/, templates/, or logos/<brand>.svg.",
     inputSchema: {
       type: "object",
-      properties: {
-        file_path: { type: "string" },
-        offset: { type: "integer", minimum: 1 },
-        limit: { type: "integer", minimum: 1, maximum: 250 }
-      },
+      properties: { file_path: { type: "string" }, offset: { type: "integer", minimum: 1 }, limit: { type: "integer", minimum: 1, maximum: 250 } },
       required: ["file_path"],
       additionalProperties: false
     },
@@ -272,13 +351,187 @@ export const TOOL_DEFINITIONS = [
   },
   {
     name: "get_frontend_evidence",
-    title: "Inspect 13-Shard Partitioned Brotli Vault Checksums, Counts & Lazy-Load Telemetry",
-    description: "Return verified counts, SHA-256 checksums, raw vs compressed Brotli byte sizes for all 13 partitioned shards, and live runtime lazy-load timings.",
+    title: "Vault Evidence",
+    description: "Return verified 14-shard counts, SHA-256 checksums, sizes, and LRU telemetry.",
+    inputSchema: { type: "object", properties: { format: FMT }, additionalProperties: false },
+    annotations: RO
+  },
+  {
+    name: "open_frontend_studio",
+    title: "Taste Hub",
+    description: "Open the enterprise Taste Hub workbench (4-group sidebar rail, ⌘K command palette, filter popovers, 4-tab inspector) covering 677 live themes, 8,425 components, 8,166 icons/animated icons/logos, live FX/showcases/diagrams, docs/recipes/licenses, and Math Labs.",
     inputSchema: {
       type: "object",
-      properties: { format: FMT },
+      properties: {
+        tab: { type: "string", enum: ["themes", "components", "icons", "templates", "systems", "lab"] },
+        theme: { type: "string" },
+        query: { type: "string" },
+        category: { type: "string" },
+        colorFamily: { type: "string", enum: COLOR_FAMILIES },
+        compareWith: { type: "string" }
+      },
       additionalProperties: false
     },
+    _meta: {
+      ui: { resourceUri: APP_URI },
+      "com.google.antigravity/ui": {
+        entrypoints: [
+          { type: "aux_pane", title: "Taste Hub", hideFloatingComposer: true },
+          { type: "global", title: "Taste Hub" }
+        ]
+      }
+    },
+    annotations: RO
+  },
+  {
+    name: "app_list_themes",
+    title: "App List Themes",
+    description: "Internal Hub theme listing with dynamic Tailwind v4 facets.",
+    inputSchema: {
+      type: "object",
+      properties: {
+        query: { type: "string" }, category: { type: "string" }, polarity: { type: "string" },
+        colorFamily: { type: "string" }, surfaceFamily: { type: "string" }, harmony: { type: "string" },
+        contrastMode: { type: "string" }, limit: { type: "integer", minimum: 1, maximum: 60 }, offset: { type: "integer", minimum: 0 }
+      },
+      additionalProperties: false
+    },
+    _meta: { ui: { visibility: ["app"] } },
+    annotations: RO
+  },
+  {
+    name: "app_get_theme_detail",
+    title: "App Theme Detail",
+    description: "Internal Hub full theme detail, Tailwind v4 role matches, shape, and exports.",
+    inputSchema: { type: "object", properties: { slug: { type: "string" } }, required: ["slug"], additionalProperties: false },
+    _meta: { ui: { visibility: ["app"] } },
+    annotations: RO
+  },
+  {
+    name: "app_list_components",
+    title: "App List Components",
+    description: "Internal Hub component search & facets.",
+    inputSchema: {
+      type: "object",
+      properties: {
+        query: { type: "string" }, category: { type: "string" }, group: { type: "string" }, dep: { type: "string" },
+        colorFamily: { type: "string" }, sizeTier: { type: "string" }, diverse: { type: "boolean" },
+        limit: { type: "integer", minimum: 1, maximum: 40 }, offset: { type: "integer", minimum: 0 }
+      },
+      additionalProperties: false
+    },
+    _meta: { ui: { visibility: ["app"] } },
+    annotations: RO
+  },
+  {
+    name: "app_get_component_source",
+    title: "App Component Source",
+    description: "Internal Hub lazy component source loader.",
+    inputSchema: { type: "object", properties: { id: { type: "string" } }, required: ["id"], additionalProperties: false },
+    _meta: { ui: { visibility: ["app"] } },
+    annotations: RO
+  },
+  {
+    name: "app_list_assets",
+    title: "App List Assets",
+    description: "Internal Hub asset & rendered SVG grid loader.",
+    inputSchema: {
+      type: "object",
+      properties: {
+        kind: { type: "string" }, query: { type: "string" }, category: { type: "string" }, stack: { type: "string" },
+        includeSvg: { type: "boolean" }, limit: { type: "integer", minimum: 1, maximum: 500 }, offset: { type: "integer", minimum: 0 }
+      },
+      required: ["kind"],
+      additionalProperties: false
+    },
+    _meta: { ui: { visibility: ["app"] } },
+    annotations: RO
+  },
+  {
+    name: "app_list_templates",
+    title: "App List Templates",
+    description: "Internal Hub template, FX, diagram, 3D & showcase browser.",
+    inputSchema: {
+      type: "object",
+      properties: { kind: { type: "string" }, query: { type: "string" }, limit: { type: "integer", minimum: 1, maximum: 40 }, offset: { type: "integer", minimum: 0 } },
+      required: ["kind"],
+      additionalProperties: false
+    },
+    _meta: { ui: { visibility: ["app"] } },
+    annotations: RO
+  },
+  {
+    name: "app_get_template_preview",
+    title: "App Template Preview",
+    description: "Internal Hub safe SVG / self-contained srcdoc / source preview loader.",
+    inputSchema: {
+      type: "object",
+      properties: { kind: { type: "string" }, id: { type: "string" }, file: { type: "string" } },
+      required: ["id"],
+      additionalProperties: false
+    },
+    _meta: { ui: { visibility: ["app"] } },
+    annotations: RO
+  },
+  {
+    name: "app_search_docs",
+    title: "App Search Docs",
+    description: "Internal Hub ranked doc/recipe/license/palette search.",
+    inputSchema: {
+      type: "object",
+      properties: { scope: { type: "string" }, query: { type: "string" }, limit: { type: "integer", minimum: 1, maximum: 30 } },
+      additionalProperties: false
+    },
+    _meta: { ui: { visibility: ["app"] } },
+    annotations: RO
+  },
+  {
+    name: "app_check_contrast",
+    title: "App Contrast Lab",
+    description: "Internal Hub contrast computation.",
+    inputSchema: { type: "object", properties: { foreground: { type: "string" }, background: { type: "string" } }, required: ["foreground", "background"], additionalProperties: false },
+    _meta: { ui: { visibility: ["app"] } },
+    annotations: RO
+  },
+  {
+    name: "app_get_local_font",
+    title: "App Local Font",
+    description: "Internal Hub offline local font data URI loader.",
+    inputSchema: { type: "object", properties: { file: { type: "string" } }, required: ["file"], additionalProperties: false },
+    _meta: { ui: { visibility: ["app"] } },
+    annotations: RO
+  },
+  {
+    name: "app_get_media_preview",
+    title: "App Media Preview",
+    description: "Internal Hub offline media image data URI loader.",
+    inputSchema: { type: "object", properties: { file: { type: "string" } }, required: ["file"], additionalProperties: false },
+    _meta: { ui: { visibility: ["app"] } },
+    annotations: RO
+  },
+  {
+    name: "app_get_showcase_asset",
+    title: "App Showcase Asset",
+    description: "Internal Hub on-demand offline showcase asset data URI loader.",
+    inputSchema: { type: "object", properties: { site: { type: "string" }, path: { type: "string" } }, required: ["site", "path"], additionalProperties: false },
+    _meta: { ui: { visibility: ["app"] } },
+    annotations: RO
+  },
+  {
+    name: "app_math",
+    title: "App Design Math",
+    description: "Internal Hub OKLCH ramp w/ Tailwind matches, spring-linear, and fluid-clamp calculator.",
+    inputSchema: {
+      type: "object",
+      properties: {
+        mode: { type: "string", enum: ["oklch", "spring-linear", "fluid-clamp"] },
+        color: { type: "string" }, duration: { type: "number" }, bounce: { type: "number" },
+        minPx: { type: "number" }, maxPx: { type: "number" }, minVw: { type: "number" }, maxVw: { type: "number" }
+      },
+      required: ["mode"],
+      additionalProperties: false
+    },
+    _meta: { ui: { visibility: ["app"] } },
     annotations: RO
   }
 ];

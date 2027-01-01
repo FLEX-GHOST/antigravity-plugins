@@ -1,0 +1,27 @@
+{
+  "meta": {
+    "id": "shadcn-ui/collapsible",
+    "name": "shadcn Collapsible",
+    "rawName": "shadcn Collapsible",
+    "slug": "shadcn-ui-collapsible",
+    "format": "verbatim-tsx",
+    "category": "shadcn-ui",
+    "group": "layout",
+    "shard": "comp-layout",
+    "tier": "featured",
+    "bookmarks": 120,
+    "tags": [
+      "shadcn",
+      "radix-ui",
+      "tailwind",
+      "accessible",
+      "tsx",
+      "collapsible",
+      "layout"
+    ],
+    "file": "components/shadcn-ui/collapsible.tsx",
+    "cssFile": null,
+    "source": "skills/shadcn/references/absorbed/web-artifacts-builder/scripts/shadcn-components.tar.gz"
+  },
+  "code": "import * as CollapsiblePrimitive from \"@radix-ui/react-collapsible\"\n\nconst Collapsible = CollapsiblePrimitive.Root\n\nconst CollapsibleTrigger = CollapsiblePrimitive.CollapsibleTrigger\n\nconst CollapsibleContent = CollapsiblePrimitive.CollapsibleContent\n\nexport { Collapsible, CollapsibleTrigger, CollapsibleContent }\n"
+}

@@ -4,6 +4,18 @@ const clamp01 = (v) => Math.max(0, Math.min(1, v));
 const srgbToLinear = (c) => (c <= 0.04045 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4));
 const linearToSrgb = (c) => (c <= 0.0031308 ? 12.92 * c : 1.055 * Math.pow(Math.max(0, c), 1 / 2.4) - 0.055);
 
+export function oklchToOklab(L, C, Hdeg) {
+  const h = (Hdeg * Math.PI) / 180;
+  return { L, a: C * Math.cos(h), b: C * Math.sin(h) };
+}
+
+export function deltaEOk(parsedA, parsedB) {
+  if (!parsedA?.oklch || !parsedB?.oklch) return 1;
+  const A = oklchToOklab(parsedA.oklch.L, parsedA.oklch.C, parsedA.oklch.H || 0);
+  const B = oklchToOklab(parsedB.oklch.L, parsedB.oklch.C, parsedB.oklch.H || 0);
+  return round(Math.hypot(A.L - B.L, A.a - B.a, A.b - B.b), 5);
+}
+
 export function oklchToLinearSrgb(L, C, Hdeg) {
   const h = (Hdeg * Math.PI) / 180;
   const a = C * Math.cos(h);
@@ -31,7 +43,8 @@ export function linearSrgbToOklch(r, g, b) {
   const C = Math.hypot(A, B);
   let H = (Math.atan2(B, A) * 180) / Math.PI;
   if (H < 0) H += 360;
-  return { L: round(L, 4), C: round(C, 4), H: C < 1e-5 ? 0 : round(H, 2) };
+  if (H >= 360) H -= 360;
+  return { L: round(clamp01(L), 4), C: round(Math.max(0, C), 4), H: C < 1e-5 ? 0 : round(H, 2) };
 }
 
 export function rgbToHex([r, g, b]) {
@@ -41,34 +54,81 @@ export function rgbToHex([r, g, b]) {
 
 export function parseColor(input) {
   const raw = String(input || "").trim();
-  const hexMatch = raw.match(/^#([0-9a-f]{3}|[0-9a-f]{6})$/i);
+  const hexMatch = raw.match(/^#([0-9a-f]{3}|[0-9a-f]{6}|[0-9a-f]{8})$/i);
   if (hexMatch) {
     let h = hexMatch[1];
+    let alpha = 1;
     if (h.length === 3) h = h.split("").map((c) => c + c).join("");
+    if (h.length === 8) {
+      alpha = round(parseInt(h.slice(6, 8), 16) / 255, 4);
+      h = h.slice(0, 6);
+    }
     const rgb = [parseInt(h.slice(0, 2), 16) / 255, parseInt(h.slice(2, 4), 16) / 255, parseInt(h.slice(4, 6), 16) / 255];
     const lin = rgb.map(srgbToLinear);
-    return { rgb, linear: lin, hex: `#${h.toLowerCase()}`, oklch: linearSrgbToOklch(...lin), inSrgbGamut: true };
+    return { rgb, linear: lin, alpha, hex: `#${h.toLowerCase()}`, oklch: linearSrgbToOklch(...lin), inSrgbGamut: true };
   }
-  const rgbMatch = raw.match(/^rgba?\(\s*([\d.]+)\s*[,\s]\s*([\d.]+)\s*[,\s]\s*([\d.]+)/i);
+  const rgbMatch = raw.match(/^rgba?\(\s*([\d.]+)\s*[,\s]\s*([\d.]+)\s*[,\s]\s*([\d.]+)(?:\s*[,/]\s*([\d.]+%?))?/i);
   if (rgbMatch) {
     const rgb = [Number(rgbMatch[1]) / 255, Number(rgbMatch[2]) / 255, Number(rgbMatch[3]) / 255].map(clamp01);
+    const alphaRaw = rgbMatch[4];
+    const alpha = alphaRaw !== undefined ? (alphaRaw.endsWith("%") ? clamp01(Number(alphaRaw.slice(0, -1)) / 100) : clamp01(Number(alphaRaw))) : 1;
     const lin = rgb.map(srgbToLinear);
-    return { rgb, linear: lin, hex: rgbToHex(rgb), oklch: linearSrgbToOklch(...lin), inSrgbGamut: true };
+    return { rgb, linear: lin, alpha: round(alpha, 4), hex: rgbToHex(rgb), oklch: linearSrgbToOklch(...lin), inSrgbGamut: true };
   }
-  const okMatch = raw.match(/^(?:oklch\(\s*)?([\d.]+)%?\s+([\d.]+)\s+([\d.]+)(?:deg)?/i);
+  const okMatch = raw.match(/^(?:oklch\(\s*)?([\d.]+)(%)?\s+([\d.]+)\s+([\d.]+|none)(?:deg)?(?:\s*\/\s*([\d.]+%?))?/i);
   if (okMatch) {
-    const L = raw.includes("%") ? Number(okMatch[1]) / 100 : Number(okMatch[1]);
-    const C = Number(okMatch[2]);
-    const H = Number(okMatch[3]);
+    const L = clamp01(okMatch[2] ? Number(okMatch[1]) / 100 : Number(okMatch[1]));
+    const C = Math.max(0, Number(okMatch[3]));
+    const Hraw = okMatch[4].toLowerCase() === "none" ? 0 : Number(okMatch[4]);
+    const H = ((Hraw % 360) + 360) % 360;
+    const alphaRaw = okMatch[5];
+    const alpha = alphaRaw !== undefined ? (alphaRaw.endsWith("%") ? clamp01(Number(alphaRaw.slice(0, -1)) / 100) : clamp01(Number(alphaRaw))) : 1;
     const lin = oklchToLinearSrgb(L, C, H);
     const inSrgbGamut = lin.every((v) => v >= -0.0005 && v <= 1.0005);
     const rgb = lin.map((v) => clamp01(linearToSrgb(clamp01(v))));
-    return { rgb, linear: lin.map(clamp01), hex: rgbToHex(rgb), oklch: { L: round(L, 4), C: round(C, 4), H: round(H, 2) }, inSrgbGamut };
+    return {
+      rgb,
+      linear: lin.map(clamp01),
+      alpha: round(alpha, 4),
+      hex: rgbToHex(rgb),
+      oklch: { L: round(L, 4), C: round(C, 4), H: C < 1e-5 ? 0 : round(H >= 360 ? 0 : H, 2) },
+      inSrgbGamut
+    };
+  }
+  const hslMatch = raw.match(/^hsla?\(\s*([\d.]+)\s*[,\s]\s*([\d.]+)%\s*[,\s]\s*([\d.]+)%(?:\s*[,/]\s*([\d.]+%?))?/i);
+  if (hslMatch) {
+    const h = (((Number(hslMatch[1]) % 360) + 360) % 360) / 360;
+    const s = clamp01(Number(hslMatch[2]) / 100);
+    const l = clamp01(Number(hslMatch[3]) / 100);
+    const alphaRaw = hslMatch[4];
+    const alpha = alphaRaw !== undefined ? (alphaRaw.endsWith("%") ? clamp01(Number(alphaRaw.slice(0, -1)) / 100) : clamp01(Number(alphaRaw))) : 1;
+    const hue2rgb = (p, q, t) => {
+      let x = t;
+      if (x < 0) x += 1;
+      if (x > 1) x -= 1;
+      if (x < 1 / 6) return p + (q - p) * 6 * x;
+      if (x < 1 / 2) return q;
+      if (x < 2 / 3) return p + (q - p) * (2 / 3 - x) * 6;
+      return p;
+    };
+    const q = l < 0.5 ? l * (1 + s) : l + s - l * s;
+    const p = 2 * l - q;
+    const rgb = s === 0 ? [l, l, l] : [hue2rgb(p, q, h + 1 / 3), hue2rgb(p, q, h), hue2rgb(p, q, h - 1 / 3)];
+    const lin = rgb.map(srgbToLinear);
+    return { rgb, linear: lin, alpha: round(alpha, 4), hex: rgbToHex(rgb), oklch: linearSrgbToOklch(...lin), inSrgbGamut: true };
   }
   return null;
 }
 
-function apcaLc(fgRgb, bgRgb) {
+export function wcagContrastRatio(fgParsed, bgParsed) {
+  if (!fgParsed || !bgParsed) return 0;
+  const lum = ([r, g, b]) => 0.2126 * r + 0.7152 * g + 0.0722 * b;
+  const L1 = Math.max(lum(fgParsed.linear), lum(bgParsed.linear));
+  const L2 = Math.min(lum(fgParsed.linear), lum(bgParsed.linear));
+  return round((L1 + 0.05) / (L2 + 0.05), 2);
+}
+
+export function apcaLc(fgRgb, bgRgb) {
   const y = (rgb) => 0.2126729 * Math.pow(rgb[0], 2.4) + 0.7151522 * Math.pow(rgb[1], 2.4) + 0.0721750 * Math.pow(rgb[2], 2.4);
   const soft = (v) => (v > 0.022 ? v : v + Math.pow(0.022 - v, 1.414));
   const Yt = soft(y(fgRgb)), Yb = soft(y(bgRgb));
@@ -159,11 +219,8 @@ export function computeFrontendMath(args = {}) {
   if (mode === "contrast") {
     const fg = parseColor(args.foreground || args.fg || "#111111");
     const bg = parseColor(args.background || args.bg || "#ffffff");
-    if (!fg || !bg) return { error: "Invalid foreground or background color. Use Hex (#111111), rgb(...), oklch(L C H), or 'L C H'." };
-    const lum = ([r, g, b]) => 0.2126 * r + 0.7152 * g + 0.0722 * b;
-    const L1 = Math.max(lum(fg.linear), lum(bg.linear));
-    const L2 = Math.min(lum(fg.linear), lum(bg.linear));
-    const ratio = round((L1 + 0.05) / (L2 + 0.05), 2);
+    if (!fg || !bg) return { error: "Invalid foreground or background color. Use Hex, rgb(), hsl(), oklch(L C H), or 'L C H'." };
+    const ratio = wcagContrastRatio(fg, bg);
     const lc = apcaLc(fg.rgb, bg.rgb);
     const absLc = Math.abs(lc);
     return {
@@ -171,6 +228,7 @@ export function computeFrontendMath(args = {}) {
       foreground: { input: args.foreground || "#111111", hex: fg.hex, oklch: `oklch(${fg.oklch.L} ${fg.oklch.C} ${fg.oklch.H})` },
       background: { input: args.background || "#ffffff", hex: bg.hex, oklch: `oklch(${bg.oklch.L} ${bg.oklch.C} ${bg.oklch.H})` },
       wcagRatio: ratio,
+      deltaEOk: deltaEOk(fg, bg),
       wcagPass: {
         uiComponent3_1: ratio >= 3.0,
         largeTextAA: ratio >= 3.0,
@@ -185,7 +243,7 @@ export function computeFrontendMath(args = {}) {
 
   if (mode === "oklch") {
     const parsed = parseColor(args.color || args.hex || args.oklch || "oklch(0.55 0.22 264)");
-    if (!parsed) return { error: "Invalid 'color'. Pass Hex (#2563eb), rgb(...), oklch(0.55 0.22 264), or bare '0.55 0.22 264'." };
+    if (!parsed) return { error: "Invalid 'color'. Pass Hex, rgb(), hsl(), oklch(0.55 0.22 264), or bare '0.55 0.22 264'." };
     const steps = [
       [50, 0.97, 0.16], [100, 0.93, 0.28], [200, 0.87, 0.45], [300, 0.78, 0.68], [400, 0.68, 0.88],
       [500, parsed.oklch.L, 1.0], [600, Math.max(0.18, parsed.oklch.L - 0.1), 0.95], [700, Math.max(0.15, parsed.oklch.L - 0.2), 0.84],

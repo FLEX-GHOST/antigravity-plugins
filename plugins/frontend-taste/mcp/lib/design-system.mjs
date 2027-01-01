@@ -1,24 +1,30 @@
 import { loadAssetsShard, loadThemesShard, loadRecipesShard } from "./vault.mjs";
+import { expandQueryTokens, extractIntentFacets, hasArabic } from "./nlp.mjs";
 import { tokenize } from "./search.mjs";
 
 function bestMatch(list, textFn, query) {
-  const ql = String(query || "").toLowerCase();
-  const toks = tokenize(query);
-  let best = null, bestScore = -1;
+  const { weights } = expandQueryTokens(query);
+  const qLow = String(query || "").toLowerCase();
+  let best = null, bestScore = 0;
   for (const item of list || []) {
     const h = String(textFn(item) || "").toLowerCase();
-    let s = h.includes(ql) ? 20 : 0;
-    for (const t of toks) if (h.includes(t)) s += 5;
+    const hToks = new Set(tokenize(h));
+    let s = qLow.length >= 3 && h.includes(qLow) ? 12 : 0;
+    for (const [term, w] of weights.entries()) {
+      if (hToks.has(term)) s += w * 4.5;
+      else if (term.length >= 4 && h.includes(term)) s += w * 1.8;
+    }
     if (s > bestScore) { bestScore = s; best = item; }
   }
-  return best;
+  return bestScore > 0 ? best : (list?.[0] || null);
 }
 
 export function generateDesignSystem(args = {}) {
   const query = String(args.query || args.product || "").trim();
   if (!query) return { error: "Parameter 'query' (e.g. 'fintech SaaS analytics dashboard' or 'Arabic e-commerce store') is required." };
   const stack = String(args.stack || "react").toLowerCase();
-  const rtl = Boolean(args.rtl) || /arabic|rtl|عربي/i.test(query);
+  const rtl = Boolean(args.rtl) || /arabic|rtl|عربي/i.test(query) || hasArabic(query);
+  const facets = extractIntentFacets(query);
 
   const assets = loadAssetsShard().data;
   const { data: thData, themeIndex } = loadThemesShard();
@@ -27,7 +33,13 @@ export function generateDesignSystem(args = {}) {
   const reasoning = bestMatch(assets.reasoning, (r) => `${r.UI_Category} ${r.Recommended_Pattern} ${r.Style_Priority} ${r.Color_Mood} ${r.Reasoning}`, `${query} ${product?.["Product Type"] || ""}`);
   const style = bestMatch(assets.styles, (s) => `${s["Style Category"]} ${s.Keywords} ${s["Best For"]} ${s.Aliases}`, `${reasoning?.Style_Priority || ""} ${product?.["Primary Style Recommendation"] || ""} ${query}`);
   const palette = bestMatch(thData.productPalettes, (c) => `${c["Product Type"]} ${c.Notes}`, `${product?.["Product Type"] || ""} ${query}`);
-  const oklchTheme = themeIndex.search(`${query} ${product?.["Product Type"] || ""} ${reasoning?.Color_Mood || ""}`, { limit: 1 })[0]?.doc || thData.themes[0];
+  const themeHits = themeIndex.search(`${query} ${product?.["Product Type"] || ""} ${reasoning?.Color_Mood || ""}`, { limit: 6 });
+  let oklchTheme = themeHits[0]?.doc || thData.themes[0];
+  if (facets.polarity === "dark") {
+    oklchTheme = themeHits.find((h) => h.doc.polarity === "dark-signature")?.doc || oklchTheme;
+  } else if (facets.polarity === "light") {
+    oklchTheme = themeHits.find((h) => h.doc.polarity === "light-signature")?.doc || oklchTheme;
+  }
   const fontPairing = bestMatch(thData.fontPairings, (f) => `${f["Font Pairing Name"]} ${f.Category} ${f["Mood/Style Keywords"]} ${f["Best For"]}`, `${reasoning?.Typography_Mood || ""} ${query}`);
   const landing = bestMatch(assets.landing, (l) => `${l["Pattern Name"]} ${l.Keywords} ${l["Section Order"]}`, `${product?.["Landing Page Pattern"] || ""} ${query}`);
   const chart = bestMatch(assets.charts, (c) => `${c["Data Type"]} ${c.Keywords} ${c["Best Chart Type"]}`, query);
@@ -50,6 +62,8 @@ export function generateDesignSystem(args = {}) {
     oklchTheme: {
       name: oklchTheme?.name,
       slug: oklchTheme?.slug,
+      polarity: oklchTheme?.polarity || "dual-balanced",
+      qualityScore: oklchTheme?.qualityScore ?? null,
       vibe: oklchTheme?.vibe,
       exportHint: `export_frontend_tokens(theme="${oklchTheme?.slug}", format="tailwind-v4")`
     },
@@ -79,12 +93,17 @@ export function checkFrontendLicense(args = {}) {
   const list = data.licenses || [];
   const q = String(args.query || args.library || "").trim().toLowerCase();
   const statusFilter = args.status && args.status !== "all" ? String(args.status).toLowerCase() : null;
+  const { weights } = expandQueryTokens(q);
 
   const filtered = list.filter((item) => {
     if (statusFilter && item.status.toLowerCase() !== statusFilter) return false;
     if (!q || q === "all") return true;
     const hay = `${item.name} ${(item.aliases || []).join(" ")} ${item.license} ${item.verdict} ${item.caveat}`.toLowerCase();
-    return hay.includes(q) || tokenize(q).some((t) => hay.includes(t));
+    if (hay.includes(q)) return true;
+    for (const [term, w] of weights.entries()) {
+      if (w >= 0.8 && hay.includes(term)) return true;
+    }
+    return false;
   });
 
   return {

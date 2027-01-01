@@ -1,6 +1,6 @@
 const SEP = "----------------------------------------";
 const CARD_SEP = "----------";
-const CHAR_LIMIT = 28000;
+const CHAR_LIMIT = 24000;
 
 const esc = (v) => String(v ?? "").replace(/\|/g, "\\|").replace(/\r?\n/g, " ");
 const mdTable = (headers, rows) => [
@@ -9,6 +9,8 @@ const mdTable = (headers, rows) => [
   ...rows.map((r) => `| ${r.map(esc).join(" | ")} |`)
 ].join("\n");
 
+const fmtLabel = (fmt) => fmt === "verbatim-tsx" ? "**V-TSX**" : fmt === "tsx" ? "**TSX**" : "JS";
+
 export function clampOutput(text, footer = "") {
   if (text.length <= CHAR_LIMIT) return text;
   const cut = text.lastIndexOf("\n", CHAR_LIMIT - 220);
@@ -16,23 +18,83 @@ export function clampOutput(text, footer = "") {
   return `${head}\n\n${SEP}\n*Output trimmed cleanly at ${CHAR_LIMIT} chars.${footer ? ` ${footer}` : " Narrow query or adjust limit."}*`;
 }
 
+export function formatDiscoverResults(res) {
+  if (res.abstained) {
+    return `No strong match across the vault for \`${res.query}\`. Try broader EN/AR terms, a style (\`minimal\`, \`glass\`, \`brutalist\`), or a Tailwind v4 color family (\`emerald\`, \`slate\`, \`amber\`, \`olive\`).`;
+  }
+  const di = res.detectedIntent;
+  const out = [
+    `## Frontend Taste Smart Discovery — \`${res.query}\` (v${res.version})`,
+    `> **Detected:** polarity=\`${di.polarity}\` · colors=\`${di.colorFamilies.join(",") || "any"}\` · surfaces=\`${di.surfaceFamilies.join(",") || "any"}\` · styles=\`${di.styleCategories.join(",") || "any"}\` · domains=\`${di.domains.join(",")}\` (~${res.estimatedTokens}/${res.budget} tokens)`,
+    ""
+  ];
+  const r = res.results || {};
+  if (r.themes?.length) {
+    out.push(`### Themes (${r.themes.length})`, mdTable(
+      ["Slug", "Name", "Polarity / Harmony", "Surface / Palette", "Q", "Radius"],
+      r.themes.map((t) => [`\`${t.slug}\``, t.name, `${t.polarity} · ${t.harmony || "—"}`, `${t.surfaceFamily} · ${(t.paletteFamilies || []).slice(0, 4).join(", ") || "neutral"}`, t.qualityScore ?? "—", t.radius || "—"])
+    ), "");
+  }
+  if (r.components?.length) {
+    out.push(`### Components (${r.components.length})`, mdTable(
+      ["ID", "Name", "Fmt / Group", "Colors", "Deps"],
+      r.components.map((c) => [`\`${c.id}\``, c.name.slice(0, 32), `${fmtLabel(c.format)} · \`${c.group}\``, (c.dominantFamilies || []).join(", ") || "neutral", (c.deps || []).slice(0, 2).join(", ") || "zero-dep"])
+    ), "");
+  }
+  if (r.templates?.length) {
+    out.push(`### Templates / FX / Showcases (${r.templates.length})`, mdTable(
+      ["Kind", "ID", "Name", "File"],
+      r.templates.map((t) => [`\`${t.kind}\``, `\`${t.id}\``, t.name.slice(0, 40), t.file ? `\`${t.file}\`` : "—"])
+    ), "");
+  }
+  if (r.docs?.length) {
+    out.push(`### Docs (${r.docs.length})`, mdTable(
+      ["Topic", "Heading", "Rel", "Excerpt"],
+      r.docs.map((d) => [`\`${d.topicId}\``, d.heading.slice(0, 36), d.score, d.excerpt.replace(/\n/g, " ").slice(0, 96)])
+    ), "");
+  }
+  if (r.recipes?.length) {
+    out.push(`### Recipes (${r.recipes.length})`, mdTable(
+      ["ID", "Name", "Category", "Summary"],
+      r.recipes.map((x) => [`\`${x.id}\``, x.name, `\`${x.category}\``, x.summary.slice(0, 80)])
+    ), "");
+  }
+  if (r.styles?.length) {
+    out.push(`### Styles (${r.styles.length})`, mdTable(
+      ["Style", "Perf / A11y", "Best For"],
+      r.styles.map((s) => [s.name, `${s.perf} / ${s.a11y}`, s.bestFor])
+    ), "");
+  }
+  if (r.fonts?.length) {
+    out.push(`### Offline Local Fonts (${r.fonts.length})`, mdTable(
+      ["Family", "Foundry / Script", "Category", "File"],
+      r.fonts.map((f) => [f.family, `${f.foundry} · ${f.script}`, f.categoryAr ? `${f.category} (${f.categoryAr})` : f.category, `\`${f.file}\``])
+    ), "");
+  }
+  if (r.icons?.length) out.push(`### Inline Icons: ${r.icons.map((i) => `\`${i.id}\``).join(" · ")}`, "");
+  if (r.logos?.length) out.push(`### Brand Logos: ${r.logos.map((l) => `\`${l.file}\``).join(" · ")}`, "");
+  return clampOutput(out.join("\n").trim());
+}
+
 export function formatTopicResults(manifest, rows) {
   const st = manifest.meta.verifiedStats;
   const cards = rows.map(({ doc: t, score }) => {
     const keySyms = (t.aliases || t.tags || []).slice(0, 8).map((s) => `\`${s}\``).join(", ");
+    const xd = t.crossDomain;
     return [
       `- Title: ${t.title}`,
       `- Frontend Topic ID: \`${t.id}\``,
       `- Description: ${t.summary}`,
       `- Key Concepts: ${keySyms}`,
       `- Indexed Coverage: ${t.totalFiles} docs · ${t.totalChunks} chunks · ${t.totalSnippets} snippets (~${t.totalTokens} tokens)`,
-      `- Benchmark Score: ${t.benchmarkScore}/100 (4-Plane Hybrid RRF: ${score.toFixed(2)})`,
-      `- Deep Inspection: \`query_frontend_docs(topicId="${t.id}", query="...")\` · \`grep_frontend_source\``
-    ].join("\n");
+      xd ? `- Related Vault Assets: ${xd.themes} themes · ${xd.components} components · ${xd.recipes} recipes` : null,
+      `- Benchmark Score: ${t.benchmarkScore}/100 (Hybrid RRF: ${score.toFixed(2)})`,
+      `- Deep Inspection: \`query_frontend_docs(topicId="${t.id}", query="...")\``
+    ].filter(Boolean).join("\n");
   });
   const header = [
     `## Available Frontend Taste Subsystems (v${manifest.meta.version})`,
-    `> **${st.canonicalTopics} canonical topics** · **${st.indexedMarkdownDocs} Markdown manuals (${st.semanticChunks.toLocaleString()} chunks)** · **${st.oklchThemes} OKLCH themes** · **${st.bundledInlineSvgIcons.toLocaleString()} inline SVG icons** · **${st.classifiedBrandLogos.toLocaleString()} brand logos** · **${st.googleFontsVerified.toLocaleString()} Google Fonts** · **${st.uiAuditRules} UI audit rules**`
+    `> **${st.canonicalTopics} topics** · **${st.indexedMarkdownDocs} manuals (${st.semanticChunks.toLocaleString()} chunks)** · **${st.oklchThemes} OKLCH themes** · **${st.recoveredCodeComponents.toLocaleString()} components** · **${st.bundledInlineSvgIcons.toLocaleString()} SVGs** · **${st.uiAuditRules} UI rules**`
   ].join("\n");
   return `${header}\n\n${cards.join(`\n${CARD_SEP}\n`)}`;
 }
@@ -53,13 +115,13 @@ export function formatDocChunks(manifest, selected, usedTokens, budget, crossRef
   ];
 
   const refLines = [];
-  if (crossRefs.recipes?.length) refLines.push(`- **Production Recipes (\`get_frontend_recipe\`):** ${crossRefs.recipes.join(" · ")}`);
-  if (crossRefs.components?.length) refLines.push(`- **Full Recovered Component Source (\`lookup_frontend_component\`):** ${crossRefs.components.join(" · ")}`);
-  if (crossRefs.themes?.length) refLines.push(`- **Matched OKLCH Themes (\`export_frontend_tokens\`):** ${crossRefs.themes.join(" · ")}`);
-  if (crossRefs.licenses?.length) refLines.push(`- **License Verification (\`check_frontend_license\`):** ${crossRefs.licenses.join(" · ")}`);
-  if (refLines.length) out.push("", SEP, "### Cross-Referenced Frontend Intelligence", ...refLines);
+  if (crossRefs.recipes?.length) refLines.push(`- **Recipes (\`get_frontend_recipe\`):** ${crossRefs.recipes.join(" · ")}`);
+  if (crossRefs.components?.length) refLines.push(`- **Components (\`lookup_frontend_component\`):** ${crossRefs.components.join(" · ")}`);
+  if (crossRefs.themes?.length) refLines.push(`- **Themes (\`export_frontend_tokens\`):** ${crossRefs.themes.join(" · ")}`);
+  if (crossRefs.licenses?.length) refLines.push(`- **Licenses (\`check_frontend_license\`):** ${crossRefs.licenses.join(" · ")}`);
+  if (refLines.length) out.push("", SEP, "### Cross-Referenced Intelligence", ...refLines);
 
-  return clampOutput(out.join("\n"), "Pass maxTokens up to 16000 or focus topicId/query.");
+  return clampOutput(out.join("\n"), "Pass maxTokens up to 16000 or narrow topicId/query.");
 }
 
 export function formatRecipeResults(payload) {
@@ -79,25 +141,43 @@ export function formatRecipeResults(payload) {
 }
 
 export function formatThemeResults(res) {
+  if (res.abstained) {
+    return `No strong theme/palette match for \`${res.query}\` across ${res.oklchThemesTotal ?? 0} OKLCH themes. Try a mood/category (\`dark\`, \`minimal\`, \`glass\`, \`warm\`, \`brutalist\`, \`vercel\`, or Arabic \`داكن بسيط\`, \`زجاجي\`).`;
+  }
   const out = [`## Frontend Taste Themes, Palettes & Type Pairings — \`${res.query || res.category || "all"}\``, ""];
   if (res.oklchThemes?.length) {
-    out.push(`### Verified Light+Dark OKLCH / Tailwind v4 Themes (showing ${res.oklchThemes.length} of ${res.oklchThemesTotal}${res.category && res.category !== "all" ? ` · category: \`${res.category}\`` : ""})`, mdTable(
-      ["Slug", "Name", "Categories", "Light Primary", "Dark BG", "Vibe"],
+    out.push(`### Verified Light+Dark OKLCH Themes (${res.oklchThemes.length} of ${res.oklchThemesMatched ?? res.oklchThemesTotal}${res.category && res.category !== "all" ? ` · style: \`${res.category}\`` : ""}${res.polarity && res.polarity !== "all" ? ` · polarity: \`${res.polarity}\`` : ""}${res.colorFamily && res.colorFamily !== "all" ? ` · family: \`${res.colorFamily}\`` : ""}${res.surfaceFamily && res.surfaceFamily !== "all" ? ` · surface: \`${res.surfaceFamily}\`` : ""})`, mdTable(
+      ["Slug", "Name", "Polarity / Harmony / Q", "Surface / Palette Families", "Styles", "Light Primary", "Radius"],
       res.oklchThemes.map((t) => [
-        `\`${t.slug}\``, t.name, (t.categories || []).slice(0, 4).join(", "),
-        `\`${t.lightPreview?.primary || "—"}\``, `\`${t.darkPreview?.background || "—"}\``,
-        (t.vibe || "").slice(0, 64)
+        `\`${t.slug}\``, t.name,
+        `${t.polarity || "dual"} · ${t.harmony?.type || "—"} · ${t.qualityScore ?? "—"}${t.contrastWarning ? " ⚠" : ""}`,
+        `${t.surfaceFamily || "neutral"} · ${(t.paletteFamilies || []).slice(0, 4).join(", ") || "neutral"}`,
+        (t.styleCategories || []).slice(0, 3).join(", "),
+        `\`${t.lightPreview?.primary || "—"}\``,
+        t.shape?.radius || "—"
       ])
     ), "");
   }
+  if (res.builtinPresets?.length) {
+    out.push(`### Builtin Editor Presets (${res.builtinPresets.length} of ${res.builtinPresetsTotal})`, mdTable(
+      ["#", "Name", "Slug"],
+      res.builtinPresets.map((p) => [p.index, p.name, `\`${p.slug}\``])
+    ), "");
+  }
+  if (res.editorFonts?.length) {
+    out.push(`### Curated Editor Fonts (${res.editorFonts.length} of ${res.editorFontsTotal})`, mdTable(
+      ["Family", "Role"],
+      res.editorFonts.map((f) => [f.family, `\`${f.role}\``])
+    ), "");
+  }
   if (res.editorialPalettes?.length) {
-    out.push(`### Editorial Palettes (showing ${res.editorialPalettes.length} of ${res.editorialPalettesTotal})`, mdTable(
+    out.push(`### Editorial Palettes (${res.editorialPalettes.length} of ${res.editorialPalettesTotal})`, mdTable(
       ["ID", "Name", "BG", "Surface", "Ink", "Accent", "Trades"],
       res.editorialPalettes.map((p) => [`\`${p.id}\``, p.name, `\`${p.bg}\``, `\`${p.surface}\``, `\`${p.ink}\``, `\`${p.accent}\``, (p.trades || []).slice(0, 4).join(", ")])
     ), "");
   }
   if (res.productPalettes?.length) {
-    out.push(`### Product Color Systems (showing ${res.productPalettes.length} of ${res.productPalettesTotal})`, mdTable(
+    out.push(`### Product Color Systems (${res.productPalettes.length} of ${res.productPalettesTotal})`, mdTable(
       ["Product Type", "Primary", "Secondary", "Accent", "BG", "FG", "Notes"],
       res.productPalettes.map((p) => [p["Product Type"], `\`${p.Primary}\``, `\`${p.Secondary}\``, `\`${p.Accent}\``, `\`${p.Background}\``, `\`${p.Foreground}\``, (p.Notes || "").slice(0, 64)])
     ), "");
@@ -114,7 +194,10 @@ export function formatThemeResults(res) {
       res.fontPairings.map((p) => [p["Font Pairing Name"], p.Category, p["Heading Font"], p["Body Font"], (p["Best For"] || "").slice(0, 60)])
     ), "");
   }
-  out.push("Next: call `export_frontend_tokens(theme=\"<slug>\", format=\"tailwind-v4\"|\"w3c-dtcg\"|\"css-vars\")` to generate drop-in tokens.");
+  if (!res.oklchThemes?.length && !res.builtinPresets?.length && !res.editorFonts?.length && !res.editorialPalettes?.length && !res.productPalettes?.length && !res.editorialType?.length && !res.fontPairings?.length) {
+    return `No themes or palettes matched \`${res.query || res.category}\`.`;
+  }
+  out.push("Next: `export_frontend_tokens(theme=\"<slug>\", format=\"tailwind-v4\"|\"w3c-dtcg\"|\"w3c-dtcg-resolver\"|\"shadcn-registry\"|\"css-light-dark\")` or `open_frontend_studio(theme=\"<slug>\")`.");
   return clampOutput(out.join("\n").trim());
 }
 
@@ -124,7 +207,7 @@ export function formatAssetResults(res) {
   const out = [`## Frontend Asset Lookup — \`${kind}\` (\`${query || "all"}\` · ${results.length} shown)`, ""];
 
   if (kind === "svg-icon") {
-    out.push(`> Bundled Inline SVG Vault: **${res.totalBundled.toLocaleString()}** icons across ${res.families.length} families (representing **${res.upstreamCatalogTotal.toLocaleString()}** upstream icons).`, "");
+    out.push(`> Bundled Inline SVG Vault: **${res.totalBundled.toLocaleString()}** icons across ${res.families.length} families (**${res.upstreamCatalogTotal.toLocaleString()}** upstream).`, "");
     out.push(mdTable(["ID", "Family", "ViewBox", "Inline SVG Snippet"], results.map((r) => [`\`${r.id}\``, r.family, `\`${r.viewBox}\``, `\`${r.svg.slice(0, 140)}${r.svg.length > 140 ? "…" : ""}\``])));
   } else if (kind === "phosphor-icon") {
     out.push(mdTable(["Name", "React Import", "Categories", "Tags"], results.map((r) => [`\`${r.name}\``, `\`${r.pascal}\``, (r.categories || []).join(", "), (r.tags || []).slice(0, 6).join(", ")])));
@@ -146,64 +229,135 @@ export function formatAssetResults(res) {
     out.push(mdTable(["Category", "Issue", "Severity", "Do", "Don't"], results.map((r) => [r.Category, r.Issue, r.Severity, (r.Do || "").slice(0, 68), (r["Don't"] || "").slice(0, 60)])));
   } else if (kind === "stack-guideline") {
     out.push(mdTable(["Stack", "Category", "Guideline", "Severity", "Do"], results.map((r) => [`\`${r.stack}\``, r.Category, r.Guideline, r.Severity, (r.Do || "").slice(0, 78)])));
+  } else if (kind === "app-interface") {
+    out.push(mdTable(["Category", "Issue", "Platform", "Severity", "Do"], results.map((r) => [r.Category, r.Issue, r.Platform, r.Severity, (r.Do || "").slice(0, 70)])));
+  } else if (kind === "product-profile") {
+    out.push(mdTable(["Product Type", "Style", "Landing Pattern", "Dashboard", "Color Focus"], results.map((r) => [r["Product Type"], r["Primary Style Recommendation"], r["Landing Page Pattern"], (r["Dashboard Style (if applicable)"] || "—").slice(0, 42), (r["Color Palette Focus"] || "").slice(0, 40)])));
+  } else if (kind === "ui-reasoning") {
+    out.push(mdTable(["UI Category", "Pattern", "Style Priority", "Color Mood", "Type Mood"], results.map((r) => [r.UI_Category, r.Recommended_Pattern, r.Style_Priority, (r.Color_Mood || "").slice(0, 40), (r.Typography_Mood || "").slice(0, 40)])));
+  } else if (kind === "fx-component" || kind === "object-3d" || kind === "ui-fragment") {
+    out.push(mdTable(["ID", "Name", "Family", "Files"], results.map((r) => [`\`${r.id}\``, r.name, r.family || (r.useFor || []).join(", ") || "ui", (r.files || []).slice(0, 3).map((f) => `\`${f}\``).join(", ")])));
+  } else if (kind === "unslop-example" || kind === "showcase-script") {
+    out.push(mdTable(["ID", "Name", "Bytes", "File"], results.map((r) => [`\`${r.id}\``, r.name, r.bytes, `\`${r.file}\``])));
+  } else if (kind === "local-font") {
+    out.push(mdTable(["Family", "Foundry / Script", "Category", "Style / Weight", "Format", "File"], results.map((r) => [r.family, `${r.foundry || "Bundled"} · ${r.script || "latin"}`, r.categoryAr ? `${r.category} (${r.categoryAr})` : (r.category || "—"), `${r.style} (${r.weight}${r.italic ? " italic" : ""})`, r.format, `\`${r.file}\``])));
+  } else if (kind === "curated-photo") {
+    out.push(mdTable(["ID", "Subject / Alt", "Trades", "Tone / Ratio", "Licence", "URL"], results.map((r) => [r.id, (r.alt || r.subject).slice(0, 60), (r.trades || []).join(", "), `${r.tone} · ${r.ratio}`, r.licence, r.url])));
+  } else if (kind === "motion-demo") {
+    out.push(mdTable(["ID", "Name", "Kind", "File"], results.map((r) => [`\`${r.id}\``, r.name, r.kind, `\`${r.file}\``])));
+  } else if (kind === "media-asset") {
+    out.push(mdTable(["Name", "Group", "Ext", "Bytes", "File"], results.map((r) => [r.name, r.group, r.ext, r.bytes, `\`${r.file}\``])));
+  } else if (kind === "fx-effect") {
+    out.push(mdTable(["ID", "Name", "Family", "Cost / Motion", "Look", "Files"], results.map((r) => [`\`${r.id}\``, r.name, r.family, `${r.cost} / ${r.motion}`, (r.look || "").slice(0, 62), (r.files || []).slice(0, 2).map((f) => `\`${f}\``).join(", ")])));
+  } else if (kind === "scene" || kind === "moment") {
+    out.push(mdTable(["ID", "Name", "Family/Kind", "Trigger / Cost", "Summary"], results.map((r) => [`\`${r.id}\``, r.name, r.family || r.kind, `${r.trigger} / ${r.cost}`, (r.look || "").slice(0, 74)])));
+  } else if (kind === "hero") {
+    out.push(mdTable(["ID", "Name", "Needs", "Job", "Demo"], results.map((r) => [`\`${r.id}\``, (r.name || "").slice(0, 42), (r.needs || []).join(", "), (r.job || "").slice(0, 68), (r.files || []).map((f) => `\`${f}\``).join(", ") || "—"])));
+  } else if (kind === "background") {
+    out.push(mdTable(["ID", "Class", "Kind", "Roles", "Mood"], results.map((r) => [`\`${r.id}\``, `\`${r.className}\``, r.kind, (r.roles || []).join(", "), (r.mood || "").slice(0, 68)])));
+  } else if (kind === "diagram-preset") {
+    out.push(mdTable(["ID", "Name", "Layout", "Types", "File/Alt"], results.map((r) => [`\`${r.id}\``, (r.name || "").slice(0, 46), r.layout, (r.types || []).join(", "), r.files?.length ? `\`${r.files[0]}\`` : (r.alt || "").slice(0, 48)])));
+  } else if (kind === "showcase") {
+    out.push(mdTable(["ID", "Site", "Pages", "Sample Files"], results.map((r) => [`\`${r.id}\``, r.name, r.pagesCount, (r.pages || []).slice(0, 3).map((p) => `\`${p.path}\``).join(", ")])));
+  } else if (kind === "showcase-style") {
+    out.push(mdTable(["ID", "Name", "Bytes", "File"], results.map((r) => [`\`${r.id}\``, r.name, r.bytes, `\`${r.file}\``])));
+  } else if (kind === "dt-icon") {
+    out.push(mdTable(["ID", "Set", "Name", "File"], results.map((r) => [`\`${r.id}\``, r.set, r.name, `\`${r.file}\``])));
+  } else if (kind === "impeccable-font") {
+    out.push(mdTable(["Family", "Weight", "Italic", "Variable"], results.map((r) => [r.family, r.weight, r.italic ? "yes" : "no", r.variable ? "yes" : "no"])));
   }
   return clampOutput(out.join("\n"));
 }
 
+export function formatFacetsReport(res) {
+  const out = [`## Frontend Taste Catalog Facets (\`${res.domain}\`)`, ""];
+  if (res.components) {
+    const c = res.components;
+    out.push(
+      `### Components (${c.total.toLocaleString()} total · ${c.categoriesTotal} categories · ${c.singletonCategoriesCount} singletons)`,
+      `- **Groups:** ${Object.entries(c.groups).map(([k, v]) => `\`${k}\` (${v})`).join(" · ")}`,
+      `- **Tailwind v4 Families:** ${Object.entries(c.dominantFamilies || {}).map(([k, v]) => `\`${k}\` (${v})`).join(" · ")}`,
+      `- **Sizes:** ${Object.entries(c.sizeTiers).map(([k, v]) => `\`${k}\` (${v})`).join(" · ")}`,
+      `- **Categories page:** ${Object.entries(c.categoriesPage).map(([k, v]) => `\`${k}\` (${v})`).join(", ")}`,
+      ""
+    );
+  }
+  if (res.themes) {
+    const t = res.themes;
+    out.push(
+      `### Themes (${t.total} OKLCH · ${t.builtinPresetsTotal} presets · ${t.editorFontsTotal} editor fonts · ${t.contrastWarningsCount} contrast warnings)`,
+      `- **Polarity:** ${Object.entries(t.polarity).map(([k, v]) => `\`${k}\` (${v})`).join(" · ")}`,
+      `- **Harmony:** ${Object.entries(t.harmonies || {}).map(([k, v]) => `\`${k}\` (${v})`).join(" · ")}`,
+      `- **Brand Families:** ${Object.entries(t.brandFamilies || {}).map(([k, v]) => `\`${k}\` (${v})`).join(" · ")}`,
+      `- **Surface Families:** ${Object.entries(t.surfaceFamilies || {}).map(([k, v]) => `\`${k}\` (${v})`).join(" · ")}`,
+      `- **Style Categories:** ${Object.entries(t.styleCategories || {}).map(([k, v]) => `\`${k}\` (${v})`).join(" · ")}`,
+      ""
+    );
+  }
+  if (res.templates) {
+    out.push(`### Live Templates & Showcase (\`shard-templates.br\`)`, mdTable(
+      ["Key", "Count"],
+      Object.entries(res.templates).filter(([k]) => k !== "version").map(([k, v]) => [`\`${k}\``, String(v)])
+    ), "");
+  }
+  if (res.assets) {
+    out.push(`### Assets Catalog (\`shard-assets.br\`)`, mdTable(
+      ["Asset", "Count"],
+      Object.entries(res.assets).filter(([k]) => k !== "stacks").map(([k, v]) => [`\`${k}\``, String(v)])
+    ));
+  }
+  return clampOutput(out.join("\n").trim());
+}
+
 export function formatComponentResults(res) {
-  const { query, category, group, includeCode, totalIndexed, categoriesCount, loadedShardsForStage2 = [], results = [] } = res;
-  if (!results.length) {
-    return `No recovered component source matched \`${query || category || group || "all"}\`. Total indexed: ${totalIndexed.toLocaleString()} full code components across ${categoriesCount} categories.`;
+  const { query, category, group, includeCode, abstained, totalIndexed, categoriesCount, loadedShardsForStage2 = [], results = [] } = res;
+  if (!results.length || abstained) {
+    return `No strong component match for \`${query || category || group || "all"}\` across ${totalIndexed.toLocaleString()} indexed components (${categoriesCount} categories). Try broader terms or filter by \`category\` / \`group\`.`;
   }
   const stageNote = includeCode
-    ? `Stage 2 loaded verbatim source ONLY from partitioned shard(s): ${loadedShardsForStage2.map((s) => `\`shard-${s}.br\``).join(", ")}`
-    : "Stage 1 ranked Structured Component Contracts (5-Channel RRF + ICAIIC Readability Re-Scoring) from `shard-comp-index.br` with ZERO heavy code shards loaded";
+    ? `Stage 2 loaded source from shard(s): ${loadedShardsForStage2.map((s) => `\`shard-${s}.br\``).join(", ")}`
+    : "Stage 1 ranked Structured Component Contracts from `shard-comp-index.br` (zero heavy code shards loaded)";
   const out = [
-    `## Frontend Taste Structured Component Vault — \`${query || category || group || "all"}\` (${results.length} of ${totalIndexed.toLocaleString()} across ${categoriesCount} categories)`,
-    `> **Two-Stage Anti-Dilution Retrieval:** ${stageNote}.`,
+    `## Frontend Taste Component Vault — \`${query || category || group || "all"}\` (${results.length} of ${res.totalMatched ?? totalIndexed} matched · ${totalIndexed.toLocaleString()} indexed · ${categoriesCount} categories${res.diverse ? " · MMR diverse" : ""})`,
+    `> ${stageNote}.`,
     ""
   ];
   out.push(mdTable(
-    ["ID", "Name", "Fmt / Group", "Props / Hooks", "Deps", "Key Symbols", "Signals"],
+    ["ID", "Name", "Fmt / Group", "Primary / Props", "Deps", "Hooks", "Signals"],
     results.map((r) => [
       `\`${r.id}\``,
       `${r.tier === "featured" ? "★ " : ""}${(r.name || r.slug).slice(0, 32)}`,
-      `${r.format === "tsx" ? "**TSX**" : "JS"} · \`${r.group}\``,
-      [...(r.props || []).slice(0, 3), ...(r.hooks || []).slice(0, 2)].join(", ") || "—",
+      `${fmtLabel(r.format)} · \`${r.group}\``,
+      [r.primarySymbol, ...(r.props || []).slice(0, 2)].filter(Boolean).join(", ") || "—",
       (r.deps || []).slice(0, 2).join(", ") || "zero-dep",
-      (r.symbols || []).slice(0, 3).join(", ") || "—",
+      (r.hooks || []).slice(0, 2).join(", ") || "—",
       (r.matchedSignals || []).join("+") || "—"
     ])
   ));
   if (includeCode) {
     out.push("");
     for (const r of results.slice(0, 3)) {
-      const lang = r.format === "tsx" ? "tsx" : "js";
+      const lang = (r.format === "tsx" || r.format === "verbatim-tsx") ? "tsx" : "js";
       out.push(
-        `### Full Source: \`${r.file}\` (${(r.bytes / 1024).toFixed(1)} KB · ${r.lines} lines · shard: \`${r.shard}\` · deps: \`${(r.deps || []).join(", ")}\`)`,
+        `### Source: \`${r.file}\` (${(r.bytes / 1024).toFixed(1)} KB · ${r.lines} lines · \`${r.shard}\` · deps: \`${(r.deps || []).join(", ")}\`)`,
         `\`\`\`${lang}`,
-        (r.code || "").slice(0, 8500) + ((r.code || "").length > 8500 ? `\n// ... truncated preview; call read_frontend_source(file_path="${r.file}", offset=1, limit=250) for full lines` : ""),
+        (r.code || "").slice(0, 8500) + ((r.code || "").length > 8500 ? `\n// truncated preview; use read_frontend_source(file_path="${r.file}", offset=1, limit=250)` : ""),
         "```"
       );
-      if (r.css) {
-        out.push(`#### Custom Styles: \`${r.cssFile}\``, "```css", r.css.slice(0, 2000), "```");
-      }
+      if (r.css) out.push(`#### Styles: \`${r.cssFile}\``, "```css", r.css.slice(0, 2000), "```");
       out.push(SEP);
     }
   } else {
-    out.push(
-      "",
-      `Next: call \`read_frontend_source(file_path="${results[0].file}")\`, \`lookup_frontend_component(query="...", includeCode=true, limit=2)\`, or open \`${results[0].resourceUri}\`.`
-    );
+    out.push("", `Next: \`read_frontend_source(file_path="${results[0].file}")\`, \`lookup_frontend_component(query="...", includeCode=true, limit=2)\`, or \`${results[0].resourceUri}\`.`);
   }
   return clampOutput(out.join("\n"));
 }
 
 export function formatTokenExport(res) {
-  const lang = res.format === "w3c-dtcg" || res.format === "json" ? "json" : "css";
+  const lang = res.format.startsWith("w3c-dtcg") || res.format === "shadcn-registry" || res.format === "json" ? "json" : "css";
   return clampOutput([
-    `## Frontend Design Tokens — ${res.theme} (\`${res.slug}\` · \`${res.format}\`)`,
-    `- Tokens Exported: **${res.tokenCount}** · Origin: \`${res.origin}\``,
+    `## Design Tokens — ${res.theme} (\`${res.slug}\` · \`${res.format}\`${res.spec ? ` · ${res.spec}` : ""})`,
+    `- Tokens: **${res.tokenCount}** · Origin: \`${res.origin}\``,
     "",
     `\`\`\`${lang}`,
     res.code,
@@ -214,28 +368,27 @@ export function formatTokenExport(res) {
 export function formatMathReport(res) {
   const out = [`## Deterministic Frontend Math — \`${res.mode}\``, ""];
   if (res.mode === "contrast") {
-    out.push(
-      mdTable(["Metric", "Value"], [
-        ["Foreground", `${res.foreground.hex} · \`${res.foreground.oklch}\``],
-        ["Background", `${res.background.hex} · \`${res.background.oklch}\``],
-        ["WCAG 2.2 Ratio", `**${res.wcagRatio}:1** (AA Normal: ${res.wcagPass.normalTextAA ? "PASS" : "FAIL"} · AA Large/UI: ${res.wcagPass.largeTextAA ? "PASS" : "FAIL"} · AAA: ${res.wcagPass.normalTextAAA ? "PASS" : "FAIL"})`],
-        ["APCA Perceptual Lc", `**Lc ${res.apcaLc}** — ${res.apcaLevel}`]
-      ])
-    );
+    out.push(mdTable(["Metric", "Value"], [
+      ["Foreground", `${res.foreground.hex} · \`${res.foreground.oklch}\``],
+      ["Background", `${res.background.hex} · \`${res.background.oklch}\``],
+      ["WCAG 2.2 Ratio", `**${res.wcagRatio}:1** (AA: ${res.wcagPass.normalTextAA ? "PASS" : "FAIL"} · Large/UI: ${res.wcagPass.largeTextAA ? "PASS" : "FAIL"} · AAA: ${res.wcagPass.normalTextAAA ? "PASS" : "FAIL"})`],
+      ["OKLab ΔE_OK", `**${res.deltaEOk}**`],
+      ["APCA Perceptual Lc", `**Lc ${res.apcaLc}** — ${res.apcaLevel}`]
+    ]));
   } else if (res.mode === "oklch") {
-    out.push(`- **Hex:** \`${res.hex}\` · **RGB:** \`rgb(${res.rgb.join(", ")})\` · **CSS OKLCH:** \`${res.cssOklch}\` · **In sRGB Gamut:** \`${res.inSrgbGamut}\``, "");
+    out.push(`- **Hex:** \`${res.hex}\` · **RGB:** \`rgb(${res.rgb.join(", ")})\` · **OKLCH:** \`${res.cssOklch}\` · **sRGB:** \`${res.inSrgbGamut}\``, "");
     out.push(mdTable(["Step", "OKLCH", "Hex", "sRGB"], res.perceptualRamp.map((r) => [r.step, `\`${r.oklch}\``, `\`${r.hex}\``, r.inSrgb ? "yes" : "P3-wide"])));
   } else if (res.mode === "fluid-clamp") {
-    out.push(`- **CSS Formula:** \`${res.css}\``, `- **WCAG 1.4.4 Zoom Check:** ${res.zoomNote}`);
+    out.push(`- **CSS:** \`${res.css}\``, `- **WCAG 1.4.4:** ${res.zoomNote}`);
   } else if (res.mode === "type-scale") {
     out.push(`- Base: \`${res.basePx}px\` · Ratio: \`${res.ratio}\``, "", mdTable(["Token", "px", "rem", "Line-Height", "Latin Tracking", "Arabic Tracking"], res.scale.map((s) => [`\`${s.token}\``, s.px, `\`${s.rem}\``, s.lineHeight, `\`${s.trackingLatin}\``, `\`${s.trackingArabic}\``])));
   } else if (res.mode === "spring-linear") {
     out.push(
       mdTable(["Parameter", "Value"], [
         ["Spring (k, c, m)", `stiffness=${res.inputs.stiffness}, damping=${res.inputs.damping}, mass=${res.inputs.mass}`],
-        ["Damping Ratio (ζ) / Regime", `${res.dampingRatioZeta} (${res.regime})`],
-        ["Settling Time / Overshoot", `${res.settlingTimeMs} ms · ${res.overshootPct}% overshoot`],
-        ["Drop-in CSS Transition", `\`${res.cssTransition}\``]
+        ["Damping Ratio (ζ)", `${res.dampingRatioZeta} (${res.regime})`],
+        ["Settling / Overshoot", `${res.settlingTimeMs} ms · ${res.overshootPct}%`],
+        ["CSS Transition", `\`${res.cssTransition}\``]
       ]),
       "", "```css", `transition: ${res.cssTransition};`, "```"
     );
@@ -247,22 +400,22 @@ export function formatMathReport(res) {
 
 export function formatDesignSystem(res) {
   const out = [
-    `## Synthesized Frontend Design System — \`${res.query}\` (\`${res.stack}\`)`,
+    `## Synthesized Design System — \`${res.query}\` (\`${res.stack}\`)`,
     `> **Design Read:** ${res.designRead}`,
     "",
-    `### 1. Theme & Visual Direction`,
-    `- **Matched OKLCH Theme:** **${res.oklchTheme.name}** (\`${res.oklchTheme.slug}\`) — ${res.oklchTheme.vibe}`,
-    `- **Export Command:** \`${res.oklchTheme.exportHint}\``,
-    res.recommendedStyle ? `- **Primary Aesthetic Style:** **${res.recommendedStyle.name}** (Perf: ${res.recommendedStyle.performance} · A11y: ${res.recommendedStyle.accessibility})` : null,
-    res.palette ? `- **Product Color Tokens:** Primary \`${res.palette.Primary}\` · Accent \`${res.palette.Accent}\` · BG \`${res.palette.Background}\` · FG \`${res.palette.Foreground}\`` : null,
+    `### 1. Theme & Direction`,
+    `- **OKLCH Theme:** **${res.oklchTheme.name}** (\`${res.oklchTheme.slug}\`, \`${res.oklchTheme.polarity}\`${res.oklchTheme.qualityScore !== null ? `, Q:${res.oklchTheme.qualityScore}/100` : ""}) — ${res.oklchTheme.vibe}`,
+    `- **Export:** \`${res.oklchTheme.exportHint}\``,
+    res.recommendedStyle ? `- **Style:** **${res.recommendedStyle.name}** (Perf: ${res.recommendedStyle.performance} · A11y: ${res.recommendedStyle.accessibility})` : null,
+    res.palette ? `- **Product Colors:** Primary \`${res.palette.Primary}\` · Accent \`${res.palette.Accent}\` · BG \`${res.palette.Background}\` · FG \`${res.palette.Foreground}\`` : null,
     res.typography ? `- **Typography:** ${res.rtl ? `${res.typography.heading} / ${res.typography.body} (letter-spacing: 0, display line-height: 1.52)` : `${res.typography["Font Pairing Name"]} (${res.typography["Heading Font"]} + ${res.typography["Body Font"]})`}` : null,
-    res.landingPattern ? `- **Landing Architecture:** ${res.landingPattern.name} — ${res.landingPattern.sectionOrder}` : null,
-    res.chartRecommendation ? `- **Charting Recommendation:** ${res.chartRecommendation.bestChart} via ${res.chartRecommendation.library} (A11y fallback: ${res.chartRecommendation.a11yFallback})` : null,
+    res.landingPattern ? `- **Landing:** ${res.landingPattern.name} — ${res.landingPattern.sectionOrder}` : null,
+    res.chartRecommendation ? `- **Chart:** ${res.chartRecommendation.bestChart} via ${res.chartRecommendation.library} (A11y: ${res.chartRecommendation.a11yFallback})` : null,
     ""
   ].filter((x) => x !== null);
 
   if (res.stackGuidelines?.length) {
-    out.push(`### 2. Stack Engineering Guidelines (\`${res.stack}\`)`, mdTable(
+    out.push(`### 2. Stack Guidelines (\`${res.stack}\`)`, mdTable(
       ["Category", "Guideline", "Severity", "Do"],
       res.stackGuidelines.map((g) => [g.category, g.guideline, g.severity, (g.do || "").slice(0, 82)])
     ), "");
@@ -272,10 +425,10 @@ export function formatDesignSystem(res) {
 }
 
 export function formatLicenseReport(res) {
-  const out = [`## Exa-Verified 2024–2026 Frontend License Registry — \`${res.query}\` (${res.matchedCount} of ${res.totalRegistry})`, ""];
-  if (!res.results.length) return `${out[0]}\nNo library matched \`${res.query}\`. Pass \`query: "all"\` to inspect all ${res.totalRegistry} verified entries.`;
+  const out = [`## Frontend License Registry — \`${res.query}\` (${res.matchedCount} of ${res.totalRegistry})`, ""];
+  if (!res.results.length) return `${out[0]}\nNo library matched \`${res.query}\`. Pass \`query: "all"\` to inspect all ${res.totalRegistry} entries.`;
   out.push(mdTable(
-    ["Library", "Status", "License", "Verdict", "Caveat / MIT Alternatives"],
+    ["Library", "Status", "License", "Verdict", "Caveat / Alternatives"],
     res.results.map((r) => [
       `**${r.name}**`, `\`${r.status}\``, r.license, r.verdict,
       `${r.caveat}${r.alternatives?.length ? ` · Alternatives: ${r.alternatives.join(", ")}` : ""}`
@@ -287,12 +440,12 @@ export function formatLicenseReport(res) {
 export function formatUiAudit(res) {
   const status = res.passed ? "PASS" : "FAIL";
   const out = [
-    `## Frontend Taste Offline UI Audit — **${status}** (Score: **${res.score}/100**)`,
-    `- File: \`${res.filename}\` · Rules Checked: **${res.rulesChecked}** · Strict: \`${res.strict}\` · Errors: **${res.summary.errors}** · Warnings: **${res.summary.warnings}** · Info: **${res.summary.suggestions}**`,
+    `## Offline UI Audit — **${status}** (Score: **${res.score}/100**)`,
+    `- File: \`${res.filename}\` · Rules: **${res.rulesChecked}** · Strict: \`${res.strict}\` · Errors: **${res.summary.errors}** · Warnings: **${res.summary.warnings}** · Info: **${res.summary.suggestions}**`,
     ""
   ];
   if (!res.findings.length) {
-    out.push("Zero findings — snippet passed all deterministic accessibility, anti-slop, 60/120fps Chromium, RTL, and layout checks.");
+    out.push("Zero findings — passed all accessibility, anti-slop, 60/120fps, RTL, and layout checks.");
   } else {
     out.push(mdTable(
       ["Line:Col", "Severity", "Rule ID", "Category", "Message"],
@@ -305,12 +458,12 @@ export function formatUiAudit(res) {
 export function formatSvgAudit(res) {
   const status = res.passed ? "PASS" : "FAIL";
   const out = [
-    `## Frontend Taste Offline SVG Audit (\`${res.mode}\`) — **${status}** (Score: **${res.score}/100**)`,
+    `## Offline SVG Audit (\`${res.mode}\`) — **${status}** (Score: **${res.score}/100**)`,
     `- Size: **${res.bytes} B** · viewBox: \`${res.viewBox ? res.viewBox.join(" ") : "missing"}\` · Colors: ${res.colors.length ? res.colors.map((c) => `\`${c}\``).join(", ") : "currentColor/none"} · Errors: **${res.summary.errors}** · Warnings: **${res.summary.warnings}** · Info: **${res.summary.infos}**`,
     ""
   ];
   if (!res.findings.length) {
-    out.push("Zero findings — SVG passed all deterministic structure, safe-zone, precision, accessibility, and favicon checks.");
+    out.push("Zero findings — passed all SVG structure, safe-zone, precision, accessibility, and favicon checks.");
   } else {
     out.push(mdTable(["Severity", "Code", "Message"], res.findings.map((f) => [`\`${f.severity}\``, `\`${f.code}\``, f.message])));
   }
@@ -325,18 +478,18 @@ export function formatEvidenceReport(res) {
     `${(s.brBytes / 1024).toFixed(1)} KB`,
     `${((1 - s.brBytes / Math.max(1, s.rawBytes)) * 100).toFixed(1)}%`,
     s.sha256 ? `\`${s.sha256.slice(0, 16)}\`` : "self",
-    res.runtimeShards.loadMsByShard[k] !== undefined ? `${res.runtimeShards.loadMsByShard[k]} ms` : "lazy (unloaded)"
+    res.runtimeShards.loadMsByShard[k] !== undefined ? `${res.runtimeShards.loadMsByShard[k]} ms` : "lazy"
   ]);
   return clampOutput([
-    `## Frontend Taste v${res.meta.version} — 13-Shard Partitioned Brotli Vault Evidence & Telemetry`,
-    `- Protocol: **MCP \`${res.meta.mcpProtocol}\`** · Built: \`${res.meta.builtAt}\` · Loaded Shards: \`${res.runtimeShards.loadedShards.join(", ")}\` · Component LRU Resident: \`${(res.runtimeShards.residentCompShards || []).join(", ") || "none"}\` (cap: ${res.runtimeShards.compShardLruMax || 2}, evictions: ${res.runtimeShards.compShardEvictions || 0})`,
+    `## Frontend Taste v${res.meta.version} — Vault Evidence & Telemetry`,
+    `- Protocol: **MCP \`${res.meta.mcpProtocol}\`** · Built: \`${res.meta.builtAt}\` · Loaded: \`${res.runtimeShards.loadedShards.join(", ")}\` · Comp LRU: \`${(res.runtimeShards.residentCompShards || []).join(", ") || "none"}\` (cap: ${res.runtimeShards.compShardLruMax || 2}, evictions: ${res.runtimeShards.compShardEvictions || 0})`,
     "",
-    "### Content-Addressed Partitioned Brotli Shards",
-    mdTable(["Shard", "Raw Size", "Brotli Size", "Compression", "SHA-256", "Runtime Load"], shardRows),
+    "### Shards",
+    mdTable(["Shard", "Raw", "Brotli", "Ratio", "SHA-256", "Load"], shardRows),
     "",
-    "### Verified Empirical Counts",
+    "### Verified Counts",
     mdTable(
-      ["Asset / Index", "Verified Count"],
+      ["Asset / Index", "Count"],
       Object.entries(st).map(([k, v]) => [`\`${k}\``, typeof v === "number" ? v.toLocaleString() : String(v)])
     )
   ].join("\n"));

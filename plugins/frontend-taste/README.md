@@ -2,74 +2,82 @@
   <img src="assets/logo.svg" width="68" height="68" alt="Frontend Taste Plugin Logo" />
 </p>
 
-# Frontend Taste (`v7.0.0`)
+# Frontend Taste (`v9.6.0`)
 
-A zero-dependency offline **MCP `2025-11-25`** frontend engineering, visual craft, 8,396-component Structured Contract Vault, dashboard, commerce/checkout, form/a11y, SVG, 3D/WebGL, motion, Arabic RTL, WCAG 2.2, and architecture suite for **Google Antigravity** — architected on a **13-shard content-addressed lazy-loaded Brotli vault + 5-Channel Hybrid RRF (`BM25F + Proximity + Trigram/Damerau-Levenshtein + Exact-Symbol + Structural Contract k=60`) + Multi-Signal Attribution + 2-Slot Memory-Bounded LRU Cache**.
+A zero-runtime-dependency offline **MCP `2025-11-25`** frontend engineering suite, **14-shard Zero-Loss design vault (`8,468` AST-verified components incl. `59` verbatim TSX, `415` offline local fonts across `68` families incl. `359` `29LT` Arabic+Latin `.woff2`, `4,434` inline SVGs incl. `2,886` animated + `2,285` Motion TSX animated icons + `1,432` logo SVGs + `928` DT + `1,512` Phosphor + `105` Curated + `413` curated photos + `338` media assets, `0` disk orphans across `4,835` files)**, **official Tailwind CSS v4.3.3 26-family OKLab palette engine**, **token-budgeted cross-domain discovery (`discover_frontend`)**, **full live disk-backed `unslop` skill (`skills/unslop/`, CC BY 4.0 © Damir Sokolovsky `@heydamir`)**, **100% offline Enterprise `Taste Hub` Workbench MCP App (`ui://frontend-taste/hub.html`, `163` live zero-error offline sandboxes, zero external font CDNs)**, W3C DTCG `2025.10` + `shadcn` registry exporter, SVG, 3D/WebGL, motion, Arabic RTL, WCAG 2.2, and architecture toolkit for **Google Antigravity**.
 
 ---
 
-## Offline 13-Shard Partitioned Brotli MCP `2025-11-25` Server (`mcp/server.mjs`)
+## Highlights in `v9.6.0`
 
-- **Zero External Dependencies**: Pure Node.js ESM (`node:fs`, `node:zlib`, `node:readline`), **`4 ms` cold boot** (`manifest.br` only = `15 KB`), `< 1 ms` zero-shard docs/scripts `glob_frontend_source`, and **`~81%` Brotli compression** (`~26.5 MB` across 13 shards).
-- **Anti-Dilution Two-Stage Structured Component Vault (`shard-comp-index.br` + 6 LRU-Bounded Group Shards)**: **`8,396` full AST-verified (`0` broken), esbuild-identifier-restored (`95,600` restored symbols across `7,736` components) / verbatim TSX React + WebGL/Shader component implementations (`8,594` files)** spanning **`794` granular UI & Effect categories** (including all `25` featured components). Stage 1 indexes rich Structured Component Contracts (`symbols` 93.6%, `props` 71.0%, `hooks`, `deps`, `aria`, `events`) with `Sverklo` multi-signal attribution, `ICAIIC` readability re-scoring, and MCP `2025-11-25` `resource_link` URIs; Stage 2 loads ONLY the matching group shard under a **2-slot LRU RAM budget**.
-- **Full MCP `2025-11-25` Surface**: `16` read-only tools, `32` resources + `6` URI templates (`frontend://topic/{topicId}`, `frontend://theme/{slug}`, `frontend://recipe/{category}/{name}`, `frontend://asset/{kind}/{query}`, `frontend://component/{id}`, `frontend://file/{filePath}`), `10` prompts, `resource_link` items, and live `completion/complete`.
+- **Single-Owner Chrome & Zero Double Search:** Removed duplicate Dashboard header `Search ⌘K` (replaced with `7D | 30D | 90D` timeframe pill; sidebar `Jump to… ⌘K` is the sole canonical search trigger) and visually separated global `⌘K` Command Palette in the app rail from scoped filter inputs (funnel icon + `Filter …`).
+- **`163/163` Zero-Error Live Offline Sandboxes (`mcp/lib/preview-builder.mjs`):**
+  - **All `7` Showcase Sites Fixed:** Proper per-module isolated ES module bundler + `MutationObserver` dynamic `<img>` data-URI interceptor fixing `Aura Parfum` (inlined bottle/hero WebPs + 11 ES modules), `Flyon StoreOps` (4 inlined scripts + product/card PNGs), `ATLAS Liquid Glass` (10 inlined scripts + coastal dusk WebP), `Pour Club` & `Sushi Verse` (ES modules + product WebPs), `Zenith SaaS` (root `index.html` instead of `404/index.html`, Next.js hydration scripts stripped, full Tailwind SSR intact), and `Weatherly Glass` (offline React+Recharts IIFE bundle + local `casablanca_dusk.webp` + deterministic offline Open-Meteo forecast shim).
+  - **All `25` WebGL2 FX Shaders Fixed (incl. `duotone-grade`):** Mounted via `fxRuntime.mount(stage, efMod, { palette, seed })` inside `requestAnimationFrame` so all default shader uniforms and OKLab palettes resolve properly, with live `Night | Sand | Cobalt | Paper | Seed` toolbar.
+  - **Newly Activated Live Sandboxes:** `27` live `diagram.js` Diagrams (with inlined SVG icons), `5` live WebGL2 procedural 3D Print Objects (`print-cup`, `print-globe`, `print-lamp`, `print-wheel`, `print-cards`), live `Stackline Motion Kit`, and `0` broken local images across all `18` Moments, `11` Scenes, `11` Heroes, `19` UI Fragments, `20` FX Comps, and `3` Unslop Examples.
+- **`415` Offline Local Fonts (`359` `29LT` Arabic+Latin `.woff2` across `37` Families) + Fontshare-Grade Specimen Manager:**
+  - Imported all `359` unique `29LT` `.woff2` files + bilingual `catalog.json` metadata (`category`, `categoryAr`, `classification`, `glyphCount`, `isVariable`), grouped cleanly into `68` collapsible family cards with live font-size slider (`16–56px`), live bilingual Arabic/English specimen bar (`letter-spacing: 0; font-style: normal` on Arabic), script filters (`All | Arabic · 29LT | Latin & Mono | Variable`), one-click offline `FontFace` loading, `@font-face` CSS export, plus full tabs for `Impeccable (3,076)` and `Google Catalog (1,934)`.
+- **Expanded Vault Coverage (`0` Hidden Datasets, `0` Disk Orphans):**
+  - Extracted & indexed `43` official `shadcn/ui` Radix TSX primitives from `shadcn-components.tar.gz` (`59` verbatim TSX total, `8,468` total components across `795` categories).
+  - Surfaced `413` vetted `Curated Photos` (`16` trades), `1,512` `Phosphor` icons, `105` `Curated UI` icons, `3` interactive `Motion/Art/Shadcn Kits`, and Arabic/29LT font discovery in `discover_frontend` and `⌘K` Command Palette.
+
+## Previous Milestones (`v9.5.0`)
+
+- **Enterprise `Taste Hub` Workbench Complete Redesign (Linear / Vercel Geist / Stripe / SableUI architecture):**
+  - Replaced stacked horizontal bars and 7-dropdown walls with a full-viewport (`100vh`) **tri-pane app shell** with independent scrolling panes: a **4-group collapsible sidebar rail** (`Foundations`, `Catalog`, `Playground`, `Intelligence` — 16 organized workspaces, `[` shortcut, mobile drawer), ONE crisp `44px` breadcrumb header bar, anchored **Filters popovers** + removable active filter chips, and a **global `⌘K` Command Palette** (`↑↓↵Esc`, live cross-vault async search across sections, themes, components, and icons).
+  - **4-Tab Executive Theme Inspector (`Preview` | purpose-grouped `Tokens` | `Contrast` | `Export`)** giving full breathing room to the upgraded SaaS Dashboard (`sidebar-07` rail + Fritsch-Carlson monotone Area/Bar/Donut chart w/ `--popover` crosshair tooltip).
+- **REA-Verified Complete Component Extraction (`8,425` total, `16` verbatim TSX, `0` parse failures):**
+  - Audited via **REA `analyze_javascript_application`** (`ev_317f5013...` & `ev_c1bd77b1...`, `5/5` complete syntax & AST check): exact `scroll-area/reui-scroll-area` (matching `21st.dev/@sean0205/components/scroll-area` 1:1 with `radix-ui`, `@/lib/utils`, `viewportRef`, `viewportClassName`), `scroll-animation/arc-gallery` (`24 KB` WebGL2), `scroll-animation/container-scroll-animation` + `scroll-animation/container-scroll-animation-demo` (`HeroScrollDemo`), and `scroll-animation/cursor-reel-reacthive` (`9.6 KB`).
+- **`5,171` Animated Icons & Logos (184× expansion from `28` `line-md`):**
+  - **Inline Animated SVGs (`2,886` inside `icons-vault.json`, total `4,434` inline SVGs):** `line-md` (`28 → 1,233`, MIT SMIL), `pixilui` (`1,490`, MIT scoped CSS-animated SVGs), `pixilui-logo` (`163` animated brand marks).
+  - **Animated React Motion TSX (`2,285` with clean JSX-extracted `<svg>` previews):** `animateicons-lucide` (`999`, MIT), `animateicons-huge` (`501`, MIT), `lucide-animated` (`469`, MIT), `heroicons-animated` (`316`, MIT).
+- **Upgraded `Taste Hub` Charts & Full SaaS Sidebar Anatomy (short tab title `Taste Hub`):**
+  - Smooth Fritsch-Carlson monotone cubic Bezier **Area / Grouped Bar / Donut** chart switcher with vertical gradient fills, horizontal dashed gridlines, named legend (zero floating dots), and live hover crosshair + `--popover` / `--popover-foreground` tooltip.
+  - Full **`sidebar-07` / SaaS Sidebar** preview honoring `--sidebar-primary-foreground`, `--sidebar-accent-foreground`, and `--sidebar-ring` (previously missing!), with workspace switcher, collapsible icon-rail toggle, sidebar search `⌘K`, unread count badge, collapsible Analytics sub-menu tree, Projects group, `--sidebar-ring` focus sample, Storage meter, and User Profile footer.
+  - Zero KPI or activity text truncation (`MRR`, `Accounts`, `Conversion`), luminance-aware avatar ink, and animated icon **Replay** button + 2-line icon labels.
+
+- **100% Offline Frontend Taste Hub (`mcp/app/hub.html`, `365 KB`):** Removed all external font CDN links (`fonts.googleapis.com` / `fonts.gstatic.com`) and `_meta.ui.csp.resourceDomains`. Local fonts (`54` `.ttf` + `2` `.woff2` inside the plugin) load offline as `data:font/...` URIs via `app_get_local_font`, and `338` media assets preview offline via `app_get_media_preview` under strict default CSP (`default-src 'none'`).
+- **Zero-Orphan Disk-to-Vault Reconciliation (`scripts/reconcile-disk.mjs`):** Hard-failing gate auditing all `4,424` files on disk (`docs: 449`, `sources: 158`, `templates: 1,772`, `fonts: 56`, `media: 338`, `logos: 1,432`, `structuredData: 55`, `vendorBundles: 11`, `derivedGalleries: 2`, `infra: 151`, **`orphanCount: 0`**).
+- **Upgraded 6-Tab Visual Hub & Live Offline Sandboxes (`123` previews, `118` sandboxed, `0` JS syntax errors):**
+  - **Themes & Palettes:** Full SaaS `Dashboard` / `Cards` / `Forms` specimen with workspace rail, storage meter, KPI sparklines, dual-bar/line chart, activity feed, hairline transactions table, honest luminance mismatch flags (`dark-bg-in-light`, `light-bg-in-dark`, `sidebar-bg-mismatch`, `card-bg-mismatch`), WCAG/APCA table outside preview, `100` matched Preset mini-cards, `56` Local Fonts offline tab, Editorial/Product palette mockups, and clean Pairings cards.
+  - **Components (`8,420`):** Extracted color swatch strip, contracts, facets, MMR toggle & lazy source viewer.
+  - **Icons & Logos (`3,936` real SVGs):** Dark/Light/Checker grid, `20/28/40px` size toggle, and fixed `brand-logo` `-icon.svg` loading (`235` icon variants).
+  - **FX & Showcases (`1,786` files):** 14 sub-tabs incl. `19` live `UI Fragments`, `25` live `FX Effects`, `20` `FX Components` (IIFE-bundled `fx.js` + `shared.js` + auto-registered shaders), `16` `Backgrounds`, `37` `Diagrams` (inline SVG for both 10 gallery + 27 JSON layouts), `18` `Moments`, `11` `Scenes`, `11` `Heroes`, `3` `Unslop Examples`, `7` `Showcase Sites` (inlined CSS), `49` `Showcase JS`, `24` `Showcase CSS`, `17` `3D Objects`, `338` `Local Media`, and Desktop/Mobile (`390px`) frame toggle.
+  - **Systems & Docs:** SVG chart specimens, styled UI style swatches, landing page wireframes, live animated motion cards, docs, recipes, UX, stacks & licenses.
+  - **Design Lab:** Contrast (`WCAG 2.2 + APCA + ΔE_OK`), OKLCH `50–950` ramp, Spring `linear()`, and Fluid `clamp()`.
+- **Live Disk-Backed `unslop` Skill (`0` Archived Docs):** Complete `skills/unslop/` bundle (CC BY 4.0 © Damir Sokolovsky `@heydamir`, `https://github.com/heydamir/unslop`) indexed directly from disk (`8` docs + `4` scripts + `3` live HTML examples).
+- **Official Tailwind CSS v4.3.3 OKLab Color Matching & `discover_frontend`:** All `26` official Tailwind v4.3.3 families × `11` shades (`286` swatches), role-separated theme metadata, orthogonal `styleCategories`, and single-call EN/AR cross-domain discovery with strict abstention.
+
+---
+
+## Offline 14-Shard Vault (`31.8 MB`)
 
 | Tool | Purpose |
 | :--- | :--- |
-| `resolve_frontend_topic` | Typo-tolerant 4-Plane Hybrid RRF resolver across `31` canonical `/frontend/*` topics |
-| `query_frontend_docs` | Token-budgeted (`6,000`–`16,000`) retrieval across `447` Markdown manuals (`3,360+` chunks) with cross-referenced recipes, recovered components, themes & licenses |
-| `lookup_frontend_component` | **Two-Stage Structured Contract Retrieval** across **`8,396` identifier-restored/TSX components (`8,594` files)** spanning **`794` categories** (filterable by `group`, `category`, `dep`, `hook`, `prop`, `hasA11y`, `maxBytes`, `tier`) with 5-Channel RRF, multi-signal attribution & `resource_link` URIs |
-| `get_frontend_recipe` | Fetch **`39` structured production recipes** across `13` categories |
-| `lookup_frontend_theme` | Search & filter **`677` Light+Dark OKLCH/shadcn Tailwind v4 themes & company brand systems across all `24` mood/style categories**, `64` editorial palettes, `194` product palettes (`935` color systems), `39` editorial type systems & `74` font pairings |
-| `lookup_frontend_asset` | Search `1,576` bundled inline SVG icons (`36,684` upstream), `1,512` Phosphor icons, `105` curated icons, `1,934` Google Fonts, `1,432` classified brand logos, `89` styles, `25` charts, `20` GSAP presets, `34` landing patterns, `141` UX guidelines, `44` React perf rules & `1,346` stack guidelines (`23` stacks) |
-| `export_frontend_tokens` | Deterministic exporter to `tailwind-v4` (`@theme inline`), `w3c-dtcg` (`2025.10`), `css-vars`, `css-light-dark`, or `json` |
-| `compute_frontend_math` | `10`-mode deterministic math: `contrast` (WCAG 2.2 + APCA Lc), `oklch` (↔Hex + 50–950 ramp), `fluid-clamp` (WCAG 1.4.4 zoom check), `type-scale`, `concentric`, `spring-linear` (32-stop CSS `linear()`), `webgl-budget`, `arabic-rtl`, `cwv-grade`, `spacing-scale` |
-| `generate_design_system` | Multi-domain design system synthesizer producing a one-line Design Read, OKLCH theme, style, palette, typography, landing pattern, chart & stack guidelines |
-| `check_frontend_license` | Verify `25` Exa-verified `2024–2026` Unlocked MIT/Free vs Commercial License Trap libraries |
-| `audit_frontend_ui` | Offline **`60`-rule** UI, React 19, Tailwind v4, Zero-AI-Aura, 60/120fps Chromium, Three.js render-loop, LCP/CLS, WCAG 2.2, Arabic RTL, media scrub, dialog & license auditor |
-| `audit_frontend_svg` | Offline `18`-rule SVG icon (`24×24` safe zone), brand logo & adaptive dark-tab favicon auditor |
-| `glob_frontend_source` | `< 1 ms` zero-shard virtual file glob across docs/scripts (`9,224` total virtual files incl. `8,594` component TSX/JS/CSS files via `shard-comp-index.br`) |
-| `grep_frontend_source` | Shard-aware ripgrep search (`-i`, `-F`, `-w`, `-C`/`-A`/`-B`, `content`/`files_with_matches`/`count`) across docs, scripts & `components/` |
-| `read_frontend_source` | Line-numbered reader (up to `250` lines/call) for any of the `9,224` virtual files (loads ONLY the single matching LRU-bounded group shard for `components/...`) |
-| `get_frontend_evidence` | Verified empirical counts, 13-shard SHA-256 checksums, raw vs Brotli sizes, LRU evictions & runtime lazy-load timings |
+| `open_frontend_studio` | Launch **Frontend Taste Hub** (`ui://frontend-taste/hub.html`, legacy alias `ui://frontend-taste/studio.html`) |
+| `discover_frontend` | Token-budgeted unified EN/AR discovery across all vault domains in one call |
+| `resolve_frontend_topic` | EN/AR typo-tolerant resolver across `33` canonical `/frontend/*` topics with cross-domain asset counts |
+| `query_frontend_docs` | Token-budgeted search across `450` Markdown manuals (`3,377` chunks) with abstention floor |
+| `lookup_frontend_component` | Two-stage search over `8,420` components (`794` categories) with MMR, Tailwind v4 `colorFamily` & `resource_link` |
+| `get_frontend_recipe` | Fetch `43` cleaned production recipes across `13` categories |
+| `lookup_frontend_theme` | Role-separated Tailwind v4.3.3 search over `677` OKLCH themes, `100` presets, `122` editor fonts, palettes & pairings |
+| `lookup_frontend_asset` | HybridIndex search over `27` asset kinds (SVGs, fonts, logos, styles, FX, scenes, diagrams, 3D, showcase sites & CSS) |
+| `list_frontend_facets` | Exact dynamic counts across `794` component categories, `26` Tailwind v4 families, styles, harmonies & templates |
+| `export_frontend_tokens` | Export to `tailwind-v4`, `w3c-dtcg` (`2025.10`), `w3c-dtcg-resolver`, `shadcn-registry`, `css-vars`, `css-light-dark`, or `json` |
+| `compute_frontend_math` | `10` deterministic modes (`contrast`, `oklch`, `fluid-clamp`, `type-scale`, `concentric`, `spring-linear`, `webgl-budget`, `arabic-rtl`, `cwv-grade`, `spacing-scale`) |
+| `generate_design_system` | Polarity-aware multi-domain design system synthesizer (EN/AR) |
+| `check_frontend_license` | Check `25` verified `2024–2026` MIT/Free vs Commercial License Trap entries |
+| `audit_frontend_ui` / `audit_frontend_svg` | Offline `68`-rule UI auditor & `18`-rule SVG/logo/favicon auditor |
+| `glob_frontend_source` / `grep_frontend_source` / `read_frontend_source` | Virtual file tools across `11,040` virtual files + `1,432` `logos/*.svg` |
+| `get_frontend_evidence` | Verified counts, SHA-256 checksums, Brotli sizes & LRU telemetry |
 
 ```bash
 node mcp/server.mjs --self-test
-node mcp/server.mjs --cli --list
+node scripts/build-vault.mjs --check
+node scripts/reconcile-disk.mjs
+node scripts/audit-coverage.mjs
+node scripts/eval-benchmark.mjs
+node scripts/ingest-theme.mjs path/to/theme.json
+node scripts/ingest-component.mjs path/to/Component.tsx --category data-card
+node scripts/export-shadcn-registry.mjs --out registry/r
 ```
-
----
-
-## Bundled CLI Tooling (Preserved 100% Alongside MCP)
-
-| Tool | Location | Purpose |
-| :--- | :--- | :--- |
-| **`ui_review.py`** | `skills/design-vault-21st/scripts/ui_review.py` | Offline deterministic **42-rule** UI, Zero-AI-Aura, 60/120fps Chromium, RTL Arabic, Media Scrub, Foley, Dialog/Layout & A11y reviewer (`--fix`, `--strict`, `--json`) |
-| **`theme_vault.py`** | `skills/design-vault-21st/scripts/theme_vault.py` | Query & export **677** Light+Dark OKLCH/shadcn Tailwind v4 themes & company brand systems across 24 categories, 100 presets, 122 fonts & 1,576 offline SVGs |
-| **`svg_audit.py` / `geo_construct.py`** | `skills/logo-design/scripts/` | Deterministic $G^2$ squircle / bitangent / Cornu constructor, brand-mark audit & 1,432-logo benchmark |
-| **`icon_lint.py`** | `skills/svg-icon-generator/scripts/icon_lint.py` | Lucide 24×24 safe-zone, stroke uniformity, `currentColor`, a11y, XSS & precision linter |
-| **`svg-lint.mjs`** | `skills/svg-diagram/tools/svg-lint/bin/svg-lint.mjs` | 12-check Node.js SVG diagram linter |
-| **`search.py` / `design_system.py`** | `skills/ui-ux-pro-max/scripts/` | Offline search across validated UI/UX Pro Max CSV datasets |
-| **`start.mjs` / `copy-lint.mjs`** | `skills/design-taste-frontend/scripts/` | Offline Node.js scripts for `tasteskill 2.5.1` layout dealing & copy linting |
-
----
-
-## Orthogonal Skill Architecture (`24` Zero-Shadowing Skills)
-
-- **MCP Hub (1):** `frontend-taste-mcp`
-- **Visual Taste, Dashboards, Design Systems & Anti-Slop (7):** `design-vault-21st`, `design-taste-frontend`, `impeccable`, `ui-ux-pro-max`, `shadcn`, `tailwind-design-system`, `design-mobile-apps`
-- **Motion, GSAP, 3D WebGL & Modern CSS / Media / RTL (4):** `motion-craft`, `gsap-suite`, `threejs-webgl`, `modern-css-and-media`
-- **SVG, Brand Identity & Generative Visuals (5):** `logo-design`, `svg-icon-generator`, `svg-diagram`, `brand-and-banners`, `canvas-and-generative-art`
-- **React 19, Quality, Accessibility & Engineering Governance (7):** `vercel-react-engineering`, `web-quality-and-cwv`, `accessibility-and-guidelines`, `frontend-architecture`, `deslop`, `anti-sycophancy`, `grill-me`
-
-## Live Reference Showcase (`showcase/`)
-
-```bash
-python3 -m http.server 4173 --bind 127.0.0.1 --directory plugins/frontend-taste/showcase
-```
-
-Includes **KOVA Studio Hub**, **ATLAS v3 Bilingual Liquid Glass Dashboard**, **Weatherly visionOS Glass**, **Zenith Enterprise SaaS Dashboard**, **StoreOps eCommerce**, and multi-world sensory showcases (`AURA Parfum`, `Pour Club`, `Sushi Verse`).
-
-## Scope Isolation
-
-All **24 skills** reside exclusively under `plugins/frontend-taste/skills/` (never duplicated into `~/.gemini/config/skills/`), guaranteeing clean uninstall/toggle lifecycles and zero cross-plugin collisions.
